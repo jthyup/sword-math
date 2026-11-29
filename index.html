@@ -1897,7 +1897,10 @@ function startTest(){
   if(test||!canTest())return;
   clearTimeout(wTimer);if(dirty)flush();
   beforeTest=JSON.parse(JSON.stringify(S));test=true;sel=[];
-  S.gold=9999999;S.frag=99999;if(!S.bgs.includes('soul'))S.bgs.push('soul');S.soulFx=true;
+  S.gold=9999999;S.frag=99999;S.fragTotal=Math.max(S.fragTotal,99999);S.soulFx=true;
+  // 테스트 모드: 상점 물건을 모두 가진 상태로 시작 (끝내면 원래대로 돌아가요)
+  S.bgs=[...new Set([...S.bgs,...SHOP_BG.map(b=>b.id)])];S.hams=[...new Set([...S.hams,...HAM.filter(h=>h.price).map(h=>h.id)])];
+  S.scroll=5;S.ward=1;S.shield=3;S.nickTk=1;S.maxCombo=Math.max(S.maxCombo,50);S.booms=Math.max(S.booms,10);S.solved=Math.max(S.solved,500);S.best=Math.max(S.best,50);
   $('gate').hidden=true;render();renderWho();focusAns();
 }
 function endTest(){
