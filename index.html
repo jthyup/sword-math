@@ -421,6 +421,8 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .newtag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:var(--ember);color:#fff;font-size:12px;vertical-align:middle}
 .teacher[hidden]{display:none}
 .tbl{overflow-x:auto}
+.tacard{background:rgba(0,0,0,.25);border:1px solid rgba(255,170,90,.22);border-radius:16px;padding:14px 16px;margin-bottom:14px}.tacard h3{margin:0 0 8px;font-size:18px}.tacard summary{cursor:pointer}
+#tacct #schBox{background:rgba(0,0,0,.25);border:1px solid rgba(255,170,90,.22);border-radius:16px;padding:14px 16px}
 .wxcv{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}
 .bgtag{display:block;font-size:11px;color:#a5d8ff;margin-top:2px}
 #wxBox{margin:14px 0}.wxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.wxcard{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,190,120,.2)}.wxcard.on{border-color:#ff9a3c}.wxcard.pv{box-shadow:0 0 0 2px #4dabf7 inset}.wxcard .pvbtn{margin-top:4px;padding:5px;font-size:13px}.wxcard .wxinc{display:block;font-size:11px;color:#a5d8ff;line-height:1.4}
@@ -566,7 +568,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 </header>
 
 <nav class="tabs" id="tabs" role="tablist">
-  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="equip">장비</button><button role="tab" data-tab="prof">프로필</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
+  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="equip">장비</button><button role="tab" data-tab="prof">프로필</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
 </nav>
 <main class="band" style="padding-top:12px">
 <section class="game" data-panel="forge">
@@ -706,12 +708,16 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 
 
 
+<section class="band teacher tacct" id="tacct" data-panel="tacct" hidden>
+  <h2 style="margin:0 0 4px">🔑 교사 계정 관리</h2><p class="note" style="margin:0 0 12px">관리자에게만 보이는 탭이에요. 담임 요청 승인, 승인된 선생님 관리, 학교 목록을 여기서 해요.</p>
+  <p class="note" id="taMsg" role="status" style="color:#ffd98a;min-height:1.4em;margin:0 0 8px"></p>
+  <div id="reqBox"></div>
+  <div id="schBox"></div>
+</section>
 <section class="band teacher" id="teacher" data-panel="admin" hidden>
 <div class="wrap card">
   <h2 id="tTitle">선생님 관리</h2>
   <div id="linkBox" class="linkbox" hidden></div>
-  <div class="adminonly" id="schBox"></div>
-  <div class="adminonly" id="reqBox"></div>
   <h3>출제 범위</h3>
   <div class="row adminonly" style="margin:0 0 6px"><label for="rgTarget" class="note" style="margin:0;white-space:nowrap;flex:none;width:auto">어느 반 범위를 정할까요?</label><select id="rgTarget" class="tin" style="width:auto;height:36px"></select></div>
   <p class="note" style="margin-top:0" id="rgNote">체크한 단원에서만 문제가 나와요. 진도에 맞춰 바꿔 주세요.</p>
@@ -1532,6 +1538,7 @@ let tab='forge';try{tab=localStorage.getItem('forge-tab')||'forge'}catch(e){}
 function setTab(t){
   if(t==='rank'&&$('tabRank').hidden)t='forge';
   if(t==='admin'&&$('tabAdmin').hidden)t='forge';
+  if(t==='tacct'&&$('tabTAcct').hidden)t='forge';
   tab=t;try{localStorage.setItem('forge-tab',t)}catch(e){}
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   document.querySelectorAll('[data-panel]').forEach(el=>el.classList.toggle('tabhide',el.dataset.panel!==t));
@@ -2070,7 +2077,7 @@ async function logout(){
 async function onAuth(u){
   if(signingUp||mode!=='fb')return;
   if(!u){
-    me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();if(tab==='admin')setTab('forge');$('teacher').hidden=true;subRank();
+    me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();$('tabTAcct').hidden=true;$('tacct').hidden=true;$('tabTAcct').querySelector('.reqdot')?.remove();if(tab==='admin'||tab==='tacct')setTab('forge');$('teacher').hidden=true;subRank();
     if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;
     if(unsubMe){unsubMe();unsubMe=null}myRange=null;myCare=false;myGrade=0;mySchool='main';$('grModal').hidden=true;$('ntModal').hidden=true;applyRange();$('urModal').hidden=true;
     S=fresh();render();renderWho();showGate(gateMsg);gateMsg='';return;
@@ -2162,7 +2169,7 @@ function enterStaff(){
   rgTarget=isAdmin?'class':clsDoc(tClass.school,tClass.grade,tClass.cls);loadRangeTarget();
   startRoster();if(isAdmin){startReq();migDone=false}refreshSchoolUI();render();renderWho();subRank();
   $('allowRank').checked=cfg.ranking!==false;$('allowSignup').checked=cfg.signup!==false;
-  $('tabAdmin').hidden=false;$('tabAdmin').textContent=isAdmin?'🧑‍🏫 관리 (관리자)':'🧑‍🏫 우리 반 관리';setTab('admin');renderReq&&isAdmin&&renderReq();
+  $('tabAdmin').hidden=false;$('tabAdmin').textContent=isAdmin?'🧑‍🏫 관리 (관리자)':'🧑‍🏫 우리 반 관리';$('tabTAcct').hidden=!isAdmin;$('tacct').hidden=!isAdmin;setTab('admin');renderReq&&isAdmin&&renderReq();
 }
 /* 선생님 계정 요청 (구글 로그인 후) */
 function showReqForm(u,td){
@@ -2204,12 +2211,19 @@ document.addEventListener('click',async e=>{if(e.target.id==='rqOut'){try{await 
 var teachers=[];
 function startReq(){stopReq();unsubReq=FF.onSnapshot(FF.collection(fs,COL_T),snap=>{teachers=snap.docs.map(d=>({id:d.id,...d.data()}));renderReq();fillTargets()},()=>{})}
 function stopReq(){if(unsubReq){unsubReq();unsubReq=null}teachers=[]}
+new MutationObserver(()=>{const a=$('tMsg'),b=$('taMsg');if(a&&b&&tab==='tacct')b.textContent=a.textContent}).observe(document.getElementById('tMsg')||document.body,{childList:true,characterData:true,subtree:true});
 function renderReq(){
   const pend=teachers.filter(x=>x.status==='pending'),ok=teachers.filter(x=>x.status==='approved'&&!x.admin).sort((a,b)=>(a.grade-b.grade)||(a.cls-b.cls));
   const row=x=>`<tr><td>${x.status==='approved'?`<select class="tin" data-tsch="${esc(x.id)}" style="width:auto;max-width:12em">${schOpts(x.school||'main')}</select>`:`<b>${x.school?esc(schName(x.school)):x.newSchool?`🆕 ${esc(x.newSchool)}`:esc(schName('main'))}</b>`}<br>${+x.grade}학년 ${+x.cls}반${x.admin?' · 나':''}</td><td>${esc(x.name||'')}</td><td class="note" style="margin:0">${esc(x.email||'')}</td><td>${esc(x.msg||'')}</td><td style="white-space:nowrap">${x.status==='pending'?`<button class="btn sm" data-tok="${esc(x.id)}">승인</button> <button class="ghost" data-tno="${esc(x.id)}">거절</button>`:`<button class="ghost danger" data-tdel="${esc(x.id)}">권한 회수</button>`}</td></tr>`;
-  for(const tb of [$('toTeacher'),$('tabAdmin')]){if(tb){tb.querySelector('.reqdot')?.remove();if(pend.length)tb.insertAdjacentHTML('beforeend',`<span class="reqdot">${pend.length}</span>`)}}
-  $('reqBox').innerHTML=(pend.length?`<div class="reqcard"><h3 style="margin:0 0 6px">📬 담임 계정 요청 ${pend.length}건</h3><table>${pend.map(row).join('')}</table></div>`:'')
-    +(ok.length?`<details style="margin:6px 0 10px"><summary class="note" style="cursor:pointer">승인된 담임 ${ok.length}명</summary><table style="width:100%">${ok.map(row).join('')}</table></details>`:'');
+  for(const tb of [$('toTeacher'),$('tabTAcct')]){if(tb){tb.querySelector('.reqdot')?.remove();if(pend.length)tb.insertAdjacentHTML('beforeend',`<span class="reqdot">${pend.length}</span>`)}}
+  const rej=teachers.filter(x=>x.status==='rejected');
+  const when=x=>{try{const d=x.at&&x.at.toDate?x.at.toDate():null;return d?`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`:''}catch(e){return ''}};
+  const head='<tr><th>학교 · 반</th><th>이름</th><th>구글 계정</th><th>남긴 말</th><th>요청</th><th></th></tr>';
+  const row2=x=>row(x).replace('</td><td style="white-space:nowrap">',`</td><td class="note" style="white-space:nowrap;margin:0">${when(x)}</td><td style="white-space:nowrap">`);
+  const rrow=x=>`<tr><td><b>${x.school?esc(schName(x.school)):x.newSchool?`🆕 ${esc(x.newSchool)}`:esc(schName('main'))}</b><br>${+x.grade}학년 ${+x.cls}반</td><td>${esc(x.name||'')}</td><td class="note" style="margin:0">${esc(x.email||'')}</td><td>${esc(x.msg||'')}</td><td class="note" style="white-space:nowrap;margin:0">${when(x)}</td><td style="white-space:nowrap"><button class="btn sm" data-tok="${esc(x.id)}">다시 승인</button> <button class="ghost danger" data-tdel="${esc(x.id)}">지우기</button></td></tr>`;
+  $('reqBox').innerHTML=`<div class="tacard ${pend.length?'reqcard':''}"><h3>📬 승인 대기 ${pend.length}건</h3>${pend.length?`<div class="tbl"><table class="rtbl">${head}${pend.map(row2).join('')}</table></div>`:'<p class="note" style="margin:0">새 요청이 없어요. 요청이 오면 Gmail 알림과 이 탭의 빨간 숫자로 알려줘요.</p>'}</div>
+    <div class="tacard"><h3>✅ 승인된 선생님 ${ok.length}명</h3>${ok.length?`<p class="note" style="margin:0 0 6px">학교를 바꾸면 바로 저장돼요. 이상한 계정은 [권한 회수]를 두 번 누르면 바로 막혀요.</p><div class="tbl"><table class="rtbl">${head}${ok.map(row2).join('')}</table></div>`:'<p class="note" style="margin:0">아직 승인된 선생님이 없어요.</p>'}</div>
+    ${rej.length?`<details class="tacard"><summary><b>🚫 거절한 요청 ${rej.length}건</b></summary><div class="tbl"><table class="rtbl">${head}${rej.map(rrow).join('')}</table></div></details>`:''}`;
 }
 document.addEventListener('click',async e=>{
   if(!isAdmin)return;
@@ -2638,7 +2652,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='suBack'){joining=false;showGate()}
   if(e.target.id==='testOn')startTest();
   if(e.target.id==='testOff')endTest();
-  if(e.target.closest&&e.target.closest('#toTeacher')){setTab('admin');$('tabs').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(e.target.closest&&e.target.closest('#toTeacher')){setTab(isAdmin&&teachers.some(x=>x.status==='pending')?'tacct':'admin');$('tabs').scrollIntoView({behavior:'smooth',block:'start'})}
 });
 document.addEventListener('keydown',e=>{
   if($('gate').hidden&&$('urModal').hidden&&tab==='forge'&&cur.choices&&/^[1-4]$/.test(e.key)&&!e.target.closest('input')){e.preventDefault();const i=+e.key-1;if(cur.choices[i])answer(cur.choices[i]===cur.ans,cur.choices[i])}});
