@@ -416,6 +416,7 @@ ul{margin:0;padding-left:1.2em}li{margin:4px 0}
 .newtag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:var(--ember);color:#fff;font-size:12px;vertical-align:middle}
 .teacher[hidden]{display:none}
 .tbl{overflow-x:auto}
+.reqdot{display:inline-block;min-width:20px;height:20px;line-height:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#e03131;color:#fff;font-size:12px;font-weight:700;text-align:center;vertical-align:middle}
 .pcname{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline dotted rgba(255,200,120,.45);text-underline-offset:4px}.pcname:hover{color:#ffb35c}
 .pcwrap{position:relative;width:min(100%,780px)}.pcx{position:absolute;top:12px;right:14px;z-index:3;background:rgba(0,0,0,.4)}
 .pcard{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);border-radius:22px;overflow:hidden;border:1px solid rgba(255,170,90,.4);box-shadow:0 24px 60px rgba(0,0,0,.6);background:#1a120d;color:#f3e7d8}
@@ -608,7 +609,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 </section>
 <section class="card shelfcard rankcard" id="rankCard" data-panel="rank" hidden>
   <div class="shelfhead"><h2>랭킹</h2><div class="chips"><button class="chip" data-rtab="best" aria-pressed="true">최고 무기</button><button class="chip" data-rtab="week" aria-pressed="false">이번 주 맞힌 문제</button></div></div>
-  <div class="chips rscope"><button class="chip" data-rsc="all" aria-pressed="true">전체</button><button class="chip" data-rsc="grade" aria-pressed="false" id="rscG">우리 학년</button><button class="chip" data-rsc="class" aria-pressed="false" id="rscC">우리 반</button><span id="rscPick" hidden><select id="rkG" class="tin" style="width:auto;height:36px"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select> <input id="rkC" type="number" min="1" max="20" value="1" class="tin" style="width:3.4em;height:36px" aria-label="반"> 반</span></div>
+  <div class="chips rscope"><button class="chip" data-rsc="all" aria-pressed="true" id="rscA">우리 학교</button><button class="chip" data-rsc="grade" aria-pressed="false" id="rscG">우리 학년</button><button class="chip" data-rsc="class" aria-pressed="false" id="rscC">우리 반</button><select id="rkS" class="tin" style="width:auto;height:36px;max-width:12em" hidden aria-label="학교"></select><span id="rscPick" hidden><select id="rkG" class="tin" style="width:auto;height:36px"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select> <input id="rkC" type="number" min="1" max="20" value="1" class="tin" style="width:3.4em;height:36px" aria-label="반"> 반</span></div>
   <div id="rankBody"></div>
   <p class="note" id="rankMe"></p>
 </section>
@@ -684,17 +685,19 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 <section class="band teacher" id="teacher" hidden>
 <div class="wrap card">
   <h2 id="tTitle">선생님 관리</h2>
+  <div class="adminonly" id="schBox"></div>
   <div class="adminonly" id="reqBox"></div>
   <h3>출제 범위</h3>
-  <div class="row adminonly" style="margin:0 0 6px"><label for="rgTarget" class="note" style="margin:0">어느 반 범위를 정할까요?</label><select id="rgTarget" class="tin" style="width:auto;height:36px"></select></div>
+  <div class="row adminonly" style="margin:0 0 6px"><label for="rgTarget" class="note" style="margin:0;white-space:nowrap">어느 반 범위를 정할까요?</label><select id="rgTarget" class="tin" style="width:auto;height:36px"></select></div>
   <p class="note" style="margin-top:0" id="rgNote">체크한 단원에서만 문제가 나와요. 진도에 맞춰 바꿔 주세요.</p>
   <div id="range" style="margin-top:10px"></div>
   <div class="row"><button class="btn sm" id="saveRange">출제 범위 저장</button><button class="ghost" id="clearRange" hidden>이 반 범위 지우기 (기본 따르기)</button><span class="note" id="rMsg" style="margin:0"></span></div>
-  <h3>학생 관리 <span class="note" id="rosterCount" style="font-family:'Gowun Dodum';font-size:15px"></span></h3>
+  <h3>학생 관리 <span class="note" id="rosterCount" style="font-family:'Gowun Dodum';font-size:15px"></span> <select id="rosSch" class="tin adminonly" style="width:auto;height:34px;font-size:14px;vertical-align:middle" aria-label="학교로 거르기"></select></h3>
   <label class="ck adminonly"><input type="checkbox" id="allowSignup" checked> 학생이 스스로 가입할 수 있어요</label>
   <label class="ck adminonly"><input type="checkbox" id="allowRank" checked> 학생에게 랭킹을 보여 줘요</label>
   <p class="note" style="margin:0 0 10px">학생이 가입하면 아래 표에 바로 나타나요. 선생님이 직접 추가할 수도 있어요. 학생이 비밀번호를 잊으면 기록을 지우고 이름에 번호를 붙여 다시 가입하게 해 주세요.</p>
   <form id="addForm" class="adminonly" autocomplete="off">
+    <select id="newSch" class="tin" style="max-width:12em" aria-label="학교"></select>
     <input id="newName" placeholder="학생 이름 또는 번호+별명" maxlength="12" aria-label="학생 이름" required>
     <input id="newPin" placeholder="비밀번호 4자리" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" aria-label="비밀번호 4자리" required style="max-width:180px">
     <button class="btn sm">학생 추가</button>
@@ -860,7 +863,13 @@ const FB_CONFIG={
 };
 const TEACHER_EMAIL='donnie05124@gmail.com';
 const FBV='10.14.1',CDN=`https://www.gstatic.com/firebasejs/${FBV}/`;
-const COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers'; // 이 게임의 데이터는 sm_ 로 시작하는 곳에만 저장
+const COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers',COL_SCH='sm_schools';
+// 학교: 처음부터 쓰던 학교는 'main', 나머지는 자동 ID. 학교 목록은 로그인 전에도 읽어요.
+var schools=[],mySchool='main';
+const schName=id=>{const s=schools.find(x=>x.id===id);return s&&s.name?s.name:id==='main'?'(학교 이름 미정)':'(알 수 없는 학교)'};
+const clsDoc=(sch,g,c)=>sch&&sch!=='main'?`s${sch}_c${g}_${c}`:`c${g}_${c}`;
+const schOpts=(sel)=>{const l=schools.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko'));if(!l.some(x=>x.id==='main'))l.unshift({id:'main',name:''});return l.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(s.name||schName(s.id))}</option>`).join('')};
+const lastSch=()=>{try{const v=localStorage.getItem('sm-school');if(v&&(schools.some(x=>x.id===v)||v==='main'))return v}catch(e){}return schools.length===1?schools[0].id:'main'}; // 이 게임의 데이터는 sm_ 로 시작하는 곳에만 저장
 let FAPP=null,FA=null,FF=null,fbApp=null,auth=null,fs=null,fbApp2=null,unsubRoster=null,fbReady=false,signingUp=false;
 let unsubMe=null,lastRankJ='',gateMsg='',me=null,mode='loading',students=[],canManage=false,isTeacher=false,isAdmin=false,tClass=null,tInfo=null,unsubReq=null,unsubCls=null,myClassUnits=null,cfg={signup:true,ranking:true},joining=false;
 let writing=false,dirty=false,wTimer=null;
@@ -876,11 +885,11 @@ function save(){
 async function flush(){
   if(writing||!dirty||!me)return;
   writing=true;dirty=false;
-  const body={...S,name:me.name,last:new Date().toISOString()};
+  const body={...S,name:me.name,school:mySchool,last:new Date().toISOString()};
   try{
     await FF.setDoc(FF.doc(fs,COL_ST,me.id),body,{merge:true});
     if(S.nick){
-      const wk=weekKey(),rb={uid:me.id,nick:S.nick,best:S.best,grade:myGrade||0,cls:me.cls||0,wk,['wn_'+wk]:S.wk===wk?S.wn:0,p:pubProf()},j=JSON.stringify(rb);
+      const wk=weekKey(),rb={uid:me.id,nick:S.nick,best:S.best,school:mySchool,grade:myGrade||0,cls:me.cls||0,wk,['wn_'+wk]:S.wk===wk?S.wn:0,p:pubProf()},j=JSON.stringify(rb);
       if(j!==lastRankJ){await FF.setDoc(FF.doc(fs,COL_RANK,me.id),rb);lastRankJ=j}
     }
   }
@@ -895,8 +904,9 @@ async function flush(){
 }
 // 학생 로그인: 이름 → 로그인용 내부 주소(실제 메일 아님), 비밀번호 4자리 → 로그인 비밀번호
 const normName=s=>String(s||'').trim().replace(/\s+/g,' ');
-async function idEmail(name){
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('swordmath:'+normName(name).toLowerCase()));
+async function idEmail(name,sch){
+  const key=sch&&sch!=='main'?`swordmath:${sch}:`:'swordmath:';
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key+normName(name).toLowerCase()));
   return 's'+[...new Uint8Array(buf)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')+'@sword-math.app';
 }
 const pinPw=p=>`sword-${p}-math`;
@@ -1715,7 +1725,7 @@ function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,M
    ${bd.length?`<div class="pcbd">${bd.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div></div>`}
 function openPC(id){const list=(rankAll||[]).concat(rankRows||[]),r=list.find(x=>x.id===id);if(!r)return;
   const f='wn_'+weekKey(),src=rankAll||rankRows,val=x=>Math.floor(+(rtab==='best'?x.best:x[f])||0),rk=src.filter(x=>val(x)>val(r)).length+1;
-  const scope=rscope==='grade'?'학년':rscope==='class'?'반':'전체';
+  const scope=rscope==='grade'?'학년':rscope==='class'?'반':isAdmin&&!rkSch()?'모든 학교':'학교';
   $('pcBody').innerHTML=`<button class="ghost pcx" id="pcClose">닫기</button>`+profCard({...r,wn:r.wk===weekKey()?r[f]:0,rk:`${scope} 랭킹 ${rk}등 · ${rtab==='best'?'최고 강화':'이번 주 맞힌 문제'} 기준`});
   $('pcModal').hidden=false;$('pcClose').focus()}
 function renderProf(){const el=$('pfBody');if(!el)return;const p=S.prof;
@@ -1822,8 +1832,8 @@ function renderShelf(){
 const canTest=()=>isTeacher&&canManage;
 function renderWho(){
   const w=$('who'),tb=canTest()&&!test?'<button class="ghost testbtn" id="testOn">테스트 모드</button>':'';
-  if(mode==='fb'&&me)w.innerHTML=`<span>${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
-  else if(mode==='fb'&&isTeacher)w.innerHTML=`<span><b>선생님</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">학생 관리</button><button class="ghost" id="logout">로그아웃</button>`;
+  if(mode==='fb'&&me)w.innerHTML=`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
+  else if(mode==='fb'&&isTeacher)w.innerHTML=`<span><b>선생님</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">학생 관리${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost" id="logout">로그아웃</button>`;
   else if(mode==='local')w.innerHTML=`<span>체험 모드 · 기록은 이 기기에만 저장돼요</span>${tb}${fbReady?'<button class="ghost" id="toLogin">로그인하기</button>':''}`;
   else w.innerHTML=test?'<span>선생님 테스트 중</span>':tb;
   $('testbar').hidden=!test;
@@ -1853,6 +1863,7 @@ function showGate(msg){
   if(joining){
     g.innerHTML=`<h2>처음 왔어요</h2><p class="note" style="margin:0">이름과 비밀번호를 정하면 바로 시작해요. 다음부터는 이 이름과 비밀번호로 들어와요.</p>
       <form class="signup" id="signupForm" autocomplete="off">
+        <label for="suSch">학교</label><select id="suSch" required style="font:inherit;font-size:18px;min-height:52px;border-radius:12px;padding:0 10px">${schOpts(lastSch())}</select>
         <label for="suName">이름</label><input id="suName" maxlength="12" placeholder="예: 김하늘" required>
         <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px"><div style="display:grid;gap:6px"><label for="suGrade">학년</label><select id="suGrade" required style="font:inherit;font-size:18px;min-height:52px;border-radius:12px;padding:0 10px"><option value="">고르기</option>${SGR.map(g=>`<option value="${g}">${g}학년</option>`).join('')}</select></div><div style="display:grid;gap:6px"><label for="suCls">반</label><input id="suCls" type="number" inputmode="numeric" min="1" max="20" placeholder="예: 2" required></div><div style="display:grid;gap:6px"><label for="suNo">번호</label><input id="suNo" type="number" inputmode="numeric" min="1" max="50" placeholder="예: 7" required></div></div>
         <label for="suPin">비밀번호 숫자 4자리</label><input id="suPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required>
@@ -1865,6 +1876,7 @@ function showGate(msg){
   }
   g.innerHTML=`<h2>대장간에 들어가기</h2><p class="note" style="margin:0">가입할 때 정한 이름과 비밀번호를 넣어 주세요.</p>
     <form class="signup" id="loginForm" autocomplete="off">
+      <label for="liSch">학교</label><select id="liSch" required style="font:inherit;font-size:18px;min-height:52px;border-radius:12px;padding:0 10px">${schOpts(lastSch())}</select>
       <label for="liName">이름</label><input id="liName" maxlength="12" placeholder="예: 7번 김하늘" required>
       <label for="liPin">비밀번호 숫자 4자리</label><input id="liPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required>
       <div class="err" id="liErr"></div>
@@ -1905,13 +1917,13 @@ document.addEventListener('click',e=>{if(e.target.id==='chgGrade'&&me)openGradeC
 function subClassDoc(){
   if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;
   if(!me||!myGrade||!me.cls)return;
-  unsubCls=FF.onSnapshot(FF.doc(fs,COL_SET,`c${myGrade}_${me.cls}`),d=>{const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];myClassUnits=u.length?u:null;applyRange()},()=>{});
+  unsubCls=FF.onSnapshot(FF.doc(fs,COL_SET,clsDoc(mySchool,myGrade,me.cls)),d=>{const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];myClassUnits=u.length?u:null;applyRange()},()=>{});
 }
 function enterStudent(id,data){
   test=false;beforeTest=null;
   me={id,name:normName(data.name)||'학생'};
   S=fromRaw(data);sel=[];joining=false;$('combo').className='combo';
-  myRange=normR(data.range);myCare=data.care===true;myGrade=+data.grade||0;me.cls=+data.cls||0;me.no=+data.no||0;me.gch=data.gch||'';applyRange();
+  mySchool=typeof data.school==='string'&&data.school?data.school:'main';myRange=normR(data.range);myCare=data.care===true;myGrade=+data.grade||0;me.cls=+data.cls||0;me.no=+data.no||0;me.gch=data.gch||'';applyRange();
   if(unsubMe)unsubMe();
   unsubMe=FF.onSnapshot(FF.doc(fs,COL_ST,id),d=>{if(!me)return;if(!d.exists()){if(!signingUp&&!(d.metadata&&d.metadata.fromCache)){dirty=false;clearTimeout(wTimer);gateMsg='선생님이 기록을 지웠어요. 다시 가입해 주세요.';logout()}return}myCare=d.data().care===true;{const dd=d.data(),ng=+dd.grade||0;if(ng&&(ng!==myGrade||+dd.cls!==me.cls||+dd.no!==me.no)){myGrade=ng;me.cls=+dd.cls||0;me.no=+dd.no||0;subClassDoc();applyRange();renderWho()}me.gch=dd.gch||''}if(d.data().nick===''&&S.nick){S.nick='';editingNick=false;lastRankJ='';renderRank()}const rr=normR(d.data().range);if(JSON.stringify(rr)!==JSON.stringify(myRange)){myRange=rr;applyRange();$('fb').className='feedback';$('fb').textContent='선생님이 문제 범위를 바꿨어요.'}},()=>{});
   subClassDoc();
@@ -1928,16 +1940,16 @@ async function logout(){
 async function onAuth(u){
   if(signingUp||mode!=='fb')return;
   if(!u){
-    me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();rgTarget='class';$('teacher').hidden=true;subRank();
+    me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();rgTarget='class';rscope='all';$('teacher').hidden=true;subRank();
     if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;
-    if(unsubMe){unsubMe();unsubMe=null}myRange=null;myCare=false;myGrade=0;$('grModal').hidden=true;$('ntModal').hidden=true;applyRange();$('urModal').hidden=true;
+    if(unsubMe){unsubMe();unsubMe=null}myRange=null;myCare=false;myGrade=0;mySchool='main';$('grModal').hidden=true;$('ntModal').hidden=true;applyRange();$('urModal').hidden=true;
     S=fresh();render();renderWho();showGate(gateMsg);gateMsg='';return;
   }
   const google=(u.providerData||[]).some(x=>x.providerId==='google.com');
   if(google){
     if(u.email===TEACHER_EMAIL){isAdmin=true;tClass=null;tInfo={name:'관리자'};enterStaff();return}
     let td=null;try{const d=await FF.getDoc(FF.doc(fs,COL_T,u.uid));td=d.exists()?d.data():null}catch(e){}
-    if(td&&td.status==='approved'&&+td.grade&&+td.cls){isAdmin=false;tClass={grade:+td.grade,cls:+td.cls};tInfo=td;enterStaff();return}
+    if(td&&td.status==='approved'&&+td.grade&&+td.cls){isAdmin=false;tClass={school:td.school||'main',grade:+td.grade,cls:+td.cls};tInfo=td;enterStaff();return}
     showReqForm(u,td);
     return;
   }
@@ -1950,17 +1962,17 @@ async function onAuth(u){
 document.addEventListener('submit',async e=>{
   if(e.target.id==='loginForm'){
     e.preventDefault();
-    const name=normName($('liName').value),p=$('liPin').value.trim(),err=$('liErr');
+    const name=normName($('liName').value),p=$('liPin').value.trim(),err=$('liErr'),sch=$('liSch').value||'main';try{localStorage.setItem('sm-school',sch)}catch(x){}
     if(!name){err.textContent='이름을 써 주세요.';return}
     if(!/^\d{4}$/.test(p)){err.textContent='비밀번호는 숫자 4자리예요.';return}
     const btn=e.target.querySelector('.btn');btn.disabled=true;err.textContent='들어가는 중…';
-    try{await FA.signInWithEmailAndPassword(auth,await idEmail(name),pinPw(p))}
-    catch(x){btn.disabled=false;err.textContent=authMsg(x)}
+    try{await FA.signInWithEmailAndPassword(auth,await idEmail(name,sch),pinPw(p))}
+    catch(x){btn.disabled=false;err.textContent=authMsg(x)+(String(x&&x.code).includes('cred')||String(x&&x.code).includes('not-found')?' 학교를 맞게 골랐는지도 확인해 주세요.':'')}
   }
   if(e.target.id==='signupForm'){
     e.preventDefault();
     const name=normName($('suName').value),p1=$('suPin').value.trim(),p2=$('suPin2').value.trim(),err=$('suErr');
-    const gr=+$('suGrade').value,cl=+$('suCls').value,no=+$('suNo').value;
+    const gr=+$('suGrade').value,cl=+$('suCls').value,no=+$('suNo').value,sch=$('suSch').value||'main';try{localStorage.setItem('sm-school',sch)}catch(x){}
     if(!name){err.textContent='이름을 써 주세요.';return}
     if(!(gr>=1&&gr<=6)){err.textContent='학년을 골라 주세요.';return}
     if(!(cl>=1&&cl<=20)){err.textContent='반을 숫자로 써 주세요.';return}
@@ -1971,7 +1983,7 @@ document.addEventListener('submit',async e=>{
     const btn=e.target.querySelector('.btn');btn.disabled=true;err.textContent='가입하는 중…';
     signingUp=true;let cred=null;
     try{
-      const email=await idEmail(name);
+      const email=await idEmail(name,sch);
       try{cred=await FA.createUserWithEmailAndPassword(auth,email,pinPw(p1))}
       catch(x){
         if(!String(x&&x.code).includes('email-already-in-use'))throw x;
@@ -1980,12 +1992,12 @@ document.addEventListener('submit',async e=>{
         const ex=await FF.getDoc(FF.doc(fs,COL_ST,cred.user.uid));
         if(ex.exists()){signingUp=false;enterStudent(cred.user.uid,ex.data());flash(`다시 왔군요, ${name}!`,'#ffd27a');return}
       }
-      const now=new Date().toISOString(),body={...fresh(),name,joined:now,self:true,last:now,grade:gr,cls:cl,no,sid:sid(gr,cl,no),units:UNITS.filter(u=>u.sem[0]===String(gr)).map(u=>u.id)};
+      const now=new Date().toISOString(),body={...fresh(),name,joined:now,self:true,last:now,school:sch,grade:gr,cls:cl,no,sid:sid(gr,cl,no),units:UNITS.filter(u=>u.sem[0]===String(gr)).map(u=>u.id)};
       await FF.setDoc(FF.doc(fs,COL_ST,cred.user.uid),body);
       signingUp=false;enterStudent(cred.user.uid,body);flash(`환영해요, ${name}!`,'#ffd27a');
     }catch(x){
       signingUp=false;btn.disabled=false;
-      if(x&&x.code==='dup'){err.textContent='같은 이름이 이미 있어요. 번호나 별명을 붙여 볼까요?';return}
+      if(x&&x.code==='dup'){err.textContent='우리 학교에 같은 이름이 이미 있어요. 번호나 별명을 붙여 볼까요?';return}
       if(cred&&String(x&&x.code).includes('permission')){try{await cred.user.delete()}catch(y){}err.textContent='지금은 가입할 수 없어요. 선생님께 말씀드려 주세요.';try{await FA.signOut(auth)}catch(y){}return}
       err.textContent=authMsg(x);
     }
@@ -2012,9 +2024,9 @@ const weak=s=>{let w=null;const bu=s.byUnit&&typeof s.byUnit==='object'?s.byUnit
 function enterStaff(){
   isTeacher=true;canManage=true;me=null;S=fresh();$('gate').hidden=true;
   document.querySelectorAll('.adminonly').forEach(el=>el.classList.toggle('off',!isAdmin));
-  $('tTitle').textContent=isAdmin?'선생님 관리 (관리자)':`${tClass.grade}학년 ${tClass.cls}반 담임 관리`;
-  rgTarget=isAdmin?'class':`c${tClass.grade}_${tClass.cls}`;loadRangeTarget();
-  startRoster();if(isAdmin)startReq();render();renderWho();subRank();
+  $('tTitle').textContent=isAdmin?'선생님 관리 (관리자)':`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 담임 관리`;
+  rgTarget=isAdmin?'class':clsDoc(tClass.school,tClass.grade,tClass.cls);loadRangeTarget();
+  startRoster();if(isAdmin){startReq();migDone=false}refreshSchoolUI();render();renderWho();subRank();
   $('allowRank').checked=cfg.ranking!==false;$('allowSignup').checked=cfg.signup!==false;
   setTimeout(()=>$('teacher').scrollIntoView({behavior:'smooth'}),300);
 }
@@ -2023,9 +2035,11 @@ function showReqForm(u,td){
   const g=$('gbox');$('gate').hidden=false;
   const st=td&&td.status;
   g.innerHTML=`<h2>선생님 계정 요청</h2>
-   ${st==='pending'?`<p class="note" style="margin:0 0 6px;color:#ffd98a">요청을 보냈어요. 관리자 선생님이 승인하면 이 구글 계정으로 들어올 수 있어요.<br>보낸 내용: ${+td.grade}학년 ${+td.cls}반 ${esc(td.name||'')}</p>`:st==='rejected'?'<p class="note" style="margin:0 0 6px;color:#ff8787">요청이 거절되었어요. 내용을 고쳐 다시 보낼 수 있어요.</p>':'<p class="note" style="margin:0 0 6px">담임을 맡은 반을 적어 보내 주세요. 관리자 선생님이 승인하면 그 반 학생들을 관리할 수 있어요.</p>'}
+   ${st==='pending'?`<p class="note" style="margin:0 0 6px;color:#ffd98a">요청을 보냈어요. 관리자 선생님이 승인하면 이 구글 계정으로 들어올 수 있어요.<br>보낸 내용: ${esc(td.school?schName(td.school):td.newSchool||'')} ${+td.grade}학년 ${+td.cls}반 ${esc(td.name||'')}</p>`:st==='rejected'?'<p class="note" style="margin:0 0 6px;color:#ff8787">요청이 거절되었어요. 내용을 고쳐 다시 보낼 수 있어요.</p>':'<p class="note" style="margin:0 0 6px">담임을 맡은 반을 적어 보내 주세요. 관리자 선생님이 승인하면 그 반 학생들을 관리할 수 있어요.</p>'}
    <p class="note" style="margin:0">구글 계정: <b>${esc(u.email||'')}</b></p>
    <form class="signup" id="reqForm" autocomplete="off">
+    <label for="rqS">학교</label><select id="rqS" required style="font:inherit;font-size:18px;min-height:52px;border-radius:12px;padding:0 10px">${schOpts(td&&td.school||lastSch())}<option value="__new" ${td&&!td.school&&td.newSchool?'selected':''}>목록에 없어요 (새 학교)</option></select>
+    <div id="rqNewW" ${td&&!td.school&&td.newSchool?'':'hidden'} style="display:grid;gap:6px"><label for="rqNew">새 학교 이름 (정식 이름으로)</label><input id="rqNew" maxlength="30" value="${esc(td&&td.newSchool||'')}" placeholder="예: 행복초등학교"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="display:grid;gap:6px"><label for="rqG">학년</label><select id="rqG" required style="font:inherit;font-size:18px;min-height:52px;border-radius:12px;padding:0 10px"><option value="">고르기</option>${SGR.map(x=>`<option value="${x}" ${td&&String(td.grade)===x?'selected':''}>${x}학년</option>`).join('')}</select></div>
     <div style="display:grid;gap:6px"><label for="rqC">반</label><input id="rqC" type="number" min="1" max="20" inputmode="numeric" value="${td&&td.cls?+td.cls:''}" required></div></div>
     <label for="rqN">담임 선생님 이름</label><input id="rqN" maxlength="20" value="${esc(td&&td.name||'')}" placeholder="예: 김민지" required>
@@ -2036,22 +2050,27 @@ function showReqForm(u,td){
 }
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='reqForm')return;e.preventDefault();
-  const u=auth.currentUser,g=+$('rqG').value,c=+$('rqC').value,n=$('rqN').value.trim(),m=$('rqM').value.trim();
+  const u=auth.currentUser,g=+$('rqG').value,c=+$('rqC').value,n=$('rqN').value.trim(),m=$('rqM').value.trim(),sv=$('rqS').value,nw=sv==='__new'?$('rqNew').value.trim():'';
+  if(sv==='__new'&&nw.length<2){$('rqErr').textContent='새 학교 이름을 써 주세요.';return}
+  if(sv==='__new'&&schools.some(x=>x.name===nw)){$('rqErr').textContent='그 학교는 이미 목록에 있어요. 목록에서 골라 주세요.';return}
   if(!u){return}
   if(!(g>=1&&g<=6)||!(c>=1&&c<=20)){$('rqErr').textContent='학년과 반을 골라 주세요.';return}
   if(!n){$('rqErr').textContent='이름을 써 주세요.';return}
-  try{await FF.setDoc(FF.doc(fs,COL_T,u.uid),{email:u.email||'',name:n,grade:g,cls:c,msg:m,status:'pending',at:FF.serverTimestamp?FF.serverTimestamp():new Date().toISOString()});
-    gateMsg=`요청을 보냈어요 (${g}학년 ${c}반 ${n}). 관리자 선생님이 승인하면 '선생님 로그인'으로 들어올 수 있어요.`;try{await FA.signOut(auth)}catch(x){}}
+  try{await FF.setDoc(FF.doc(fs,COL_T,u.uid),{email:u.email||'',name:n,school:sv==='__new'?'':sv,newSchool:nw,grade:g,cls:c,msg:m,status:'pending',at:FF.serverTimestamp?FF.serverTimestamp():new Date().toISOString()});
+    gateMsg=`요청을 보냈어요 (${sv==='__new'?nw:schName(sv)} ${g}학년 ${c}반 ${n}). 관리자 선생님이 승인하면 '선생님 로그인'으로 들어올 수 있어요.`;try{await FA.signOut(auth)}catch(x){}}
   catch(x){$('rqErr').textContent='요청을 보내지 못했어요. 잠시 뒤 다시 해 주세요.'}
 });
+document.addEventListener('change',e=>{if(e.target.id==='rosSch')renderRoster()});
+document.addEventListener('change',e=>{if(e.target.id==='rqS')$('rqNewW').hidden=e.target.value!=='__new'});
 document.addEventListener('click',async e=>{if(e.target.id==='rqOut'){try{await FA.signOut(auth)}catch(x){}}});
 /* 관리자: 담임 요청 목록 */
-let teachers=[];
+var teachers=[];
 function startReq(){stopReq();unsubReq=FF.onSnapshot(FF.collection(fs,COL_T),snap=>{teachers=snap.docs.map(d=>({id:d.id,...d.data()}));renderReq();fillTargets()},()=>{})}
 function stopReq(){if(unsubReq){unsubReq();unsubReq=null}teachers=[]}
 function renderReq(){
   const pend=teachers.filter(x=>x.status==='pending'),ok=teachers.filter(x=>x.status==='approved').sort((a,b)=>(a.grade-b.grade)||(a.cls-b.cls));
-  const row=x=>`<tr><td><b>${+x.grade}학년 ${+x.cls}반</b></td><td>${esc(x.name||'')}</td><td class="note" style="margin:0">${esc(x.email||'')}</td><td>${esc(x.msg||'')}</td><td style="white-space:nowrap">${x.status==='pending'?`<button class="btn sm" data-tok="${esc(x.id)}">승인</button> <button class="ghost" data-tno="${esc(x.id)}">거절</button>`:`<button class="ghost danger" data-tdel="${esc(x.id)}">권한 회수</button>`}</td></tr>`;
+  const row=x=>`<tr><td><b>${x.school?esc(schName(x.school)):x.newSchool?`🆕 ${esc(x.newSchool)}`:esc(schName('main'))}</b><br>${+x.grade}학년 ${+x.cls}반</td><td>${esc(x.name||'')}</td><td class="note" style="margin:0">${esc(x.email||'')}</td><td>${esc(x.msg||'')}</td><td style="white-space:nowrap">${x.status==='pending'?`<button class="btn sm" data-tok="${esc(x.id)}">승인</button> <button class="ghost" data-tno="${esc(x.id)}">거절</button>`:`<button class="ghost danger" data-tdel="${esc(x.id)}">권한 회수</button>`}</td></tr>`;
+  {const tb=$('toTeacher');if(tb){tb.querySelector('.reqdot')?.remove();if(pend.length)tb.insertAdjacentHTML('beforeend',`<span class="reqdot">${pend.length}</span>`)}}
   $('reqBox').innerHTML=(pend.length?`<div class="reqcard"><h3 style="margin:0 0 6px">📬 담임 계정 요청 ${pend.length}건</h3><table>${pend.map(row).join('')}</table></div>`:'')
     +(ok.length?`<details style="margin:6px 0 10px"><summary class="note" style="cursor:pointer">승인된 담임 ${ok.length}명</summary><table style="width:100%">${ok.map(row).join('')}</table></details>`:'');
 }
@@ -2059,7 +2078,9 @@ document.addEventListener('click',async e=>{
   if(!isAdmin)return;
   const ok=e.target.closest('[data-tok]'),no=e.target.closest('[data-tno]'),del=e.target.closest('[data-tdel]');
   try{
-    if(ok){await FF.setDoc(FF.doc(fs,COL_T,ok.dataset.tok),{status:'approved'},{merge:true});$('tMsg').textContent='담임 계정을 승인했어요.'}
+    if(ok){const r=teachers.find(x=>x.id===ok.dataset.tok);let sch=r&&r.school||'';
+      if(r&&!sch&&r.newSchool){const ex=schools.find(x=>x.name===r.newSchool);if(ex)sch=ex.id;else{sch='k'+Math.random().toString(36).slice(2,8);await FF.setDoc(FF.doc(fs,COL_SCH,sch),{name:r.newSchool})}}
+      await FF.setDoc(FF.doc(fs,COL_T,ok.dataset.tok),{status:'approved',school:sch||'main'},{merge:true});$('tMsg').textContent=`담임 계정을 승인했어요 (${r&&!r.school&&r.newSchool?r.newSchool:schName(sch||'main')}).`}
     if(no){await FF.setDoc(FF.doc(fs,COL_T,no.dataset.tno),{status:'rejected'},{merge:true});$('tMsg').textContent='요청을 거절했어요.'}
     if(del){if(!del.dataset.c){del.dataset.c=1;del.textContent='정말 회수?';setTimeout(()=>{delete del.dataset.c;del.textContent='권한 회수'},3000);return}
       await FF.deleteDoc(FF.doc(fs,COL_T,del.dataset.tdel));$('tMsg').textContent='담임 권한을 회수했어요.'}
@@ -2069,15 +2090,16 @@ document.addEventListener('click',async e=>{
 let rgTarget='class',rgUnits=null;
 function fillTargets(){
   if(!isAdmin)return;const sel=$('rgTarget'),set=new Set();
-  students.forEach(s=>{if(+s.grade&&+s.cls)set.add(`${+s.grade}_${+s.cls}`)});teachers.forEach(x=>{if(+x.grade&&+x.cls)set.add(`${+x.grade}_${+x.cls}`)});
-  const opts=[...set].map(k=>k.split('_').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-  const html=`<option value="class">기본 (반 범위가 없는 반 모두)</option>`+opts.map(([g,c])=>{const hasT=teachers.some(x=>x.status==='approved'&&+x.grade===g&&+x.cls===c);return `<option value="c${g}_${c}">${g}학년 ${c}반${hasT?' (담임 있음)':''}</option>`}).join('');
+  students.forEach(s=>{if(+s.grade&&+s.cls)set.add(`${s.school||'main'}|${+s.grade}|${+s.cls}`)});teachers.forEach(x=>{if(x.status==='approved'&&+x.grade&&+x.cls)set.add(`${x.school||'main'}|${+x.grade}|${+x.cls}`)});
+  const opts=[...set].map(k=>{const [s,g,c]=k.split('|');return [s,+g,+c]}).sort((a,b)=>schName(a[0]).localeCompare(schName(b[0]),'ko')||a[1]-b[1]||a[2]-b[2]);
+  const multi=new Set(opts.map(o=>o[0])).size>1;
+  const html=`<option value="class">기본 (반 범위가 없는 반 모두)</option>`+opts.map(([s,g,c])=>{const hasT=teachers.some(x=>x.status==='approved'&&(x.school||'main')===s&&+x.grade===g&&+x.cls===c);return `<option value="${clsDoc(s,g,c)}">${multi?esc(schName(s))+' ':''}${g}학년 ${c}반${hasT?' (담임 있음)':''}</option>`}).join('');
   if(sel.innerHTML!==html){sel.innerHTML=html}sel.value=rgTarget;
 }
 async function loadRangeTarget(){
   rangeDraft=null;rgUnits=null;$('rMsg').textContent='';
   if(rgTarget==='class'){rgUnits=classUnits.slice();$('clearRange').hidden=true;$('rgNote').textContent='담임이 범위를 정하지 않은 반은 이 기본 범위를 따라요. 학생은 자기 학년 이하 단원만 보여요.'}
-  else{const [g,c]=rgTarget.slice(1).split('_').map(Number);
+  else{const m=rgTarget.match(/c(\d+)_(\d+)$/),g=+m[1],c=+m[2];
     try{const d=await FF.getDoc(FF.doc(fs,COL_SET,rgTarget));const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];rgUnits=u.length?u:null}catch(x){rgUnits=null}
     $('clearRange').hidden=!rgUnits;
     $('rgNote').textContent=rgUnits?`${g}학년 ${c}반 학생에게 이 범위가 적용돼요.`:`${g}학년 ${c}반은 아직 반 범위가 없어서 기본 범위를 따르고 있어요. 저장하면 이 반만의 범위가 생겨요.`;
@@ -2091,10 +2113,33 @@ document.addEventListener('click',async e=>{
 });
 function startRoster(){
   stopRoster();
-  const q=isAdmin?FF.collection(fs,COL_ST):FF.query(FF.collection(fs,COL_ST),FF.where('grade','==',tClass.grade),FF.where('cls','==',tClass.cls));
-  unsubRoster=FF.onSnapshot(q,snap=>{students=snap.docs.map(d=>({id:d.id,...d.data()}));renderRoster();fillTargets()},
+  const q=isAdmin?FF.collection(fs,COL_ST):FF.query(FF.collection(fs,COL_ST),FF.where('school','==',tClass.school),FF.where('grade','==',tClass.grade),FF.where('cls','==',tClass.cls));
+  unsubRoster=FF.onSnapshot(q,snap=>{students=snap.docs.map(d=>({id:d.id,...d.data()}));renderRoster();fillTargets();if(isAdmin)migrateMain()},
     ()=>{$('tMsg').textContent='학생 기록을 불러오지 못했어요. Firestore 보안 규칙을 넣었는지 확인해 주세요.'});
 }
+/* 예전 기록(학교 없음)을 '처음 학교(main)'로 옮겨요. 관리자가 학생 관리를 열면 한 번씩만 해요. */
+let migDone=false;
+async function migrateMain(){if(migDone||!isAdmin)return;migDone=true;
+  const todo=students.filter(s=>!s.school);let n=0;
+  for(const s of todo){try{await FF.setDoc(FF.doc(fs,COL_ST,s.id),{school:'main'},{merge:true});n++}catch(e){}}
+  try{const rs=await FF.getDocs(FF.collection(fs,COL_RANK));for(const d of rs.docs){if(!d.data().school){try{await FF.setDoc(FF.doc(fs,COL_RANK,d.id),{school:'main'},{merge:true})}catch(e){}}}}catch(e){}
+  if(n)$('tMsg').textContent=`예전 학생 기록 ${n}개를 '${schName('main')}'에 넣었어요.`}
+function refreshSchoolUI(){
+  for(const id of ['liSch','suSch','rqS']){const el=$(id);if(!el)continue;const v=el.value||lastSch();const h=schOpts(v)+(id==='rqS'?'<option value="__new">목록에 없어요 (새 학교)</option>':'');if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;el.value=v}}
+  if(isAdmin){const ns=$('newSch');if(ns){const v=ns.value||'main';ns.innerHTML=schOpts(v);ns.value=v}renderSchools();fillTargets();renderReq();renderRank()}
+  if(me)renderWho();
+  if(tClass&&$('tTitle'))$('tTitle').textContent=`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 담임 관리`;
+}
+function renderSchools(){const el=$('schBox');if(!el)return;
+  const l=schools.slice();if(!l.some(x=>x.id==='main'))l.unshift({id:'main',name:''});
+  const cnt=id=>students.filter(s=>(s.school||'main')===id).length,tc=id=>teachers.filter(x=>x.status==='approved'&&(x.school||'main')===id).length;
+  el.innerHTML=`<details ${schools.some(x=>x.id==='main')?'':'open'}><summary><b>🏫 학교 ${l.length}곳</b> <span class="note">학교 이름 바꾸기</span></summary>
+   ${schools.some(x=>x.id==='main')?'':'<p class="note" style="color:#ffd98a">먼저 선생님 학교 이름을 정해 주세요. 학생들이 로그인할 때 이 이름을 골라요.</p>'}
+   <table style="width:100%">${l.map(s=>`<tr><td><input class="tin" data-schname="${esc(s.id)}" value="${esc(s.name||'')}" maxlength="30" placeholder="학교 이름" style="max-width:16em"></td><td class="note">${s.id==='main'?'선생님 학교 · ':''}학생 ${cnt(s.id)}명 · 담임 ${tc(s.id)}명</td><td><button class="ghost" data-schsave="${esc(s.id)}">저장</button></td></tr>`).join('')}</table></details>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-schsave]');if(!b||!isAdmin)return;const id=b.dataset.schsave,inp=document.querySelector(`[data-schname="${CSS.escape(id)}"]`),n=(inp&&inp.value||'').trim();
+  if(!n){$('tMsg').textContent='학교 이름을 써 주세요.';return}
+  if(schools.some(x=>x.id!==id&&x.name===n)){$('tMsg').textContent='같은 이름의 학교가 이미 있어요.';return}
+  try{await FF.setDoc(FF.doc(fs,COL_SCH,id),{name:n},{merge:true});$('tMsg').textContent=`학교 이름을 '${n}'(으)로 저장했어요.`}catch(x){$('tMsg').textContent='저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}});
 function stopRoster(){if(unsubRoster){unsubRoster();unsubRoster=null}students=[]}
 /* 기록 점검: 앞뒤가 안 맞는 기록 찾기 (개발자 도구로 고친 흔적) */
 function audit(s){
@@ -2142,15 +2187,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sdModal').hidde
 function renderRoster(){
   if(!canManage)return;
   $('teacher').hidden=false;
-  const list=students.slice().sort((a,b)=>((+a.grade||9)-(+b.grade||9))||((+a.cls||99)-(+b.cls||99))||((+a.no||99)-(+b.no||99))||String(a.name).localeCompare(String(b.name),'ko'));
+  if(isAdmin){const rs=$('rosSch'),v=rs.value||'main',h=`<option value="*">모든 학교</option>`+schOpts(v);if(rs.dataset.h!==h){rs.innerHTML=h;rs.dataset.h=h;rs.value=v}}
+  const fs_=isAdmin?$('rosSch').value||'main':'*';
+  const list=students.filter(s=>fs_==='*'||(s.school||'main')===fs_).sort((a,b)=>((+a.grade||9)-(+b.grade||9))||((+a.cls||99)-(+b.cls||99))||((+a.no||99)-(+b.no||99))||String(a.name).localeCompare(String(b.name),'ko'));
   let flagged=0;
   $('rosterCount').textContent=`${list.length}명`;
   $('roster').innerHTML=list.map(s=>{const st=fromRaw(s);
     const acc=s.solved?Math.round(s.right/s.solved*100)+'%':'-';
     const last=s.last?(d=>`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)(new Date(s.last)):'-';
     const fresh7=s.self&&s.joined&&Date.now()-Date.parse(s.joined)<7*864e5,aw=audit(s);if(aw.length)flagged++;
-    const myId=sid(+s.grade,+s.cls,+s.no),dupId=myId&&list.filter(x=>sid(+x.grade,+x.cls,+x.no)===myId).length>1;
-    return `<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${myId?`<b${dupId?' style="color:#ff8787" title="같은 ID 학생이 있어요"':''}>${myId}</b>${dupId?' ⚠️':''}`:'<span class="note">미입력</span>'}</td><td style="white-space:nowrap"><select data-stg="${esc(s.id)}" aria-label="학년" class="tin" style="width:auto"><option value="">?</option>${SGR.map(g=>`<option value="${g}" ${String(s.grade)===g?'selected':''}>${g}</option>`).join('')}</select>-<input data-stc="${esc(s.id)}" type="number" min="1" max="20" value="${+s.cls||''}" aria-label="반" class="tin">-<input data-stn="${esc(s.id)}" type="number" min="1" max="50" value="${+s.no||''}" aria-label="번호" class="tin"></td><td class="stk"><button class="sdname" data-sd="${esc(s.id)}" title="자세히 보기">${esc(s.name)}</button>${fresh7?'<span class="newtag">새로 가입</span>':''}${aw.length?`<div class="auditflag" title="${esc(aw.join(' / '))}">⚠️ 기록 확인 필요<small>${esc(aw.join(' · '))}</small></div>`:''}</td><td>${s.nick?`${esc(s.nick)} <button class="linkbtn" data-clrnick="${esc(s.id)}">지우기</button>`:'-'}</td><td style="white-space:nowrap">${normR(s.range)?`<b>개별 ${normR(s.range).length}개</b>`:'반 공통'} <button class="linkbtn" data-srange="${esc(s.id)}">정하기</button></td><td class="n">${+s.solved||0}</td><td class="n">${acc}</td><td>${esc(wname(st.w.L))}</td><td>${esc(wname(st.best))}</td><td class="n">${st.gold.toLocaleString('ko-KR')}</td><td class="n">${+s.booms||0}</td><td style="white-space:nowrap"><label><input type="checkbox" data-care="${esc(s.id)}" ${s.care===true?'checked':''}> 켜기</label></td><td class="weak" title="${esc(weak(s))}">${esc(weak(s))}</td><td style="font-variant-numeric:tabular-nums">${esc(last)}</td>
+    const myId=sid(+s.grade,+s.cls,+s.no),dupId=myId&&list.filter(x=>(x.school||'main')===(s.school||'main')&&sid(+x.grade,+x.cls,+x.no)===myId).length>1;
+    return `<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${fs_==='*'?`<small class="note" style="display:block">${esc(schName(s.school||'main'))}</small>`:''}${myId?`<b${dupId?' style="color:#ff8787" title="같은 ID 학생이 있어요"':''}>${myId}</b>${dupId?' ⚠️':''}`:'<span class="note">미입력</span>'}</td><td style="white-space:nowrap"><select data-stg="${esc(s.id)}" aria-label="학년" class="tin" style="width:auto"><option value="">?</option>${SGR.map(g=>`<option value="${g}" ${String(s.grade)===g?'selected':''}>${g}</option>`).join('')}</select>-<input data-stc="${esc(s.id)}" type="number" min="1" max="20" value="${+s.cls||''}" aria-label="반" class="tin">-<input data-stn="${esc(s.id)}" type="number" min="1" max="50" value="${+s.no||''}" aria-label="번호" class="tin"></td><td class="stk"><button class="sdname" data-sd="${esc(s.id)}" title="자세히 보기">${esc(s.name)}</button>${fresh7?'<span class="newtag">새로 가입</span>':''}${aw.length?`<div class="auditflag" title="${esc(aw.join(' / '))}">⚠️ 기록 확인 필요<small>${esc(aw.join(' · '))}</small></div>`:''}</td><td>${s.nick?`${esc(s.nick)} <button class="linkbtn" data-clrnick="${esc(s.id)}">지우기</button>`:'-'}</td><td style="white-space:nowrap">${normR(s.range)?`<b>개별 ${normR(s.range).length}개</b>`:'반 공통'} <button class="linkbtn" data-srange="${esc(s.id)}">정하기</button></td><td class="n">${+s.solved||0}</td><td class="n">${acc}</td><td>${esc(wname(st.w.L))}</td><td>${esc(wname(st.best))}</td><td class="n">${st.gold.toLocaleString('ko-KR')}</td><td class="n">${+s.booms||0}</td><td style="white-space:nowrap"><label><input type="checkbox" data-care="${esc(s.id)}" ${s.care===true?'checked':''}> 켜기</label></td><td class="weak" title="${esc(weak(s))}">${esc(weak(s))}</td><td style="font-variant-numeric:tabular-nums">${esc(last)}</td>
     <td style="white-space:nowrap"><button class="ghost danger" data-del="${esc(s.id)}">기록 삭제</button></td></tr>`}).join('')
     ||'<tr><td colspan="15" class="note">아직 학생이 없어요. 학생이 가입하면 여기에 바로 나타나요.</td></tr>';
   if(sdId&&!$('sdModal').hidden)renderSD();
@@ -2163,7 +2210,7 @@ document.addEventListener('change',e=>{
   if(s){const nx={...s,...body};body.sid=sid(+nx.grade,+nx.cls,+nx.no)}
   FF.setDoc(FF.doc(fs,COL_ST,id),body,{merge:true}).then(()=>{$('tMsg').textContent=`${s?s.name:'학생'}: ${el.dataset.stg?`${v}학년`:el.dataset.stc?`${v}반`:`${v}번`}으로 바꿨어요. 학생 ID ${body.sid||'(미완성)'}`}).catch(()=>{$('tMsg').textContent='저장하지 못했어요.'});
 });
-document.addEventListener('change',e=>{if(e.target.id==='rkG'||e.target.id==='rkC')subRank()});
+document.addEventListener('change',e=>{if(e.target.id==='rkG'||e.target.id==='rkC'||e.target.id==='rkS')subRank()});
 $('allowSignup').addEventListener('change',async e=>{
   const v=e.target.checked;
   try{await saveSettings({signup:v});$('tMsg').textContent=v?'이제 학생이 스스로 가입할 수 있어요.':'학생 스스로 가입을 막았어요. 선생님이 직접 추가해 주세요.'}
@@ -2176,8 +2223,8 @@ $('addForm').addEventListener('submit',async e=>{
   try{
     // 선생님 로그인이 풀리지 않게 보조 연결로 학생 계정을 만들어요
     fbApp2=fbApp2||FAPP.initializeApp(FB_CONFIG,'creator');const a2=FA.getAuth(fbApp2);
-    const cred=await FA.createUserWithEmailAndPassword(a2,await idEmail(name),pinPw(p));
-    await FF.setDoc(FF.doc(fs,COL_ST,cred.user.uid),{...fresh(),name,joined:new Date().toISOString(),self:false,last:''});
+    const sch=$('newSch').value||'main',cred=await FA.createUserWithEmailAndPassword(a2,await idEmail(name,sch),pinPw(p));
+    await FF.setDoc(FF.doc(fs,COL_ST,cred.user.uid),{...fresh(),name,school:sch,joined:new Date().toISOString(),self:false,last:''});
     await FA.signOut(a2);
     $('newName').value='';$('newPin').value='';$('tMsg').textContent=`${name} 학생을 추가했어요. 이름과 비밀번호 ${p}로 들어올 수 있어요.`;
   }catch(x){$('tMsg').textContent=String(x&&x.code).includes('email-already-in-use')?'같은 이름의 학생이 이미 있어요. 번호나 별명을 붙여 주세요.':'추가하지 못했어요. '+authMsg(x)}
@@ -2258,15 +2305,18 @@ function rkGC(){
   if(me&&myGrade)return [myGrade,me.cls||0];
   return [0,0];
 }
+// 랭킹은 학교 안에서만. 관리자는 학교를 골라 보거나 '모든 학교'를 볼 수 있어요.
+function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.school;if(me)return mySchool;return 'main'}
 function subRank(){
   if(unsubRank){unsubRank();unsubRank=null}
   rankRows=[];
   if(!rankVisible()||(me&&!S.nick)){renderRank();return}
   const col=FF.collection(fs,COL_RANK),f='wn_'+weekKey(),[g,c]=rkGC();
   let sc=rscope;if(sc!=='all'&&!g)sc='all';if(sc==='class'&&!c)sc='grade';
-  let q;
-  if(sc==='all')q=rtab==='best'?FF.query(col,FF.orderBy('best','desc'),FF.limit(10)):FF.query(col,FF.where(f,'>',0),FF.orderBy(f,'desc'),FF.limit(10));
-  else q=sc==='grade'?FF.query(col,FF.where('grade','==',g)):FF.query(col,FF.where('grade','==',g),FF.where('cls','==',c));
+  let q;const sch=rkSch();
+  if(sc==='all'&&!sch)q=rtab==='best'?FF.query(col,FF.orderBy('best','desc'),FF.limit(10)):FF.query(col,FF.where(f,'>',0),FF.orderBy(f,'desc'),FF.limit(10));
+  else if(sc==='all'){q=FF.query(col,FF.where('school','==',sch));sc='school'}
+  else{const w=[FF.where('grade','==',g)];if(sc==='class')w.push(FF.where('cls','==',c));if(sch)w.unshift(FF.where('school','==',sch));q=FF.query(col,...w)}
   unsubRank=FF.onSnapshot(q,snap=>{
     let rows=snap.docs.map(d=>({id:d.id,...d.data()}));
     if(sc!=='all'){const v=r=>rtab==='best'?(+r.best||0):(+r[f]||0);rankAll=rows.filter(r=>rtab==='best'||v(r)>0).sort((a,b)=>v(b)-v(a));rows=rankAll.slice(0,10)}else rankAll=null;
@@ -2288,6 +2338,7 @@ function renderRank(){
   const card=$('rankCard');card.hidden=!rankVisible();$('tabRank').hidden=card.hidden;if(card.hidden&&tab==='rank')setTab('forge');if(card.hidden){$('rankMe').textContent='';return}
   document.querySelectorAll('[data-rtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rtab===rtab));
   document.querySelectorAll('[data-rsc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rsc===rscope));
+  {const rs=$('rkS');rs.hidden=!isAdmin;if(isAdmin){const v=rs.value,h=`<option value="">모든 학교</option>`+schOpts('');if(rs.dataset.h!==h){rs.innerHTML=h;rs.dataset.h=h;rs.value=v}}$('rscA').textContent=isAdmin?'전체':'우리 학교'}
   {const [g,c]=rkGC();$('rscG').textContent=isAdmin?'학년별':g?`${g}학년`:'우리 학년';$('rscC').textContent=isAdmin?'반별':c?`${g}학년 ${c}반`:'우리 반';$('rscG').hidden=!isAdmin&&!g;$('rscC').hidden=!isAdmin&&!c;$('rscPick').hidden=!(isAdmin&&rscope!=='all');$('rkC').hidden=rscope!=='class'}
   const B=$('rankBody');
   const off=isTeacher&&cfg.ranking===false?'<p class="note" style="margin-top:0">지금은 학생에게 랭킹이 숨겨져 있어요. 선생님만 보고 있어요.</p>':'';
@@ -2577,6 +2628,7 @@ async function startFirebase(){
     classUnits=u.length?u:DEFAULT_UNITS.slice();
     applyRange();if(canManage&&rgTarget==='class'&&!rangeDraft){rgUnits=classUnits.slice();renderRange()}
   },()=>{});
+  FF.onSnapshot(FF.collection(fs,COL_SCH),snap=>{schools=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>typeof x.name==='string');refreshSchoolUI()},()=>{});
   FA.onAuthStateChanged(auth,onAuth);
 })();
 }

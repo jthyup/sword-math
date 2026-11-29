@@ -3,7 +3,9 @@ rules_version = '2';
 // 연산 대장간 Firestore 보안 규칙
 // - 학생: 자기 기록(sm_students/{자기 uid})만 읽고 쓸 수 있어요.
 // - 관리자(아래 구글 계정): 모든 학생 기록을 보고, 지우고, 출제 범위·가입 허용·랭킹 공개를 바꾸고, 담임 요청을 승인해요.
-// - 담임(관리자가 승인한 구글 계정): 자기 반 학생 기록과 자기 반 출제 범위만 관리해요.
+// - 담임(관리자가 승인한 구글 계정): 자기 학교·자기 반 학생 기록과 자기 반 출제 범위만 관리해요.
+// - 학교(sm_schools): 학교 목록은 누구나 읽고(로그인 화면에서 고르기), 관리자만 만들고 이름을 바꿔요.
+//   예전부터 쓰던 학교는 'main'이고, 학교 칸이 없는 예전 기록은 'main'으로 봐요.
 // - 랭킹판(sm_rank): 로그인한 학생끼리 별명·최고 강화·주간 문제 수와 공개 프로필(대표 검·칭호·한마디 등)만 볼 수 있어요.
 // - 그 밖의 모든 경로는 막혀 있어요.
 // Firebase 콘솔 > Firestore Database > 규칙 탭에 이 내용을 통째로 붙여 넣고 [게시]를 누르세요.
@@ -34,7 +36,19 @@ service cloud.firestore {
     }
     // 그 기록이 이 담임의 반 학생 것인지
     function myClassOf(d) {
-      return isStaff() && d.grade == tdoc().grade && d.cls == tdoc().cls;
+      return isStaff() && d.school == tdoc().get('school', 'main')
+        && d.grade == tdoc().grade && d.cls == tdoc().cls;
+    }
+    // 담임이 바꿀 수 있는 반 출제 범위 문서 이름: main 학교는 c학년_반, 다른 학교는 s학교_c학년_반
+    function myClsDoc(docId) {
+      return (tdoc().get('school', 'main') == 'main' && docId == 'c' + string(tdoc().grade) + '_' + string(tdoc().cls))
+        || (tdoc().get('school', 'main') != 'main' && docId == 's' + tdoc().school + '_c' + string(tdoc().grade) + '_' + string(tdoc().cls));
+    }
+    function schoolOK(s) {
+      return s == 'main' || exists(/databases/$(database)/documents/sm_schools/$(s));
+    }
+    function sameSchool() {
+      return request.resource.data.get('school', 'main') == resource.data.get('school', 'main');
     }
 
     // 선생님이 '학생 스스로 가입'을 끄면 새 기록을 만들 수 없어요.
@@ -99,7 +113,8 @@ service cloud.firestore {
       return request.resource.data.nick == get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('nick', '')
         && request.resource.data.best <= get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('best', 0)
         && request.resource.data.get('grade', 0) == get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('grade', 0)
-        && request.resource.data.get('cls', 0) == get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('cls', 0);
+        && request.resource.data.get('cls', 0) == get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('cls', 0)
+        && request.resource.data.get('school', 'main') == get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('school', 'main');
     }
 
     function validStudent() {
@@ -112,7 +127,13 @@ service cloud.firestore {
     match /sm_settings/{docId} {
       allow read: if true;
       allow write: if isTeacher()
-        || (isStaff() && docId == 'c' + string(tdoc().grade) + '_' + string(tdoc().cls));
+        || (isStaff() && myClsDoc(docId));
+    }
+
+    // 학교 목록
+    match /sm_schools/{sid} {
+      allow read: if true;
+      allow write: if isTeacher();
     }
 
     // 담임 계정 요청: 구글로 로그인한 본인이 '대기 중'으로만 보내고, 승인·거절·회수는 관리자만 해요.
@@ -124,7 +145,9 @@ service cloud.firestore {
             && request.resource.data.status == 'pending'
             && request.resource.data.email == request.auth.token.email
             && request.resource.data.grade is int && request.resource.data.grade >= 1 && request.resource.data.grade <= 6
-            && request.resource.data.cls is int && request.resource.data.cls >= 1 && request.resource.data.cls <= 20);
+            && request.resource.data.cls is int && request.resource.data.cls >= 1 && request.resource.data.cls <= 20
+            && request.resource.data.get('school', '') is string && request.resource.data.get('school', '').size() <= 20
+            && request.resource.data.get('newSchool', '') is string && request.resource.data.get('newSchool', '').size() <= 30);
       allow delete: if isTeacher();
     }
 
@@ -133,14 +156,15 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher() || myClassOf(resource.data));
       allow create: if isTeacher()
         || (signedIn() && request.auth.uid == uid && signupOpen() && validStudent()
+            && schoolOK(request.resource.data.get('school', 'main'))
             && request.resource.data.get('care', false) == false
             && request.resource.data.get('range', null) == null
             && request.resource.data.get('gch', null) == null
             && request.resource.data.get('nickTk', 0) == 0);
       // 학생은 자기 기록을 고칠 수 있지만, 선생님이 정한 '기초 지원'·'문제 범위'는 못 바꾸고,
       // 학년·반·번호(일주일 1번), 별명(변경권 필요)도 규칙대로만 바꿀 수 있어요.
-      allow update: if isTeacher() || myClassOf(resource.data)
-        || (signedIn() && request.auth.uid == uid && validStudent()
+      allow update: if isTeacher() || (myClassOf(resource.data) && sameSchool())
+        || (signedIn() && request.auth.uid == uid && validStudent() && sameSchool()
             && request.resource.data.get('care', false) == resource.data.get('care', false)
             && request.resource.data.get('range', null) == resource.data.get('range', null)
             && classOK() && nickOK() && nickTkOK());
@@ -151,6 +175,8 @@ service cloud.firestore {
     match /sm_rank/{uid} {
       allow read: if isTeacher() || isStaff() || (signedIn() && rankOpen());
       allow create, update: if signedIn() && request.auth.uid == uid && validRank() && rankMatches();
+      // 관리자는 예전 랭킹 기록에 학교 칸(school)만 채울 수 있어요.
+      allow update: if isTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['school']);
       allow delete: if isTeacher() || myClassOf(resource.data) || (signedIn() && request.auth.uid == uid);
     }
   }
