@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>연산 대장간</title>
+<title>소드매스 마스터</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/logo-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -376,6 +377,10 @@ ul{margin:0;padding-left:1.2em}li{margin:4px 0}
 @keyframes swglint{0%,85%,100%{filter:drop-shadow(0 6px 6px rgba(0,0,0,.7)) brightness(1)}92%{filter:drop-shadow(0 0 10px rgba(255,220,150,.9)) brightness(1.6)}}
 .lg-wrap{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:16px;padding:6vh 6vw}
 .lg-head{width:min(100%,440px);text-align:center}
+.lgmark svg{width:92px;height:92px;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 18px rgba(255,140,40,.5))}
+.lg-master{font:900 clamp(14px,1.8vw,19px) "Gowun Dodum",sans-serif;letter-spacing:.9em;padding-left:.9em;color:#ffd27a;margin:6px 0 2px}
+.brand{display:flex;align-items:center;gap:14px}.bmark svg{width:clamp(52px,7vw,72px);height:auto;display:block;filter:drop-shadow(0 0 12px rgba(255,140,40,.45))}
+header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-serif;letter-spacing:.8em;-webkit-text-fill-color:#ffd27a;color:#ffd27a;margin-top:2px}
 .lg-title{margin:0;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(44px,6vw,72px);line-height:1;background:linear-gradient(180deg,#fff3c4 0%,#ffb347 45%,#e8590c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,140,40,.55)) drop-shadow(0 4px 0 rgba(0,0,0,.6))}
 .lg-sub{margin:8px 0 0;color:#f0dcc4;font-size:15px;text-shadow:0 2px 6px rgba(0,0,0,.9)}
 .forge .gbox{width:min(100%,440px);background:rgba(20,14,10,.8);color:#f3e7d8;border:1px solid rgba(255,170,90,.35);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 40px rgba(255,120,30,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);max-height:none}
@@ -555,7 +560,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
 <header class="band wrap">
-  <div><h1>연산 대장간</h1><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div>
+  <div class="brand"><span class="bmark"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="HBL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e3"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#8f9aa8"/></linearGradient><linearGradient id="HGD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#e8590c"/></linearGradient><radialGradient id="HGL"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><g id="HSW"><rect x="56" y="18" width="8" height="62" rx="2" fill="url(#HBL)"/><path d="M56 18 L60 10 L64 18Z" fill="#fff"/><rect x="44" y="78" width="32" height="7" rx="3" fill="url(#HGD)"/><rect x="57" y="85" width="6" height="16" rx="2" fill="#8a5a3b"/><circle cx="60" cy="104" r="4" fill="url(#HGD)"/></g></defs><path d="M60 6 L104 20 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V20 Z" fill="#2a1710" stroke="url(#HGD)" stroke-width="5"/><circle cx="60" cy="58" r="40" fill="url(#HGL)"/><use href="#HSW" transform="rotate(45 60 60)"/><use href="#HSW" transform="rotate(-45 60 60)"/></svg></span><div><h1>소드매스<span class="bm">MASTER</span></h1><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
   <div class="stats"><span>푼 문제 <b id="sSolved">0</b></span><span>정답률 <b id="sAcc">0%</b></span><span>연속 정답 <b id="sCombo">0</b></span><span>최고 무기 <b id="sBest">나무 검</b></span><span>파괴 <b id="sBoom">0</b>번</span></div>
 </header>
@@ -770,7 +775,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
   <div class="lg-rack l" id="rackL" aria-hidden="true"></div>
   <div class="lg-rack r" id="rackR" aria-hidden="true"></div>
   <div class="lg-wrap">
-    <div class="lg-head"><h1 class="lg-title">연산 대장간</h1><p class="lg-sub">문제를 풀어 강화권을 모으고, 전설의 검을 벼려 보세요</p></div>
+    <div class="lg-head"><span class="lgmark"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="LBL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e3"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#8f9aa8"/></linearGradient><linearGradient id="LGD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#e8590c"/></linearGradient><radialGradient id="LGL"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><g id="LSW"><rect x="56" y="18" width="8" height="62" rx="2" fill="url(#LBL)"/><path d="M56 18 L60 10 L64 18Z" fill="#fff"/><rect x="44" y="78" width="32" height="7" rx="3" fill="url(#LGD)"/><rect x="57" y="85" width="6" height="16" rx="2" fill="#8a5a3b"/><circle cx="60" cy="104" r="4" fill="url(#LGD)"/></g></defs><path d="M60 6 L104 20 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V20 Z" fill="#2a1710" stroke="url(#LGD)" stroke-width="5"/><circle cx="60" cy="58" r="40" fill="url(#LGL)"/><use href="#LSW" transform="rotate(45 60 60)"/><use href="#LSW" transform="rotate(-45 60 60)"/></svg></span><h1 class="lg-title">소드매스</h1><div class="lg-master">MASTER</div><p class="lg-sub">문제를 풀어 강화권을 모으고, 전설의 검을 벼려 보세요</p></div>
     <div class="gbox" id="gbox"></div>
   </div>
 </div>
@@ -1694,7 +1699,7 @@ function sfxBoom(){
 }
 /* 처음 들어오면 튜토리얼 */
 const TUT=[
- {t:'연산 대장간에 온 걸 환영해요!',x:'문제를 풀어 강화권을 모으고, 망치로 두드려 전설의 검을 만드는 곳이에요. 어떻게 하는지 하나씩 알려 줄게요.'},
+ {t:'소드매스 마스터에 온 걸 환영해요!',x:'문제를 풀어 강화권을 모으고, 망치로 두드려 전설의 검을 만드는 곳이에요. 어떻게 하는지 하나씩 알려 줄게요.'},
  {tab:'forge',el:'.qcard',t:'1. 문제 풀기',x:'정답을 맞히면 강화권을 받아요. 연속으로 맞히면 COMBO! 5콤보마다 보너스, 11콤보부터는 강화권을 더 받아요. 객관식은 키보드 숫자 1~4로도 골라요.'},
  {tab:'forge',el:'.rangebar',t:'2. 문제 범위',x:'어떤 단원 문제를 풀지 여기서 골라요. 선생님이 정해 줄 수도 있어요.'},
  {tab:'forge',el:'#hammer',t:'3. 강화!',x:'강화권 1장으로 검을 한 번 두드려요. 5강마다 더 멋진 검으로 변신하고, +30부터는 날개가 생겨요.'},
