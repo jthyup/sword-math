@@ -2145,25 +2145,47 @@ function renderSchools(){const el=$('schBox');if(!el)return;
    <select id="ahG" class="tin" style="width:auto">${SGR.map(g=>`<option value="${g}" ${String(ah.grade)===g?'selected':''}>${g}학년</option>`).join('')}</select>
    <input id="ahC" class="tin" type="number" min="1" max="20" value="${ah.cls||''}" placeholder="반" style="width:4em"> 반 <button class="btn sm" id="ahSave">저장</button>
    <span class="note">${ah.school?'학생 목록·랭킹이 처음에 이 학교로 열려요.':'선생님 학교와 반을 정해 두면 학생 목록·랭킹이 이 학교로 열려요.'}</span></div>
-  <details ${schools.some(x=>x.id==='main')?'':'open'}><summary><b>🏫 학교 ${l.length}곳</b> <span class="note">이름 바꾸기 · 학교 추가</span></summary>
+  <details id="schDet" ${schOpen||!schools.some(x=>x.id==='main')?'open':''}><summary><b>🏫 학교 ${l.length}곳</b> <span class="note">이름 바꾸기 · 학교 추가</span></summary>
    ${schools.some(x=>x.id==='main')?'':'<p class="note" style="color:#ffd98a">먼저 선생님 학교 이름을 정해 주세요. 학생들이 로그인할 때 이 이름을 골라요.</p>'}
-   <table style="width:100%">${l.map(s=>`<tr><td><input class="tin" data-schname="${esc(s.id)}" value="${esc(s.name||'')}" maxlength="30" placeholder="학교 이름" style="max-width:16em"></td><td class="note">${s.id==='main'?'선생님 학교 · ':''}학생 ${cnt(s.id)}명 · 담임 ${tc(s.id)}명</td><td><button class="ghost" data-schsave="${esc(s.id)}">저장</button></td></tr>`).join('')}</table>
+   <table style="width:100%">${l.map(s=>`<tr><td><input class="tin" data-schname="${esc(s.id)}" value="${esc(s.name||'')}" maxlength="30" placeholder="학교 이름" style="max-width:16em"></td><td class="note">${adminHome&&adminHome.school===s.id?'🏠 내 학교 · ':''}${s.id==='main'?'처음 기록 · ':''}학생 ${cnt(s.id)}명 · 담임 ${tc(s.id)}명</td><td style="white-space:nowrap"><button class="ghost" data-schsave="${esc(s.id)}">저장</button>${s.id==='main'?'':` <button class="ghost danger" data-schdel="${esc(s.id)}">${l.some(o=>o.id!==s.id&&normSch(o.name)===normSch(s.name))?'합치고 지우기':'지우기'}</button>`}</td></tr>`).join('')}</table>
    <div class="row" style="margin-top:6px;gap:6px"><input id="schAdd" class="tin" maxlength="30" placeholder="새 학교 이름 (정식 이름)" style="max-width:16em"><button class="ghost" id="schAddBtn">학교 추가</button></div>
    <p class="note" style="margin:6px 0 0">처음부터 쓰던 기록은 '${esc(schName('main'))}'에 들어 있어요. 다른 학교 학생이 섞여 있으면 아래 학생 목록에서 골라 학교를 옮겨 주세요.</p></details>`}
-async function addSchool(n){n=(n||'').trim();if(n.length<2)throw new Error('name');const ex=schools.find(x=>x.name===n);if(ex)return ex.id;const id='k'+Math.random().toString(36).slice(2,8);await FF.setDoc(FF.doc(fs,COL_SCH,id),{name:n});schools.push({id,name:n});return id}
+var schOpen=false;
+document.addEventListener('toggle',e=>{if(e.target.id==='schDet')schOpen=e.target.open},true);
+const normSch=n=>String(n||'').replace(/\s+/g,'');
+let addingSch=false;
+async function addSchool(n){n=(n||'').trim();if(n.length<2)throw new Error('name');const ex=schools.find(x=>normSch(x.name)===normSch(n));if(ex)return ex.id;const id='k'+Math.random().toString(36).slice(2,8);await FF.setDoc(FF.doc(fs,COL_SCH,id),{name:n});schools.push({id,name:n});return id}
 document.addEventListener('change',e=>{if(e.target.id==='ahS')$('ahNew').hidden=e.target.value!=='__new'});
 document.addEventListener('click',async e=>{
   if(!isAdmin)return;
   if(e.target.id==='schAddBtn'){const n=$('schAdd').value.trim();if(n.length<2){$('tMsg').textContent='학교 이름을 써 주세요.';return}
-    if(schools.some(x=>x.name===n)){$('tMsg').textContent='같은 이름의 학교가 이미 있어요.';return}
-    try{await addSchool(n);$('tMsg').textContent=`'${n}'을(를) 학교 목록에 넣었어요.`;refreshSchoolUI()}catch(x){$('tMsg').textContent='학교를 넣지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}}
+    if(schools.some(x=>normSch(x.name)===normSch(n))){$('tMsg').textContent='같은 이름의 학교가 이미 있어요.';return}
+    if(addingSch)return;addingSch=true;e.target.disabled=true;
+    try{await addSchool(n);$('tMsg').textContent=`'${n}'을(를) 학교 목록에 넣었어요.`;refreshSchoolUI()}catch(x){$('tMsg').textContent='학교를 넣지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}addingSch=false;e.target.disabled=false}
+  const sd=e.target.closest('[data-schdel]');
+  if(sd){const id=sd.dataset.schdel,me_=schools.find(x=>x.id===id);if(!me_)return;
+    const twin=[{id:'main',name:schName('main')},...schools].find(o=>o.id!==id&&normSch(o.name)===normSch(me_.name));
+    const stu=students.filter(s=>(s.school||'main')===id),tch=teachers.filter(x=>(x.school||'main')===id&&x.status!=='rejected');
+    if(!twin&&(stu.length||tch.length)){$('tMsg').textContent=`'${me_.name}'에 학생 ${stu.length}명·담임 ${tch.length}명이 있어서 지울 수 없어요. 먼저 다른 학교로 옮겨 주세요.`;return}
+    if(!sd.dataset.c){sd.dataset.c=1;sd.textContent=twin?`정말? (${stu.length+tch.length}개 기록을 옮기고 지워요)`:'정말 지울까요?';setTimeout(()=>{delete sd.dataset.c;sd.textContent=twin?'합치고 지우기':'지우기'},4000);return}
+    sd.disabled=true;
+    try{
+      if(twin){for(const s of stu){await FF.setDoc(FF.doc(fs,COL_ST,s.id),{school:twin.id},{merge:true});try{await FF.setDoc(FF.doc(fs,COL_RANK,s.id),{school:twin.id},{merge:true})}catch(x){}}
+        for(const x of tch)await FF.setDoc(FF.doc(fs,COL_T,x.id),{school:twin.id},{merge:true});
+        if(adminHome&&adminHome.school===id){adminHome.school=twin.id}}
+      await FF.deleteDoc(FF.doc(fs,COL_SCH,id));schools=schools.filter(x=>x.id!==id);
+      $('tMsg').textContent=twin?`같은 이름의 학교 하나로 합쳤어요 (학생 ${stu.length}명·담임 ${tch.length}명 옮김).`:`'${me_.name}'을(를) 지웠어요.`;
+      if(adminHome)$('tTitle').textContent=`선생님 관리 (관리자) · ${schName(adminHome.school)} ${adminHome.grade}학년 ${adminHome.cls}반`;
+      refreshSchoolUI();renderRoster()}
+    catch(x){sd.disabled=false;$('tMsg').textContent='지우지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}}
   if(e.target.id==='ahSave'){let s=$('ahS').value;const g=+$('ahG').value,c=+$('ahC').value;
     if(!s){$('tMsg').textContent='학교를 골라 주세요.';return}if(!(c>=1&&c<=20)){$('tMsg').textContent='반을 숫자로 써 주세요.';return}
+    if(addingSch)return;addingSch=true;
     try{if(s==='__new')s=await addSchool($('ahNew').value);
       await FF.setDoc(FF.doc(fs,COL_T,auth.currentUser.uid),{email:auth.currentUser.email||'',name:'관리자',school:s,grade:g,cls:c,status:'approved',admin:true},{merge:true});
       adminHome={school:s,grade:g,cls:c};const rs=$('rosSch');if(rs){rs.value=s}const rk=$('rkS');if(rk)rk.value=s;
       $('tTitle').textContent=`선생님 관리 (관리자) · ${schName(s)} ${g}학년 ${c}반`;$('tMsg').textContent=`내 학교·반을 ${schName(s)} ${g}학년 ${c}반으로 저장했어요.`;refreshSchoolUI();renderRoster();subRank()}
-    catch(x){$('tMsg').textContent=x&&x.message==='name'?'새 학교 이름을 써 주세요.':'저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}}
+    catch(x){$('tMsg').textContent=x&&x.message==='name'?'새 학교 이름을 써 주세요.':'저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}addingSch=false}
 });
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-schsave]');if(!b||!isAdmin)return;const id=b.dataset.schsave,inp=document.querySelector(`[data-schname="${CSS.escape(id)}"]`),n=(inp&&inp.value||'').trim();
   if(!n){$('tMsg').textContent='학교 이름을 써 주세요.';return}
