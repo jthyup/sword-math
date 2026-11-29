@@ -903,7 +903,7 @@ const FB_CONFIG={
 const TEACHER_EMAIL='donnie05124@gmail.com';
 const FBV='10.14.1',CDN=`https://www.gstatic.com/firebasejs/${FBV}/`;
 // 선생님 계정 요청이 오면 관리자 Gmail로 알림 (구글 Apps Script 웹 앱 주소). 비워 두면 알림을 보내지 않아요.
-const NOTIFY_URL='';
+const NOTIFY_URL='https://script.google.com/macros/s/AKfycbysXb-nJj3-J7MdataqfxQ58bcTOqFHtks0S3Ocogo3mnC-H7rFr9PkTBuNmxg3fuY8/exec';
 function notifyReq(d){if(!NOTIFY_URL)return;try{fetch(NOTIFY_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'teacher-request',...d})}).catch(()=>{})}catch(e){}}
 const COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers',COL_SCH='sm_schools';
 // 학교: 처음부터 쓰던 학교는 'main', 나머지는 자동 ID. 학교 목록은 로그인 전에도 읽어요.
