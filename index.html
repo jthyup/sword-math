@@ -806,16 +806,16 @@ const PITY_STEP=3,PITY_MAX=15;
 
 const HAM=[
   {id:'wood',  name:'나무 망치',     price:0,     up:0,   spark:'#ffd27a'},
-  {id:'stone', name:'돌망치',        price:500,   up:.5,  spark:'#ffd27a'},
-  {id:'iron',  name:'쇠 망치',       price:1000,  up:1,   spark:'#ffd27a'},
-  {id:'steel', name:'강철 망치',     price:2000,  up:1.5, spark:'#e6f0ff'},
-  {id:'ruin',  name:'파멸의 망치',   price:3000,  up:0,   spark:'#ff5a1f', eff:'파멸', desc:'파괴 확률 3배 (+10부터 최소 3%) · 부서지면 조각 1.5배 · 부적 작동 안 함', ruin:true, fragMul:1.5, noSub:true},
-  {id:'dwarf', name:'드워프 망치',   price:4000,  up:2,   spark:'#ffc46b', eff:'단단함', desc:'파괴 확률 20% 감소', boomCut:.2},
-  {id:'gold',  name:'황금 망치',     price:6000,  up:2.5, spark:'#ffe066', eff:'부자', desc:'무기 판매 골드 +20%', sellBonus:.2},
-  {id:'rune',  name:'룬 망치',       price:9000,  up:3,   spark:'#66e0ff', eff:'룬의 끈기', desc:'실패할 때 쌓이는 보정 +3%p → +4%p', pity:4},
-  {id:'sky',   name:'천상의 망치',   price:13000, up:3.5, spark:'#fff3c4', eff:'축복', desc:'10% 확률로 강화권을 쓰지 않음', free:.1},
-  {id:'void',  name:'공허 망치',     price:18000, up:4,   spark:'#c77dff', eff:'공허의 보호막', desc:'파괴 확률 40% 감소', boomCut:.4},
-  {id:'dragon',name:'용군주의 망치', price:25000, up:5,   spark:'#7ee8ff', eff:'용의 일격', desc:'성공할 때 5% 확률로 +2강', double:.05}];
+  {id:'stone', name:'돌망치',        price:2000,   up:.5,  spark:'#ffd27a'},
+  {id:'iron',  name:'쇠 망치',       price:4000,  up:1,   spark:'#ffd27a'},
+  {id:'steel', name:'강철 망치',     price:8000,  up:1.5, spark:'#e6f0ff'},
+  {id:'ruin',  name:'파멸의 망치',   price:12000,  up:0,   spark:'#ff5a1f', eff:'파멸', desc:'파괴 확률 3배 (+10부터 최소 3%) · 부서지면 조각 1.5배 · 부적 작동 안 함', ruin:true, fragMul:1.5, noSub:true},
+  {id:'dwarf', name:'드워프 망치',   price:16000,  up:2,   spark:'#ffc46b', eff:'단단함', desc:'파괴 확률 20% 감소', boomCut:.2},
+  {id:'gold',  name:'황금 망치',     price:24000,  up:2.5, spark:'#ffe066', eff:'부자', desc:'무기 판매 골드 +20%', sellBonus:.2},
+  {id:'rune',  name:'룬 망치',       price:36000,  up:3,   spark:'#66e0ff', eff:'룬의 끈기', desc:'실패할 때 쌓이는 보정 +3%p → +4%p', pity:4},
+  {id:'sky',   name:'천상의 망치',   price:52000, up:3.5, spark:'#fff3c4', eff:'축복', desc:'10% 확률로 강화권을 쓰지 않음', free:.1},
+  {id:'void',  name:'공허 망치',     price:72000, up:4,   spark:'#c77dff', eff:'공허의 보호막', desc:'파괴 확률 40% 감소', boomCut:.4},
+  {id:'dragon',name:'용군주의 망치', price:100000, up:5,   spark:'#7ee8ff', eff:'용의 일격', desc:'성공할 때 5% 확률로 +2강', double:.05}];
 const curHam=()=>HAM.find(h=>h.id===S.ham)||HAM[0];
 const subHam=()=>{const h=HAM.find(x=>x.id===S.ham2);return h&&h.eff&&!h.noSub&&h.id!==S.ham&&S.hams.includes(h.id)?h:null};
 const colBonus=()=>Math.round(S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length*2)/10;
