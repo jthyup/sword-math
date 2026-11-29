@@ -6,7 +6,7 @@ rules_version = '2';
 // - 담임(관리자가 승인한 구글 계정): 자기 학교·자기 반 학생 기록과 자기 반 출제 범위만 관리해요.
 // - 학교(sm_schools): 학교 목록은 누구나 읽고(로그인 화면에서 고르기), 관리자만 만들고 이름을 바꿔요.
 //   예전부터 쓰던 학교는 'main'이고, 학교 칸이 없는 예전 기록은 'main'으로 봐요.
-// - 랭킹판(sm_rank): 로그인한 학생끼리 별명·최고 강화·주간 문제 수와 공개 프로필(대표 검·칭호·한마디 등)만 볼 수 있어요.
+// - 랭킹판(sm_rank): 같은 학교 학생·담임끼리만 별명·최고 강화·주간 문제 수와 공개 프로필(대표 검·칭호·한마디 등)을 볼 수 있어요. 관리자는 모든 학교를 봐요.
 // - 그 밖의 모든 경로는 막혀 있어요.
 // Firebase 콘솔 > Firestore Database > 규칙 탭에 이 내용을 통째로 붙여 넣고 [게시]를 누르세요.
 
@@ -173,7 +173,11 @@ service cloud.firestore {
 
     // 랭킹판: 별명, 최고 강화, 이번 주 맞힌 문제 수만 담아요. (정답률 등은 선생님만)
     match /sm_rank/{uid} {
-      allow read: if isTeacher() || isStaff() || (signedIn() && rankOpen());
+      // 랭킹은 자기 학교 것만 읽어요. 관리자만 모든 학교를 봐요.
+      allow read: if isTeacher()
+        || (isStaff() && resource.data.school == tdoc().get('school', 'main'))
+        || (signedIn() && rankOpen()
+            && resource.data.school == get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('school', 'main'));
       allow create, update: if signedIn() && request.auth.uid == uid && validRank() && rankMatches();
       // 관리자는 예전 랭킹 기록에 학교 칸(school)만 채울 수 있어요.
       allow update: if isTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['school']);
