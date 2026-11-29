@@ -2160,10 +2160,14 @@ function refreshSchoolUI(){
   renderLinkBox();
   if(tClass&&$('tTitle'))$('tTitle').textContent=`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 담임 관리`;
 }
-function renderLinkBox(){const el=$('linkBox');if(!el)return;const sch=isAdmin?(adminHome&&adminHome.school):tClass&&tClass.school;
+var linkSch='';
+function renderLinkBox(){const el=$('linkBox');if(!el)return;
+  if(isAdmin&&linkSch&&!schools.some(x=>x.id===linkSch)&&linkSch!=='main')linkSch='';
+  const sch=isAdmin?(linkSch||(adminHome&&adminHome.school)||'main'):tClass&&tClass.school;
   if(!canManage||!sch){el.hidden=true;return}el.hidden=false;const u=schLink(sch);
-  el.innerHTML=`<b>🔗 ${esc(schName(sch))} 학생용 링크</b><input class="tin" readonly value="${esc(u)}" id="lbUrl" onclick="this.select()"><button class="btn sm" data-copylink="${esc(u)}">링크 복사</button><span class="note" style="margin:0">이 링크로 들어오면 로그인 화면에 우리 학교만 나와요.</span>`}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-copylink]');if(!b)return;const u=b.dataset.copylink;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(x){const i=$('lbUrl');if(i){i.select();try{ok=document.execCommand('copy')}catch(y){}}}
+  el.innerHTML=`<b>🔗 ${isAdmin?`<select id="lbSch" class="tin" style="width:auto;max-width:14em" aria-label="링크를 만들 학교">${schOpts(sch)}</select>`:esc(schName(sch))} 학생용 링크</b><input class="tin" readonly value="${esc(u)}" id="lbUrl" onclick="this.select()"><button class="btn sm" data-copylink="${esc(u)}">링크 복사</button><span class="note" style="margin:0">이 링크로 들어오면 로그인 화면에 우리 학교만 나와요.</span>`}
+document.addEventListener('change',e=>{if(e.target.id==='lbSch'){linkSch=e.target.value;renderLinkBox()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copylink]');if(!b)return;const u=b.dataset.copylink;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(x){const ta=document.createElement('textarea');ta.value=u;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(y){}ta.remove()}
   const o=b.textContent;b.textContent=ok?'복사했어요 ✓':'복사가 안 되면 주소를 길게 눌러 복사해 주세요';setTimeout(()=>b.textContent=o,1800)});
 function renderSchools(){const el=$('schBox');if(!el)return;
   const l=schools.slice();if(!l.some(x=>x.id==='main'))l.unshift({id:'main',name:''});
@@ -2176,7 +2180,7 @@ function renderSchools(){const el=$('schBox');if(!el)return;
    <span class="note">${ah.school?'학생 목록·랭킹이 처음에 이 학교로 열려요.':'선생님 학교와 반을 정해 두면 학생 목록·랭킹이 이 학교로 열려요.'}</span></div>
   <details id="schDet" ${schOpen||!schools.some(x=>x.id==='main')?'open':''}><summary><b>🏫 학교 ${l.length}곳</b> <span class="note">이름 바꾸기 · 학교 추가</span></summary>
    ${schools.some(x=>x.id==='main')?'':'<p class="note" style="color:#ffd98a">먼저 선생님 학교 이름을 정해 주세요. 학생들이 로그인할 때 이 이름을 골라요.</p>'}
-   <table style="width:100%">${l.map(s=>`<tr><td><input class="tin" data-schname="${esc(s.id)}" value="${esc(s.name||'')}" maxlength="30" placeholder="학교 이름" style="max-width:16em"></td><td class="note">${adminHome&&adminHome.school===s.id?'🏠 내 학교 · ':''}${s.id==='main'?'처음 기록 · ':''}학생 ${cnt(s.id)}명 · 담임 ${tc(s.id)}명</td><td style="white-space:nowrap"><button class="ghost" data-schsave="${esc(s.id)}">저장</button>${s.id==='main'?'':` <button class="ghost danger" data-schdel="${esc(s.id)}">${l.some(o=>o.id!==s.id&&normSch(o.name)===normSch(s.name))?'합치고 지우기':'지우기'}</button>`}</td></tr>`).join('')}</table>
+   <table style="width:100%">${l.map(s=>`<tr><td><input class="tin" data-schname="${esc(s.id)}" value="${esc(s.name||'')}" maxlength="30" placeholder="학교 이름" style="max-width:16em"></td><td class="note">${adminHome&&adminHome.school===s.id?'🏠 내 학교 · ':''}${s.id==='main'?'처음 기록 · ':''}학생 ${cnt(s.id)}명 · 담임 ${tc(s.id)}명</td><td style="white-space:nowrap"><button class="ghost" data-copylink="${esc(schLink(s.id))}">링크 복사</button> <button class="ghost" data-schsave="${esc(s.id)}">저장</button>${s.id==='main'?'':` <button class="ghost danger" data-schdel="${esc(s.id)}">${l.some(o=>o.id!==s.id&&normSch(o.name)===normSch(s.name))?'합치고 지우기':'지우기'}</button>`}</td></tr>`).join('')}</table>
    <div class="row" style="margin-top:6px;gap:6px"><input id="schAdd" class="tin" maxlength="30" placeholder="새 학교 이름 (정식 이름)" style="max-width:16em"><button class="ghost" id="schAddBtn">학교 추가</button></div>
    <p class="note" style="margin:6px 0 0">처음부터 쓰던 기록은 '${esc(schName('main'))}'에 들어 있어요. 다른 학교 학생이 섞여 있으면 아래 학생 목록에서 골라 학교를 옮겨 주세요.</p></details>`}
 var schOpen=false;
