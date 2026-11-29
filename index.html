@@ -416,6 +416,8 @@ ul{margin:0;padding-left:1.2em}li{margin:4px 0}
 .newtag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:var(--ember);color:#fff;font-size:12px;vertical-align:middle}
 .teacher[hidden]{display:none}
 .tbl{overflow-x:auto}
+.tabs [role=tab].admintab{border-color:#4dabf7;color:#a5d8ff}.tabs [role=tab].admintab[aria-selected=true]{background:linear-gradient(180deg,#4dabf7,#1c7ed6);color:#fff}
+#teacher.tabhide{display:none}
 .reqdot{display:inline-block;min-width:20px;height:20px;line-height:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#e03131;color:#fff;font-size:12px;font-weight:700;text-align:center;vertical-align:middle}
 .pcname{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline dotted rgba(255,200,120,.45);text-underline-offset:4px}.pcname:hover{color:#ffb35c}
 .pcwrap{position:relative;width:min(100%,780px)}.pcx{position:absolute;top:12px;right:14px;z-index:3;background:rgba(0,0,0,.4)}
@@ -546,7 +548,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 </header>
 
 <nav class="tabs" id="tabs" role="tablist">
-  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="equip">장비</button><button role="tab" data-tab="prof">프로필</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
+  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="equip">장비</button><button role="tab" data-tab="prof">프로필</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
 </nav>
 <main class="band" style="padding-top:12px">
 <section class="game" data-panel="forge">
@@ -682,13 +684,13 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 
 
 
-<section class="band teacher" id="teacher" hidden>
+<section class="band teacher" id="teacher" data-panel="admin" hidden>
 <div class="wrap card">
   <h2 id="tTitle">선생님 관리</h2>
   <div class="adminonly" id="schBox"></div>
   <div class="adminonly" id="reqBox"></div>
   <h3>출제 범위</h3>
-  <div class="row adminonly" style="margin:0 0 6px"><label for="rgTarget" class="note" style="margin:0;white-space:nowrap;flex:none">어느 반 범위를 정할까요?</label><select id="rgTarget" class="tin" style="width:auto;height:36px"></select></div>
+  <div class="row adminonly" style="margin:0 0 6px"><label for="rgTarget" class="note" style="margin:0;white-space:nowrap;flex:none;width:auto">어느 반 범위를 정할까요?</label><select id="rgTarget" class="tin" style="width:auto;height:36px"></select></div>
   <p class="note" style="margin-top:0" id="rgNote">체크한 단원에서만 문제가 나와요. 진도에 맞춰 바꿔 주세요.</p>
   <div id="range" style="margin-top:10px"></div>
   <div class="row"><button class="btn sm" id="saveRange">출제 범위 저장</button><button class="ghost" id="clearRange" hidden>이 반 범위 지우기 (기본 따르기)</button><span class="note" id="rMsg" style="margin:0"></span></div>
@@ -1481,6 +1483,7 @@ async function morph(apply,big,msg){
 let tab='forge';try{tab=localStorage.getItem('forge-tab')||'forge'}catch(e){}
 function setTab(t){
   if(t==='rank'&&$('tabRank').hidden)t='forge';
+  if(t==='admin'&&$('tabAdmin').hidden)t='forge';
   tab=t;try{localStorage.setItem('forge-tab',t)}catch(e){}
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   document.querySelectorAll('[data-panel]').forEach(el=>el.classList.toggle('tabhide',el.dataset.panel!==t));
@@ -1834,7 +1837,7 @@ const canTest=()=>isTeacher&&canManage;
 function renderWho(){
   const w=$('who'),tb=canTest()&&!test?'<button class="ghost testbtn" id="testOn">테스트 모드</button>':'';
   if(mode==='fb'&&me)w.innerHTML=`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
-  else if(mode==='fb'&&isTeacher)w.innerHTML=`<span><b>선생님</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">학생 관리${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost" id="logout">로그아웃</button>`;
+  else if(mode==='fb'&&isTeacher)w.innerHTML=`<span><b>선생님</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost" id="logout">로그아웃</button>`;
   else if(mode==='local')w.innerHTML=`<span>체험 모드 · 기록은 이 기기에만 저장돼요</span>${tb}${fbReady?'<button class="ghost" id="toLogin">로그인하기</button>':''}`;
   else w.innerHTML=test?'<span>선생님 테스트 중</span>':tb;
   $('testbar').hidden=!test;
@@ -1941,7 +1944,7 @@ async function logout(){
 async function onAuth(u){
   if(signingUp||mode!=='fb')return;
   if(!u){
-    me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();rgTarget='class';rscope='all';$('teacher').hidden=true;subRank();
+    me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();if(tab==='admin')setTab('forge');$('teacher').hidden=true;subRank();
     if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;
     if(unsubMe){unsubMe();unsubMe=null}myRange=null;myCare=false;myGrade=0;mySchool='main';$('grModal').hidden=true;$('ntModal').hidden=true;applyRange();$('urModal').hidden=true;
     S=fresh();render();renderWho();showGate(gateMsg);gateMsg='';return;
@@ -2032,7 +2035,7 @@ function enterStaff(){
   rgTarget=isAdmin?'class':clsDoc(tClass.school,tClass.grade,tClass.cls);loadRangeTarget();
   startRoster();if(isAdmin){startReq();migDone=false}refreshSchoolUI();render();renderWho();subRank();
   $('allowRank').checked=cfg.ranking!==false;$('allowSignup').checked=cfg.signup!==false;
-  setTimeout(()=>$('teacher').scrollIntoView({behavior:'smooth'}),300);
+  $('tabAdmin').hidden=false;$('tabAdmin').textContent=isAdmin?'🧑‍🏫 관리 (관리자)':'🧑‍🏫 우리 반 관리';setTab('admin');renderReq&&isAdmin&&renderReq();
 }
 /* 선생님 계정 요청 (구글 로그인 후) */
 function showReqForm(u,td){
@@ -2076,7 +2079,7 @@ function stopReq(){if(unsubReq){unsubReq();unsubReq=null}teachers=[]}
 function renderReq(){
   const pend=teachers.filter(x=>x.status==='pending'),ok=teachers.filter(x=>x.status==='approved'&&!x.admin).sort((a,b)=>(a.grade-b.grade)||(a.cls-b.cls));
   const row=x=>`<tr><td>${x.status==='approved'?`<select class="tin" data-tsch="${esc(x.id)}" style="width:auto;max-width:12em">${schOpts(x.school||'main')}</select>`:`<b>${x.school?esc(schName(x.school)):x.newSchool?`🆕 ${esc(x.newSchool)}`:esc(schName('main'))}</b>`}<br>${+x.grade}학년 ${+x.cls}반${x.admin?' · 나':''}</td><td>${esc(x.name||'')}</td><td class="note" style="margin:0">${esc(x.email||'')}</td><td>${esc(x.msg||'')}</td><td style="white-space:nowrap">${x.status==='pending'?`<button class="btn sm" data-tok="${esc(x.id)}">승인</button> <button class="ghost" data-tno="${esc(x.id)}">거절</button>`:`<button class="ghost danger" data-tdel="${esc(x.id)}">권한 회수</button>`}</td></tr>`;
-  {const tb=$('toTeacher');if(tb){tb.querySelector('.reqdot')?.remove();if(pend.length)tb.insertAdjacentHTML('beforeend',`<span class="reqdot">${pend.length}</span>`)}}
+  for(const tb of [$('toTeacher'),$('tabAdmin')]){if(tb){tb.querySelector('.reqdot')?.remove();if(pend.length)tb.insertAdjacentHTML('beforeend',`<span class="reqdot">${pend.length}</span>`)}}
   $('reqBox').innerHTML=(pend.length?`<div class="reqcard"><h3 style="margin:0 0 6px">📬 담임 계정 요청 ${pend.length}건</h3><table>${pend.map(row).join('')}</table></div>`:'')
     +(ok.length?`<details style="margin:6px 0 10px"><summary class="note" style="cursor:pointer">승인된 담임 ${ok.length}명</summary><table style="width:100%">${ok.map(row).join('')}</table></details>`:'');
 }
@@ -2476,7 +2479,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='suBack'){joining=false;showGate()}
   if(e.target.id==='testOn')startTest();
   if(e.target.id==='testOff')endTest();
-  if(e.target.id==='toTeacher'){$('teacher').scrollIntoView({behavior:'smooth'})}
+  if(e.target.closest&&e.target.closest('#toTeacher')){setTab('admin');$('tabs').scrollIntoView({behavior:'smooth',block:'start'})}
 });
 document.addEventListener('keydown',e=>{
   if($('gate').hidden&&$('urModal').hidden&&tab==='forge'&&cur.choices&&/^[1-4]$/.test(e.key)&&!e.target.closest('input')){e.preventDefault();const i=+e.key-1;if(cur.choices[i])answer(cur.choices[i]===cur.ans,cur.choices[i])}});
