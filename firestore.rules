@@ -197,7 +197,21 @@ service cloud.firestore {
         && request.resource.data.nick == get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('nick', '')
         && request.resource.data.best <= get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('best', 0)
         && (resource == null || request.resource.data.best > resource.data.best);
+      // 선생님 1등 자리
+      allow create, update: if (isTeacher() || isStaff()) && request.auth.uid == request.resource.data.uid
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'best', 'at', 'seed'])
+        && request.resource.data.best is int
+        && exists(/databases/$(database)/documents/sm_tplay/$(request.auth.uid))
+        && request.resource.data.best <= get(/databases/$(database)/documents/sm_tplay/$(request.auth.uid)).data.get('best', 0)
+        && request.resource.data.nick == get(/databases/$(database)/documents/sm_tplay/$(request.auth.uid)).data.get('nick', '')
+        && (isTeacher() || tdoc().get('school', 'main') == sch)
+        && (resource == null || request.resource.data.best > resource.data.best);
       allow delete: if isTeacher();
+    }
+
+    // 선생님 강화 기록: 선생님 본인만 읽고 써요
+    match /sm_tplay/{uid} {
+      allow read, write: if (isTeacher() || isStaff()) && request.auth.uid == uid;
     }
 
     // 랭킹판: 별명, 최고 강화, 이번 주 맞힌 문제 수만 담아요. (정답률 등은 선생님만)
@@ -208,6 +222,13 @@ service cloud.firestore {
         || (signedIn() && rankOpen()
             && resource.data.school == get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('school', 'main'));
       allow create, update: if signedIn() && request.auth.uid == uid && validRank() && rankMatches();
+      // 선생님도 강화 기록(sm_tplay)으로 랭킹에 참여해요 (t:true 표시). 자기 학교에만 올라가요.
+      allow create, update: if (isTeacher() || isStaff()) && request.auth.uid == uid && validRank()
+        && request.resource.data.get('t', false) == true
+        && exists(/databases/$(database)/documents/sm_tplay/$(uid))
+        && request.resource.data.best <= get(/databases/$(database)/documents/sm_tplay/$(uid)).data.get('best', 0)
+        && request.resource.data.nick == get(/databases/$(database)/documents/sm_tplay/$(uid)).data.get('nick', '')
+        && (isTeacher() || request.resource.data.school == tdoc().get('school', 'main'));
       // 관리자는 예전 랭킹 기록에 학교 칸(school)만 채울 수 있어요.
       allow update: if isTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['school']);
       allow delete: if isTeacher() || myClassOf(resource.data) || (signedIn() && request.auth.uid == uid);
