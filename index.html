@@ -435,6 +435,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .dupbox{background:rgba(255,212,59,.08);border:1.5px solid rgba(255,212,59,.45);border-radius:14px;padding:12px 14px;margin:8px 0}.dupbox h3{margin:0 0 8px;font-size:17px}.dup{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.7}.dupbtns{display:flex;gap:6px;flex-wrap:wrap}.dupbtns .ghost{min-height:48px;padding:0 14px;border-radius:12px}.dup .old,.dup .new{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}.dup .old{background:#2f9e44;color:#fff}.dup .new{background:#495057;color:#fff}
 .bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.bulkbar .ck{margin:0}
 .pnbox{width:min(100%,620px)}.pnbox h2{color:#ffd27a;margin-bottom:2px}.pnv{margin:12px 0 4px;font-size:15px;color:#ffb36b;font-weight:700}.pnv small{color:#a8927e;font-weight:400;margin-left:6px}.pnl{margin:0;padding-left:0;list-style:none;display:grid;gap:6px}.pnl li{font-size:15px;line-height:1.55;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04)}.pnl li.t{border-left:3px solid #63e6be;border-radius:0 10px 10px 0}.pnl li.t::before{content:'선생님 ';font-size:12px;color:#63e6be;font-weight:700}
+.pcteach{margin-top:12px;padding:10px 14px;border-radius:12px;border:1.5px solid rgba(99,230,190,.4);background:rgba(99,230,190,.08);font-size:15px;line-height:1.6}.pcteach small{display:block;color:#63e6be;font-weight:700;font-size:12px}
 .obsteps[hidden]{display:none}.gcchips{flex-wrap:wrap;gap:6px;margin:4px 0 8px}.gcchips .chip small{opacity:.75;margin-left:2px}.obsteps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}.obsteps span{padding:3px 12px;border-radius:999px;border:1.5px solid #4a3226;color:#a8927e}.obsteps .done{border-color:#2f9e44;color:#8ce99a}.obsteps .now{border-color:#ff9a3c;color:#ffd27a;background:rgba(255,154,60,.1)}
 .trquick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.trquick button{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #4a3226;background:rgba(255,255,255,.04);color:inherit;cursor:pointer}.trquick button:hover,.trquick button.rec{border-color:#ff9a3c}.trquick button.rec::after{content:" 추천";font-size:11px;color:#8ce99a;margin-left:4px}
 #trOps{max-height:46vh;overflow:auto;padding-right:4px}.trfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
@@ -1950,6 +1951,12 @@ function openPC(id){const list=(rankAll||[]).concat(rankRows||[]),r=list.find(x=
   const f='wn_'+weekKey(),src=rankAll||rankRows,val=x=>Math.floor(+(rtab==='best'?x.best:x[f])||0),rk=src.filter(x=>val(x)>val(r)).length+1;
   const scope=rscope==='grade'?'학년':rscope==='class'?'반':isAdmin&&!rkSch()?'모든 학교':'학교';
   $('pcBody').innerHTML=`<button class="ghost pcx" id="pcClose">닫기</button>`+profCard({...r,wn:r.wk===weekKey()?r[f]:0,rk:`${scope} 랭킹 ${rk}등 · ${rtab==='best'?'최고 강화':'이번 주 맞힌 문제'} 기준`});
+  if(isTeacher&&!me){ // 선생님에게만: 실제 학생 정보
+    const s=students.find(x=>x.id===id);let h;
+    if(r.t)h='🧑‍🏫 선생님 계정이에요.';
+    else if(s)h=`<b>${esc(schName(s.school||'main'))} ${+s.grade||'?'}-${+s.cls||'?'}-${+s.no||'?'} ${esc(s.name||'')}</b> <button class="linkbtn" data-sd="${esc(s.id)}" data-pcsd="1">학생 상세 보기</button>`;
+    else h='우리 반 학생이 아니라 이름은 볼 수 없어요.';
+    $('pcBody').insertAdjacentHTML('beforeend',`<div class="pcteach"><small>선생님만 보여요</small>${h}</div>`)}
   $('pcModal').hidden=false;$('pcClose').focus()}
 function renderProf(){const el=$('pfBody');if(!el)return;const p=S.prof;
   const chip=(k,v,lbl,on,dis,tip)=>`<button class="chip" data-pf="${k}" data-v="${esc(String(v))}" aria-pressed="${on}" ${dis?'disabled':''} ${tip?`title="${esc(tip)}"`:''}>${lbl}</button>`;
@@ -3901,7 +3908,7 @@ document.addEventListener('click',async e=>{
   try{await FF.setDoc(FF.doc(fs,COL_ST,s.id),{w,inv,best,tfix:new Date().toISOString()},{merge:true});$('tMsg').textContent=`${s.name}: 작업대 +${w.L}${inv.length?` · 보관함 ${inv.map(x=>'+'+x.L).join(' ')}`:''}(으)로 되돌렸어요.`;$('sdModal').querySelector('.sdnow')&&renderSD()}
   catch(x){$('tMsg').textContent='바꾸지 못했어요. '+(x&&x.code||'')}});
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-sd]');if(b){sdId=b.dataset.sd;sdSort='weak';renderSD();$('sdModal').hidden=false;$('sdClose').focus();return}
+  const b=e.target.closest('[data-sd]');if(b){if(b.dataset.pcsd)$('pcModal').hidden=true;sdId=b.dataset.sd;sdSort='weak';renderSD();$('sdModal').hidden=false;$('sdClose').focus();return}
   const so=e.target.closest('[data-sds]');if(so){sdSort=so.dataset.sds;renderSD();return}
   if(e.target.id==='sdClose'||e.target.id==='sdModal'){$('sdModal').hidden=true;sdId=null}
 });
