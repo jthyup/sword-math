@@ -2100,13 +2100,14 @@ function enterStudent(id,data){
   unsubMe=FF.onSnapshot(FF.doc(fs,COL_ST,id),d=>{if(!me)return;if(!d.exists()){if(!signingUp&&!(d.metadata&&d.metadata.fromCache)){dirty=false;clearTimeout(wTimer);gateMsg='선생님이 기록을 지웠어요. 다시 가입해 주세요.';logout()}return}
     {const dd=d.data();if(dd.mergedInto){dirty=false;clearTimeout(wTimer);gateMsg=`이 계정은 '${dd.mergedInto}' 계정으로 합쳐졌어요. 이제 '${dd.mergedInto}' 이름으로 로그인해 주세요.`;logout();return}
      if(dd.mergedAt&&dd.mergedAt!==me.mergedAt){me.mergedAt=dd.mergedAt;dirty=false;clearTimeout(wTimer);S=fromRaw(dd);lastRankJ='';render();$('fb').className='feedback good';$('fb').textContent=`🔗 '${dd.mergedFrom||'다른'}' 계정의 검과 골드가 합쳐졌어요!`}}
+    {const dd=d.data();if(dd.dupAsk&&!dd.dupPick&&$('dpModal').hidden&&!dpShown){dpShown=true;setTimeout(()=>openDupPick(dd),300)}}
     myCare=d.data().care===true;{const dd=d.data(),ng=+dd.grade||0;if(ng&&(ng!==myGrade||+dd.cls!==me.cls||+dd.no!==me.no)){myGrade=ng;me.cls=+dd.cls||0;me.no=+dd.no||0;subClassDoc();applyRange();renderWho()}me.gch=dd.gch||''}if(d.data().nick===''&&S.nick){S.nick='';editingNick=false;lastRankJ='';renderRank()}const rr=normR(d.data().range);if(JSON.stringify(rr)!==JSON.stringify(myRange)){myRange=rr;applyRange();$('fb').className='feedback';$('fb').textContent='선생님이 문제 범위를 바꿨어요.'}},()=>{});
   subClassDoc();subTop();
   lastRankJ='';editingNick=false;
   $('gate').hidden=true;chips();cur=gen();render();renderWho();focusAns();subRank();
   if(S.nick){dirty=true;flush()}
   if(!myGrade||!me.no)openGrade();else if(!S.rangeSet)openRangePicker(true);
-  if(data.dupAsk&&!data.dupPick)setTimeout(()=>openDupPick(data),400);
+  dpShown=false;
 }
 async function logout(){
   if(test){test=false;beforeTest=null}
@@ -3827,7 +3828,7 @@ function mergeSt(a,b){ // a(남길 계정) 기록에 b 기록을 더해요
   return {data:o,lost:lost.length}}
 function twinOf(s){const id=sid(+s.grade,+s.cls,+s.no);return id?students.find(x=>x.id!==s.id&&(x.school||'main')===(s.school||'main')&&sid(+x.grade,+x.cls,+x.no)===id):null}
 const dmInfo=s=>{const st=fromRaw(s);return `최고 +${st.best} · 지금 검 +${st.w.L} · ${st.solved}문제 · 골드 ${st.gold.toLocaleString('ko-KR')}${s.last?` · 마지막 ${String(s.last).slice(5,10)}`:''}`};
-let dmPair=null,mergeBusy=false;
+let dmPair=null,mergeBusy=false,dpShown=false;
 function openMerge(id){const s=students.find(x=>x.id===id),o=s&&twinOf(s);if(!s||!o)return;dmPair=[s,o];$('dmErr').textContent='';
   const pick=s.dupPick||o.dupPick;
   $('dmSub').textContent=`${schName(s.school||'main')} ${+s.grade}-${+s.cls}-${+s.no} 번호로 계정이 2개 있어요. 학생이 앞으로 쓸 계정을 고르면, 다른 계정의 검·골드·기록이 그 계정으로 합쳐져요.`;
@@ -3853,8 +3854,12 @@ document.addEventListener('click',async e=>{
   if(k&&dmPair){if(!k.dataset.c){document.querySelectorAll('[data-dmkeep]').forEach(b=>delete b.dataset.c);k.dataset.c=1;k.querySelector('b').textContent='한 번 더 누르면 합쳐요';return}
     const keep=dmPair[+k.dataset.dmkeep],other=dmPair[1-+k.dataset.dmkeep];if(await doMerge(keep,other))$('dmModal').hidden=true;return}
   if(e.target.id==='dmAsk'&&dmPair){const [a,b]=dmPair,info=x=>{const st=fromRaw(x);return {id:x.id,name:x.name,best:st.best,solved:st.solved}};
-    try{await FF.setDoc(FF.doc(fs,COL_ST,a.id),{dupAsk:info(b)},{merge:true});await FF.setDoc(FF.doc(fs,COL_ST,b.id),{dupAsk:info(a)},{merge:true});$('dmModal').hidden=true;
-      $('tMsg').textContent=`${a.name} 학생에게 물어볼게요. 다음에 들어오면 쓸 계정을 고르는 창이 떠요.`}catch(x){$('dmErr').textContent='저장하지 못했어요.'}}
+    const btn=$('dmAsk');btn.disabled=true;btn.textContent='보내는 중…';
+    try{await FF.setDoc(FF.doc(fs,COL_ST,a.id),{dupAsk:info(b)},{merge:true});await FF.setDoc(FF.doc(fs,COL_ST,b.id),{dupAsk:info(a)},{merge:true});
+      btn.hidden=true;$('dmFoot').innerHTML=`✅ <b>${esc(a.name)} 학생에게 물어봤어요!</b><br>지금 접속해 있으면 바로, 아니면 다음에 들어올 때 계정을 고르는 창이 떠요. 학생이 고르면 선생님 관리 화면이 열려 있을 때 자동으로 합쳐져요.`;
+      $('tMsg').textContent=`${a.name} 학생에게 쓸 계정을 물어봤어요.`}
+    catch(x){$('dmErr').textContent='저장하지 못했어요. '+(x&&x.code||'')}
+    btn.disabled=false;btn.textContent='학생에게 고르게 하기'}
 });
 // 학생: 계정 고르기 창
 function openDupPick(d){const a=d.dupAsk;if(!a||!me)return;
