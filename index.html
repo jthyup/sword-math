@@ -1093,6 +1093,8 @@ async function flush(){
       denyRetry++;try{const d=await FF.getDoc(FF.doc(fs,COL_ST,me.id));if(d.exists()){const dd=d.data();mySchool=dd.school||'main';myGrade=+dd.grade||0;me.cls=+dd.cls||0;me.no=+dd.no||0;if(dd.nick===''&&S.nick&&dd.nick!==S.nick&&S.nickTk<1)S.nick=''}}catch(x){}
       dirty=true;lastRankJ='';
     }
+    else if(String(e&&e.code).includes('permission-denied')&&!me&&tpId){ // 선생님 기록: 되돌리지 않고 이 기기 백업은 남겨 둬요
+      $('fb').className='feedback bad';$('fb').textContent='선생님 강화 기록이 서버에 저장되지 않았어요. Firebase 보안 규칙을 최신으로 게시해 주세요. (이 기기에는 백업해 두었어요)';dirty=false}
     else if(String(e&&e.code).includes('permission-denied')&&(me||tpId)){denyRetry=0;
       // 규칙에 어긋난 저장은 거절돼요. 서버 기록으로 되돌려서 계속 실패하지 않게 해요.
       try{const d=await FF.getDoc(FF.doc(fs,me?COL_ST:COL_TP,me?me.id:tpId));if(d.exists()){S=fromRaw(d.data());render()}}catch(x){}
@@ -4290,8 +4292,10 @@ const playId=()=>me?me.id:tpId;
 const playSch=()=>me?mySchool:(tClass?tClass.school:(adminHome&&adminHome.school)||'main');
 const tpGC=()=>tClass?[tClass.grade,tClass.cls]:adminHome?[adminHome.grade||0,adminHome.cls||0]:[0,0];
 async function startTPlay(){tpId=null;tpSkipNick=false;const u=auth&&auth.currentUser;if(!u)return;
-  try{const d=await FF.getDoc(FF.doc(fs,COL_TP,u.uid));if(!isTeacher||me)return;S=d.exists()?fromRaw(d.data()):fresh()}catch(e){S=fresh()}
-  tpId=u.uid;lastRankJ='';applyRange();render();renderWho();subTop();if(S.nick){dirty=true;flush()}renderRank()}
+  let srvLast=0;try{const d=await FF.getDoc(FF.doc(fs,COL_TP,u.uid));if(!isTeacher||me)return;S=d.exists()?fromRaw(d.data()):fresh();srvLast=d.exists()?Date.parse(d.data().last||0)||0:0}catch(e){S=fresh()}
+  tpId=u.uid;
+  // 이 기기에 서버보다 새 백업이 있으면(저장이 안 됐던 기록) 되찾아서 다시 저장해요
+  {const bk=bakLoad();if(bk&&bk.S&&bk.t>srvLast+1500){const b=fromRaw(bk.S);if(b.best>=S.best||b.solved>=S.solved){S=b;setTimeout(()=>{dirty=true;flush();$('fb').className='feedback good';$('fb').textContent='💾 이 기기에 남아 있던 선생님 강화 기록을 되찾아 저장했어요!'},800)}}}lastRankJ='';applyRange();render();renderWho();subTop();if(S.nick){dirty=true;flush()}renderRank()}
 // 학교 1등 공지: 학교마다 1등 한 명만 담은 작은 문서(sm_top/학교)를 지켜봐요
 let unsubTop=null,topDoc=undefined,topNewsOn=true,bestAtEnter=0,topQ=null,topT=0,topLast=0;
 function stopTop(){if(unsubTop){unsubTop();unsubTop=null}topDoc=undefined;topQ=null;clearTimeout(topT);topLast=0;const el=$('topNews');if(el)el.classList.remove('on')}
