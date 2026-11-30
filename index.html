@@ -771,6 +771,10 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
   <div class="err" id="grErr"></div><div class="actions"><button class="btn">확인</button><button type="button" class="ghost" id="grCancel" hidden>취소</button></div></form>
 </div></div>
 <div class="gate" id="sdModal" hidden><div class="gbox sdbox" role="dialog" aria-modal="true" aria-labelledby="sdName"><div id="sdBody"></div></div></div>
+<div class="gate" id="dmModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="dmT"><h2 id="dmT">🔗 계정 합치기</h2><p class="note" id="dmSub"></p><div class="obch" id="dmCh"></div><div class="err" id="dmErr"></div>
+  <p class="note" id="dmFoot"></p><div class="actions" style="justify-content:center;flex-wrap:wrap"><button class="ghost" id="dmAsk" type="button">학생에게 고르게 하기</button><button class="ghost" id="dmClose" type="button">닫기</button></div></div></div>
+<div class="gate" id="dpModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="dpT"><h2 id="dpT">🙋 계정이 2개 있어요!</h2><p class="note" id="dpSub" style="margin-top:0"></p><div class="obch" id="dpCh"></div>
+  <p class="note" style="margin-bottom:0">💡 <b>비밀번호를 기억하는 계정</b>을 골라야 해요. 고르지 않은 계정의 검·골드·기록은 고른 계정으로 합쳐져요. <button class="linkbtn" id="dpLater" type="button">나중에 고를게요</button></p></div></div>
 <div class="gate" id="obModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="obT"><h2 id="obT"></h2><p class="note" id="obSub"></p>
   <div class="obch"><button class="obopt" data-ob="self" type="button"><span class="ic">🔗</span><b>학생이 직접 가입해요</b><span>우리 학교 링크를 학급 게시판에 올리면, 학생이 이름·번호·비밀번호 4자리로 가입해요.</span><small class="g">👍 선생님 할 일이 거의 없어요 · 고학년 추천</small><small class="b">👎 이름을 잘못 쓰거나 반을 잘못 고를 수 있어요</small></button>
   <button class="obopt rec" data-ob="bulk" type="button"><em>저학년 추천</em><span class="ic">📋</span><b>선생님이 한꺼번에 만들어요</b><span>명렬표에서 번호·이름을 붙여넣으면 계정이 만들어지고, QR이 들어간 로그인 카드를 인쇄해 나눠 줘요.</span><small class="g">👍 실수가 없고 바로 시작해요 · 1~3학년 추천</small><small class="b">👎 처음에 5분 정도 준비가 필요해요</small></button></div>
@@ -2089,16 +2093,20 @@ function subClassDoc(){
 }
 function enterStudent(id,data){
   test=false;beforeTest=null;
-  me={id,name:normName(data.name)||'학생'};
+  me={id,name:normName(data.name)||'학생',mergedAt:data.mergedAt||''};
   S=fromRaw(data);sel=[];joining=false;$('combo').className='combo';
   mySchool=typeof data.school==='string'&&data.school?data.school:'main';myRange=normR(data.range);myCare=data.care===true;myGrade=+data.grade||0;me.cls=+data.cls||0;me.no=+data.no||0;me.gch=data.gch||'';applyRange();
   if(unsubMe)unsubMe();
-  unsubMe=FF.onSnapshot(FF.doc(fs,COL_ST,id),d=>{if(!me)return;if(!d.exists()){if(!signingUp&&!(d.metadata&&d.metadata.fromCache)){dirty=false;clearTimeout(wTimer);gateMsg='선생님이 기록을 지웠어요. 다시 가입해 주세요.';logout()}return}myCare=d.data().care===true;{const dd=d.data(),ng=+dd.grade||0;if(ng&&(ng!==myGrade||+dd.cls!==me.cls||+dd.no!==me.no)){myGrade=ng;me.cls=+dd.cls||0;me.no=+dd.no||0;subClassDoc();applyRange();renderWho()}me.gch=dd.gch||''}if(d.data().nick===''&&S.nick){S.nick='';editingNick=false;lastRankJ='';renderRank()}const rr=normR(d.data().range);if(JSON.stringify(rr)!==JSON.stringify(myRange)){myRange=rr;applyRange();$('fb').className='feedback';$('fb').textContent='선생님이 문제 범위를 바꿨어요.'}},()=>{});
+  unsubMe=FF.onSnapshot(FF.doc(fs,COL_ST,id),d=>{if(!me)return;if(!d.exists()){if(!signingUp&&!(d.metadata&&d.metadata.fromCache)){dirty=false;clearTimeout(wTimer);gateMsg='선생님이 기록을 지웠어요. 다시 가입해 주세요.';logout()}return}
+    {const dd=d.data();if(dd.mergedInto){dirty=false;clearTimeout(wTimer);gateMsg=`이 계정은 '${dd.mergedInto}' 계정으로 합쳐졌어요. 이제 '${dd.mergedInto}' 이름으로 로그인해 주세요.`;logout();return}
+     if(dd.mergedAt&&dd.mergedAt!==me.mergedAt){me.mergedAt=dd.mergedAt;dirty=false;clearTimeout(wTimer);S=fromRaw(dd);lastRankJ='';render();$('fb').className='feedback good';$('fb').textContent=`🔗 '${dd.mergedFrom||'다른'}' 계정의 검과 골드가 합쳐졌어요!`}}
+    myCare=d.data().care===true;{const dd=d.data(),ng=+dd.grade||0;if(ng&&(ng!==myGrade||+dd.cls!==me.cls||+dd.no!==me.no)){myGrade=ng;me.cls=+dd.cls||0;me.no=+dd.no||0;subClassDoc();applyRange();renderWho()}me.gch=dd.gch||''}if(d.data().nick===''&&S.nick){S.nick='';editingNick=false;lastRankJ='';renderRank()}const rr=normR(d.data().range);if(JSON.stringify(rr)!==JSON.stringify(myRange)){myRange=rr;applyRange();$('fb').className='feedback';$('fb').textContent='선생님이 문제 범위를 바꿨어요.'}},()=>{});
   subClassDoc();subTop();
   lastRankJ='';editingNick=false;
   $('gate').hidden=true;chips();cur=gen();render();renderWho();focusAns();subRank();
   if(S.nick){dirty=true;flush()}
   if(!myGrade||!me.no)openGrade();else if(!S.rangeSet)openRangePicker(true);
+  if(data.dupAsk&&!data.dupPick)setTimeout(()=>openDupPick(data),400);
 }
 async function logout(){
   if(test){test=false;beforeTest=null}
@@ -2125,6 +2133,7 @@ async function onAuth(u){
     const snap=await FF.getDoc(FF.doc(fs,COL_ST,u.uid));
     if(!snap.exists()){gateMsg='기록을 찾을 수 없어요. 선생님께 말씀드리거나 다시 가입해 주세요.';try{await FA.signOut(auth)}catch(e){}return}
     {const ls=loginSch;loginSch=null;if(ls&&(snap.data().school||'main')!==ls){gateMsg=(snap.data().school||'main')==='main'?`예전 기록이 '${schName('main')}'에 들어 있어요. 새로 가입하지 말고 선생님께 '학교 옮기기'를 부탁해 주세요. (검과 기록은 그대로 있어요)`:`이 이름은 ${schName(snap.data().school||'main')} 학생이에요. 학교를 다시 골라 주세요.`;try{await FA.signOut(auth)}catch(e){}return}}
+    if(snap.data().mergedInto){gateMsg=`이 계정은 '${snap.data().mergedInto}' 계정으로 합쳐졌어요. 이제 '${snap.data().mergedInto}' 이름으로 로그인해 주세요.`;try{await FA.signOut(auth)}catch(e){}return}
     enterStudent(u.uid,snap.data());
   }catch(e){showGate('기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}
 }
@@ -3653,7 +3662,7 @@ document.addEventListener('click',async e=>{
 function startRoster(){
   stopRoster();
   const q=isAdmin?FF.collection(fs,COL_ST):FF.query(FF.collection(fs,COL_ST),FF.where('school','==',tClass.school),FF.where('grade','==',tClass.grade),FF.where('cls','==',tClass.cls));
-  unsubRoster=FF.onSnapshot(q,snap=>{students=snap.docs.map(d=>({id:d.id,...d.data()}));renderRoster();fillTargets();if(isAdmin)migrateMain()},
+  unsubRoster=FF.onSnapshot(q,snap=>{const all=snap.docs.map(d=>({id:d.id,...d.data()}));students=all.filter(s=>!s.mergedInto);renderRoster();autoMerge();fillTargets();if(isAdmin)migrateMain()},
     ()=>{$('tMsg').textContent='학생 기록을 불러오지 못했어요. Firestore 보안 규칙을 넣었는지 확인해 주세요.'});
 }
 /* 예전 기록(학교 없음)을 '처음 학교(main)'로 옮겨요. 관리자가 학생 관리를 열면 한 번씩만 해요. */
@@ -3800,6 +3809,66 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-stuprof]')
 let dupOk={},dupOkLoaded=false;
 const dupKey=(a,b)=>[a,b].sort().join('_');
 async function loadDupOk(){if(dupOkLoaded||!isAdmin)return;dupOkLoaded=true;try{const d=await FF.getDoc(FF.doc(fs,COL_SET,'dupok'));dupOk=d.exists()&&d.data().k?d.data().k:{}}catch(e){}renderDup()}
+/* 계정 합치기: 같은 학교·같은 학년-반-번호로 계정이 2개인 학생 */
+function mergeSt(a,b){ // a(남길 계정) 기록에 b 기록을 더해요
+  const A=fromRaw(a),B=fromRaw(b),o=JSON.parse(JSON.stringify(A));
+  for(const k of ['gold','frag','fragTotal','solved','right','booms','tk','nickTk'])o[k]=A[k]+B[k];
+  o.best=Math.max(A.best,B.best);o.maxCombo=Math.max(A.maxCombo,B.maxCombo);
+  o.scroll=Math.min(5,A.scroll+B.scroll);o.ward=Math.min(1,A.ward+B.ward);o.shield=Math.min(3,A.shield+B.shield);
+  if(A.wk===B.wk)o.wn=A.wn+B.wn;else if(B.wk>A.wk){o.wk=B.wk;o.wn=B.wn}
+  const extra=[...(B.w.L>0?[B.w]:[]),...B.inv].sort((x,y)=>y.L-x.L),room=INV_MAX-A.inv.length;
+  o.inv=[...A.inv,...extra.slice(0,Math.max(0,room))];const lost=extra.slice(Math.max(0,room));
+  if(lost.length)o.gold+=lost.reduce((s,x)=>s+sellPrice(x.L),0); // 보관함이 넘치면 판 값으로 바꿔 줘요
+  const U=(x,y)=>[...new Set([...x,...y])];o.bgs=U(A.bgs,B.bgs);o.hams=U(A.hams,B.hams);o.wx=U(A.wx,B.wx);
+  o.byUnit={...A.byUnit};for(const u in B.byUnit){const x=Array.isArray(o.byUnit[u])?o.byUnit[u]:[0,0],y=Array.isArray(B.byUnit[u])?B.byUnit[u]:[0,0];o.byUnit[u]=[(+x[0]||0)+(+y[0]||0),(+x[1]||0)+(+y[1]||0)]}
+  o.wrong=[...A.wrong,...B.wrong].sort((x,y)=>(+x.t||0)-(+y.t||0)).slice(-WRONG_MAX);
+  if(!o.nick)o.nick=B.nick;o.tutDone=A.tutDone||B.tutDone;o.rangeSet=A.rangeSet||B.rangeSet;o.soulFx=A.soulFx||B.soulFx;
+  if(!o.lastBroken||(B.lastBroken&&B.lastBroken.L>o.lastBroken.L))o.lastBroken=B.lastBroken;
+  return {data:o,lost:lost.length}}
+function twinOf(s){const id=sid(+s.grade,+s.cls,+s.no);return id?students.find(x=>x.id!==s.id&&(x.school||'main')===(s.school||'main')&&sid(+x.grade,+x.cls,+x.no)===id):null}
+const dmInfo=s=>{const st=fromRaw(s);return `최고 +${st.best} · 지금 검 +${st.w.L} · ${st.solved}문제 · 골드 ${st.gold.toLocaleString('ko-KR')}${s.last?` · 마지막 ${String(s.last).slice(5,10)}`:''}`};
+let dmPair=null,mergeBusy=false;
+function openMerge(id){const s=students.find(x=>x.id===id),o=s&&twinOf(s);if(!s||!o)return;dmPair=[s,o];$('dmErr').textContent='';
+  const pick=s.dupPick||o.dupPick;
+  $('dmSub').textContent=`${schName(s.school||'main')} ${+s.grade}-${+s.cls}-${+s.no} 번호로 계정이 2개 있어요. 학생이 앞으로 쓸 계정을 고르면, 다른 계정의 검·골드·기록이 그 계정으로 합쳐져요.`;
+  $('dmCh').innerHTML=[s,o].map((x,i)=>`<button class="obopt${pick===x.id?' rec':''}" data-dmkeep="${i}" type="button">${pick===x.id?'<em>학생이 고른 계정</em>':''}<span class="ic">${i?'🅱️':'🅰️'}</span><b>'${esc(x.name)}'(으)로 합치기</b><span>${esc(dmInfo(x))}</span><small class="g">학생은 앞으로 '${esc(x.name)}' 이름과 그 비밀번호로 들어와요</small></button>`).join('');
+  $('dmFoot').innerHTML=s.dupAsk||o.dupAsk?(pick?'✅ 학생이 골랐어요. 선생님이 이 화면을 열어 두면 자동으로 합쳐져요.':'⏳ 학생에게 물어봤어요. 학생이 다음에 들어와서 고르면, 선생님 화면이 열려 있을 때 자동으로 합쳐져요.'):'학생이 어느 계정 비밀번호를 기억하는지 모르면 <b>학생에게 고르게 하기</b>를 눌러 주세요. 다음에 들어올 때 고르는 창이 떠요.';
+  $('dmAsk').hidden=!!pick;$('dmModal').hidden=false}
+async function doMerge(keep,other,quiet){
+  if(mergeBusy)return false;mergeBusy=true;
+  try{const {data,lost}=mergeSt(keep,other);
+    await FF.setDoc(FF.doc(fs,COL_ST,keep.id),{...data,dupAsk:FF.deleteField?FF.deleteField():null,dupPick:FF.deleteField?FF.deleteField():null,mergedFrom:other.name,mergedAt:new Date().toISOString(),joined:[keep.joined,other.joined].filter(Boolean).sort()[0]||keep.joined||''},{merge:true});
+    await FF.setDoc(FF.doc(fs,COL_ST,other.id),{name:other.name,school:other.school||'main',grade:+other.grade||0,cls:+other.cls||0,no:0,sid:'',mergedInto:keep.name,mergedAt:new Date().toISOString(),joined:other.joined||''});
+    try{await FF.deleteDoc(FF.doc(fs,COL_RANK,other.id))}catch(x){}
+    $('tMsg').textContent=`'${other.name}' 계정을 '${keep.name}' 계정으로 합쳤어요.${lost?` 보관함이 넘친 무기 ${lost}개는 판 값만큼 골드로 바꿔 줬어요.`:''} 이제 '${keep.name}'(으)로 로그인하면 돼요.`;
+    mergeBusy=false;return true}
+  catch(x){mergeBusy=false;if(!quiet)$('dmErr').textContent='합치지 못했어요. '+(x&&x.code||'');return false}}
+function autoMerge(){if(!canManage||mergeBusy)return;
+  for(const s of students){if(!s.dupPick)continue;const o=twinOf(s);if(!o)continue;const keep=[s,o].find(x=>x.id===s.dupPick);if(!keep)continue;
+    doMerge(keep,keep===s?o:s,true).then(ok=>{if(ok&&!$('dmModal').hidden)$('dmModal').hidden=true});return}}
+document.addEventListener('click',async e=>{
+  const m=e.target.closest('[data-dmerge]');if(m&&canManage){openMerge(m.dataset.dmerge);return}
+  if(e.target.id==='dmClose'||e.target.id==='dmModal'){$('dmModal').hidden=true;return}
+  const k=e.target.closest('[data-dmkeep]');
+  if(k&&dmPair){if(!k.dataset.c){document.querySelectorAll('[data-dmkeep]').forEach(b=>delete b.dataset.c);k.dataset.c=1;k.querySelector('b').textContent='한 번 더 누르면 합쳐요';return}
+    const keep=dmPair[+k.dataset.dmkeep],other=dmPair[1-+k.dataset.dmkeep];if(await doMerge(keep,other))$('dmModal').hidden=true;return}
+  if(e.target.id==='dmAsk'&&dmPair){const [a,b]=dmPair,info=x=>{const st=fromRaw(x);return {id:x.id,name:x.name,best:st.best,solved:st.solved}};
+    try{await FF.setDoc(FF.doc(fs,COL_ST,a.id),{dupAsk:info(b)},{merge:true});await FF.setDoc(FF.doc(fs,COL_ST,b.id),{dupAsk:info(a)},{merge:true});$('dmModal').hidden=true;
+      $('tMsg').textContent=`${a.name} 학생에게 물어볼게요. 다음에 들어오면 쓸 계정을 고르는 창이 떠요.`}catch(x){$('dmErr').textContent='저장하지 못했어요.'}}
+});
+// 학생: 계정 고르기 창
+function openDupPick(d){const a=d.dupAsk;if(!a||!me)return;
+  $('dpSub').textContent=`${me.name}, 같은 번호(${myGrade}-${me.cls}-${me.no})로 만든 계정이 2개 있어요. 앞으로 쓸 계정 하나를 골라 주세요.`;
+  $('dpCh').innerHTML=`<button class="obopt" data-dppick="${esc(me.id)}" type="button"><span class="ic">👉</span><b>지금 이 계정 '${esc(me.name)}'</b><span>최고 +${S.best} · ${S.solved}문제</span></button><button class="obopt" data-dppick="${esc(a.id)}" type="button"><span class="ic">🔁</span><b>다른 계정 '${esc(a.name)}'</b><span>최고 +${+a.best||0} · ${+a.solved||0}문제</span></button>`;
+  $('dpModal').hidden=false}
+document.addEventListener('click',async e=>{
+  if(e.target.id==='dpLater'){$('dpModal').hidden=true;return}
+  const b=e.target.closest('[data-dppick]');if(!b||!me)return;
+  const keepId=b.dataset.dppick,mine=keepId===me.id;
+  try{await FF.setDoc(FF.doc(fs,COL_ST,me.id),{dupPick:keepId},{merge:true})}catch(x){}
+  $('dpModal').hidden=true;
+  $('ntTitle').textContent='골랐어요!';$('ntText').innerHTML=mine?`앞으로 <b>'${esc(me.name)}'</b>(으)로 들어오면 돼요. 선생님이 두 계정을 합쳐 주시면 다른 계정의 검과 골드도 여기로 와요.`:`앞으로 <b>'${esc(b.querySelector('b').textContent.replace(/^다른 계정 /,'').replace(/'/g,''))}'</b> 이름과 그 비밀번호로 들어와 주세요. 선생님이 합쳐 주시면 지금 계정의 검과 골드도 그쪽으로 옮겨져요.`;$('ntModal').hidden=false;
+});
 function dupPairs(){const by={};for(const s of students){const k=normName(s.name||'').replace(/\d+$/,'');if(!k)continue;(by[k]=by[k]||[]).push(s)}
   const out=[];for(const k in by){const l=by[k];if(l.length<2)continue;
     const score=s=>(+s.solved||0)*1+(fromRaw(s).best||0)*5;const src=l.slice().sort((a,b)=>score(b)-score(a))[0];
@@ -3863,7 +3932,7 @@ function renderRoster(){
     const myId=sid(+s.grade,+s.cls,+s.no),dupId=myId&&list.filter(x=>(x.school||'main')===(s.school||'main')&&sid(+x.grade,+x.cls,+x.no)===myId).length>1;
     const gcn=+s.grade&&+s.cls?`${+s.grade}-${+s.cls}-${+s.no||'?'}`:'<span class="note">미입력</span>';
     const name=`<td class="stk"><button class="sdname" data-sd="${esc(s.id)}" title="자세히 보기">${esc(s.name)}</button>${fresh7?'<span class="newdot" title="최근 7일 안에 가입">새로</span>':''}${aw.length&&T!=='game'?' <span title="기록 확인 필요 (게임 탭)">⚠️</span>':''}</td>`;
-    if(T==='acct')return `<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${fs_==='*'?`<small class="note" style="display:block">${esc(schName(s.school||'main'))}</small>`:''}${myId?`<b${dupId?' style="color:#ff8787" title="같은 ID 학생이 있어요"':''}>${myId}</b>${dupId?' ⚠️':''}`:'<span class="note">미입력</span>'}</td><td style="font-variant-numeric:tabular-nums">${gcn}</td>${name}<td>${s.nick?esc(s.nick):'-'}</td><td style="white-space:nowrap">${normR(s.range)?`<b>개별 ${normR(s.range).length}개</b>`:'반 공통'} <button class="linkbtn" data-srange="${esc(s.id)}">정하기</button></td></tr>`;
+    if(T==='acct')return `<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${fs_==='*'?`<small class="note" style="display:block">${esc(schName(s.school||'main'))}</small>`:''}${myId?`<b${dupId?' style="color:#ff8787" title="같은 ID 학생이 있어요"':''}>${myId}</b>${dupId?` ⚠️ <button class="linkbtn" data-dmerge="${esc(s.id)}">${s.dupPick?'합치기 (학생이 골랐어요)':s.dupAsk?'합치기 (학생 대답 기다리는 중)':'합치기'}</button>`:''}`:'<span class="note">미입력</span>'}</td><td style="font-variant-numeric:tabular-nums">${gcn}</td>${name}<td>${s.nick?esc(s.nick):'-'}</td><td style="white-space:nowrap">${normR(s.range)?`<b>개별 ${normR(s.range).length}개</b>`:'반 공통'} <button class="linkbtn" data-srange="${esc(s.id)}">정하기</button></td></tr>`;
     if(T==='learn')return `<tr>${name}<td class="n">${+s.solved||0}</td><td class="n${a>=0&&a<60?' sdlo':''}">${a<0?'-':a+'%'}</td><td class="weak" title="${esc(weak(s))}">${esc(weak(s))}</td><td style="white-space:nowrap"><label><input type="checkbox" data-care="${esc(s.id)}" ${s.care===true?'checked':''}> 켜기</label></td><td style="font-variant-numeric:tabular-nums">${esc(last)}</td></tr>`;
     if(T==='game')return `<tr>${name.replace(`data-sd="${esc(s.id)}" title="자세히 보기"`,`data-stuprof="${esc(s.id)}" title="프로필 보기"`)}<td style="white-space:nowrap">${swThumb(st.w.L,s.id+'c')}${esc(wname(st.w.L))}</td><td style="white-space:nowrap">${swThumb(st.best,s.id+'b')}${esc(wname(st.best))}</td><td class="n">${st.gold.toLocaleString('ko-KR')}</td><td class="n">${+s.booms||0}</td><td>${aw.length?`<div class="auditflag" title="${esc(aw.join(' / '))}">⚠️ 기록 확인 필요<small>${esc(aw.join(' · '))}</small></div>`:'<span class="note">이상 없음</span>'}</td></tr>`;
     return `<tr>${isAdmin?`<td><input type="checkbox" data-mv="${esc(s.id)}" ${mvSel.has(s.id)?'checked':''} aria-label="고르기"></td>`:''}${name}<td style="white-space:nowrap"><select data-stg="${esc(s.id)}" aria-label="학년" class="tin" style="width:auto"><option value="">?</option>${SGR.map(g=>`<option value="${g}" ${String(s.grade)===g?'selected':''}>${g}</option>`).join('')}</select>-<input data-stc="${esc(s.id)}" type="number" min="1" max="20" value="${+s.cls||''}" aria-label="반" class="tin">-<input data-stn="${esc(s.id)}" type="number" min="1" max="50" value="${+s.no||''}" aria-label="번호" class="tin"></td><td>${s.nick?`${esc(s.nick)} <button class="linkbtn" data-clrnick="${esc(s.id)}">지우기</button>`:'-'}</td><td style="white-space:nowrap"><button class="ghost danger" data-del="${esc(s.id)}">학생 삭제</button></td></tr>`}).join('')
