@@ -3794,7 +3794,8 @@ function dupPairs(){const by={};for(const s of students){const k=normName(s.name
     for(const d of l){if(d.id===src.id)continue;const sd=Date.parse(d.joined||0)||0,ss=Date.parse(src.joined||0)||0;if(sd>=ss&&score(d)<score(src)&&((d.school||'main')!==(src.school||'main')||+d.grade===+src.grade))out.push({src,dst:d})}}
   return out}
 function renderDup(){const el=$('dupBox');if(!el)return;if(!isAdmin||rosTab!=='edit'){el.hidden=true;return}
-  const ps=dupPairs();el.hidden=!ps.length;if(!ps.length)return;
+  const ps=dupPairs();el.hidden=false;
+  if(!ps.length){el._ps=[];el.innerHTML=`<h3>🔁 같은 이름 기록 <small class="note">지금은 없어요</small></h3><p class="note" style="margin:0">이름이 같은 기록이 2개 있는 학생이 없어요. 아이들이 아직 새로 가입하지 않았다는 뜻이에요. 위 표 맨 앞 칸에서 검이 안 보인다는 학생을 고르고 아래 <b>'고른 학생 학교 옮기기'</b>로 선생님 학교로 옮겨 주세요. 그러면 예전 비밀번호로 들어와서 예전 검을 그대로 써요.</p>`;return}
   const info=s=>{const st=fromRaw(s);return `<b>${esc(s.name)}</b> · ${esc(schName(s.school||'main'))} ${+s.grade||'?'}-${+s.cls||'?'}-${+s.no||'?'} · 최고 +${st.best} · ${+s.solved||0}문제 · 가입 ${s.joined?String(s.joined).slice(5,10):'-'}`};
   el.innerHTML=`<h3>🔁 같은 이름 기록 ${ps.length}쌍 <small class="note">학교를 잘못 골라 새로 가입한 학생일 수 있어요</small></h3>`+ps.map((p,i)=>`<div class="dup"><div><span class="old">예전 기록</span> ${info(p.src)}<br><span class="new">새 기록</span> ${info(p.dst)}</div><button class="btn sm" data-dupfix="${i}">예전 기록을 새 계정으로 되살리기</button></div>`).join('')+
    `<p class="note" style="margin:6px 0 0">되살리면 예전 검·골드·기록이 <b>새 계정</b>(학생이 지금 들어오는 계정)으로 옮겨지고, 학교·학년·반·번호는 새 계정 것을 써요. 예전 기록은 지워져요. 다른 학생이 맞으면 누르지 마세요.</p>`;
