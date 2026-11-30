@@ -1585,7 +1585,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save()}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save()},rr:()=>renderRoster()};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -3820,8 +3820,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-dupf
 var rosTab='acct',rosSort=null;try{rosTab=localStorage.getItem('sm-rost')||'acct';if(rosTab==='edit')rosTab='acct'}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rost]');if(b){rosTab=b.dataset.rost;rosSort=null;try{localStorage.setItem('sm-rost',rosTab)}catch(x){}renderRoster();return}
   const h=e.target.closest('[data-rsort]');if(h){const k=h.dataset.rsort;rosSort=rosSort&&rosSort.k===k?{k,d:-rosSort.d}:{k,d:k==='last'?1:1};renderRoster()}});
+// 수업 중에는 학생 기록이 계속 바뀌어서 명단이 자주 다시 그려져요.
+// 선생님이 학년·반·번호 칸을 고치는 중이면 다시 그리기를 미뤄서 고르던 칸이 닫히지 않게 해요.
+let rosPending=false;
+function rosEditing(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('#roster')&&a.matches('select,input[type=number],input[type=text]'))}
+document.addEventListener('focusout',e=>{if(!rosPending||!e.target.closest||!e.target.closest('#roster'))return;setTimeout(()=>{if(rosPending&&!rosEditing()){rosPending=false;renderRoster()}},250)});
 function renderRoster(){
   if(!canManage)return;
+  if(rosEditing()){rosPending=true;return}
+  rosPending=false;
   $('teacher').hidden=false;
   if(isAdmin){const rs=$('rosSch'),v=rs.value||(adminHome&&adminHome.school)||'main',h=`<option value="*">모든 학교</option>`+schOpts(v);if(rs.dataset.h!==h){rs.innerHTML=h;rs.dataset.h=h;rs.value=v}}
   const fs_=isAdmin?$('rosSch').value||'main':'*',T=rosTab;
