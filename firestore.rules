@@ -183,6 +183,23 @@ service cloud.firestore {
       allow delete: if isTeacher() || myClassOf(resource.data);
     }
 
+    // 학교 1등 공지(sm_top/학교): 그 학교 1등 한 명의 별명·최고 강화만 담아요.
+    // 같은 학교 학생만 읽고, 자기 기록이 지금 1등보다 높을 때만 자기 이름으로 바꿀 수 있어요.
+    match /sm_top/{sch} {
+      allow read: if isTeacher() || (isStaff() && tdoc().get('school', 'main') == sch)
+        || (signedIn() && get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('school', 'main') == sch);
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'best', 'at', 'seed'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.best is int
+        && request.resource.data.nick is string && request.resource.data.nick.size() > 0 && request.resource.data.nick.size() <= 8
+        && get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('school', 'main') == sch
+        && request.resource.data.nick == get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('nick', '')
+        && request.resource.data.best <= get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('best', 0)
+        && (resource == null || request.resource.data.best > resource.data.best);
+      allow delete: if isTeacher();
+    }
+
     // 랭킹판: 별명, 최고 강화, 이번 주 맞힌 문제 수만 담아요. (정답률 등은 선생님만)
     match /sm_rank/{uid} {
       // 랭킹은 자기 학교 것만 읽어요. 관리자만 모든 학교를 봐요.
