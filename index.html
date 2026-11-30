@@ -425,6 +425,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .topnews{position:fixed;top:0;left:50%;transform:translate(-50%,-110%);z-index:9000;max-width:min(92vw,640px);padding:7px 18px;border-radius:0 0 14px 14px;background:linear-gradient(90deg,#3b2a0a,#6b4a10,#3b2a0a);border:1.5px solid #ffd43b;border-top:0;color:#fff3bf;font-size:15px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none;transition:transform .45s cubic-bezier(.2,1.3,.4,1);text-align:center}.topnews.on{transform:translate(-50%,0)}.topnews b{color:#ffd43b}.topnews.mine{background:linear-gradient(90deg,#0b3d2e,#14795a,#0b3d2e);border-color:#63e6be;color:#e6fcf5}.topnews.mine b{color:#96f2d7}
 .dupbox{background:rgba(255,212,59,.08);border:1.5px solid rgba(255,212,59,.45);border-radius:14px;padding:12px 14px;margin:8px 0}.dupbox h3{margin:0 0 8px;font-size:17px}.dup{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.7}.dupbtns{display:flex;gap:6px;flex-wrap:wrap}.dupbtns .ghost{min-height:48px;padding:0 14px;border-radius:12px}.dup .old,.dup .new{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}.dup .old{background:#2f9e44;color:#fff}.dup .new{background:#495057;color:#fff}
 .bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.bulkbar .ck{margin:0}
+.pnbox{width:min(100%,620px)}.pnbox h2{color:#ffd27a;margin-bottom:2px}.pnv{margin:12px 0 4px;font-size:15px;color:#ffb36b;font-weight:700}.pnv small{color:#a8927e;font-weight:400;margin-left:6px}.pnl{margin:0;padding-left:0;list-style:none;display:grid;gap:6px}.pnl li{font-size:15px;line-height:1.55;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04)}.pnl li.t{border-left:3px solid #63e6be;border-radius:0 10px 10px 0}.pnl li.t::before{content:'선생님 ';font-size:12px;color:#63e6be;font-weight:700}
 .obsteps[hidden]{display:none}.gcchips{flex-wrap:wrap;gap:6px;margin:4px 0 8px}.gcchips .chip small{opacity:.75;margin-left:2px}.obsteps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}.obsteps span{padding:3px 12px;border-radius:999px;border:1.5px solid #4a3226;color:#a8927e}.obsteps .done{border-color:#2f9e44;color:#8ce99a}.obsteps .now{border-color:#ff9a3c;color:#ffd27a;background:rgba(255,154,60,.1)}
 .trquick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.trquick button{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #4a3226;background:rgba(255,255,255,.04);color:inherit;cursor:pointer}.trquick button:hover,.trquick button.rec{border-color:#ff9a3c}.trquick button.rec::after{content:" 추천";font-size:11px;color:#8ce99a;margin-left:4px}
 #trOps{max-height:46vh;overflow:auto;padding-right:4px}.trfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
@@ -694,6 +695,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
     <div class="tiers" id="tiers"></div>
   </section>
 <section class="rules" data-panel="help">
+  <div class="card" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px"><b>소드매스 마스터 <span id="verTag"></span></b><button class="ghost" id="pnOpen" type="button">📜 패치노트 보기</button></div>
   <div class="card" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">처음이에요?</h2><p class="note" style="margin:4px 0 0">화면 곳곳을 짚어 가며 하는 방법을 알려 줘요.</p></div><button class="btn sm" id="tutAgain">튜토리얼 다시 보기</button></div>
   <div class="card">
     <h2>강화 확률</h2>
@@ -782,6 +784,8 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
   <p class="note" id="dmFoot"></p><div class="actions" style="justify-content:center;flex-wrap:wrap"><button class="ghost" id="dmAsk" type="button">학생에게 고르게 하기</button><button class="ghost" id="dmClose" type="button">닫기</button></div></div></div>
 <div class="gate" id="dpModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="dpT"><h2 id="dpT">🙋 계정이 2개 있어요!</h2><p class="note" id="dpSub" style="margin-top:0"></p><div class="obch" id="dpCh"></div>
   <p class="note" style="margin-bottom:0">💡 <b>비밀번호를 기억하는 계정</b>을 골라야 해요. 고르지 않은 계정의 검·골드·기록은 고른 계정으로 합쳐져요. <button class="linkbtn" id="dpLater" type="button">나중에 고를게요</button></p></div></div>
+<div class="gate" id="pnModal" hidden><div class="gbox pnbox" role="dialog" aria-modal="true" aria-labelledby="pnT"><h2 id="pnT"></h2><div id="pnBody"></div>
+  <div class="actions" style="justify-content:space-between;align-items:center"><button class="linkbtn" id="pnOld" type="button">지난 패치노트 보기</button><button class="btn" id="pnOk" type="button" style="margin-left:auto">확인했어요</button></div></div></div>
 <div class="gate" id="trModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="trT">
   <div class="obsteps"><span class="done">✓ 1 가입 방식</span><span class="now">2 문제 범위 (꼭 정해요)</span><span>3 기초학력 도움</span></div>
   <h2 id="trT"></h2><p class="note" style="margin-top:0">학생들은 여기서 고른 단원 안에서만 문제를 풀어요. 학생에게는 자기 학년까지의 단원만 나와요. 나중에 관리 탭 '출제 범위'에서 언제든 바꿀 수 있어요.</p>
@@ -890,9 +894,9 @@ const subHam=()=>{const h=HAM.find(x=>x.id===S.ham2);return h&&h.eff&&!h.noSub&&
 const colBonus=()=>Math.round(S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length*2)/10;
 const hEff=k=>{const a=curHam()[k]||0,s=subHam();return a+(s&&s[k]?s[k]/2:0)};
 const FRAG_SHOP=[
-  {id:'tk',  name:'강화권 1장',              cost:10, give:s=>{s.tk+=1}},
-  {id:'gold',name:'골드 300',                cost:10, give:s=>{s.gold+=300}},
-  {id:'scroll',name:'강화 주문서 (+10%p, 1회)',cost:30, give:s=>{s.scroll=Math.min(5,s.scroll+1)}, can:s=>s.scroll<5, have:s=>`가진 주문서 ${s.scroll}/5`},
+  {id:'tk',  name:'강화권 1장',              cost:10, desc:'문제를 안 풀어도 망치를 한 번 더 두드릴 수 있어요.', give:s=>{s.tk+=1}},
+  {id:'gold',name:'골드 300',                cost:10, desc:'조각 10개를 골드 300으로 바꿔요. 망치·배경을 살 때 써요.', give:s=>{s.gold+=300}},
+  {id:'scroll',name:'📜 강화 주문서 (+10%p, 1회)',cost:30, desc:'다음 강화 1번만 성공 확률이 10%p 올라가요. 강화할 때 저절로 써져요.', give:s=>{s.scroll=Math.min(5,s.scroll+1)}, can:s=>s.scroll<5, have:s=>`가진 주문서 ${s.scroll}/5`},
   {id:'ward',name:'🧿 파괴 방지 부적',cost:60, desc:'검이 파괴될 때 한 번 막아줘요. 대신 1단계 내려가요.', give:s=>{s.ward=1}, can:s=>s.ward<1, have:s=>`가진 부적 ${s.ward}/1`},
   {id:'shield',name:'🛡️ 콤보 방패',cost:20, desc:'3콤보 이상일 때 한 번 틀려도 콤보가 이어져요.', give:s=>{s.shield=Math.min(3,s.shield+1)}, can:s=>s.shield<3, have:s=>`가진 방패 ${s.shield}/3`}];
 const TITLES=[
@@ -981,12 +985,13 @@ function schField(id){
   const v=lastSch();return `<label for="${id}">학교</label><select id="${id}" required style="${SEL_ST}"><option value="" ${v?'':'selected'} disabled>학교를 골라 주세요</option>${schOpts(v)}</select>`} // 이 게임의 데이터는 sm_ 로 시작하는 곳에만 저장
 let FAPP=null,FA=null,FF=null,fbApp=null,auth=null,fs=null,fbApp2=null,unsubRoster=null,fbReady=false,signingUp=false;
 let unsubMe=null,lastRankJ='',gateMsg='',me=null,mode='loading',students=[],canManage=false,isTeacher=false,isAdmin=false,tClass=null,tInfo=null,unsubReq=null,unsubCls=null,myClassUnits=null,cfg={signup:true,ranking:true},joining=false;
+let lastRankCore='',lastRankT=0,rankPend=false,rankForce=false;
 let writing=false,dirty=false,wTimer=null,hist=[],histT=0,denyRetry=0;
 // 저장 안전장치: 저장할 때마다 이 기기에도 백업해 두고, 새로고침·창 닫기 직전에도 바로 저장해요
 const bakKey=()=>'sm-bak:'+playId();
 function bakSave(){if(test||!playId())return;try{localStorage.setItem(bakKey(),JSON.stringify({t:Date.now(),S}))}catch(e){}}
 function bakLoad(){try{return JSON.parse(localStorage.getItem(bakKey())||'null')}catch(e){return null}}
-function flushNow(){if(dirty&&!test){clearTimeout(wTimer);flush()}}
+function flushNow(){if(rankPend){dirty=true;rankForce=true}if(dirty&&!test){clearTimeout(wTimer);flush()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow()});
 addEventListener('pagehide',flushNow);
 // 검 기록(최근 30개): 작업대·보관함 검이 바뀔 때 학생 기록 안에 남겨요. 2분 안의 변화는 하나로 묶되, 검이 낮아지면 새 줄로 남겨요.
@@ -1004,7 +1009,7 @@ function save(){
   if(test)return;
   if(mode==='local'){saveLocal();return}
   if(mode!=='fb'||!(me||tpId))return;
-  dirty=true;bakSave();clearTimeout(wTimer);wTimer=setTimeout(flush,700);
+  dirty=true;bakSave();clearTimeout(wTimer);wTimer=setTimeout(flush,2500); // 저장 횟수를 줄여 무료 사용량을 아껴요 (새로고침·창 닫기 때는 바로 저장)
 }
 async function flush(){
   if(writing||!dirty||!(me||tpId)||test)return;
@@ -1017,8 +1022,11 @@ async function flush(){
   try{
     await withTimeout(FF.setDoc(FF.doc(fs,T?COL_TP:COL_ST,pid),body,{merge:true}),12000);denyRetry=0;
     if(rb){
-      const j=JSON.stringify(rb);
-      if(j!==lastRankJ){await FF.setDoc(FF.doc(fs,COL_RANK,pid),rb);lastRankJ=j}
+      // 랭킹판은 최고 기록·별명·프로필이 바뀌면 바로, 이번 주 강화 수만 바뀌면 1분에 한 번만 올려요
+      const j=JSON.stringify(rb),core=JSON.stringify({...rb,['wn_'+wk]:0});
+      if(j!==lastRankJ&&(!lastRankJ||core!==lastRankCore||rankForce||Date.now()-lastRankT>60000)){await FF.setDoc(FF.doc(fs,COL_RANK,pid),rb);lastRankJ=j;lastRankCore=core;lastRankT=Date.now();rankPend=false}
+      else if(j!==lastRankJ)rankPend=true;
+      rankForce=false;
       pushTop();
     }
   }
@@ -2157,6 +2165,7 @@ function enterStudent(id,data){
   if(S.nick||restored){dirty=true;flush()}
   if(!myGrade||!me.no)openGrade();else if(!S.rangeSet)openRangePicker(true);
   dpShown=false;
+  setTimeout(()=>{if(me&&$('urModal').hidden&&$('grModal').hidden&&$('dpModal').hidden)showPatch()},1200);
 }
 async function logout(){
   if(test){test=false;beforeTest=null}
@@ -3645,6 +3654,7 @@ function enterStaff(){
   $('allowRank').checked=cfg.ranking!==false;$('allowSignup').checked=cfg.signup!==false;
   $('tabAdmin').hidden=false;$('tabAdmin').textContent=isAdmin?'🧑‍🏫 관리 (관리자)':'🧑‍🏫 우리 반 관리';$('tabTAcct').hidden=!isAdmin;$('tacct').hidden=!isAdmin;setTab('admin');renderReq&&isAdmin&&renderReq();
   startTPlay();
+  setTimeout(()=>{if(isTeacher&&['obModal','trModal','bsModal','bkModal'].every(id=>!$(id)||$(id).hidden))showPatch()},1800);
 }
 /* 선생님 계정 요청 (구글 로그인 후) */
 function showReqForm(u,td){
@@ -4157,6 +4167,28 @@ function rkGC(){
 function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.school;if(me)return mySchool;return 'main'}
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
+/* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
+const APP_VER='1.0.1';
+const PATCH=[
+ {v:'1.0.1',d:'2026-11-30',items:[
+  ['🏆 학교 1등이 바뀌거나 신기록이 나오면 화면 위에 공지가 떠요.'],
+  ['💾 강화하다 새로고침해도 검이 사라지지 않게 저장을 튼튼하게 했어요. 저장이 덜 됐으면 다음에 들어올 때 되찾아 줘요.'],
+  ['🛒 상점 아이템마다 무슨 아이템인지 설명을 달았어요.'],
+  ['🔗 같은 번호로 계정을 2개 만들었다면, 쓸 계정 하나를 골라 합칠 수 있어요.'],
+  ['🧑‍🏫 선생님도 강화하고 랭킹에 참여해요. 랭킹에 🧑‍🏫 표시가 붙어요.'],
+  ['⚡ 여러 반이 한꺼번에 해도 덜 느리게 저장 횟수를 줄였어요.'],
+  ['학생 관리에서 학년·반을 골라 볼 수 있어요 (관리자).',1],
+  ['학생 이름을 누르면 ⚒️ 검 기록이 보이고, 사라진 검을 되돌려 줄 수 있어요.',1],
+  ['같은 번호 계정 합치기, 동명이인 처리, 예전 기록 되살리기가 생겼어요.',1],
+  ['처음 들어온 담임 선생님은 반 문제 범위를 꼭 정하고, 기초학력 학생 돕는 법을 볼 수 있어요.',1]]}];
+function patchHTML(list){const tch=!!(isTeacher&&!me);return list.map(p=>`<div class="pnv">v${p.v}<small>${p.d}</small></div><ul class="pnl">${p.items.filter(x=>tch||!x[1]).map(x=>`<li${x[1]?' class="t"':''}>${x[0]}</li>`).join('')}</ul>`).join('')}
+function showPatch(force){let seen='';try{seen=localStorage.getItem('sm-ver')||''}catch(e){}
+  if(!force&&seen===APP_VER)return;if(!force&&!seen&&me&&!(S.solved>0)){try{localStorage.setItem('sm-ver',APP_VER)}catch(e){}return} // 처음 가입한 학생에게는 안 띄워요
+  $('pnT').textContent=`📜 v${APP_VER} 패치노트`;$('pnBody').innerHTML=patchHTML(PATCH.slice(0,1));$('pnOld').hidden=PATCH.length<2;$('pnModal').hidden=false}
+try{document.getElementById('verTag').textContent='v'+APP_VER}catch(e){}
+document.addEventListener('click',e=>{if(e.target.id==='pnOk'||e.target.id==='pnModal'){$('pnModal').hidden=true;try{localStorage.setItem('sm-ver',APP_VER)}catch(x){}}
+  if(e.target.id==='pnOld'){$('pnBody').innerHTML=patchHTML(PATCH);e.target.hidden=true}
+  if(e.target.id==='pnOpen')showPatch(true)});
 const playId=()=>me?me.id:tpId;
 const playSch=()=>me?mySchool:(tClass?tClass.school:(adminHome&&adminHome.school)||'main');
 const tpGC=()=>tClass?[tClass.grade,tClass.cls]:adminHome?[adminHome.grade||0,adminHome.cls||0]:[0,0];
