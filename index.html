@@ -425,6 +425,12 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .topnews{position:fixed;top:0;left:50%;transform:translate(-50%,-110%);z-index:9000;max-width:min(92vw,640px);padding:7px 18px;border-radius:0 0 14px 14px;background:linear-gradient(90deg,#3b2a0a,#6b4a10,#3b2a0a);border:1.5px solid #ffd43b;border-top:0;color:#fff3bf;font-size:15px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none;transition:transform .45s cubic-bezier(.2,1.3,.4,1);text-align:center}.topnews.on{transform:translate(-50%,0)}.topnews b{color:#ffd43b}.topnews.mine{background:linear-gradient(90deg,#0b3d2e,#14795a,#0b3d2e);border-color:#63e6be;color:#e6fcf5}.topnews.mine b{color:#96f2d7}
 .dupbox{background:rgba(255,212,59,.08);border:1.5px solid rgba(255,212,59,.45);border-radius:14px;padding:12px 14px;margin:8px 0}.dupbox h3{margin:0 0 8px;font-size:17px}.dup{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.7}.dupbtns{display:flex;gap:6px;flex-wrap:wrap}.dupbtns .ghost{min-height:48px;padding:0 14px;border-radius:12px}.dup .old,.dup .new{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}.dup .old{background:#2f9e44;color:#fff}.dup .new{background:#495057;color:#fff}
 .bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.bulkbar .ck{margin:0}
+.obsteps[hidden]{display:none}.obsteps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}.obsteps span{padding:3px 12px;border-radius:999px;border:1.5px solid #4a3226;color:#a8927e}.obsteps .done{border-color:#2f9e44;color:#8ce99a}.obsteps .now{border-color:#ff9a3c;color:#ffd27a;background:rgba(255,154,60,.1)}
+.trquick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.trquick button{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #4a3226;background:rgba(255,255,255,.04);color:inherit;cursor:pointer}.trquick button:hover,.trquick button.rec{border-color:#ff9a3c}.trquick button.rec::after{content:" 추천";font-size:11px;color:#8ce99a;margin-left:4px}
+#trOps{max-height:46vh;overflow:auto;padding-right:4px}.trfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bsgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0}.bsstep{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;border:1.5px solid #4a3226;background:rgba(255,255,255,.03)}.bsstep em{font-style:normal;font-size:12px;color:#ffb36b;font-weight:700}.bsstep b{font-size:17px}.bsstep span{font-size:14px;line-height:1.6;color:#e6d4c2}.bsgrid i.lo,.bsex i.lo{font-style:normal;color:#ff8787;font-weight:700}
+.bsex{padding:10px 14px;border-radius:12px;border:1px dashed #6b4a32;font-size:14px;line-height:1.8}.bsex .tg{background:rgba(47,158,68,.18);color:#8ce99a;border-radius:8px;padding:1px 8px;font-weight:700}
+@media (max-width:760px){.bsgrid{grid-template-columns:1fr}}
 .obbox{width:min(100%,860px)}.obbox h2{color:#ffd27a}.obch{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
 .obopt{font:inherit;color:inherit;text-align:left;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:16px;border:2px solid #4a3226;background:rgba(255,255,255,.03);cursor:pointer;position:relative}
 .obopt:hover{border-color:#ff9a3c}.obopt.rec{border-color:#ff9a3c;background:rgba(255,154,60,.08)}.obopt .ic{font-size:34px}.obopt b{font-size:20px}.obopt span{font-size:15px;line-height:1.55;color:#e6d4c2}.obopt small{font-size:13px}.obopt small.g{color:#8ce99a}.obopt small.b{color:#ffb3a1}
@@ -743,7 +749,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
   <div id="range" style="margin-top:10px"></div>
   <div class="row"><button class="btn sm" id="saveRange">출제 범위 저장</button><button class="ghost" id="clearRange" hidden>이 반 범위 지우기 (기본 따르기)</button><span class="note" id="rMsg" style="margin:0"></span></div>
   <h3>학생 관리 <span class="note" id="rosterCount" style="font-family:'Gowun Dodum';font-size:15px"></span> <select id="rosSch" class="tin adminonly" style="width:auto;height:34px;font-size:14px;vertical-align:middle" aria-label="학교로 거르기"></select></h3>
-  <div class="bulkbar"><button class="btn sm" id="bkOpen" type="button">📋 학생 계정 한꺼번에 만들기</button><label class="ck" id="clsSignupW" hidden><input type="checkbox" id="clsSignup" checked> 우리 반 학생이 스스로 가입할 수 있어요</label><label class="ck" id="clsTopW" hidden><input type="checkbox" id="clsTop" checked> 학교 1등 공지 보이기</label></div>
+  <div class="bulkbar"><button class="btn sm" id="bkOpen" type="button">📋 학생 계정 한꺼번에 만들기</button><button class="ghost" id="bsHelp" type="button">❓ 기초학력 학생 돕는 법</button><label class="ck" id="clsSignupW" hidden><input type="checkbox" id="clsSignup" checked> 우리 반 학생이 스스로 가입할 수 있어요</label><label class="ck" id="clsTopW" hidden><input type="checkbox" id="clsTop" checked> 학교 1등 공지 보이기</label></div>
   <label class="ck adminonly"><input type="checkbox" id="allowSignup" checked> 학생이 스스로 가입할 수 있어요 (모든 학교)</label>
   <label class="ck adminonly"><input type="checkbox" id="allowRank" checked> 학생에게 랭킹을 보여 줘요</label>
   <p class="note" style="margin:0 0 10px">학생이 가입하면 아래 표에 바로 나타나요. 선생님이 직접 추가할 수도 있어요. 학생이 비밀번호를 잊으면 기록을 지우고 이름에 번호를 붙여 다시 가입하게 해 주세요.</p>
@@ -775,6 +781,21 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
   <p class="note" id="dmFoot"></p><div class="actions" style="justify-content:center;flex-wrap:wrap"><button class="ghost" id="dmAsk" type="button">학생에게 고르게 하기</button><button class="ghost" id="dmClose" type="button">닫기</button></div></div></div>
 <div class="gate" id="dpModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="dpT"><h2 id="dpT">🙋 계정이 2개 있어요!</h2><p class="note" id="dpSub" style="margin-top:0"></p><div class="obch" id="dpCh"></div>
   <p class="note" style="margin-bottom:0">💡 <b>비밀번호를 기억하는 계정</b>을 골라야 해요. 고르지 않은 계정의 검·골드·기록은 고른 계정으로 합쳐져요. <button class="linkbtn" id="dpLater" type="button">나중에 고를게요</button></p></div></div>
+<div class="gate" id="trModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="trT">
+  <div class="obsteps"><span class="done">✓ 1 가입 방식</span><span class="now">2 문제 범위 (꼭 정해요)</span><span>3 기초학력 도움</span></div>
+  <h2 id="trT"></h2><p class="note" style="margin-top:0">학생들은 여기서 고른 단원 안에서만 문제를 풀어요. 학생에게는 자기 학년까지의 단원만 나와요. 나중에 관리 탭 '출제 범위'에서 언제든 바꿀 수 있어요.</p>
+  <div class="trquick" id="trQuick"></div><div id="trOps"></div>
+  <div class="trfoot"><span id="trSum" class="note" style="margin:0"></span><button class="btn" id="trSave" type="button">이 범위로 정하기</button></div><div class="err" id="trErr"></div></div></div>
+<div class="gate" id="bsModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="bsT">
+  <div class="obsteps" id="bsSteps"><span class="done">✓ 1 가입 방식</span><span class="done">✓ 2 문제 범위</span><span class="now">3 기초학력 도움</span></div>
+  <h2 id="bsT">💗 기초학력이 부족한 학생 도와주기</h2><p class="note" style="margin-top:0">반 범위와 따로, <b>한 학생에게만</b> 쉬운 문제를 더 줄 수 있어요. 관리 탭에서 이렇게 해 주세요.</p>
+  <div class="bsgrid">
+    <div class="bsstep"><em>1단계 · 학습 탭</em><b>🔍 약한 단원 찾기</b><span>학생 이름을 누르면 단원별 정답률이 나와요. <i class="lo">빨간 단원</i>이 정답률 60% 미만이에요.</span></div>
+    <div class="bsstep"><em>2단계 · 계정 탭</em><b>📚 개별 범위 정하기</b><span>그 학생 줄의 <u>정하기</u>를 눌러 아래 학년 단원을 넣어요. 그 학생만 그 문제를 풀어요.</span></div>
+    <div class="bsstep"><em>3단계 · 학습 탭</em><b>💪 기초 지원 켜기</b><span>낮은 학년 문제를 풀어도 11콤보부터 강화권을 받아서, 친구들과 강화 속도가 비슷해져요.</span></div>
+  </div>
+  <div class="bsex"><b>예시</b> 이유주 · <i class="lo">3학년 곱셈 42%</i> → 개별 범위 <span class="tg">2학년 곱셈 · 곱셈구구</span> + <span class="tg">기초 지원 켜짐</span></div>
+  <div class="actions" style="justify-content:flex-end"><button class="btn" id="bsOk" type="button">시작하기</button></div></div></div>
 <div class="gate" id="obModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="obT"><h2 id="obT"></h2><p class="note" id="obSub"></p>
   <div class="obch"><button class="obopt" data-ob="self" type="button"><span class="ic">🔗</span><b>학생이 직접 가입해요</b><span>우리 학교 링크를 학급 게시판에 올리면, 학생이 이름·번호·비밀번호 4자리로 가입해요.</span><small class="g">👍 선생님 할 일이 거의 없어요 · 고학년 추천</small><small class="b">👎 이름을 잘못 쓰거나 반을 잘못 고를 수 있어요</small></button>
   <button class="obopt rec" data-ob="bulk" type="button"><em>저학년 추천</em><span class="ic">📋</span><b>선생님이 한꺼번에 만들어요</b><span>명렬표에서 번호·이름을 붙여넣으면 계정이 만들어지고, QR이 들어간 로그인 카드를 인쇄해 나눠 줘요.</span><small class="g">👍 실수가 없고 바로 시작해요 · 1~3학년 추천</small><small class="b">👎 처음에 5분 정도 준비가 필요해요</small></button></div>
@@ -3500,13 +3521,41 @@ var clsCfg={},clsCfgId='',bkRows=[],bkDone=null,bkBusy=false;
 async function loadClsCfg(){clsCfg={};clsCfgId='';if(!tClass)return;clsCfgId=clsDoc(tClass.school,tClass.grade,tClass.cls);
   try{const d=await FF.getDoc(FF.doc(fs,COL_SET,clsCfgId));clsCfg=d.exists()?d.data():{}}catch(e){}
   $('clsSignupW').hidden=false;$('clsSignup').checked=clsCfg.signup!==false;$('clsTopW').hidden=false;$('clsTop').checked=clsCfg.topNews!==false;
-  if(!clsCfg.onb)showOnboard()}
+  if(!clsCfg.onb)showOnboard();else if(needTRange())showTRange()}
 async function saveClsCfg(o){if(!clsCfgId)return;Object.assign(clsCfg,o);try{await FF.setDoc(FF.doc(fs,COL_SET,clsCfgId),o,{merge:true})}catch(e){$('tMsg').textContent='저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}}
 function showOnboard(){$('obT').textContent=`🎉 ${tClass.grade}학년 ${tClass.cls}반 담임 선생님, 환영해요!`;$('obSub').textContent=`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 학생들은 어떻게 들어오게 할까요?`;$('obModal').hidden=false}
-document.addEventListener('click',e=>{if(e.target.id==='obLater'){$('obModal').hidden=true}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('obModal').hidden)$('obModal').hidden=true});
+document.addEventListener('click',e=>{if(e.target.id==='obLater'){$('obModal').hidden=true;if(needTRange())showTRange()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('obModal').hidden){$('obModal').hidden=true;if(needTRange())showTRange()}});
 document.addEventListener('click',e=>{const o=e.target.closest('[data-ob]');if(!o)return;const v=o.dataset.ob;$('obModal').hidden=true;saveClsCfg({onb:v});
-  if(v==='bulk')openBulk();else{$('tMsg').textContent='관리 탭 맨 위의 🔗 학생용 링크를 복사해서 학급 게시판에 올려 주세요.';$('linkBox').scrollIntoView({behavior:'smooth',block:'center'})}});
+  if(needTRange()){obNext=v;showTRange();return}obAfter(v)});
+function obAfter(v){
+  if(v==='bulk')openBulk();else{$('tMsg').textContent='관리 탭 맨 위의 🔗 학생용 링크를 복사해서 학급 게시판에 올려 주세요.';$('linkBox').scrollIntoView({behavior:'smooth',block:'center'})}}
+/* 담임 첫 로그인: 반 문제 범위를 꼭 정하게 하고, 기초학력 학생 돕는 법을 보여 줘요 */
+let obNext=null,trSel=new Set();
+const needTRange=()=>!!tClass&&!isAdmin&&!(Array.isArray(clsCfg.units)&&clsCfg.units.some(x=>U[x]));
+const semNow=()=>{const m=new Date().getMonth()+1;return m>=3&&m<=8?1:2};
+function trPreset(k){const g=tClass.grade,s=semNow();return new Set(UNITS.map(u=>u.id).filter(id=>{const ug=+U[id].sem[0],us=+U[id].sem[2]||1;
+  return k==='now'?(ug<g||(ug===g&&us<=s)):k==='grade'?ug===g:ug<=g}))}
+function showTRange(){$('trT').textContent=`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 학생에게 낼 문제를 골라 주세요`;trSel=trPreset('now');
+  const g=tClass.grade;$('trQuick').innerHTML=`<button data-trq="now" class="rec">${g}학년 ${semNow()}학기까지</button><button data-trq="grade">${g}학년 전체</button><button data-trq="upto">1~${g}학년 전체</button><button data-trq="none">모두 지우기</button>`;
+  renderTR();$('trErr').textContent='';$('trModal').hidden=false}
+function renderTR(){const g=tClass.grade;
+  $('trOps').innerHTML=`<div class="rp">${SGR.filter(x=>+x<=Math.max(g,1)||true).map(x=>{const ids=UNITS.filter(u=>u.sem[0]===x).map(u=>u.id),on=ids.filter(i=>trSel.has(i)).length;
+    return `<div class="rp-row"><button class="rp-grade" data-trg="${x}" aria-pressed="${on===ids.length}">${x}학년 <small>${on}/${ids.length}</small></button><div class="rp-units">${unitChips(ids,trSel,'data-tru')}</div></div>`}).join('')}</div>`;
+  const n=trSel.size,hi=[...trSel].filter(id=>+U[id].sem[0]>g).length;
+  $('trSum').innerHTML=n?`<b>${n}개 단원</b>을 골랐어요${hi?` · ${g}학년보다 높은 ${hi}개는 학생에게 안 보여요`:''}`:'아직 고르지 않았어요'}
+document.addEventListener('click',async e=>{
+  const q=e.target.closest('[data-trq]');if(q){trSel=q.dataset.trq==='none'?new Set():trPreset(q.dataset.trq);renderTR();return}
+  const u=e.target.closest('[data-tru]');if(u){const id=u.dataset.tru;trSel.has(id)?trSel.delete(id):trSel.add(id);renderTR();return}
+  const gb=e.target.closest('[data-trg]');if(gb){const ids=UNITS.filter(x=>x.sem[0]===gb.dataset.trg).map(x=>x.id),all=ids.every(i=>trSel.has(i));ids.forEach(i=>all?trSel.delete(i):trSel.add(i));renderTR();return}
+  if(e.target.id==='trSave'){if(!trSel.size){$('trErr').textContent='단원을 하나 이상 골라 주세요.';return}
+    const units=UNITS.map(x=>x.id).filter(id=>trSel.has(id));await saveClsCfg({units});$('trModal').hidden=true;
+    $('tMsg').textContent=`우리 반 문제 범위를 ${units.length}개 단원으로 정했어요.`;try{loadRangeTarget()}catch(x){}
+    if(!clsCfg.bsSeen){$('bsSteps').hidden=false;$('bsModal').hidden=false}else if(obNext){const v=obNext;obNext=null;obAfter(v)}return}
+  if(e.target.id==='bsOk'||e.target.id==='bsModal'){$('bsModal').hidden=true;if(!clsCfg.bsSeen&&tClass)saveClsCfg({bsSeen:true});if(obNext){const v=obNext;obNext=null;obAfter(v)}return}
+  if(e.target.id==='bsHelp'){$('bsSteps').hidden=true;$('bsModal').hidden=false}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bsModal').hidden){$('bsModal').hidden=true}});
 document.addEventListener('change',e=>{if(e.target.id==='clsTop')saveClsCfg({topNews:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 학생에게 학교 1등 공지가 보여요.':'우리 반 학생에게 학교 1등 공지를 숨겼어요.'})});
 document.addEventListener('change',e=>{if(e.target.id==='clsSignup')saveClsCfg({signup:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 학생이 스스로 가입할 수 있어요.':'우리 반은 학생 스스로 가입을 막았어요. 선생님이 만든 계정으로만 들어와요.'})});
 function bkTarget(){if(tClass)return {...tClass};const s=$('bkS'),g=$('bkG'),c=$('bkC');return {school:s?s.value:(adminHome&&adminHome.school)||'main',grade:g?+g.value:(adminHome&&adminHome.grade)||1,cls:c?+c.value:(adminHome&&adminHome.cls)||1}}
