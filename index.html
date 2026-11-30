@@ -436,6 +436,8 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.bulkbar .ck{margin:0}
 .pnbox{width:min(100%,620px)}.pnbox h2{color:#ffd27a;margin-bottom:2px}.pnv{margin:12px 0 4px;font-size:15px;color:#ffb36b;font-weight:700}.pnv small{color:#a8927e;font-weight:400;margin-left:6px}.pnl{margin:0;padding-left:0;list-style:none;display:grid;gap:6px}.pnl li{font-size:15px;line-height:1.55;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04)}.pnl li.t{border-left:3px solid #63e6be;border-radius:0 10px 10px 0}.pnl li.t::before{content:'선생님 ';font-size:12px;color:#63e6be;font-weight:700}
 .pcwho{display:block;font-size:13px;color:#96f2d7;margin:-2px 0 4px;line-height:1.5}.pcwho b{color:#e6fcf5}.pcwho .linkbtn{font-size:12px;color:#63e6be;margin-left:4px}
+.who .fbbtn{border-color:#ff9a3c;color:#ffd27a;background:rgba(255,154,60,.12)}.fbdot{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:#ff6b6b;color:#fff;font-size:12px;font-weight:700;text-align:center}
+.fbit{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.025);border:1.5px solid #3a2a20;margin-top:10px}.fbit.new{background:rgba(255,255,255,.06);border-color:#ff9a3c}.fbh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.fbtag{padding:1px 8px;border-radius:8px;font-weight:700}.fbtag.idea{background:rgba(255,212,59,.18)}.fbtag.bug{background:rgba(255,107,107,.18)}.fbtag.ux{background:rgba(116,192,252,.18)}.fbtag.etc{background:rgba(255,255,255,.1)}.fbtx{margin:8px 0 6px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}.fbact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.fbact .ghost{font-size:13px;padding:4px 10px;min-height:0}
 .obsteps[hidden]{display:none}.gcchips{flex-wrap:wrap;gap:6px;margin:4px 0 8px}.gcchips .chip small{opacity:.75;margin-left:2px}.obsteps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}.obsteps span{padding:3px 12px;border-radius:999px;border:1.5px solid #4a3226;color:#a8927e}.obsteps .done{border-color:#2f9e44;color:#8ce99a}.obsteps .now{border-color:#ff9a3c;color:#ffd27a;background:rgba(255,154,60,.1)}
 .trquick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.trquick button{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #4a3226;background:rgba(255,255,255,.04);color:inherit;cursor:pointer}.trquick button:hover,.trquick button.rec{border-color:#ff9a3c}.trquick button.rec::after{content:" 추천";font-size:11px;color:#8ce99a;margin-left:4px}
 #trOps{max-height:46vh;overflow:auto;padding-right:4px}.trfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
@@ -785,6 +787,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 <section class="band teacher tacct" id="tacct" data-panel="tacct" hidden>
   <h2 style="margin:0 0 4px">🔑 교사 계정 관리</h2><p class="note" style="margin:0 0 12px">관리자에게만 보이는 탭이에요. 담임 요청 승인, 승인된 선생님 관리, 학교 목록을 여기서 해요.</p>
   <p class="note" id="taMsg" role="status" style="color:#ffd98a;min-height:1.4em;margin:0 0 8px"></p>
+  <div id="fbBox"></div>
   <div id="reqBox"></div>
   <div id="schBox"></div>
 </section>
@@ -831,6 +834,13 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
   <p class="note" id="dmFoot"></p><div class="actions" style="justify-content:center;flex-wrap:wrap"><button class="ghost" id="dmAsk" type="button">학생에게 고르게 하기</button><button class="ghost" id="dmClose" type="button">닫기</button></div></div></div>
 <div class="gate" id="dpModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="dpT"><h2 id="dpT">🙋 계정이 2개 있어요!</h2><p class="note" id="dpSub" style="margin-top:0"></p><div class="obch" id="dpCh"></div>
   <p class="note" style="margin-bottom:0">💡 <b>비밀번호를 기억하는 계정</b>을 골라야 해요. 고르지 않은 계정의 검·골드·기록은 고른 계정으로 합쳐져요. <button class="linkbtn" id="dpLater" type="button">나중에 고를게요</button></p></div></div>
+<div class="gate" id="fbModal" hidden><div class="gbox" role="dialog" aria-modal="true" aria-labelledby="fbT" style="width:min(100%,600px)">
+  <h2 id="fbT" style="margin-bottom:2px">💌 개발자에게 의견 보내기</h2><p class="note" style="margin-top:0">불편한 점, 원하는 기능, 오류를 편하게 적어 주세요. 개발자가 읽고 패치노트로 알려 드려요.</p>
+  <div class="chips" id="fbCats" style="margin:10px 0"><button class="chip" data-fbc="ux" aria-pressed="false" type="button">😣 불편해요</button><button class="chip" data-fbc="idea" aria-pressed="true" type="button">💡 이런 기능 원해요</button><button class="chip" data-fbc="bug" aria-pressed="false" type="button">🐞 오류가 있어요</button><button class="chip" data-fbc="etc" aria-pressed="false" type="button">💬 기타</button></div>
+  <textarea id="fbText" maxlength="1000" placeholder="예: 학생별 이번 주 푼 문제 수를 엑셀로 받고 싶어요." style="width:100%;min-height:130px;border-radius:12px;padding:12px;font:inherit;font-size:16px;background:rgba(0,0,0,.35);color:inherit;border:1.5px solid #4a3226;resize:vertical"></textarea>
+  <label class="ck" style="margin-top:8px"><input type="checkbox" id="fbReply"> 답장이 필요해요 (구글 계정 메일로 받기)</label>
+  <div class="err" id="fbErr"></div>
+  <div class="actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><span class="note" id="fbWho" style="margin:0"></span><span style="display:flex;gap:8px"><button class="ghost" id="fbClose" type="button">닫기</button><button class="btn" id="fbSend" type="button">보내기</button></span></div></div></div>
 <div class="gate" id="pnModal" hidden><div class="gbox pnbox" role="dialog" aria-modal="true" aria-labelledby="pnT"><h2 id="pnT"></h2><div id="pnBody"></div>
   <div class="actions" style="justify-content:space-between;align-items:center"><button class="linkbtn" id="pnOld" type="button">지난 패치노트 보기</button><button class="btn" id="pnOk" type="button" style="margin-left:auto">확인했어요</button></div></div></div>
 <div class="gate" id="trModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="trT">
@@ -1015,7 +1025,7 @@ const FBV='10.14.1',CDN=`https://www.gstatic.com/firebasejs/${FBV}/`;
 // 선생님 계정 요청이 오면 관리자 Gmail로 알림 (구글 Apps Script 웹 앱 주소). 비워 두면 알림을 보내지 않아요.
 const NOTIFY_URL='https://script.google.com/macros/s/AKfycbysXb-nJj3-J7MdataqfxQ58bcTOqFHtks0S3Ocogo3mnC-H7rFr9PkTBuNmxg3fuY8/exec';
 function notifyReq(d){if(!NOTIFY_URL)return;try{fetch(NOTIFY_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'teacher-request',...d})}).catch(()=>{})}catch(e){}}
-const COL_TP='sm_tplay',COL_TOP='sm_top',COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers',COL_SCH='sm_schools';
+const COL_FB='sm_feedback',COL_TP='sm_tplay',COL_TOP='sm_top',COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers',COL_SCH='sm_schools';
 // 학교: 처음부터 쓰던 학교는 'main', 나머지는 자동 ID. 학교 목록은 로그인 전에도 읽어요.
 var schools=[],mySchool='main',adminHome=null,loginSch=null;
 const schName=id=>{const s=schools.find(x=>x.id===id);return s&&s.name?s.name:id==='main'?'(학교 이름 미정)':'(알 수 없는 학교)'};
@@ -2105,7 +2115,7 @@ const canTest=()=>isTeacher&&canManage;
 function renderWho(){
   const w=$('who'),tb=canTest()&&!test?'<button class="ghost testbtn" id="testOn">테스트 모드</button>':'';
   if(mode==='fb'&&me)w.innerHTML=`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
-  else if(mode==='fb'&&isTeacher)w.innerHTML=`<span><b>선생님</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost" id="logout">로그아웃</button>`;
+  else if(mode==='fb'&&isTeacher)w.innerHTML=`<span><b>선생님</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
   else if(mode==='local')w.innerHTML=`<span>체험 모드 · 기록은 이 기기에만 저장돼요</span>${tb}${fbReady?'<button class="ghost" id="toLogin">로그인하기</button>':''}`;
   else w.innerHTML=test?'<span>선생님 테스트 중</span>':tb;
   $('testbar').hidden=!test;
@@ -2226,7 +2236,7 @@ async function logout(){
 async function onAuth(u){
   if(signingUp||mode!=='fb')return;
   if(!u){
-    me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();$('tabTAcct').hidden=true;$('tacct').hidden=true;$('tabTAcct').querySelector('.reqdot')?.remove();if(tab==='admin'||tab==='tacct')setTab('forge');$('teacher').hidden=true;subRank();
+    me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();stopFb();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();$('tabTAcct').hidden=true;$('tacct').hidden=true;$('tabTAcct').querySelector('.reqdot')?.remove();if(tab==='admin'||tab==='tacct')setTab('forge');$('teacher').hidden=true;subRank();
     if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;stopTop();tpId=null;
     if(unsubMe){unsubMe();unsubMe=null}myRange=null;myCare=false;myGrade=0;mySchool='main';$('grModal').hidden=true;$('ntModal').hidden=true;applyRange();$('urModal').hidden=true;
     S=fresh();render();renderWho();showGate(gateMsg);gateMsg='';return;
@@ -3703,7 +3713,7 @@ function enterStaff(){
   document.querySelectorAll('.adminonly').forEach(el=>el.classList.toggle('off',!isAdmin));
   $('tTitle').textContent=isAdmin?`선생님 관리 (관리자)${adminHome?` · ${schName(adminHome.school)} ${adminHome.grade}학년 ${adminHome.cls}반`:''}`:`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 담임 관리`;
   rgTarget=isAdmin?'class':clsDoc(tClass.school,tClass.grade,tClass.cls);loadRangeTarget();
-  startRoster();if(isAdmin){startReq();migDone=false;$('clsSignupW').hidden=true;$('clsTopW').hidden=true}else loadClsCfg();refreshSchoolUI();render();renderWho();subRank();
+  startRoster();if(isAdmin){startReq();startFb();migDone=false;$('clsSignupW').hidden=true;$('clsTopW').hidden=true}else loadClsCfg();refreshSchoolUI();render();renderWho();subRank();
   $('allowRank').checked=cfg.ranking!==false;$('allowSignup').checked=cfg.signup!==false;
   $('tabAdmin').hidden=false;$('tabAdmin').textContent=isAdmin?'🧑‍🏫 관리 (관리자)':'🧑‍🏫 우리 반 관리';$('tabTAcct').hidden=!isAdmin;$('tacct').hidden=!isAdmin;setTab('admin');renderReq&&isAdmin&&renderReq();
   startTPlay();
@@ -3748,6 +3758,39 @@ document.addEventListener('change',e=>{if(e.target.id==='rqS')$('rqNewW').hidden
 document.addEventListener('click',async e=>{if(e.target.id==='rqOut'){try{await FA.signOut(auth)}catch(x){}}});
 /* 관리자: 담임 요청 목록 */
 var teachers=[];
+/* 선생님 의견: 선생님은 보내고, 관리자는 교사 계정 탭에서 모아 봐요 */
+const FB_CAT={ux:'😣 불편해요',idea:'💡 이런 기능 원해요',bug:'🐞 오류가 있어요',etc:'💬 기타'};
+let fbCat='idea',fbList=[],fbFilter='new',unsubFb=null;
+function openFb(){const who=tClass?`${schName(tClass.school)} ${tClass.grade}-${tClass.cls} ${(tInfo&&tInfo.name)||''} 선생님`:'관리자';$('fbWho').textContent=`${who}(으)로 보내져요`;$('fbErr').textContent='';$('fbModal').hidden=false;setTimeout(()=>$('fbText').focus(),50)}
+document.addEventListener('click',async e=>{
+  if(e.target.id==='fbOpen'){openFb();return}
+  if(e.target.id==='fbClose'||e.target.id==='fbModal'){$('fbModal').hidden=true;return}
+  const c=e.target.closest('[data-fbc]');if(c){fbCat=c.dataset.fbc;document.querySelectorAll('[data-fbc]').forEach(b=>b.setAttribute('aria-pressed',b===c));return}
+  if(e.target.id==='fbSend'){const tx=$('fbText').value.trim(),u=auth&&auth.currentUser;if(tx.length<2){$('fbErr').textContent='내용을 조금 더 적어 주세요.';return}if(!u)return;
+    let day={};try{day=JSON.parse(localStorage.getItem('sm-fb-day')||'{}')}catch(x){}const dk=new Date().toDateString();if(day.d!==dk)day={d:dk,n:0};if(day.n>=10){$('fbErr').textContent='오늘은 의견을 10개까지 보낼 수 있어요. 내일 또 보내 주세요.';return}
+    const b=e.target;b.disabled=true;b.textContent='보내는 중…';
+    try{await FF.setDoc(FF.doc(fs,COL_FB,u.uid+'_'+Date.now()),{uid:u.uid,email:u.email||'',name:(tInfo&&tInfo.name)||'',school:tClass?tClass.school:((adminHome&&adminHome.school)||'main'),grade:tClass?+tClass.grade:0,cls:tClass?+tClass.cls:0,cat:fbCat,text:tx.slice(0,1000),reply:$('fbReply').checked,status:'new',at:new Date().toISOString()});
+      day.n++;try{localStorage.setItem('sm-fb-day',JSON.stringify(day))}catch(x){}
+      $('fbText').value='';$('fbReply').checked=false;$('fbModal').hidden=true;$('tMsg').textContent='💌 의견을 보냈어요. 고맙습니다!';
+      $('ntTitle').textContent='보냈어요!';$('ntText').innerHTML='의견 고맙습니다. 개발자가 읽고, 바뀐 점은 패치노트로 알려 드릴게요.';$('ntModal').hidden=false}
+    catch(x){$('fbErr').textContent='보내지 못했어요. '+(x&&x.code||'')}
+    b.disabled=false;b.textContent='보내기';return}
+  const f=e.target.closest('[data-fbf]');if(f){fbFilter=f.dataset.fbf;renderFb();return}
+  const a=e.target.closest('[data-fbst]');if(a&&isAdmin){try{await FF.setDoc(FF.doc(fs,COL_FB,a.dataset.id),{status:a.dataset.fbst},{merge:true})}catch(x){$('taMsg').textContent='바꾸지 못했어요.'}return}
+});
+function startFb(){stopFb();if(!isAdmin)return;unsubFb=FF.onSnapshot(FF.collection(fs,COL_FB),snap=>{fbList=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.at).localeCompare(String(a.at)));renderFb()},()=>{})}
+function stopFb(){if(unsubFb){unsubFb();unsubFb=null}fbList=[]}
+function renderFb(){const el=$('fbBox');if(!el)return;if(!isAdmin){el.innerHTML='';return}
+  const nNew=fbList.filter(x=>x.status==='new').length,cnt=k=>fbList.filter(x=>x.status!=='arch'&&x.cat===k).length,nArch=fbList.filter(x=>x.status==='arch').length;
+  const tb=$('tabTAcct');if(tb){tb.querySelector('.fbdot')?.remove();if(nNew)tb.insertAdjacentHTML('beforeend',`<span class="fbdot" title="새 의견">${nNew}</span>`)}
+  const sel=fbFilter==='new'?fbList.filter(x=>x.status==='new'):fbFilter==='arch'?fbList.filter(x=>x.status==='arch'):fbFilter==='all'?fbList.filter(x=>x.status!=='arch'):fbList.filter(x=>x.status!=='arch'&&x.cat===fbFilter);
+  const when=s=>{const d=new Date(s);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+  const who=x=>`${esc(schName(x.school||'main'))}${x.grade?` ${+x.grade}-${+x.cls}`:''} ${esc(x.name||'')}`;
+  const chip=(k,l)=>`<button class="chip" data-fbf="${k}" aria-pressed="${fbFilter===k}" type="button">${l}</button>`;
+  el.innerHTML=`<div class="card" style="margin:0 0 12px"><h3 style="margin-top:0">💌 선생님 의견 ${nNew?`<span style="color:#ff8787">새 의견 ${nNew}건</span>`:''} <small class="note" style="font-size:14px">· 전체 ${fbList.length}건</small></h3>
+   <div class="chips">${chip('new',`새 의견 ${nNew}`)}${chip('all','전체')}${chip('idea',`💡 기능 ${cnt('idea')}`)}${chip('bug',`🐞 오류 ${cnt('bug')}`)}${chip('ux',`😣 불편 ${cnt('ux')}`)}${chip('etc',`💬 기타 ${cnt('etc')}`)}${chip('arch',`보관함 ${nArch}`)}</div>
+   ${sel.length?sel.map(x=>`<div class="fbit${x.status==='new'?' new':''}"><div class="fbh">${x.status==='new'?'<span class="newdot">새 의견</span>':''}<span class="fbtag ${esc(x.cat)}">${FB_CAT[x.cat]||'💬 기타'}</span><b style="font-size:14px">${who(x)}</b><span class="note" style="margin:0">${when(x.at)}</span>${x.reply?'<span style="color:#63e6be">✉️ 답장 원함</span>':''}</div>
+     <p class="fbtx">${esc(x.text||'')}</p><div class="fbact">${x.reply&&x.email?`<a class="ghost" href="mailto:${esc(x.email)}?subject=${encodeURIComponent('[소드매스 마스터] 보내 주신 의견에 답장드려요')}&body=${encodeURIComponent('> '+String(x.text||'').slice(0,300)+'\n\n')}" style="text-decoration:none">메일로 답장</a>`:''}${x.status==='new'?`<button class="ghost" data-fbst="read" data-id="${esc(x.id)}">읽음 표시</button>`:''}${x.status!=='arch'?`<button class="ghost" data-fbst="arch" data-id="${esc(x.id)}">보관함으로</button>`:`<button class="ghost" data-fbst="read" data-id="${esc(x.id)}">꺼내기</button>`}</div></div>`).join(''):`<p class="note" style="margin:10px 0 0">${fbFilter==='new'?'새 의견이 없어요. 선생님들이 보내면 여기에 바로 나타나요.':'여기에 해당하는 의견이 없어요.'}</p>`}</div>`}
 function startReq(){stopReq();unsubReq=FF.onSnapshot(FF.collection(fs,COL_T),snap=>{teachers=snap.docs.map(d=>({id:d.id,...d.data()}));renderReq();fillTargets()},()=>{})}
 function stopReq(){if(unsubReq){unsubReq();unsubReq=null}teachers=[]}
 new MutationObserver(()=>{const a=$('tMsg'),b=$('taMsg');if(a&&b&&tab==='tacct')b.textContent=a.textContent}).observe(document.getElementById('tMsg')||document.body,{childList:true,characterData:true,subtree:true});

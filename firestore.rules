@@ -209,6 +209,15 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // 선생님 의견: 승인된 선생님이 자기 이름으로 보내고, 관리자만 읽고 정리해요
+    match /sm_feedback/{id} {
+      allow create: if (isStaff() || isTeacher()) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+        && request.resource.data.cat in ['ux', 'idea', 'bug', 'etc'] && request.resource.data.status == 'new'
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'school', 'grade', 'cls', 'cat', 'text', 'reply', 'status', 'at']);
+      allow read, update, delete: if isTeacher();
+    }
+
     // 선생님 강화 기록: 선생님 본인만 읽고 써요
     match /sm_tplay/{uid} {
       allow read, write: if (isTeacher() || isStaff()) && request.auth.uid == uid;
