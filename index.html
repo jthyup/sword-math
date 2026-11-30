@@ -435,7 +435,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .dupbox{background:rgba(255,212,59,.08);border:1.5px solid rgba(255,212,59,.45);border-radius:14px;padding:12px 14px;margin:8px 0}.dupbox h3{margin:0 0 8px;font-size:17px}.dup{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.7}.dupbtns{display:flex;gap:6px;flex-wrap:wrap}.dupbtns .ghost{min-height:48px;padding:0 14px;border-radius:12px}.dup .old,.dup .new{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}.dup .old{background:#2f9e44;color:#fff}.dup .new{background:#495057;color:#fff}
 .bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.bulkbar .ck{margin:0}
 .pnbox{width:min(100%,620px)}.pnbox h2{color:#ffd27a;margin-bottom:2px}.pnv{margin:12px 0 4px;font-size:15px;color:#ffb36b;font-weight:700}.pnv small{color:#a8927e;font-weight:400;margin-left:6px}.pnl{margin:0;padding-left:0;list-style:none;display:grid;gap:6px}.pnl li{font-size:15px;line-height:1.55;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04)}.pnl li.t{border-left:3px solid #63e6be;border-radius:0 10px 10px 0}.pnl li.t::before{content:'선생님 ';font-size:12px;color:#63e6be;font-weight:700}
-.pcteach{margin-top:12px;padding:10px 14px;border-radius:12px;border:1.5px solid rgba(99,230,190,.4);background:rgba(99,230,190,.08);font-size:15px;line-height:1.6}.pcteach small{display:block;color:#63e6be;font-weight:700;font-size:12px}
+.pcwho{display:block;font-size:13px;color:#96f2d7;margin:-2px 0 4px;line-height:1.5}.pcwho b{color:#e6fcf5}.pcwho .linkbtn{font-size:12px;color:#63e6be;margin-left:4px}
 .obsteps[hidden]{display:none}.gcchips{flex-wrap:wrap;gap:6px;margin:4px 0 8px}.gcchips .chip small{opacity:.75;margin-left:2px}.obsteps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}.obsteps span{padding:3px 12px;border-radius:999px;border:1.5px solid #4a3226;color:#a8927e}.obsteps .done{border-color:#2f9e44;color:#8ce99a}.obsteps .now{border-color:#ff9a3c;color:#ffd27a;background:rgba(255,154,60,.1)}
 .trquick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.trquick button{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #4a3226;background:rgba(255,255,255,.04);color:inherit;cursor:pointer}.trquick button:hover,.trquick button.rec{border-color:#ff9a3c}.trquick button.rec::after{content:" 추천";font-size:11px;color:#8ce99a;margin-left:4px}
 #trOps{max-height:46vh;overflow:auto;padding-right:4px}.trfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
@@ -1942,7 +1942,7 @@ function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,M
   const bd=(Array.isArray(p.bd)?p.bd:[]).map(x=>x==='f2'?'💎 조각 300개':x==='f1'?'🧩 조각 100개':/^hm\d+$/.test(x)&&+x.slice(2)>0?`🔨 망치 ${+x.slice(2)}/${HAM.length-1}`:'').filter(Boolean);
   if(n(p.mc)>=21)bd.push(`🔥 ${n(p.mc)>=50?50:21}콤보 달성`);
   return `<div class="pcard"><div class="pcl" style="${bg?`background-image:${bg}`:''}"><span class="pclv">+${L}</span><svg viewBox="-40 -52 208 226" aria-hidden="true">${swordSVG(gOf(L),L%STEP,'pc'+(d.uid||'x'),L,true)}</svg></div>
-   <div class="pcr">${tl?`<span class="pctt">${tl.name}</span>`:''}<h2 class="pcnm">${esc(d.nick||'?')}</h2>${d.rk?`<span class="pcrk">${esc(d.rk)}</span>`:''}
+   <div class="pcr">${tl?`<span class="pctt">${tl.name}</span>`:''}<h2 class="pcnm">${esc(d.nick||'?')}</h2>${d.who?`<span class="pcwho">${d.who}</span>`:''}${d.rk?`<span class="pcrk">${esc(d.rk)}</span>`:''}
    ${say?`<div class="pcsay">"${esc(say)}"</div>`:''}
    <div class="pcst">${st.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
    ${hm?`<div class="pchm"><img src="img/hm-${hm.id}.webp" alt=""><span>들고 있는 망치 <b>${esc(hm.name)}</b>${h2?` · 보조 <b>${esc(h2.name)}</b>`:''}</span></div>`:''}
@@ -1950,13 +1950,11 @@ function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,M
 function openPC(id){const list=(rankAll||[]).concat(rankRows||[]),r=list.find(x=>x.id===id);if(!r)return;
   const f='wn_'+weekKey(),src=rankAll||rankRows,val=x=>Math.floor(+(rtab==='best'?x.best:x[f])||0),rk=src.filter(x=>val(x)>val(r)).length+1;
   const scope=rscope==='grade'?'학년':rscope==='class'?'반':isAdmin&&!rkSch()?'모든 학교':'학교';
-  $('pcBody').innerHTML=`<button class="ghost pcx" id="pcClose">닫기</button>`+profCard({...r,wn:r.wk===weekKey()?r[f]:0,rk:`${scope} 랭킹 ${rk}등 · ${rtab==='best'?'최고 강화':'이번 주 맞힌 문제'} 기준`});
-  if(isTeacher&&!me){ // 선생님에게만: 실제 학생 정보
-    const s=students.find(x=>x.id===id);let h;
-    if(r.t)h='🧑‍🏫 선생님 계정이에요.';
-    else if(s)h=`<b>${esc(schName(s.school||'main'))} ${+s.grade||'?'}-${+s.cls||'?'}-${+s.no||'?'} ${esc(s.name||'')}</b> <button class="linkbtn" data-sd="${esc(s.id)}" data-pcsd="1">학생 상세 보기</button>`;
-    else h='우리 반 학생이 아니라 이름은 볼 수 없어요.';
-    $('pcBody').insertAdjacentHTML('beforeend',`<div class="pcteach"><small>선생님만 보여요</small>${h}</div>`)}
+  let who='';
+  if(isTeacher&&!me){ // 선생님에게만: 별명 바로 밑에 실제 학생 정보
+    const s=students.find(x=>x.id===id);
+    who=r.t?'🧑‍🏫 선생님 계정':s?`🔒 ${esc(schName(s.school||'main'))} ${+s.grade||'?'}-${+s.cls||'?'}-${+s.no||'?'} <b>${esc(s.name||'')}</b> <button class="linkbtn" data-sd="${esc(s.id)}" data-pcsd="1">상세</button>`:'🔒 다른 반 학생 (이름은 담임만 볼 수 있어요)'}
+  $('pcBody').innerHTML=`<button class="ghost pcx" id="pcClose">닫기</button>`+profCard({...r,who,wn:r.wk===weekKey()?r[f]:0,rk:`${scope} 랭킹 ${rk}등 · ${rtab==='best'?'최고 강화':'이번 주 맞힌 문제'} 기준`});
   $('pcModal').hidden=false;$('pcClose').focus()}
 function renderProf(){const el=$('pfBody');if(!el)return;const p=S.prof;
   const chip=(k,v,lbl,on,dis,tip)=>`<button class="chip" data-pf="${k}" data-v="${esc(String(v))}" aria-pressed="${on}" ${dis?'disabled':''} ${tip?`title="${esc(tip)}"`:''}>${lbl}</button>`;
