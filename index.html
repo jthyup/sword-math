@@ -837,7 +837,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 <div class="gate" id="fbModal" hidden><div class="gbox" role="dialog" aria-modal="true" aria-labelledby="fbT" style="width:min(100%,600px)">
   <h2 id="fbT" style="margin-bottom:2px">💌 개발자에게 의견 보내기</h2><p class="note" style="margin-top:0">불편한 점, 원하는 기능, 오류를 편하게 적어 주세요. 개발자가 읽고 패치노트로 알려 드려요.</p>
   <div class="chips" id="fbCats" style="margin:10px 0"><button class="chip" data-fbc="ux" aria-pressed="false" type="button">😣 불편해요</button><button class="chip" data-fbc="idea" aria-pressed="true" type="button">💡 이런 기능 원해요</button><button class="chip" data-fbc="bug" aria-pressed="false" type="button">🐞 오류가 있어요</button><button class="chip" data-fbc="etc" aria-pressed="false" type="button">💬 기타</button></div>
-  <textarea id="fbText" maxlength="1000" placeholder="예: 학생별 이번 주 푼 문제 수를 엑셀로 받고 싶어요." style="width:100%;min-height:130px;border-radius:12px;padding:12px;font:inherit;font-size:16px;background:rgba(0,0,0,.35);color:inherit;border:1.5px solid #4a3226;resize:vertical"></textarea>
+  <textarea id="fbText" maxlength="1000" placeholder="예: 이런 기능을 추가해 주세요." style="width:100%;min-height:130px;border-radius:12px;padding:12px;font:inherit;font-size:16px;background:rgba(0,0,0,.35);color:inherit;border:1.5px solid #4a3226;resize:vertical"></textarea>
   <label class="ck" style="margin-top:8px"><input type="checkbox" id="fbReply"> 답장이 필요해요 (구글 계정 메일로 받기)</label>
   <div class="err" id="fbErr"></div>
   <div class="actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><span class="note" id="fbWho" style="margin:0"></span><span style="display:flex;gap:8px"><button class="ghost" id="fbClose" type="button">닫기</button><button class="btn" id="fbSend" type="button">보내기</button></span></div></div></div>
@@ -2115,7 +2115,7 @@ const canTest=()=>isTeacher&&canManage;
 function renderWho(){
   const w=$('who'),tb=canTest()&&!test?'<button class="ghost testbtn" id="testOn">테스트 모드</button>':'';
   if(mode==='fb'&&me)w.innerHTML=`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
-  else if(mode==='fb'&&isTeacher)w.innerHTML=`<span><b>선생님</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
+  else if(mode==='fb'&&isTeacher)w.innerHTML=`<span><b>${isAdmin?'👑 창조주':'선생님'}</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
   else if(mode==='local')w.innerHTML=`<span>체험 모드 · 기록은 이 기기에만 저장돼요</span>${tb}${fbReady?'<button class="ghost" id="toLogin">로그인하기</button>':''}`;
   else w.innerHTML=test?'<span>선생님 테스트 중</span>':tb;
   $('testbar').hidden=!test;
@@ -2243,7 +2243,7 @@ async function onAuth(u){
   }
   const google=(u.providerData||[]).some(x=>x.providerId==='google.com');
   if(google){
-    if(u.email===TEACHER_EMAIL){isAdmin=true;tClass=null;tInfo={name:'관리자'};adminHome=null;try{const d=await FF.getDoc(FF.doc(fs,COL_T,u.uid));if(d.exists()&&d.data().school)adminHome={school:d.data().school,grade:+d.data().grade||0,cls:+d.data().cls||0}}catch(e){}enterStaff();return}
+    if(u.email===TEACHER_EMAIL){isAdmin=true;tClass=null;tInfo={name:'창조주'};adminHome=null;try{const d=await FF.getDoc(FF.doc(fs,COL_T,u.uid));if(d.exists()&&d.data().school)adminHome={school:d.data().school,grade:+d.data().grade||0,cls:+d.data().cls||0}}catch(e){}enterStaff();return}
     let td=null;try{const d=await FF.getDoc(FF.doc(fs,COL_T,u.uid));td=d.exists()?d.data():null}catch(e){}
     if(td&&td.status==='approved'&&+td.grade&&+td.cls){isAdmin=false;tClass={school:td.school||'main',grade:+td.grade,cls:+td.cls};tInfo=td;enterStaff();return}
     showReqForm(u,td);
@@ -3761,7 +3761,7 @@ var teachers=[];
 /* 선생님 의견: 선생님은 보내고, 관리자는 교사 계정 탭에서 모아 봐요 */
 const FB_CAT={ux:'😣 불편해요',idea:'💡 이런 기능 원해요',bug:'🐞 오류가 있어요',etc:'💬 기타'};
 let fbCat='idea',fbList=[],fbFilter='new',unsubFb=null;
-function openFb(){const who=tClass?`${schName(tClass.school)} ${tClass.grade}-${tClass.cls} ${(tInfo&&tInfo.name)||''} 선생님`:'관리자';$('fbWho').textContent=`${who}(으)로 보내져요`;$('fbErr').textContent='';$('fbModal').hidden=false;setTimeout(()=>$('fbText').focus(),50)}
+function openFb(){const who=tClass?`${schName(tClass.school)} ${tClass.grade}-${tClass.cls} ${(tInfo&&tInfo.name)||''} 선생님`:'창조주';$('fbWho').textContent=`${who}(으)로 보내져요`;$('fbErr').textContent='';$('fbModal').hidden=false;setTimeout(()=>$('fbText').focus(),50)}
 document.addEventListener('click',async e=>{
   if(e.target.id==='fbOpen'){openFb();return}
   if(e.target.id==='fbClose'||e.target.id==='fbModal'){$('fbModal').hidden=true;return}
