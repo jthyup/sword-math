@@ -117,6 +117,15 @@ service cloud.firestore {
         && request.resource.data.get('school', 'main') == get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data.get('school', 'main');
     }
 
+    // 반 출제 범위 문서의 signup이 false면 그 반은 학생 스스로 가입을 막아요 (담임이 계정을 만들어 줘요)
+    function clsOpen(id) {
+      return !exists(/databases/$(database)/documents/sm_settings/$(id))
+        || get(/databases/$(database)/documents/sm_settings/$(id)).data.get('signup', true) == true;
+    }
+    function classSignupOK(d) {
+      return (d.get('school', 'main') == 'main' && clsOpen('c' + string(d.get('grade', 0)) + '_' + string(d.get('cls', 0))))
+        || (d.get('school', 'main') != 'main' && clsOpen('s' + d.get('school', 'main') + '_c' + string(d.get('grade', 0)) + '_' + string(d.get('cls', 0))));
+    }
     function validStudent() {
       return request.resource.data.name is string
         && request.resource.data.name.size() > 0
@@ -155,7 +164,10 @@ service cloud.firestore {
     match /sm_students/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher() || myClassOf(resource.data));
       allow create: if isTeacher()
-        || (signedIn() && request.auth.uid == uid && signupOpen() && validStudent()
+        // 담임은 자기 학교·자기 반 학생 계정을 한꺼번에 만들 수 있어요
+        || (isStaff() && myClassOf(request.resource.data) && validStudent()
+            && request.resource.data.get('care', false) == false && request.resource.data.get('nickTk', 0) == 0)
+        || (signedIn() && request.auth.uid == uid && signupOpen() && validStudent() && classSignupOK(request.resource.data)
             && schoolOK(request.resource.data.get('school', 'main'))
             && request.resource.data.get('care', false) == false
             && request.resource.data.get('range', null) == null
