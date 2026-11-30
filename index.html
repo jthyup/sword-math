@@ -421,7 +421,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .newtag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:var(--ember);color:#fff;font-size:12px;vertical-align:middle}
 .teacher[hidden]{display:none}
 .tbl{overflow-x:auto}
-.tbadge{margin-right:3px}
+.tbadge{margin-right:3px}.tnickbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:rgba(99,230,190,.08);border:1.5px solid rgba(99,230,190,.35);border-radius:12px;padding:8px 12px;margin:0 0 10px}.tnickbar b{color:#96f2d7}
 .topnews{position:fixed;top:0;left:50%;transform:translate(-50%,-110%);z-index:9000;max-width:min(92vw,640px);padding:7px 18px;border-radius:0 0 14px 14px;background:linear-gradient(90deg,#3b2a0a,#6b4a10,#3b2a0a);border:1.5px solid #ffd43b;border-top:0;color:#fff3bf;font-size:15px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none;transition:transform .45s cubic-bezier(.2,1.3,.4,1);text-align:center}.topnews.on{transform:translate(-50%,0)}.topnews b{color:#ffd43b}.topnews.mine{background:linear-gradient(90deg,#0b3d2e,#14795a,#0b3d2e);border-color:#63e6be;color:#e6fcf5}.topnews.mine b{color:#96f2d7}
 .dupbox{background:rgba(255,212,59,.08);border:1.5px solid rgba(255,212,59,.45);border-radius:14px;padding:12px 14px;margin:8px 0}.dupbox h3{margin:0 0 8px;font-size:17px}.dup{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.7}.dupbtns{display:flex;gap:6px;flex-wrap:wrap}.dupbtns .ghost{min-height:48px;padding:0 14px;border-radius:12px}.dup .old,.dup .new{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}.dup .old{background:#2f9e44;color:#fff}.dup .new{background:#495057;color:#fff}
 .bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.bulkbar .ck{margin:0}
@@ -1499,6 +1499,7 @@ let myGrade=0;
 const normR=a=>Array.isArray(a)&&a.length?a.filter(x=>typeof x==='string'&&U[x]):null;
 // 학생에게 실제로 열리는 범위 = (학생별 범위가 있으면 그것) 아니면 반 공통 범위
 function applyRange(){
+  if(!me&&isTeacher&&tpId){enabled=UNITS.map(u=>u.id);chips();if(cur&&!chosen().includes(cur.unit)){cur=gen();render()}return} // 선생님 플레이: 1~6학년 모든 단원
   const gOK=id=>!me||!myGrade||+U[id].sem[0]<=myGrade;
   enabled=(me&&myRange&&myRange.length)?myRange.slice():((me&&myClassUnits&&myClassUnits.length)?myClassUnits:classUnits).filter(gOK);
   if(me&&myRange&&myRange.length)enabled=enabled.filter(id=>U[id]);
@@ -4050,13 +4051,13 @@ function rkGC(){
 // 랭킹은 학교 안에서만. 관리자는 학교를 골라 보거나 '모든 학교'를 볼 수 있어요.
 function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.school;if(me)return mySchool;return 'main'}
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
-let tpId=null;
+let tpId=null,tpSkipNick=false;
 const playId=()=>me?me.id:tpId;
 const playSch=()=>me?mySchool:(tClass?tClass.school:(adminHome&&adminHome.school)||'main');
 const tpGC=()=>tClass?[tClass.grade,tClass.cls]:adminHome?[adminHome.grade||0,adminHome.cls||0]:[0,0];
-async function startTPlay(){tpId=null;const u=auth&&auth.currentUser;if(!u)return;
+async function startTPlay(){tpId=null;tpSkipNick=false;const u=auth&&auth.currentUser;if(!u)return;
   try{const d=await FF.getDoc(FF.doc(fs,COL_TP,u.uid));if(!isTeacher||me)return;S=d.exists()?fromRaw(d.data()):fresh()}catch(e){S=fresh()}
-  tpId=u.uid;lastRankJ='';render();renderWho();subTop();if(S.nick){dirty=true;flush()}renderRank()}
+  tpId=u.uid;lastRankJ='';applyRange();render();renderWho();subTop();if(S.nick){dirty=true;flush()}renderRank()}
 // 학교 1등 공지: 학교마다 1등 한 명만 담은 작은 문서(sm_top/학교)를 지켜봐요
 let unsubTop=null,topDoc=undefined,topNewsOn=true,bestAtEnter=0,topQ=null,topT=0,topLast=0;
 function stopTop(){if(unsubTop){unsubTop();unsubTop=null}topDoc=undefined;topQ=null;clearTimeout(topT);topLast=0;const el=$('topNews');if(el)el.classList.remove('on')}
@@ -4129,19 +4130,22 @@ function renderRank(){
   {const rs=$('rkS');rs.hidden=!isAdmin;if(isAdmin){const v=rs.dataset.h?rs.value:(adminHome?adminHome.school:''),h=`<option value="">모든 학교</option>`+schOpts('');if(rs.dataset.h!==h){rs.innerHTML=h;rs.dataset.h=h;rs.value=v}}$('rscA').textContent=isAdmin?'전체':'우리 학교'}
   {const [g,c]=rkGC();$('rscG').textContent=isAdmin?'학년별':g?`${g}학년`:'우리 학년';$('rscC').textContent=isAdmin?'반별':c?`${g}학년 ${c}반`:'우리 반';$('rscG').hidden=!isAdmin&&!g;$('rscC').hidden=!isAdmin&&!c;$('rscPick').hidden=!(isAdmin&&rscope!=='all');$('rkC').hidden=rscope!=='class'}
   const B=$('rankBody');
-  const off=isTeacher&&cfg.ranking===false?'<p class="note" style="margin-top:0">지금은 학생에게 랭킹이 숨겨져 있어요. 선생님만 보고 있어요.</p>':'';
-  if((me||tpId)&&(!S.nick||editingNick)){
-    B.innerHTML=`<form class="nickform" id="nickForm"><label for="nickIn"><b>랭킹에 쓸 별명</b> (최대 8글자)</label><input id="nickIn" maxlength="8" value="${esc(S.nick)}" placeholder="예: 번개대장장이" required><button class="btn sm">${S.nick?'바꾸기':'정하고 랭킹 보기'}</button>${S.nick?'<button type="button" class="linkbtn" id="nickCancel">그대로 두기</button>':''}</form>
+  const off0=isTeacher&&cfg.ranking===false?'<p class="note" style="margin-top:0">지금은 학생에게 랭킹이 숨겨져 있어요. 선생님만 보고 있어요.</p>':'';
+  const TP=!!tpId&&!me;
+  const tbar=TP&&!editingNick?`<div class="tnickbar"><span>🧑‍🏫 ${S.nick?`내 별명 <b>${esc(S.nick)}</b> · 랭킹에 참여 중`:'별명이 없어서 아직 랭킹에 안 올라가요'}</span><button class="btn sm" id="nickEditT" type="button">${S.nick?'✏️ 별명 바꾸기':'별명 정하고 참여하기'}</button></div>`:'';
+  if((me||tpId)&&((!S.nick&&!(TP&&tpSkipNick))||editingNick)){
+    B.innerHTML=`<form class="nickform" id="nickForm"><label for="nickIn"><b>랭킹에 쓸 별명</b> (최대 8글자)</label><input id="nickIn" maxlength="8" value="${esc(S.nick)}" placeholder="예: 번개대장장이" required><button class="btn sm">${S.nick?'바꾸기':'정하고 랭킹 보기'}</button>${S.nick?'<button type="button" class="linkbtn" id="nickCancel">그대로 두기</button>':TP?'<button type="button" class="linkbtn" id="nickLater">나중에 하고 랭킹만 보기</button>':''}</form>
       <p class="note" id="nickErr">별명은 친구들에게 보여요. 진짜 이름 대신 재미있는 별명을 지어 보세요.</p>`;
     return;
   }
+  const off=off0+tbar;
   if(rankRows===null){B.innerHTML=off+'<p class="note">랭킹을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';return}
   if(!rankRows.length){B.innerHTML=off+`<p class="note">${rtab==='best'?'아직 랭킹에 오른 친구가 없어요.':'이번 주에 문제를 맞힌 친구가 아직 없어요. 첫 번째가 되어 보세요!'}</p>`;return}
   const f='wn_'+weekKey(),val=r=>Math.max(0,Math.floor(+(rtab==='best'?r.best:r[f])||0));
   // 같은 기록이면 같은 등수
   B.innerHTML=off+`<ol class="ranklist">${rankRows.map((r,i)=>{const b=Math.max(0,Math.floor(+r.best||0)),mine=!!playId()&&r.id===playId(),rk=rankRows.filter(x=>val(x)>val(r)).length+1;
     return `<li class="${mine?'me':''} r${rk}"><span class="rk">${rk}</span><svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(b),b%STEP,'r'+i,b)}</svg><span class="nk"><button class="pcname" data-pc="${esc(r.id)}" title="프로필 보기">${r.t?'<span class="tbadge" title="선생님">🧑‍🏫</span>':''}${esc(r.nick||'?')}</button>${mine?' (나)':''}</span><span class="val">${rtab==='best'?`${esc(gname(gOf(b)))} <b>+${b}</b>`:`<b>${Math.max(0,Math.floor(+r[f]||0))}</b>문제`}</span>${isAdmin||(tClass&&+r.grade===tClass.grade&&+r.cls===tClass.cls)?`<button class="linkbtn" data-rdel="${esc(r.id)}" title="랭킹에서 빼기">빼기</button>`:''}</li>`}).join('')}</ol>`
-    +(tpId&&!me?'<button class="linkbtn" id="nickEditT">내 별명 바꾸기 (선생님은 무료)</button>':me?(S.nickTk>0?'<button class="linkbtn" id="nickEdit">내 별명 바꾸기 (변경권 1장 사용)</button>':'<button class="linkbtn" id="nickShop">별명을 바꾸려면 변경권이 필요해요 (상점 → 기타)</button>'):'');
+    +(TP?'':me?(S.nickTk>0?'<button class="linkbtn" id="nickEdit">내 별명 바꾸기 (변경권 1장 사용)</button>':'<button class="linkbtn" id="nickShop">별명을 바꾸려면 변경권이 필요해요 (상점 → 기타)</button>'):'');
 }
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-rtab]');
@@ -4151,6 +4155,7 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='nickEdit'&&S.nickTk>0){editingNick=true;renderRank();$('nickIn').focus()}
   if(e.target.id==='nickShop'){setTab('shop');shopTab='etc';renderShop()}
   if(e.target.id==='nickCancel'){editingNick=false;renderRank()}
+  if(e.target.id==='nickLater'){tpSkipNick=true;editingNick=false;renderRank()}
   const ck=e.target.closest('[data-care]');
   if(ck&&isTeacher){const v=ck.checked,id=ck.dataset.care,s=students.find(x=>x.id===id);
     FF.setDoc(FF.doc(fs,COL_ST,id),{care:v},{merge:true}).then(()=>{$('tMsg').textContent=`${s?s.name:'학생'}: 기초 지원을 ${v?'켰어요. 낮은 학년 단원에서도 콤보 강화권을 받아요.':'껐어요.'}`}).catch(()=>{ck.checked=!v;$('tMsg').textContent='저장하지 못했어요.'});return}
