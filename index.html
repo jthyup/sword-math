@@ -425,7 +425,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .topnews{position:fixed;top:0;left:50%;transform:translate(-50%,-110%);z-index:9000;max-width:min(92vw,640px);padding:7px 18px;border-radius:0 0 14px 14px;background:linear-gradient(90deg,#3b2a0a,#6b4a10,#3b2a0a);border:1.5px solid #ffd43b;border-top:0;color:#fff3bf;font-size:15px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none;transition:transform .45s cubic-bezier(.2,1.3,.4,1);text-align:center}.topnews.on{transform:translate(-50%,0)}.topnews b{color:#ffd43b}.topnews.mine{background:linear-gradient(90deg,#0b3d2e,#14795a,#0b3d2e);border-color:#63e6be;color:#e6fcf5}.topnews.mine b{color:#96f2d7}
 .dupbox{background:rgba(255,212,59,.08);border:1.5px solid rgba(255,212,59,.45);border-radius:14px;padding:12px 14px;margin:8px 0}.dupbox h3{margin:0 0 8px;font-size:17px}.dup{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.7}.dupbtns{display:flex;gap:6px;flex-wrap:wrap}.dupbtns .ghost{min-height:48px;padding:0 14px;border-radius:12px}.dup .old,.dup .new{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}.dup .old{background:#2f9e44;color:#fff}.dup .new{background:#495057;color:#fff}
 .bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.bulkbar .ck{margin:0}
-.obsteps[hidden]{display:none}.obsteps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}.obsteps span{padding:3px 12px;border-radius:999px;border:1.5px solid #4a3226;color:#a8927e}.obsteps .done{border-color:#2f9e44;color:#8ce99a}.obsteps .now{border-color:#ff9a3c;color:#ffd27a;background:rgba(255,154,60,.1)}
+.obsteps[hidden]{display:none}.gcchips{flex-wrap:wrap;gap:6px;margin:4px 0 8px}.gcchips .chip small{opacity:.75;margin-left:2px}.obsteps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}.obsteps span{padding:3px 12px;border-radius:999px;border:1.5px solid #4a3226;color:#a8927e}.obsteps .done{border-color:#2f9e44;color:#8ce99a}.obsteps .now{border-color:#ff9a3c;color:#ffd27a;background:rgba(255,154,60,.1)}
 .trquick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.trquick button{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #4a3226;background:rgba(255,255,255,.04);color:inherit;cursor:pointer}.trquick button:hover,.trquick button.rec{border-color:#ff9a3c}.trquick button.rec::after{content:" 추천";font-size:11px;color:#8ce99a;margin-left:4px}
 #trOps{max-height:46vh;overflow:auto;padding-right:4px}.trfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .bsgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0}.bsstep{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;border:1.5px solid #4a3226;background:rgba(255,255,255,.03)}.bsstep em{font-style:normal;font-size:12px;color:#ffb36b;font-weight:700}.bsstep b{font-size:17px}.bsstep span{font-size:14px;line-height:1.6;color:#e6d4c2}.bsgrid i.lo,.bsex i.lo{font-style:normal;color:#ff8787;font-weight:700}
@@ -749,6 +749,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
   <div id="range" style="margin-top:10px"></div>
   <div class="row"><button class="btn sm" id="saveRange">출제 범위 저장</button><button class="ghost" id="clearRange" hidden>이 반 범위 지우기 (기본 따르기)</button><span class="note" id="rMsg" style="margin:0"></span></div>
   <h3>학생 관리 <span class="note" id="rosterCount" style="font-family:'Gowun Dodum';font-size:15px"></span> <select id="rosSch" class="tin adminonly" style="width:auto;height:34px;font-size:14px;vertical-align:middle" aria-label="학교로 거르기"></select></h3>
+    <div class="chips gcchips" id="rosGC" role="tablist" aria-label="학년·반 고르기" hidden></div>
   <div class="bulkbar"><button class="btn sm" id="bkOpen" type="button">📋 학생 계정 한꺼번에 만들기</button><button class="ghost" id="bsHelp" type="button">❓ 기초학력 학생 돕는 법</button><label class="ck" id="clsSignupW" hidden><input type="checkbox" id="clsSignup" checked> 우리 반 학생이 스스로 가입할 수 있어요</label><label class="ck" id="clsTopW" hidden><input type="checkbox" id="clsTop" checked> 학교 1등 공지 보이기</label></div>
   <label class="ck adminonly"><input type="checkbox" id="allowSignup" checked> 학생이 스스로 가입할 수 있어요 (모든 학교)</label>
   <label class="ck adminonly"><input type="checkbox" id="allowRank" checked> 학생에게 랭킹을 보여 줘요</label>
@@ -3676,7 +3677,8 @@ document.addEventListener('submit',async e=>{
     gateMsg=`요청을 보냈어요 (${sv==='__new'?nw:schName(sv)} ${g}학년 ${c}반 ${n}). 관리자 선생님이 승인하면 '선생님 로그인'으로 들어올 수 있어요.`;try{await FA.signOut(auth)}catch(x){}}
   catch(x){$('rqErr').textContent='요청을 보내지 못했어요. 잠시 뒤 다시 해 주세요.'}
 });
-document.addEventListener('change',e=>{if(e.target.id==='rosSch')renderRoster()});
+document.addEventListener('change',e=>{if(e.target.id==='rosSch'){rosGC=null;renderRoster()}});
+var rosGC=null;document.addEventListener('click',e=>{const b=e.target.closest('[data-rgc]');if(!b)return;rosGC=b.dataset.rgc;mvSel&&mvSel.clear&&mvSel.clear();renderRoster()});
 document.addEventListener('change',async e=>{const s=e.target.closest('[data-tsch]');if(!s||!isAdmin)return;const r=teachers.find(x=>x.id===s.dataset.tsch);if(!r)return;
   try{await FF.setDoc(FF.doc(fs,COL_T,r.id),{school:s.value},{merge:true});$('tMsg').textContent=`${r.name||'담임'} 선생님 학교를 ${schName(s.value)}(으)로 바꿨어요. 그 반 학생도 옮겨야 하면 학생 목록에서 골라 '학교 옮기기'를 눌러 주세요.`}catch(x){$('tMsg').textContent='바꾸지 못했어요.'}});
 document.addEventListener('change',e=>{if(e.target.id==='rqS')$('rqNewW').hidden=e.target.value!=='__new'});
@@ -4012,7 +4014,17 @@ function renderRoster(){
   $('rosHint').textContent=T==='edit'?'학년·반·번호를 고치거나, 별명을 지우거나, 학생을 삭제할 수 있어요.':T==='learn'?'칸 제목을 누르면 정렬돼요.':T==='game'?'학생 이름을 누르면 그 학생이 꾸민 프로필이 보여요. 기록이 이상하면 ⚠️로 알려줘요.':'';
   $('moveBar').hidden=!(isAdmin&&T==='edit');
   const acc=s=>s.solved?Math.round(s.right/s.solved*100):-1;
-  let list=students.filter(s=>fs_==='*'||(s.school||'main')===fs_).sort((a,b)=>((+a.grade||9)-(+b.grade||9))||((+a.cls||99)-(+b.cls||99))||((+a.no||99)-(+b.no||99))||String(a.name).localeCompare(String(b.name),'ko'));
+  let list=students.filter(s=>fs_==='*'||(s.school||'main')===fs_);
+  if(isAdmin){ // 관리자: 학년·반을 골라서 보기
+    const gk=s=>(+s.grade&&+s.cls)?`${fs_==='*'?(s.school||'main')+'|':''}${+s.grade}-${+s.cls}`:'?',cnt={};list.forEach(s=>{const k=gk(s);cnt[k]=(cnt[k]||0)+1});
+    const keys=Object.keys(cnt).sort((a,b)=>{const f=k=>k==='?'?[1,'',99,99]:(()=>{const [sc,gc]=k.includes('|')?k.split('|'):['',k],[g,c]=gc.split('-');return [0,sc,+g,+c]})(),x=f(a),y=f(b);return x[0]-y[0]||String(x[1]).localeCompare(String(y[1]))||x[2]-y[2]||x[3]-y[3]});
+    if(rosGC===null){const h=adminHome&&`${fs_==='*'?adminHome.school+'|':''}${adminHome.grade}-${adminHome.cls}`;rosGC=h&&cnt[h]?h:'*'}
+    if(rosGC!=='*'&&!cnt[rosGC])rosGC='*';
+    const lab=k=>k==='?'?'반 미입력':k.includes('|')?`${schName(k.split('|')[0])} ${k.split('|')[1]}`:`${k.split('-')[0]}학년 ${k.split('-')[1]}반`;
+    const el=$('rosGC');el.hidden=keys.length<2;el.innerHTML=`<button class="chip" data-rgc="*" aria-pressed="${rosGC==='*'}">전체 <small>${list.length}</small></button>`+keys.map(k=>`<button class="chip" data-rgc="${esc(k)}" aria-pressed="${rosGC===k}">${esc(lab(k))} <small>${cnt[k]}</small></button>`).join('');
+    if(rosGC!=='*')list=list.filter(s=>gk(s)===rosGC);
+  }else $('rosGC').hidden=true;
+  list=list.sort((a,b)=>((+a.grade||9)-(+b.grade||9))||((+a.cls||99)-(+b.cls||99))||((+a.no||99)-(+b.no||99))||String(a.name).localeCompare(String(b.name),'ko'));
   if(rosSort){const f={solved:s=>+s.solved||0,acc,last:s=>Date.parse(s.last)||0}[rosSort.k];if(f)list=list.slice().sort((a,b)=>(f(a)-f(b))*rosSort.d)}
   if(isAdmin){mvUI();const ids=new Set(students.map(s=>s.id));[...mvSel].forEach(i=>{if(!ids.has(i))mvSel.delete(i)})}
   const sh=(k,lbl,n)=>`<th class="${n?'n ':''}sortable" data-rsort="${k}" title="눌러서 정렬">${lbl}${rosSort&&rosSort.k===k?(rosSort.d>0?' ▲':' ▼'):''}</th>`;
