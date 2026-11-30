@@ -421,6 +421,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .newtag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:var(--ember);color:#fff;font-size:12px;vertical-align:middle}
 .teacher[hidden]{display:none}
 .tbl{overflow-x:auto}
+.dupbox{background:rgba(255,212,59,.08);border:1.5px solid rgba(255,212,59,.45);border-radius:14px;padding:12px 14px;margin:8px 0}.dupbox h3{margin:0 0 8px;font-size:17px}.dup{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.7}.dup .old,.dup .new{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}.dup .old{background:#2f9e44;color:#fff}.dup .new{background:#495057;color:#fff}
 .bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.bulkbar .ck{margin:0}
 .obbox{width:min(100%,860px)}.obbox h2{color:#ffd27a}.obch{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
 .obopt{font:inherit;color:inherit;text-align:left;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:16px;border:2px solid #4a3226;background:rgba(255,255,255,.03);cursor:pointer;position:relative}
@@ -753,6 +754,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
   <p class="note" id="tMsg">학생은 로그인 화면에서 "처음 왔어요"로 가입하고, 다음부터 이름과 비밀번호 4자리로 들어와요.</p>
   <div class="tbl" style="margin-top:14px">
     <div class="chips rostabs" role="tablist" aria-label="학생 목록 보기"><button class="chip" data-rost="acct">계정</button><button class="chip" data-rost="learn">학습</button><button class="chip" data-rost="game">게임</button><button class="chip rosedit" data-rost="edit">✏️ 수정</button><span class="note" id="rosHint" style="margin:0 0 0 6px"></span></div>
+    <div id="dupBox" class="dupbox" hidden></div>
     <div class="row" id="moveBar" style="gap:6px;margin:8px 0" hidden><span class="note" id="mvCount">학생을 골라 다른 학교로 옮길 수 있어요</span><select id="mvTo" class="tin" style="width:auto;max-width:14em" aria-label="옮길 학교"></select><button class="ghost" id="mvBtn">고른 학생 학교 옮기기</button></div>
     <table class="rtbl" style="margin-top:8px"><thead id="rosHead"></thead><tbody id="roster"></tbody></table>
   </div>
@@ -2116,7 +2118,7 @@ async function onAuth(u){
   try{
     const snap=await FF.getDoc(FF.doc(fs,COL_ST,u.uid));
     if(!snap.exists()){gateMsg='기록을 찾을 수 없어요. 선생님께 말씀드리거나 다시 가입해 주세요.';try{await FA.signOut(auth)}catch(e){}return}
-    {const ls=loginSch;loginSch=null;if(ls&&(snap.data().school||'main')!==ls){gateMsg=`이 이름은 ${schName(snap.data().school||'main')} 학생이에요. 학교를 다시 골라 주세요.`;try{await FA.signOut(auth)}catch(e){}return}}
+    {const ls=loginSch;loginSch=null;if(ls&&(snap.data().school||'main')!==ls){gateMsg=(snap.data().school||'main')==='main'?`예전 기록이 '${schName('main')}'에 들어 있어요. 새로 가입하지 말고 선생님께 '학교 옮기기'를 부탁해 주세요. (검과 기록은 그대로 있어요)`:`이 이름은 ${schName(snap.data().school||'main')} 학생이에요. 학교를 다시 골라 주세요.`;try{await FA.signOut(auth)}catch(e){}return}}
     enterStudent(u.uid,snap.data());
   }catch(e){showGate('기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}
 }
@@ -2139,6 +2141,8 @@ document.addEventListener('submit',async e=>{
     if(!$('suSch').value){err.textContent='학교를 골라 주세요.';return}
     try{const cd=await FF.getDoc(FF.doc(fs,COL_SET,clsDoc($('suSch').value||'main',+$('suGrade').value,+$('suCls').value)));if(cd.exists()&&cd.data().signup===false){err.textContent='우리 반은 선생님이 계정을 만들어 주기로 했어요. 선생님께 받은 로그인 카드로 들어와 주세요.';return}}catch(x){}
     if(!name){err.textContent='이름을 써 주세요.';return}
+    if(sch!=='main'&&/^\d{4}$/.test(p1)){try{fbApp2=fbApp2||FAPP.initializeApp(FB_CONFIG,'creator');const a2=FA.getAuth(fbApp2);await FA.signInWithEmailAndPassword(a2,await idEmail(name,'main'),pinPw(p1));await FA.signOut(a2);
+      err.textContent=`'${name}' 이름으로 예전에 가입한 기록이 있어요! 새로 가입하면 검이 처음부터 시작돼요. 선생님께 '학교 옮기기'를 부탁해 주세요.`;return}catch(x){}}
     if(!(gr>=1&&gr<=6)){err.textContent='학년을 골라 주세요.';return}
     if(!(cl>=1&&cl<=20)){err.textContent='반을 숫자로 써 주세요.';return}
     if(!(no>=1&&no<=50)){err.textContent='번호를 숫자로 써 주세요.';return}
@@ -3783,6 +3787,27 @@ function openStuProf(id){const s=students.find(x=>x.id===id);if(!s)return;const 
   $('pcBody').innerHTML=`<button class="ghost pcx" id="pcClose">닫기</button>`+profCard({uid:s.id,nick:s.nick||s.name,best:st.best,p:pubProf(st),wn:st.wk===weekKey()?st.wn:0,rk:`${esc(s.name)} · ${s.nick?'랭킹 별명 '+esc(s.nick):'랭킹 별명 없음'} · 친구들에게 보이는 프로필이에요`});
   $('pcModal').hidden=false;$('pcClose').focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stuprof]');if(b)openStuProf(b.dataset.stuprof)});
+// 같은 이름 기록 찾기: 예전 기록(검 있음)과 새로 가입한 빈 기록을 하나로 합쳐요 (관리자)
+function dupPairs(){const by={};for(const s of students){const k=normName(s.name||'').replace(/\d+$/,'');if(!k)continue;(by[k]=by[k]||[]).push(s)}
+  const out=[];for(const k in by){const l=by[k];if(l.length<2)continue;
+    const score=s=>(+s.solved||0)*1+(fromRaw(s).best||0)*5;const src=l.slice().sort((a,b)=>score(b)-score(a))[0];
+    for(const d of l){if(d.id===src.id)continue;const sd=Date.parse(d.joined||0)||0,ss=Date.parse(src.joined||0)||0;if(sd>=ss&&score(d)<score(src)&&((d.school||'main')!==(src.school||'main')||+d.grade===+src.grade))out.push({src,dst:d})}}
+  return out}
+function renderDup(){const el=$('dupBox');if(!el)return;if(!isAdmin||rosTab!=='edit'){el.hidden=true;return}
+  const ps=dupPairs();el.hidden=!ps.length;if(!ps.length)return;
+  const info=s=>{const st=fromRaw(s);return `<b>${esc(s.name)}</b> · ${esc(schName(s.school||'main'))} ${+s.grade||'?'}-${+s.cls||'?'}-${+s.no||'?'} · 최고 +${st.best} · ${+s.solved||0}문제 · 가입 ${s.joined?String(s.joined).slice(5,10):'-'}`};
+  el.innerHTML=`<h3>🔁 같은 이름 기록 ${ps.length}쌍 <small class="note">학교를 잘못 골라 새로 가입한 학생일 수 있어요</small></h3>`+ps.map((p,i)=>`<div class="dup"><div><span class="old">예전 기록</span> ${info(p.src)}<br><span class="new">새 기록</span> ${info(p.dst)}</div><button class="btn sm" data-dupfix="${i}">예전 기록을 새 계정으로 되살리기</button></div>`).join('')+
+   `<p class="note" style="margin:6px 0 0">되살리면 예전 검·골드·기록이 <b>새 계정</b>(학생이 지금 들어오는 계정)으로 옮겨지고, 학교·학년·반·번호는 새 계정 것을 써요. 예전 기록은 지워져요. 다른 학생이 맞으면 누르지 마세요.</p>`;
+  el._ps=ps}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dupfix]');if(!b||!isAdmin)return;const p=($('dupBox')._ps||[])[+b.dataset.dupfix];if(!p)return;
+  if(!b.dataset.c){b.dataset.c=1;b.textContent='정말 되살릴까요? 한 번 더';setTimeout(()=>{delete b.dataset.c;b.textContent='예전 기록을 새 계정으로 되살리기'},4000);return}
+  b.disabled=true;
+  try{const {src,dst}=p,data={...src};delete data.id;
+    Object.assign(data,{name:dst.name,school:dst.school||'main',grade:+dst.grade||+src.grade||0,cls:+dst.cls||+src.cls||0,no:+dst.no||+src.no||0,sid:sid(+dst.grade||+src.grade,+dst.cls||+src.cls,+dst.no||+src.no),joined:src.joined||dst.joined||'',restored:new Date().toISOString()});
+    await FF.setDoc(FF.doc(fs,COL_ST,dst.id),data);
+    await FF.deleteDoc(FF.doc(fs,COL_ST,src.id));try{await FF.deleteDoc(FF.doc(fs,COL_RANK,src.id))}catch(x){}
+    $('tMsg').textContent=`${dst.name} 학생의 예전 기록(최고 +${fromRaw(src).best})을 되살렸어요. 학생이 다시 들어오면 예전 검이 보여요.`}
+  catch(x){b.disabled=false;$('tMsg').textContent='되살리지 못했어요. '+(x&&x.code||'')}});
 var rosTab='acct',rosSort=null;try{rosTab=localStorage.getItem('sm-rost')||'acct';if(rosTab==='edit')rosTab='acct'}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rost]');if(b){rosTab=b.dataset.rost;rosSort=null;try{localStorage.setItem('sm-rost',rosTab)}catch(x){}renderRoster();return}
   const h=e.target.closest('[data-rsort]');if(h){const k=h.dataset.rsort;rosSort=rosSort&&rosSort.k===k?{k,d:-rosSort.d}:{k,d:k==='last'?1:1};renderRoster()}});
@@ -3805,6 +3830,7 @@ function renderRoster(){
     game:'<th class="stk">학생</th><th>현재 무기</th><th>최고 무기</th><th class="n">골드</th><th class="n">파괴</th><th>기록 점검</th>',
     edit:`${isAdmin?'<th><input type="checkbox" id="mvAll" aria-label="모두 고르기"></th>':''}<th class="stk">학생</th><th>학년-반-번호</th><th>랭킹 별명</th><th></th>`};
   $('rosHead').innerHTML=`<tr>${heads[T]}</tr>`;
+  renderDup();
   let flagged=0;
   $('rosterCount').textContent=`${list.length}명`;
   $('roster').innerHTML=list.map(s=>{const st=fromRaw(s);
