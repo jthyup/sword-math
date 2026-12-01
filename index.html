@@ -930,9 +930,17 @@ const GRADES=[
  ['별빛 검','legend','#f3f0ff','#5f3dc4','#ffffff','#ffd43b','#1a1040','#d0bfff'],
  ['용의 검','flame','#ffe3e3','#c92a2a','#fff5f5','#2b8a3e','#3b0d0d','#ff8787'],
  ['천공의 성검','legend','#ffffff','#4dabf7','#ffffff','#f2c94c','#1c3d5a','#a5d8ff'],
- ['전설의 성검','legend','#ffffff','#b197fc','#fff9db','#f2c94c','#3b2a6b','#ffe066']
+ ['전설의 성검','legend','#ffffff','#b197fc','#fff9db','#f2c94c','#3b2a6b','#ffe066'],
+ // +100 신화 등급: 선생님이 고른 도트 검 그림 (img/sw/m1~m7.png) + 검마다 어울리는 날개 (img/wingm1~7.webp)
+ ['심연의 검','myth1','#5c7bd6','#5c7bd6','#ffffff','#5c7bd6','#1b2a5e','#6e8bff'],
+ ['왕가의 검','myth2','#e5b04a','#e5b04a','#ffffff','#e5b04a','#4a2f00','#ffd43b'],
+ ['핏빛 마검','myth3','#e03131','#e03131','#ffffff','#e03131','#3b0a0a','#ff6b6b'],
+ ['고대 마도검','myth4','#b77dff','#b77dff','#ffffff','#3bc9db','#2b1a4e','#c58bff'],
+ ['화산의 마검','myth5','#ff6b1a','#ff6b1a','#ffffff','#ff6b1a','#3b1005','#ff8a3d'],
+ ['불사조의 검','myth6','#ffb000','#ffb000','#ffffff','#ffb000','#a33a00','#ffd43b'],
+ ['빙룡의 신검','myth7','#74d4ff','#74d4ff','#ffffff','#74d4ff','#0b4f7a','#a5e8ff']
 ].map(([name,shape,b0,b1,edge,guard,grip,glow])=>({name,shape,blade:[b0,b1],edge,guard,grip,glow}));
-const LAST=GRADES.length-1;
+const LAST=GRADES.length-1,MYTH0=20; // 20번째 등급(+100)부터 신화
 const gv=g=>GRADES[Math.min(g,LAST)];
 const gname=g=>g<=LAST?GRADES[g].name:`${GRADES[LAST].name} ★${g-LAST}`;
 function baseRate(L){
@@ -1143,9 +1151,10 @@ const WT=[[100,10],[90,9],[80,8],[70,7],[60,6],[50,5],[45,4],[40,3],[35,2],[30,1
 const WSZ={1:[440,260],2:[412,311],3:[440,429],4:[440,421],5:[410,440],6:[440,407],7:[440,318],8:[436,440],9:[428,440],10:[405,440]};
 function fxSVG(L,uid,anim){
   if(L<30)return {back:'',front:''};
-  const n=WT.find(x=>L>=x[0])[1],[iw,ih]=WSZ[n],W=200,H=W*ih/iw,cy=62;
-  const gc=gv(gOf(L)).glow||'#ffd43b';
-  let back=`<g class="${anim?'wingfx':''}"><image href="img/wing${n}.webp" x="${64-W/2}" y="${cy-H/2}" width="${W}" height="${H}" opacity=".96"/></g>`;
+  const gr=gOf(L),my=gr>=MYTH0?Math.min(gr,LAST)-MYTH0+1:0;
+  const n=WT.find(x=>L>=x[0])[1],[iw,ih]=WSZ[n],W=my?210:200,H=my?210:W*ih/iw,cy=my?58:62;
+  const gc=gv(gr).glow||'#ffd43b';
+  let back=`<g class="${anim?'wingfx':''}"><image href="${my?`img/wingm${my}.webp`:`img/wing${n}.webp`}" x="${64-W/2}" y="${cy-H/2}" width="${W}" height="${H}" preserveAspectRatio="none" opacity=".96"/></g>`;
   let front='';
   if(L>=50){
     const pts=[[14,30],[110,20],[118,78],[22,104],[64,6],[96,118],[4,66],[84,40]];
@@ -1160,7 +1169,7 @@ function swordSVG(gr,lv,uid,L=0,anim=false){
   const glowR=T.glow?(0.35+k/(STEP-1)*0.4):(k?0.1+k*0.05:0),stars=gr>LAST?Math.min(gr-LAST,5):0;
   return `${fx.back}<defs><radialGradient id="${h}"><stop offset="0" stop-color="${gc}" stop-opacity="${glowR}"/><stop offset="1" stop-color="${gc}" stop-opacity="0"/></radialGradient></defs>
   ${glowR?`<circle cx="64" cy="64" r="64" fill="url(#${h})"/>`:''}
-  <g transform="translate(64 ${(anim?SW_BIG:SW_SMALL).cy}) rotate(-45) scale(${(anim?SW_BIG:SW_SMALL).s}) translate(-64 -64)"><image href="${SPR[Math.min(gr,LAST)]}" x="0" y="0" width="128" height="128" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/></g>
+  ${Math.min(gr,LAST)>=MYTH0?`<g transform="translate(64 ${(anim?SW_BIG:SW_SMALL).cy+4}) scale(${(anim?SW_BIG:SW_SMALL).s}) translate(-64 -64)"><image href="img/sw/m${Math.min(gr,LAST)-MYTH0+1}.png" x="11" y="-14" width="106" height="159" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/></g>`:`<g transform="translate(64 ${(anim?SW_BIG:SW_SMALL).cy}) rotate(-45) scale(${(anim?SW_BIG:SW_SMALL).s}) translate(-64 -64)"><image href="${SPR[Math.min(gr,LAST)]}" x="0" y="0" width="128" height="128" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/></g>`}
   ${Array.from({length:k},(_,i)=>`<circle cx="${11+i*13}" cy="11" r="4.5" fill="#ffd27a" stroke="#6b3410" stroke-width="1.5"/>`).join('')}
   ${Array.from({length:stars},(_,i)=>`<path transform="translate(${74+i*10} 108) scale(.42)" d="M12 0 l3.5 8 8.5 .6 -6.5 5.6 2 8.3 -7.5-4.5 -7.5 4.5 2-8.3 -6.5-5.6 8.5-.6Z" fill="#ffe066" stroke="#6b3410" stroke-width="2"/>`).join('')}${fx.front}`;
 }
@@ -4489,8 +4498,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.0.4';
+const APP_VER='1.0.5';
 const PATCH=[
+ {v:'1.0.5',d:'2026-12-01',items:[
+  ['🪽 +100부터 신화 등급! 심연의 검 → 왕가의 검 → 핏빛 마검 → 고대 마도검 → 화산의 마검 → 불사조의 검 → 빙룡의 신검(+130). 검마다 전용 날개가 펼쳐져요.'],
+  ['📖 도감에 신화 등급 검 7개가 늘었어요.']]},
  {v:'1.0.4',d:'2026-12-01',items:[
   ['🔨 망치마다 진짜 대장간 소리가 나요! 비싼 망치일수록 더 맑고 웅장해요. (소리 켜기 버튼을 눌러 들어 보세요)']]},
  {v:'1.0.3',d:'2026-12-01',items:[
