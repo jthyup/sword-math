@@ -1913,7 +1913,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -2025,7 +2025,13 @@ function tn(f,d,type='sine',v=.3,f2,delay=0){if(!sndOn)return;try{AC=AC||new (wi
 function nz(d,v=.3,lp=800){if(!sndOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(AC.sampleRate*d),bf=AC.createBuffer(1,n,AC.sampleRate),c=bf.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.value=lp;g.gain.value=v;s.buffer=bf;s.connect(f).connect(g).connect(AC.destination);s.start()}catch(e){}}
 let hfxPlays=[],hfxRun=false;
 function hfxImg(id){if(HFX_HDMAP[id])HFX_HDMAP[id].forEach(([k])=>hdImg(k));if(!HFX_IMG[id]){const i=new Image();i.src=`img/fx/${id}.png`;HFX_IMG[id]=i}return HFX_IMG[id]}
-function playHFX(id){if(!HFX[id])id='iron';hfxImg(id);HFX_SND[id]&&HFX_SND[id]();
+// 망치마다 실제 대장간 소리(snd/ham_*.mp3). 아직 못 불러왔으면 예전 코드 소리로 대신해요.
+const HAM_BUF={},HAM_LOAD={};
+function hamLoad(id){if(HAM_LOAD[id]||!sndOn)return;HAM_LOAD[id]=1;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  fetch(`snd/ham_${id}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AC.decodeAudioData(b)).then(buf=>{HAM_BUF[id]=buf}).catch(()=>{HAM_LOAD[id]=0})}catch(e){}}
+function hamSnd(id){if(!sndOn)return false;const buf=HAM_BUF[id];if(!buf){hamLoad(id);return false}
+  try{if(AC.state==='suspended')AC.resume();const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.playbackRate.value=0.96+Math.random()*0.08;g.gain.value=0.9;s.connect(g).connect(AC.destination);s.start();return true}catch(e){return false}}
+function playHFX(id){if(!HFX[id])id='iron';hfxImg(id);if(!hamSnd(HAM.some(h=>h.id===id)?id:'wood'))HFX_SND[id]&&HFX_SND[id]();
   const x=HFX_X[id]||{},st=$('stage');
   if(x.flash&&!RM)setTimeout(()=>{const f=$('hfxFlash');f.style.transition='none';f.style.background=x.flash;f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition='opacity .45s';f.style.opacity=0})},x.fd||0);
   if(x.shake&&!RM){st.classList.remove('bigshake');void st.offsetWidth;st.classList.add('bigshake')}
@@ -2274,6 +2280,7 @@ function renderShop(){
   applyBg();
 }
 function render(){
+  if(sndOn)hamLoad(curHam().id);
   const L=S.w.L,g=gOf(L),k=L%STEP;
   if(typeof hfxImg==='function')hfxImg(HFX[S.ham]?S.ham:'wood');
   $('shChip').hidden=!S.shield;$('shChip').textContent=`🛡️ 콤보 방패 ${S.shield}`;
@@ -4482,8 +4489,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.0.3';
+const APP_VER='1.0.4';
 const PATCH=[
+ {v:'1.0.4',d:'2026-12-01',items:[
+  ['🔨 망치마다 진짜 대장간 소리가 나요! 비싼 망치일수록 더 맑고 웅장해요. (소리 켜기 버튼을 눌러 들어 보세요)']]},
  {v:'1.0.3',d:'2026-12-01',items:[
   ['🔓 무기를 잠갔다가 풀어도 다시 들어오면 잠겨 있던 문제를 고쳤어요. 잠금을 한 번 더 풀면 이제 그대로 풀려 있어요.'],
   ['🔓 보관함에서 무기를 바꿔 꺼냈을 때 새 무기가 잠긴 채로 나오던 문제도 고쳤어요.']]},
@@ -4727,7 +4736,7 @@ $('hammer').addEventListener('click',async()=>{
   const o=test&&forceWin?{up:100,keep:0,boom:0}:oddsOf(w.L,S.fails),sw=$('sword'),roll=Math.random()*100;
   if(S.scroll>0&&baseRate(w.L).up<100&&!(test&&forceWin))S.scroll--;
   if(!RM){replay($('hammerFx'),'swing');await wait(285);replay($('bang'),'pop');replay($('stage'),'shake')}
-  playHFX(hm.id||'wood');
+  playHFX(hm.id||'wood');hamLoad(hm.id||'wood');
   sw.classList.remove('broken');replay(sw,'hit');
   if(roll<o.up){
     const dbl=pDbl&&Math.random()<pDbl,nl=w.L+(dbl?2:1);S.fails=0;
@@ -4782,7 +4791,7 @@ document.addEventListener('click',e=>{
   if(id==='swapW'&&sel.length===1){const i=sel[0],t=S.inv[i];morph(()=>{S.inv[i]={...S.w};S.w=t;S.fails=0;sel=[]},false,wname(t.L))}
   const pv=e.target.closest('[data-pvbg]');
   if(pv){previewBg=pv.dataset.pvbg;renderShop();return}
-  if(e.target.closest('#sndBtn')){sndOn=!sndOn;try{localStorage.setItem('forge-snd',sndOn?'1':'0')}catch(x){}paintSnd();if(sndOn)sfxBoomTest();return}
+  if(e.target.closest('#sndBtn')){sndOn=!sndOn;try{localStorage.setItem('forge-snd',sndOn?'1':'0')}catch(x){}paintSnd();if(sndOn){sfxBoomTest();hamLoad(curHam().id)}return}
   const tb=e.target.closest('[data-tab]');
   if(tb){setTab(tb.dataset.tab);if(!tb.closest('#tabs'))$('tabs').scrollIntoView({behavior:'smooth',block:'start'});return}
   const fx=e.target.closest('[data-fx]');
