@@ -209,6 +209,12 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // 교과서 차시별 우리 반 문제: 반 학생은 읽고, 담임(자기 반)과 관리자가 고쳐요
+    match /sm_lessons/{id} {
+      allow read: if signedIn();
+      allow write: if isTeacher() || (isStaff() && myClsDoc(id));
+    }
+
     // 선생님 의견: 승인된 선생님이 자기 이름으로 보내고, 관리자만 읽고 정리해요
     match /sm_feedback/{id} {
       allow create: if (isStaff() || isTeacher()) && request.resource.data.uid == request.auth.uid
