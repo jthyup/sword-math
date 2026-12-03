@@ -3951,7 +3951,7 @@ var clsCfg={},clsCfgId='',bkRows=[],bkDone=null,bkBusy=false;
 var cfgCls=null,cfgKey='';
 async function loadClsCfg(c=tClass){clsCfg={};clsCfgId='';cfgCls=c||null;cfgKey=c?`${c.school||'main'}|${c.grade}-${c.cls}`:'';
   if(!c){['clsSignupW','clsTopW','clsBossW','clsBossInfo','clsCfgFor'].forEach(id=>$(id).hidden=true);return}
-  $('clsCfgFor').hidden=!isAdmin;$('clsCfgFor').textContent=`⚙️ ${schName(c.school||'main')} ${c.grade}학년 ${c.cls}반 설정:`;clsCfgId=clsDoc(c.school||'main',c.grade,c.cls);
+  $('clsCfgFor').hidden=!isAdmin;$('clsCfgFor').textContent=`⚙️ ${schName(c.school||'main')} ${c.grade}학년 ${c.cls}반${adminHome&&(adminHome.school||'main')===(c.school||'main')&&+adminHome.grade===+c.grade&&+adminHome.cls===+c.cls?' (🏠 내 반)':''} 설정:`;clsCfgId=clsDoc(c.school||'main',c.grade,c.cls);
   try{const d=await FF.getDoc(FF.doc(fs,COL_SET,clsCfgId));clsCfg=d.exists()?d.data():{}}catch(e){}
   $('clsSignupW').hidden=false;$('clsSignup').checked=clsCfg.signup!==false;$('clsTopW').hidden=false;$('clsTop').checked=clsCfg.topNews!==false;$('clsBossW').hidden=false;$('clsBoss').checked=clsCfg.boss!==false;tBossInfo();
   if(isAdmin)return;
@@ -4074,7 +4074,7 @@ function enterStaff(){
   isTeacher=true;canManage=true;me=null;S=fresh();$('gate').hidden=true;
   document.querySelectorAll('.adminonly').forEach(el=>el.classList.toggle('off',!isAdmin));
   $('tTitle').textContent=isAdmin?`선생님 관리 (관리자)${adminHome?` · ${schName(adminHome.school)} ${adminHome.grade}학년 ${adminHome.cls}반`:''}`:`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 담임 관리`;
-  rgTarget=isAdmin?'class':clsDoc(tClass.school,tClass.grade,tClass.cls);loadRangeTarget();
+  rgTarget=isAdmin?(adminHome&&adminHome.grade&&adminHome.cls?clsDoc(adminHome.school||'main',adminHome.grade,adminHome.cls):'class'):clsDoc(tClass.school,tClass.grade,tClass.cls);fillTargets();loadRangeTarget();
   startRoster();if(isAdmin){startReq();startFb();migDone=false;cfgKey='-';loadClsCfg(null)}else loadClsCfg().then(lsLoad);refreshSchoolUI();render();renderWho();subRank();
   $('allowRank').checked=cfg.ranking!==false;$('allowSignup').checked=cfg.signup!==false;
   $('tabAdmin').hidden=false;$('tabAdmin').textContent=isAdmin?'🧑‍🏫 관리 (관리자)':'🧑‍🏫 우리 반 관리';$('tabTAcct').hidden=!isAdmin;$('tacct').hidden=!isAdmin;setTab('admin');renderReq&&isAdmin&&renderReq();
@@ -4185,10 +4185,10 @@ document.addEventListener('click',async e=>{
 let rgTarget='class',rgUnits=null;
 function fillTargets(){
   if(!isAdmin)return;const sel=$('rgTarget'),set=new Set();
-  students.forEach(s=>{if(+s.grade&&+s.cls)set.add(`${s.school||'main'}|${+s.grade}|${+s.cls}`)});teachers.forEach(x=>{if(x.status==='approved'&&+x.grade&&+x.cls)set.add(`${x.school||'main'}|${+x.grade}|${+x.cls}`)});
+  if(adminHome&&adminHome.grade&&adminHome.cls)set.add(`${adminHome.school||'main'}|${adminHome.grade}|${adminHome.cls}`);students.forEach(s=>{if(+s.grade&&+s.cls)set.add(`${s.school||'main'}|${+s.grade}|${+s.cls}`)});teachers.forEach(x=>{if(x.status==='approved'&&+x.grade&&+x.cls)set.add(`${x.school||'main'}|${+x.grade}|${+x.cls}`)});
   const opts=[...set].map(k=>{const [s,g,c]=k.split('|');return [s,+g,+c]}).sort((a,b)=>schName(a[0]).localeCompare(schName(b[0]),'ko')||a[1]-b[1]||a[2]-b[2]);
   const multi=new Set(opts.map(o=>o[0])).size>1;
-  const html=`<option value="class">기본 (반 범위가 없는 반 모두)</option>`+opts.map(([s,g,c])=>{const hasT=teachers.some(x=>x.status==='approved'&&(x.school||'main')===s&&+x.grade===g&&+x.cls===c);return `<option value="${clsDoc(s,g,c)}">${multi?esc(schName(s))+' ':''}${g}학년 ${c}반${hasT?' (담임 있음)':''}</option>`}).join('');
+  const html=`<option value="class">기본 (반 범위가 없는 반 모두)</option>`+opts.map(([s,g,c])=>{const hasT=teachers.some(x=>x.status==='approved'&&(x.school||'main')===s&&+x.grade===g&&+x.cls===c);return `<option value="${clsDoc(s,g,c)}">${multi?esc(schName(s))+' ':''}${g}학년 ${c}반${adminHome&&(adminHome.school||'main')===s&&+adminHome.grade===g&&+adminHome.cls===c?' 🏠 내 반':''}${hasT?' (담임 있음)':''}</option>`}).join('');
   if(sel.innerHTML!==html){sel.innerHTML=html}sel.value=rgTarget;
 }
 async function loadRangeTarget(){
@@ -4286,7 +4286,7 @@ document.addEventListener('click',async e=>{
     try{if(s==='__new')s=await addSchool($('ahNew').value);
       await FF.setDoc(FF.doc(fs,COL_T,auth.currentUser.uid),{email:auth.currentUser.email||'',name:'관리자',school:s,grade:g,cls:c,status:'approved',admin:true},{merge:true});
       adminHome={school:s,grade:g,cls:c};const rs=$('rosSch');if(rs){rs.value=s}const rk=$('rkS');if(rk)rk.value=s;
-      $('tTitle').textContent=`선생님 관리 (관리자) · ${schName(s)} ${g}학년 ${c}반`;$('tMsg').textContent=`내 학교·반을 ${schName(s)} ${g}학년 ${c}반으로 저장했어요.`;refreshSchoolUI();renderRoster();subRank()}
+      $('tTitle').textContent=`선생님 관리 (관리자) · ${schName(s)} ${g}학년 ${c}반`;$('tMsg').textContent=`내 학교·반을 ${schName(s)} ${g}학년 ${c}반으로 저장했어요.`;refreshSchoolUI();rosGC=null;cfgKey='-';rgTarget=clsDoc(s,g,c);fillTargets();loadRangeTarget();$('rkG').dataset.init='';renderRoster();subRank()}
     catch(x){$('tMsg').textContent=x&&x.message==='name'?'새 학교 이름을 써 주세요.':'저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}addingSch=false}
 });
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-schsave]');if(!b||!isAdmin)return;const id=b.dataset.schsave,inp=document.querySelector(`[data-schname="${CSS.escape(id)}"]`),n=(inp&&inp.value||'').trim();
@@ -4497,7 +4497,7 @@ function renderRoster(){
     const lab=k=>k==='?'?'반 미입력':k.includes('|')?`${schName(k.split('|')[0])} ${k.split('|')[1]}`:`${k.split('-')[0]}학년 ${k.split('-')[1]}반`;
     const el=$('rosGC');el.hidden=keys.length<2;el.innerHTML=`<button class="chip" data-rgc="*" aria-pressed="${rosGC==='*'}">전체 <small>${list.length}</small></button>`+keys.map(k=>`<button class="chip" data-rgc="${esc(k)}" aria-pressed="${rosGC===k}">${esc(lab(k))} <small>${cnt[k]}</small></button>`).join('');
     if(rosGC!=='*')list=list.filter(s=>gk(s)===rosGC);
-    {let want=null;if(rosGC!=='*'&&rosGC!=='?'){const [sc,gc]=rosGC.includes('|')?rosGC.split('|'):[fs_,rosGC],[g,c]=gc.split('-');want={school:sc||'main',grade:+g,cls:+c}}
+    {let want=adminHome&&adminHome.grade&&adminHome.cls?{school:adminHome.school||'main',grade:+adminHome.grade,cls:+adminHome.cls}:null;if(rosGC!=='*'&&rosGC!=='?'){const [sc,gc]=rosGC.includes('|')?rosGC.split('|'):[fs_,rosGC],[g,c]=gc.split('-');want={school:sc||'main',grade:+g,cls:+c}}
      const wk=want?`${want.school}|${want.grade}-${want.cls}`:'';if(wk!==cfgKey)loadClsCfg(want)}
   }else $('rosGC').hidden=true;
   list=list.sort((a,b)=>((+a.grade||9)-(+b.grade||9))||((+a.cls||99)-(+b.cls||99))||((+a.no||99)-(+b.no||99))||String(a.name).localeCompare(String(b.name),'ko'));
@@ -4624,7 +4624,7 @@ function weekKey(d=new Date()){
 }
 const rankVisible=()=>mode==='fb'&&fbReady&&(isTeacher||(!!me&&cfg.ranking!==false));
 function rkGC(){
-  if(isAdmin)return [+$('rkG').value||1,+$('rkC').value||1];
+  if(isAdmin){const G=$('rkG'),C=$('rkC');if(adminHome&&adminHome.grade&&!G.dataset.init){G.dataset.init=1;G.value=adminHome.grade;C.value=adminHome.cls}return [+G.value||1,+C.value||1]}
   if(tClass)return [tClass.grade,tClass.cls];
   if(me&&myGrade)return [myGrade,me.cls||0];
   return [0,0];
@@ -4634,8 +4634,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.1.3';
+const APP_VER='1.1.4';
 const PATCH=[
+ {v:'1.1.4',d:'2026-12-03',items:[
+  ['🏠 관리자가 「내 학교·반」을 정하면 담임처럼 그 반이 기본으로 잡혀요: 출제 범위, 반 설정(보스전·1등 공지·스스로 가입), 랭킹 「반별」, 학생 목록.',true]]},
  {v:'1.1.3',d:'2026-12-03',items:[
   ['⚙️ 관리자는 학생관리에서 학년·반을 고르면 그 반의 보스전·1등 공지·스스로 가입 설정을 바꿀 수 있어요.',true]]},
  {v:'1.1.2',d:'2026-12-03',items:[
