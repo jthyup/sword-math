@@ -774,6 +774,7 @@ a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:600px){.mnbox h2{font-size:19px}.mnbox .note{font-size:12px}}
 .bhbox{width:min(100%,560px)}.bhbox h2{color:#ffd27a;margin:0 0 8px}.bhl{margin:0;padding-left:22px;line-height:1.7}.bhl li{margin:4px 0}.bhl b{color:#ffd27a}.bhl .bqtag{font-size:12px;vertical-align:1px}
 .bhtip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,154,60,.1);border-left:4px solid #ffb35a;font-size:14px;line-height:1.7}.bhtip b{color:#ffd27a}
+.bossadm{margin:0 0 10px;align-items:center}.bossadm .chip{font-size:13px;padding:3px 10px}
 .bshead{justify-content:flex-start!important;gap:12px;flex-wrap:wrap;align-items:center}.bhbtn{border-color:#ff8787!important;color:#ffc9c9!important;background:rgba(255,107,107,.12)!important;font-weight:700}
 </style>
 </head>
@@ -4513,6 +4514,7 @@ function tBossN(){const c=cfgCls;if(!c||!clsCfgId)return;const n=students.filter
 function renderRoster(){
   if(!canManage)return;
   try{tBossN()}catch(e){}
+  if(isAdmin&&tab==='boss'&&bossView==='gate'&&typeof renderBoss==='function'){const h=bossAdmBar();if(h!==renderRoster._bab){renderRoster._bab=h;renderBoss()}}
   if(rosEditing()){rosPending=true;return}
   rosPending=false;
   $('teacher').hidden=false;
@@ -4668,8 +4670,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.2.2';
+const APP_VER='1.2.3';
 const PATCH=[
+ {v:'1.2.3',d:'2026-12-03',items:[
+  ['👑 관리자는 보스전 탭 위쪽에서 반을 골라 다른 반 보스전도 구경할 수 있어요.',true]]},
  {v:'1.2.2',d:'2026-12-03',items:[
   ['🏅 학년 랭킹에서 별명 밑에 몇 반인지 작게 보여요.']]},
  {v:'1.2.1',d:'2026-12-03',items:[
@@ -4787,8 +4791,16 @@ function bossInfo(){const wk=bossWeek(),i=bossNum(wk),b=BOSSES[i%4],round=Math.f
 function bossHp(){const f=bossInfo();return Math.round(Math.max(10,clsN||25)*BOSS_HP1*f.mult/1000)*1000}
 function bossDmgOf(L){L=Math.max(0,Math.floor(+L||0));return Math.round((3000+L*100)*(L>=100?1.2:1))}
 function nextBossAt(){const k=new Date(Date.now()+9*3600e3-8*3600e3),day=(k.getUTCDay()+6)%7;return Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()-day+7)-9*3600e3+8*3600e3}
-function bossTCls(){const c=tClass||(isAdmin&&adminHome&&adminHome.grade&&adminHome.cls?adminHome:null);return c?{school:c.school||'main',grade:+c.grade,cls:+c.cls}:null}
-function bossWatch(){return mode==='fb'&&isTeacher&&!me&&!test&&!!bossTCls()}
+var bossPick=null;
+function bossTCls(){const c=tClass||(isAdmin&&bossPick?bossPick:null)||(isAdmin&&adminHome&&adminHome.grade&&adminHome.cls?adminHome:null);return c?{school:c.school||'main',grade:+c.grade,cls:+c.cls}:null}
+function bossWatch(){return mode==='fb'&&isTeacher&&!me&&!test&&(!!bossTCls()||isAdmin)}
+function bossAdmCls(){const m=new Map(),add=(sc,g,c)=>{g=+g;c=+c;if(!g||!c)return;sc=sc||'main';m.set(`${sc}|${g}-${c}`,{school:sc,grade:g,cls:c})};
+  if(adminHome)add(adminHome.school,adminHome.grade,adminHome.cls);students.forEach(x=>{if(!x.mergedInto)add(x.school,x.grade,x.cls)});teachers.forEach(x=>{if(x.status==='approved')add(x.school,x.grade,x.cls)});
+  return [...m.values()].sort((a,b)=>schName(a.school).localeCompare(schName(b.school),'ko')||a.grade-b.grade||a.cls-b.cls)}
+function bossAdmBar(){if(!(isAdmin&&bossWatch()))return '';const L=bossAdmCls(),cur=bossTCls(),multi=new Set(L.map(x=>x.school)).size>1;
+  if(!L.length)return '<p class="note">아직 학년·반이 있는 학생이 없어요.</p>';
+  return `<div class="chips bossadm" role="radiogroup" aria-label="볼 반 고르기"><span class="note" style="margin:0 4px 0 0">👑 볼 반:</span>${L.map(x=>{const on=cur&&cur.school===x.school&&cur.grade===x.grade&&cur.cls===x.cls,home=adminHome&&(adminHome.school||'main')===x.school&&+adminHome.grade===x.grade&&+adminHome.cls===x.cls;return `<button class="chip" type="button" role="radio" aria-checked="${!!on}" aria-pressed="${!!on}" data-bpick="${esc(x.school)}|${x.grade}|${x.cls}">${multi?esc(schName(x.school))+' ':''}${x.grade}-${x.cls}${home?' 🏠':''}</button>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bpick]');if(!b)return;const [sc,g,c]=b.dataset.bpick.split('|');bossPick={school:sc,grade:+g,cls:+c};bossView='gate';subBoss()});
 function bossOn(){return (mode==='fb'&&!!me&&!tpId&&!!myGrade&&!!me.cls&&clsBossOn)||(test&&!me)||bossWatch()}
 function bossName(){return (S.nick||(me&&me.name)||'선생님').slice(0,8)}
 function bossUid(){return me?me.id:'local'}
@@ -4797,7 +4809,7 @@ function bossCanEarn(){return bossOn()&&!bossWatch()&&btToday()<BT_DAY}
 function bossRef(){return FF.doc(fs,COL_BOSS,bossKey)}
 function subBoss(){
   stopBoss();const on=bossOn();$('tabBoss').hidden=!on;if(!on){if(tab==='boss')setTab('forge');return}
-  const tc=bossWatch()?bossTCls():null;bossKey=(me?clsDoc(mySchool,myGrade,me.cls):tc?clsDoc(tc.school,tc.grade,tc.cls):'test')+'_'+bossWeek();bossSeen=null;
+  const tc=bossWatch()?bossTCls():null;if(bossWatch()&&!tc){$('tabBoss').hidden=false;renderBoss();return}bossKey=(me?clsDoc(mySchool,myGrade,me.cls):tc?clsDoc(tc.school,tc.grade,tc.cls):'test')+'_'+bossWeek();bossSeen=null;
   if(!me&&!tc){bossLocal=bossLocal&&bossLocal.key===bossKey?bossLocal:{key:bossKey,v:{k:bossInfo().b.k,hp:bossHp(),dmg:0,by:{},last:'',lastN:'',killedAt:''}};bossDoc=bossLocal.v;renderBoss();return}
   if(tc){bossTOff=false;FF.getDoc(FF.doc(fs,COL_SET,clsDoc(tc.school,tc.grade,tc.cls))).then(d=>{bossTOff=d.exists()&&d.data().boss===false;renderBoss()}).catch(()=>{})}
   unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;bossClaim();
@@ -4840,6 +4852,7 @@ function bossRwCard(tw,st,f){const R=(fr,g)=>`<span class="rv"><span class="fr">
 function bossSideList(){if($('bRwMe'))$('bRwMe').innerHTML=bossRwMe();const el=$('bRk');if(!el)return;const rk=bossRanks(bossState().by);if($('bRkN'))$('bRkN').textContent=rk.length;el.innerHTML=bossRkHTML(rk,rk.findIndex(x=>x.u===bossUid()))}
 function renderBoss(){
   renderBossDot();const box=$('bossBody');if(!box||!bossOn())return;
+  if(isAdmin&&bossWatch()&&!bossTCls()){box.innerHTML=bossAdmBar()+'<p class="note">위에서 볼 반을 골라 주세요.</p>';return}
   const st=bossState(),f=st.f,b=f.b,card=$('bossCard');card.dataset.b=b.k;const tw=bossWatch(),tc=tw?bossTCls():null;
   const rk=bossRanks(st.by),myR=rk.findIndex(x=>x.u===bossUid());
   const side=`<aside class="bside"><h3>🗡️ 우리 반 딜 순위</h3><div class="sub">이번 주 ${esc(b.sh)}에게 준 피해 · <span id="bRkN">${rk.length}</span>명 참여</div>
@@ -4849,7 +4862,7 @@ function renderBoss(){
   const weeks=`<div class="bweeks">${[0,1,2,3].map(j=>{const x=BOSSES[j],on=j===f.i%4;return `<div class="bwk${on?' on':''}${on&&st.killed?' done':''}"><span class="now">이번 주</span><span class="ck">처치!</span><img src="img/boss/${x.k}.webp" alt=""><div class="w">${j+1}주차</div><div class="n">${x.ic} ${x.sh}</div></div>`}).join('')}</div>`;
   if(bossView==='gate'||st.killed){
     const nx=BOSSES[(f.i+1)%4];
-    box.innerHTML=`<div class="bwrap"><div class="bgate${st.killed?' rest':''}"><div class="bgl"></div><div class="gin">${weeks}
+    box.innerHTML=bossAdmBar()+`<div class="bwrap"><div class="bgate${st.killed?' rest':''}"><div class="bgl"></div><div class="gin">${weeks}
       <div class="bhero"><img src="img/boss/${b.k}.webp" alt="${esc(b.nm)}"></div>
       <div class="bgname">${st.killed?`${b.ic} ${esc(b.nm)} 처치 완료`:`${b.ic} ${f.i%4+1}주차 보스: ${esc(b.nm)}${f.round?` <small style="font-size:14px;color:#ffa8a8">(${f.round+1}바퀴째 · 더 강해짐)</small>`:''}`}</div>
       ${st.killed?`<div class="brest">🏆 <b>${esc(st.by[bossDoc.last]?.n||bossDoc.lastN||'')}</b>의 마지막 한 방으로 우리 반이 보스를 쓰러뜨렸어요!<br>다음 보스가 나올 때까지 쉬는 시간이에요. 보스 문제로 받은 공격권은 계속 모아둘 수 있어요.<span class="cd">${nx.ic} ${esc(nx.sh)}까지 ${bossCD()}</span></div>`
@@ -4861,7 +4874,7 @@ function renderBoss(){
     return;
   }
   const L=S.w.L,dm=bossDmgOf(L),p=st.left/st.hp*100;
-  box.innerHTML=`<div class="bwrap"><div class="barena" id="bArena"><div class="bgl"></div>
+  box.innerHTML=bossAdmBar()+`<div class="bwrap"><div class="barena" id="bArena"><div class="bgl"></div>
     <div class="bname"><div class="nm">${b.ic} ${esc(b.nm)} <small>${f.i%4+1}주차 주간 보스</small></div><div class="bhp"><i class="trail" id="bTrail" style="width:${p}%"></i><i class="bar" id="bBar" style="width:${p}%"></i><span id="bHpT">${fmtN(st.left)} / ${fmtN(st.hp)}</span></div></div>
     <div class="bboss" id="bBoss"><div class="sh"></div><div class="body"><img src="img/boss/${b.k}.webp" alt="${esc(b.nm)}"><div class="core"></div></div></div>
     ${tw?`<div class="bctrl"><div class="bmy">🧑‍🏫 <b>구경 모드</b><br>${tc.grade}학년 ${tc.cls}반 학생들의 공격이 실시간으로 보여요</div><button class="bbtn gray" id="bBack" type="button">입구로</button></div>`:`    <div class="bme" id="bMe"><div class="rig"><svg class="arc" viewBox="0 0 230 230" aria-hidden="true"><defs><linearGradient id="bag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff3bf"/></linearGradient></defs><path d="M115 10 A105 105 0 0 1 115 220" fill="none" stroke="var(--c1)" stroke-width="20" stroke-linecap="round" opacity=".45"/><path d="M115 10 A105 105 0 0 1 115 220" fill="none" stroke="url(#bag)" stroke-width="8" stroke-linecap="round"/></svg><svg class="bsw" viewBox="-24 -48 176 176" aria-hidden="true">${swordSVG(gOf(L),0,'bt',L,false)}</svg></div></div>
