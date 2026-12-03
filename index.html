@@ -906,7 +906,7 @@ a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
       <li>정답 1개 → 강화권 1장 (★ 어려운 문제는 2장)</li>
       <li>5연속 정답마다 → 보너스 강화권 1장</li>
       <li>검이 부서지면 강화 단계만큼 검 조각을 받아요 (+23 → 조각 23개). 조각은 상점에서 강화권·골드·강화 주문서로 바꿀 수 있고, 많이 모으면 업적 보상을 받아요</li>
-      <li>🧿 파괴 방지 부적(조각 60개): 파괴될 때 한 번 막아주고 1단계만 내려가요. 🛡️ 콤보 방패(조각 20개): 3콤보 이상에서 한 번 틀려도 콤보가 이어져요</li>
+      <li>🧿 파괴 방지 부적(조각 60개): 파괴될 때 한 번 막아주고 1단계만 내려가요. <b>+150 이상 검은 부적으로도 막을 수 없어요.</b> 🛡️ 콤보 방패(조각 20개): 3콤보 이상에서 한 번 틀려도 콤보가 이어져요</li>
       <li>프로필 탭에서 대표 검·칭호·배경·한마디를 고르면, 랭킹에서 친구가 내 별명을 눌렀을 때 보여요 (실명·학년·반·정답률은 안 보여요)</li>
       <li>망치마다 내려칠 때 효과와 소리가 달라요 (효과 그림: PVFX Foundry Thirteen, Sinestesia · 모두 CC0)</li>
       <li>상점 강화대 배경 탭에서 날씨 효과(불티·눈·비·반딧불·벚꽃잎·마법 입자)를 사면 아무 배경에나 켤 수 있어요. 겨울·봄 한정 배경도 있어요</li>
@@ -1078,7 +1078,7 @@ const GRADES=[
  ['불사조의 검','myth6','#ffb000','#ffb000','#ffffff','#ffb000','#a33a00','#ffd43b'],
  ['빙룡의 신검','myth7','#74d4ff','#74d4ff','#ffffff','#74d4ff','#0b4f7a','#a5e8ff']
 ].map(([name,shape,b0,b1,edge,guard,grip,glow])=>({name,shape,blade:[b0,b1],edge,guard,grip,glow}));
-const LAST=GRADES.length-1,MYTH0=20; // 20번째 등급(+100)부터 신화
+const LAST=GRADES.length-1,MYTH0=20,WARD_MAX=150; // +150 이상 검은 파괴 방지 부적이 막지 못해요 // 20번째 등급(+100)부터 신화
 const gv=g=>GRADES[Math.min(g,LAST)];
 const gname=g=>g<=LAST?GRADES[g].name:`${GRADES[LAST].name} ★${g-LAST}`;
 function baseRate(L){
@@ -1107,7 +1107,7 @@ const FRAG_SHOP=[
   {id:'tk',  name:'강화권 1장',              cost:10, desc:'문제를 안 풀어도 망치를 한 번 더 두드릴 수 있어요.', give:s=>{s.tk+=1}},
   {id:'gold',name:'골드 300',                cost:10, desc:'조각 10개를 골드 300으로 바꿔요. 망치·배경을 살 때 써요.', give:s=>{s.gold+=300}},
   {id:'scroll',name:'📜 강화 주문서 (+10%p, 1회)',cost:30, desc:'다음 강화 1번만 성공 확률이 10%p 올라가요. 강화할 때 저절로 써져요.', give:s=>{s.scroll=Math.min(5,s.scroll+1)}, can:s=>s.scroll<5, have:s=>`가진 주문서 ${s.scroll}/5`},
-  {id:'ward',name:'🧿 파괴 방지 부적',cost:60, desc:'검이 파괴될 때 한 번 막아줘요. 대신 1단계 내려가요.', give:s=>{s.ward=1}, can:s=>s.ward<1, have:s=>`가진 부적 ${s.ward}/1`},
+  {id:'ward',name:'🧿 파괴 방지 부적',cost:60, desc:'검이 파괴될 때 한 번 막아줘요. 대신 1단계 내려가요. (+150 이상 검은 못 막아요)', give:s=>{s.ward=1}, can:s=>s.ward<1, have:s=>`가진 부적 ${s.ward}/1`},
   {id:'shield',name:'🛡️ 콤보 방패',cost:20, desc:'3콤보 이상일 때 한 번 틀려도 콤보가 이어져요.', give:s=>{s.shield=Math.min(3,s.shield+1)}, can:s=>s.shield<3, have:s=>`가진 방패 ${s.shield}/3`}];
 const TITLES=[
   {id:'combo',  name:'🔥 콤보 장인',          how:'21콤보 달성',            ok:s=>s.maxCombo>=21},
@@ -2065,7 +2065,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -2328,7 +2328,7 @@ function renderEquip(){const el=$('eqBody');if(!el)return;
   if(hEff('double'))rows.push(['성공 시 +2강 확률',`${pct(hEff('double'))}%`]);
   if(hEff('sellBonus'))rows.push(['무기 판매 골드',`+${pct(hEff('sellBonus'))}%`]);
   if(step!==PITY_STEP)rows.push(['실패할 때 쌓이는 보정',`+${step}%p`]);
-  rows.push(['🧿 파괴 방지 부적',`${S.ward}개${m.ruin&&S.ward?' (파멸 중엔 쉬어요)':''}`,'ward'],['🛡️ 콤보 방패',`${S.shield}개`,'shield']);
+  rows.push(['🧿 파괴 방지 부적',`${S.ward}개${m.ruin&&S.ward?' (파멸 중엔 쉬어요)':S.ward&&S.w.L>=WARD_MAX?` (+${WARD_MAX} 이상은 못 막아요)`:''}`,'ward'],['🛡️ 콤보 방패',`${S.shield}개`,'shield']);
   const sel=eqSel&&own.find(h=>h.id===eqSel);
   const canSub=h=>h.eff&&!h.noSub&&h.id!==m.id;
   el.innerHTML=`<div class="eqtop"><div class="eqpanel"><h3>장착 중인 망치</h3><div class="eqslots">
@@ -2443,7 +2443,7 @@ function render(){
   const bars=$('oddbar').children,o=test&&forceWin?{up:100,keep:0,boom:0,bonus:0}:oddsOf(L,S.fails);
   [[0,o.up,'강화'],[1,o.keep,'유지'],[2,o.boom,'파괴']].forEach(([i,v,n])=>{bars[i].style.width=v+'%';bars[i].textContent=v>=14?`${n} ${v}%`:''});
   $('pUp').textContent=o.up+'%';$('pKeep').textContent=o.keep+'%';$('pBoom').textContent=o.boom+'%';
-  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치: 파괴 ${o.boom}% · 부서지면 조각 1.5배 · 부적 작동 안 함`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.ward>0?'🧿 부적이 있어서 파괴돼도 1단계만 내려가요':'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
+  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치: 파괴 ${o.boom}% · 부서지면 조각 1.5배 · 부적 작동 안 함`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?`⚠️ +${WARD_MAX} 이상 검은 🧿 부적으로도 지킬 수 없어요`:S.ward>0?'🧿 부적이 있어서 파괴돼도 1단계만 내려가요':'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
   $('next').textContent=`다음 변신까지 ${STEP-k}강 · '${gname(g+1)}'`;
   $('nextBar').style.width=(k/STEP*100)+'%';
   $('tk').textContent=test?'∞':S.tk;
@@ -4656,8 +4656,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.1.9';
+const APP_VER='1.2.0';
 const PATCH=[
+ {v:'1.2.0',d:'2026-12-03',items:[
+  ['⚠️ +150 이상 검은 🧿 파괴 방지 부적으로 지킬 수 없어요. 부적이 있어도 파괴되면 그대로 부서져요. 그만큼 더 신중하게 강화해요!']]},
  {v:'1.1.9',d:'2026-12-03',items:[
   ['🎁 보스전 화면에 「처치 보상」 칸이 따로 생겼어요. 순위별로 받는 조각·골드와, 지금 내 순위로 받을 「내 예상 보상」을 볼 수 있어요.']]},
  {v:'1.1.8',d:'2026-12-03',items:[
@@ -5137,7 +5139,7 @@ $('hammer').addEventListener('click',async()=>{
     w.L=nl;S.best=Math.max(S.best,nl);sparks(26);flash(`강화 성공! +${nl}`,'#ffd27a');
   }
   else if(roll<o.up+o.keep){S.fails++;sparks(6);flash('실패… 단계 유지','#c9cfd6')}
-  else if(S.ward>0&&w.L>0&&!hm.ruin){S.ward=0;S.fails=0;const was=w.L,nl=was-1;sparks(18);
+  else if(S.ward>0&&w.L>0&&w.L<WARD_MAX&&!hm.ruin){S.ward=0;S.fails=0;const was=w.L,nl=was-1;sparks(18);
     if(gOf(nl)<gOf(was))await morph(()=>{S.w.L=nl},false,`부적이 지켜줬어요! +${nl}`);else w.L=nl;
     flash(`🧿 부적이 막았어요! +${was} → +${nl}`,'#b197fc');$('fb').className='feedback ok';$('fb').textContent=`파괴될 뻔했지만 파괴 방지 부적이 검을 지켜줬어요. 1단계만 내려가서 +${nl}(으)로 버텼어요.`}
   else{S.booms++;S.fails=0;const was=w.L;sfxBoom();
