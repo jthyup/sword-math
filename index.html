@@ -744,6 +744,14 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 .tabs [data-tab=boss] .bdot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#e03131;color:#fff;font-size:11px;font-weight:800;margin-left:4px;padding:0 5px}
 @media(max-width:860px){.bwrap{grid-template-columns:1fr}.barena{height:500px}.bboss{width:290px;height:290px;margin-left:-145px;top:86px}.bme{width:100px;height:100px;right:8px}.bme .arc{left:-38px;top:0;width:176px;height:176px}.bdmg{font-size:24px}.bdmg.crit{font-size:34px}.bdmg.crit::before{font-size:16px}.bweeks{gap:5px}.bwk img{height:52px}.bwk .n{font-size:11px}.bhero{height:160px}.bhero img{height:150px}.bctrl{max-width:62%;gap:5px}.bmy{font-size:12px;padding:5px 8px}.bmy .f{display:none}.bbtn{font-size:17px;min-height:44px;padding:0 18px}.bbtn.gray{min-height:36px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.bosscard *{animation-duration:.01s!important;transition:none!important}}
+.mnbtn{border-color:#74c0fc!important;color:#d0ebff!important;background:rgba(116,192,252,.12)!important}
+#mnModal{z-index:40}.mnbox{width:min(100%,720px);display:flex;flex-direction:column;max-height:94vh}.mnbox h2{color:#ffd27a;margin:0 0 6px}
+.mnview{flex:1;min-height:0;overflow:auto;border-radius:12px;border:1.5px solid var(--line);background:#140c08;-webkit-overflow-scrolling:touch}
+.mnview img{display:block;width:100%;height:auto}
+.mnbox .actions{margin-top:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.mnbox .note{margin:0}
+a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
+.gmn{margin-top:12px;text-align:center}.mnchips{margin:0 0 8px}
+@media(max-width:600px){.mnbox h2{font-size:19px}.mnbox .note{font-size:12px}}
 </style>
 </head>
 <body>
@@ -2458,9 +2466,10 @@ function renderShelf(){
 const canTest=()=>isTeacher&&canManage;
 function renderWho(){
   const w=$('who'),tb=canTest()&&!test?'<button class="ghost testbtn" id="testOn">테스트 모드</button>':'';
-  if(mode==='fb'&&me)w.innerHTML=`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
-  else if(mode==='fb'&&isTeacher)w.innerHTML=`<span><b>${isAdmin?'👑 창조주':'선생님'}</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
-  else if(mode==='local')w.innerHTML=`<span>체험 모드 · 기록은 이 기기에만 저장돼요</span>${tb}${fbReady?'<button class="ghost" id="toLogin">로그인하기</button>':''}`;
+  const mnb='<button class="ghost mnbtn" id="mnOpen" type="button">📖 설명서</button>';
+  if(mode==='fb'&&me)w.innerHTML=mnb+`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
+  else if(mode==='fb'&&isTeacher)w.innerHTML=mnb+`<span><b>${isAdmin?'👑 창조주':'선생님'}</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
+  else if(mode==='local')w.innerHTML=mnb+`<span>체험 모드 · 기록은 이 기기에만 저장돼요</span>${tb}${fbReady?'<button class="ghost" id="toLogin">로그인하기</button>':''}`;
   else w.innerHTML=test?'<span>선생님 테스트 중</span>':tb;
   $('testbar').hidden=!test;
 }
@@ -2512,6 +2521,7 @@ function showGate(msg){
       <div class="actions"><button class="btn">들어가기</button>${cfg.signup!==false?'<button type="button" class="ghost" id="toJoin">처음 왔어요 · 가입하기</button>':''}</div>
     </form>
     <div class="actions" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><button class="ghost" id="teacherLogin">선생님 로그인 (구글)</button><button class="ghost" id="teacherReq">선생님 계정 요청하기</button><button class="ghost" id="tryLocal">로그인 없이 체험하기</button></div>`;
+  g.insertAdjacentHTML('beforeend','<div class="gmn"><button class="ghost mnbtn" id="mnOpen" type="button">📖 사용 설명서 보기 · 내려받기</button></div>');
   if(msg)$('liErr').textContent=msg;
   setTimeout(()=>$('liName')&&$('liName').focus(),0);
 }
@@ -4618,8 +4628,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.1.1';
+const APP_VER='1.1.2';
 const PATCH=[
+ {v:'1.1.2',d:'2026-12-03',items:[
+  ['📖 로그인 화면과 화면 위쪽에 「설명서」 버튼이 생겼어요. 그림 설명서를 보고 JPG로 내려받을 수 있어요.'],
+  ['🧑‍🏫 선생님용 설명서도 있어요. 학생용 설명서를 내려받아 학생들에게 나눠 줄 수 있어요.',true]]},
  {v:'1.1.1',d:'2026-12-03',items:[
   ['🗡️ 보스에게 마지막 한 방을 친 친구는 랭킹 프로필에 「보스 슬레이어」 배지가 붙어요. 그 주에는 금빛으로 빛나요!']]},
  {v:'1.1.0',d:'2026-12-03',items:[
@@ -4676,6 +4689,17 @@ async function startTPlay(){tpId=null;tpSkipNick=false;const u=auth&&auth.curren
   tpId=u.uid;
   // 이 기기에 서버보다 새 백업이 있으면(저장이 안 됐던 기록) 되찾아서 다시 저장해요
   {const bk=bakLoad();if(bk&&bk.S&&bk.t>srvLast+1500){const b=fromRaw(bk.S);if(b.best>=S.best||b.solved>=S.solved){S=b;setTimeout(()=>{dirty=true;flush();$('fb').className='feedback good';$('fb').textContent='💾 이 기기에 남아 있던 선생님 강화 기록을 되찾아 저장했어요!'},800)}}}lastRankJ='';applyRange();render();renderWho();subTop();if(S.nick){dirty=true;flush()}renderRank()}
+/* 사용 설명서 (JPG 보기·내려받기) */
+let mnLast=null;
+function mnShow(k){const f=k==='teacher'?'manual-teacher.jpg':'manual-student.jpg';$('mnImg').src='img/manual/'+f;$('mnImg').alt=k==='teacher'?'소드매스 마스터 선생님 사용 설명서':'소드매스 마스터 학생 사용 설명서';
+  $('mnDl').href='img/manual/'+f;$('mnDl').setAttribute('download',k==='teacher'?'소드매스마스터_선생님설명서.jpg':'소드매스마스터_학생설명서.jpg');$('mnView').scrollTop=0;
+  document.querySelectorAll('[data-mn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mn===k))}
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+  if(t.id==='mnOpen'){mnLast=t;mnShow(mode==='fb'&&isTeacher&&!me?'teacher':'student');$('mnModal').hidden=false;setTimeout(()=>$('mnClose').focus(),0)}
+  if(t.dataset.mn)mnShow(t.dataset.mn);
+  if(t.id==='mnClose'){$('mnModal').hidden=true;mnLast&&mnLast.isConnected&&mnLast.focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mnModal').hidden){$('mnModal').hidden=true}});
+document.addEventListener('click',e=>{if(e.target.id==='mnModal')$('mnModal').hidden=true});
 /*BOSS*/
 /* ===== 반 협동 주간 보스전 =====
    보스 문서: sm_boss/{반 문서}_{주 키}  {k,hp,dmg,by:{uid:{n,d,c}},last,lastN,killedAt}
@@ -5214,5 +5238,8 @@ async function startFirebase(){
 }
 </script>
 <div class="tut" id="tut" hidden><div class="tut-hole" id="tutHole"></div><div class="tut-box" id="tutBox" role="dialog" aria-live="polite"><div class="tut-step" id="tutStep"></div><h3 id="tutTitle"></h3><p id="tutText"></p><div class="tut-btns"><button class="ghost" id="tutSkip">건너뛰기</button><span style="flex:1"></span><button class="ghost" id="tutPrev">이전</button><button class="btn sm" id="tutNext">다음</button></div></div></div>
+<div class="gate" id="mnModal" hidden><div class="gbox mnbox" role="dialog" aria-modal="true" aria-labelledby="mnT"><h2 id="mnT">📖 소드매스 마스터 사용 설명서</h2><div class="chips mnchips"><button class="chip" data-mn="student" aria-pressed="true" type="button">🧒 학생용</button><button class="chip" data-mn="teacher" aria-pressed="false" type="button">🧑‍🏫 선생님용</button></div>
+  <div class="mnview" id="mnView"><img id="mnImg" alt="소드매스 마스터 학생 사용 설명서: 들어가기, 문제 풀기, 강화, 보관·합치기·판매, 반 협동 보스전, 탭 안내, 약속" loading="lazy"></div>
+  <div class="actions"><span class="note">아래로 내려 보세요 · 휴대폰은 내려받은 뒤 사진첩에서 크게 볼 수 있어요</span><span style="display:flex;gap:8px"><a class="btn mndl" id="mnDl" href="img/manual/manual-student.jpg" download="소드매스마스터_학생설명서.jpg">⬇️ JPG 내려받기</a><button class="ghost" id="mnClose" type="button">닫기</button></span></div></div></div>
 </body>
 </html>
