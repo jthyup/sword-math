@@ -749,7 +749,19 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 .bhl .bqtag{animation:none}
 .pcbd .bslb{color:#ffd43b;text-shadow:0 0 8px rgba(255,170,0,.6)}
 .tabs [data-tab=boss] .bdot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#e03131;color:#fff;font-size:11px;font-weight:800;margin-left:4px;padding:0 5px}
-@media(max-width:860px){.bwrap{grid-template-columns:1fr}.barena{height:500px}.bboss{width:290px;height:290px;margin-left:-145px;top:86px}.bme{width:100px;height:100px;right:8px}.bme .arc{left:-38px;top:0;width:176px;height:176px}.bdmg{font-size:24px}.bdmg.crit{font-size:34px}.bdmg.crit::before{font-size:16px}.bweeks{gap:5px}.bwk img{height:52px}.bwk .n{font-size:11px}.bhero{height:160px}.bhero img{height:150px}.bctrl{max-width:62%;gap:5px}.bmy{font-size:12px;padding:5px 8px}.bmy .f{display:none}.bbtn{font-size:17px;min-height:44px;padding:0 18px}.bbtn.gray{min-height:36px;font-size:14px}}
+.bwrap{grid-template-columns:minmax(0,1fr) 250px 250px}
+.brwc{border-color:#b8860b;background:linear-gradient(180deg,#2b1d08,#140c05);box-shadow:inset 0 0 0 1px rgba(255,210,122,.15)}
+.brwc h3{font-size:20px}
+.rwl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.rwl li{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,210,122,.15)}
+.rwl li.r1{background:rgba(255,212,59,.13);border-color:rgba(255,212,59,.5)}.rwl li.r2{background:rgba(200,200,220,.08)}.rwl li.r4{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.35)}
+.rwl .rl{font-size:15px;font-weight:700;color:#f6e7d4}.rwl .rl small{font-weight:400;font-size:12px;color:#c4a58a;margin-left:6px}
+.rwl .rv{display:flex;gap:10px;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}.rwl .fr{color:#a5d8ff}.rwl .gd{color:#ffd43b}.rwl .ttl{color:#ffc9c9;font-size:15px}
+.rwnote{margin-top:6px;font-size:11.5px;color:#a08770}
+.rwme{margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(255,138,61,.25),rgba(255,212,59,.12));border:1.5px solid #ff8a3d;font-size:14px;line-height:1.5;text-align:center}.rwme b{color:#ffd27a}.rwme .big{font-size:17px;font-weight:900;color:#fff3bf}
+.rwme.need{border-style:dashed}.rwme.slay{border-color:#ff6b6b;background:rgba(255,107,107,.15)}
+@media(max-width:1180px){.bwrap{grid-template-columns:minmax(0,1fr) 250px}.bwrap>.brwc{grid-column:2}.bwrap>.bgate,.bwrap>.barena{grid-row:span 2}}
+@media(max-width:860px){.bwrap{grid-template-columns:1fr}.bwrap>.brwc{grid-column:auto}.bwrap>.bgate,.bwrap>.barena{grid-row:auto}.barena{height:500px}.bboss{width:290px;height:290px;margin-left:-145px;top:86px}.bme{width:100px;height:100px;right:8px}.bme .arc{left:-38px;top:0;width:176px;height:176px}.bdmg{font-size:24px}.bdmg.crit{font-size:34px}.bdmg.crit::before{font-size:16px}.bweeks{gap:5px}.bwk img{height:52px}.bwk .n{font-size:11px}.bhero{height:160px}.bhero img{height:150px}.bctrl{max-width:62%;gap:5px}.bmy{font-size:12px;padding:5px 8px}.bmy .f{display:none}.bbtn{font-size:17px;min-height:44px;padding:0 18px}.bbtn.gray{min-height:36px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.bosscard *{animation-duration:.01s!important;transition:none!important}}
 .mnbtn{border-color:#74c0fc!important;color:#d0ebff!important;background:rgba(116,192,252,.12)!important}
 #mnModal{z-index:40}.mnbox{width:min(100%,720px);display:flex;flex-direction:column;max-height:94vh}.mnbox h2{color:#ffd27a;margin:0 0 6px}
@@ -4644,8 +4656,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.1.8';
+const APP_VER='1.1.9';
 const PATCH=[
+ {v:'1.1.9',d:'2026-12-03',items:[
+  ['🎁 보스전 화면에 「처치 보상」 칸이 따로 생겼어요. 순위별로 받는 조각·골드와, 지금 내 순위로 받을 「내 예상 보상」을 볼 수 있어요.']]},
  {v:'1.1.8',d:'2026-12-03',items:[
   ['🟥 보스 공격 문제가 나오면 문제 칸 전체가 붉은색으로 바뀌어서 한눈에 알아볼 수 있어요.']]},
  {v:'1.1.7',d:'2026-12-03',items:[
@@ -4790,7 +4804,21 @@ function renderBossDot(){const t=$('tabBoss');if(!t)return;let dot=t.querySelect
   if(show){if(!dot){dot=document.createElement('span');dot.className='bdot';t.appendChild(dot)}dot.textContent=S.bt}else if(dot)dot.remove()}
 function bossRkHTML(rk,myR){return `${rk.length?rk.slice(0,10).map((x,i)=>`<li class="${x.u===bossUid()?'mine':''}"><span class="n">${i+1}</span><span class="nm">${esc(x.n)}<span class="c">${x.c}번</span></span><span class="v">${fmtN(x.d)}</span></li>`).join(''):'<li><span class="n">-</span><span class="nm">아직 아무도 공격하지 않았어요</span><span></span></li>'}
     ${myR>=10?`<li class="mine"><span class="n">${myR+1}</span><span class="nm">${esc(rk[myR].n)}<span class="c">${rk[myR].c}번</span></span><span class="v">${fmtN(rk[myR].d)}</span></li>`:''}`}
-function bossSideList(){const el=$('bRk');if(!el)return;const rk=bossRanks(bossState().by);if($('bRkN'))$('bRkN').textContent=rk.length;el.innerHTML=bossRkHTML(rk,rk.findIndex(x=>x.u===bossUid()))}
+function bossRwMe(){if(bossWatch()||!bossOn())return '';const st=bossState(),rk=bossRanks(st.by),i=rk.findIndex(x=>x.u===bossUid()),c=i<0?0:rk[i].c;
+  if(st.killed)return '';
+  if(c<2)return `<div class="rwme need">⚔️ 공격 <b>${2-c}번</b> 더 하면 보상을 받아요!</div>`;
+  const fr=B_RW.all[0]+(i===0?B_RW.r1[0]:i<3?B_RW.r23[0]:0),g=B_RW.all[1]+(i===0?B_RW.r1[1]:i<3?B_RW.r23[1]:0);
+  return `<div class="rwme">지금 내 순위 <b>${i+1}등</b> → 잡으면<br><span class="big">🧩 조각 ${fr}<br>💰 ${fmtN(g)}골드</span></div>`}
+function bossRwCard(tw,st,f){const R=(fr,g)=>`<span class="rv"><span class="fr">🧩 조각 ${fr}</span><span class="gd">💰 ${fmtN(g)}골드</span></span>`;
+  return `<aside class="bside brwc"><h3>🎁 처치 보상</h3><div class="sub">보스를 쓰러뜨리면 자동으로 받아요</div>
+   <ul class="rwl">
+    <li><span class="rl">🙋 참여한 친구 모두<small>공격 2번 이상</small></span>${R(B_RW.all[0],B_RW.all[1])}</li>
+    <li class="r1"><span class="rl">🥇 딜 1등</span>${R(B_RW.all[0]+B_RW.r1[0],B_RW.all[1]+B_RW.r1[1])}</li>
+    <li class="r2"><span class="rl">🥈🥉 딜 2~3등</span>${R(B_RW.all[0]+B_RW.r23[0],B_RW.all[1]+B_RW.r23[1])}</li>
+    <li class="r4"><span class="rl">🗡️ 마지막 한 방</span><span class="rv"><span class="ttl">보스 슬레이어 배지</span></span></li></ul>
+   <div class="rwnote">1~3등 보상은 참여 보상을 합친 값이에요</div>
+   ${tw?'':`<div id="bRwMe">${bossRwMe()}</div>`}${S.bsl===f.wk&&!tw?'<div class="rwme slay">🗡️ 이번 주 <b>보스 슬레이어</b>는 나!</div>':''}</aside>`}
+function bossSideList(){if($('bRwMe'))$('bRwMe').innerHTML=bossRwMe();const el=$('bRk');if(!el)return;const rk=bossRanks(bossState().by);if($('bRkN'))$('bRkN').textContent=rk.length;el.innerHTML=bossRkHTML(rk,rk.findIndex(x=>x.u===bossUid()))}
 function renderBoss(){
   renderBossDot();const box=$('bossBody');if(!box||!bossOn())return;
   const st=bossState(),f=st.f,b=f.b,card=$('bossCard');card.dataset.b=b.k;const tw=bossWatch(),tc=tw?bossTCls():null;
@@ -4798,7 +4826,7 @@ function renderBoss(){
   const side=`<aside class="bside"><h3>🗡️ 우리 반 딜 순위</h3><div class="sub">이번 주 ${esc(b.sh)}에게 준 피해 · <span id="bRkN">${rk.length}</span>명 참여</div>
     <ol class="brk" id="bRk">${bossRkHTML(rk,myR)}</ol>
     <div class="blog" id="bLog"></div>
-    <div class="brw">🎁 처치 보상 (공격 2번 이상)<br>모두 <b>검 조각 +${B_RW.all[0]} · 골드 +${fmtN(B_RW.all[1])}</b><br>🥇 1등 <b>+${B_RW.r1[0]} · +${fmtN(B_RW.r1[1])}</b> 더 · 🥈🥉 <b>+${B_RW.r23[0]} · +${fmtN(B_RW.r23[1])}</b> 더<br>🗡️ 마지막 한 방: <b>보스 슬레이어</b> 칭호${S.bsl===f.wk?' <b>(나!)</b>':''}</div></aside>`;
+    </aside>${bossRwCard(tw,st,f)}`;
   const weeks=`<div class="bweeks">${[0,1,2,3].map(j=>{const x=BOSSES[j],on=j===f.i%4;return `<div class="bwk${on?' on':''}${on&&st.killed?' done':''}"><span class="now">이번 주</span><span class="ck">처치!</span><img src="img/boss/${x.k}.webp" alt=""><div class="w">${j+1}주차</div><div class="n">${x.ic} ${x.sh}</div></div>`}).join('')}</div>`;
   if(bossView==='gate'||st.killed){
     const nx=BOSSES[(f.i+1)%4];
