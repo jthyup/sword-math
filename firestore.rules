@@ -263,6 +263,26 @@ service cloud.firestore {
         || (isStaff() && resource.data.sc == tdoc().get('school', 'main') && resource.data.g == tdoc().grade && resource.data.c == tdoc().cls);
     }
 
+    // 담임↔학생 1:1 메시지(sm_msg/{학생 uid}): 담임(그 반)·관리자가 먼저 말을 걸고, 학생은 그 뒤에 답만 할 수 있어요
+    function msgStaffOK(d) {
+      return isTeacher() || (isStaff() && d.sc == tdoc().get('school', 'main') && d.g == tdoc().grade && d.c == tdoc().cls);
+    }
+    match /sm_msg/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || (resource == null ? (isTeacher() || isStaff()) : msgStaffOK(resource.data));
+      allow create, update: if msgStaffOK(request.resource.data)
+        && request.resource.data.keys().hasOnly(['sc', 'g', 'c', 'tn', 'm', 'su', 'tu'])
+        && request.resource.data.m is list && request.resource.data.m.size() <= 30;
+      allow update: if signedIn() && request.auth.uid == uid && notBlk()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'su', 'tu'])
+        && request.resource.data.m is list && request.resource.data.m.size() <= 30
+        && (request.resource.data.m == resource.data.m
+            || (request.resource.data.m[request.resource.data.m.size() - 1].f == 's'
+                && request.resource.data.m[request.resource.data.m.size() - 1].t is string
+                && request.resource.data.m[request.resource.data.m.size() - 1].t.size() <= 100
+                && request.resource.data.get('tu', 0) <= resource.data.get('tu', 0) + 1));
+      allow delete: if resource != null && msgStaffOK(resource.data);
+    }
+
     // 교과서 차시별 우리 반 문제: 반 학생은 읽고, 담임(자기 반)과 관리자가 고쳐요
     match /sm_lessons/{id} {
       allow read: if signedIn();
