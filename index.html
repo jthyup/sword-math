@@ -775,6 +775,7 @@ a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
 .bhbox{width:min(100%,560px)}.bhbox h2{color:#ffd27a;margin:0 0 8px}.bhl{margin:0;padding-left:22px;line-height:1.7}.bhl li{margin:4px 0}.bhl b{color:#ffd27a}.bhl .bqtag{font-size:12px;vertical-align:1px}
 .bhtip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,154,60,.1);border-left:4px solid #ffb35a;font-size:14px;line-height:1.7}.bhtip b{color:#ffd27a}
 .bossadm{margin:0 0 10px;align-items:center}.bossadm .chip{font-size:13px;padding:3px 10px}
+.brk .pcname{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted rgba(255,210,122,.6);text-underline-offset:3px}.brk .pcname:hover{color:#ffd27a}
 .bshead{justify-content:flex-start!important;gap:12px;flex-wrap:wrap;align-items:center}.bhbtn{border-color:#ff8787!important;color:#ffc9c9!important;background:rgba(255,107,107,.12)!important;font-weight:700}
 </style>
 </head>
@@ -2380,14 +2381,15 @@ function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,M
    <div class="pcst">${st.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
    ${hm?`<div class="pchm"><img src="img/hm-${hm.id}.webp" alt=""><span>들고 있는 망치 <b>${esc(hm.name)}</b>${h2?` · 보조 <b>${esc(h2.name)}</b>`:''}</span></div>`:''}
    ${bd.length?`<div class="pcbd">${bd.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div></div>`}
-function openPC(id){const list=(rankAll||[]).concat(rankRows||[]),r=list.find(x=>x.id===id);if(!r)return;
+var rankExtra=[];
+function openPC(id,ctx){const list=(rankAll||[]).concat(rankRows||[],rankExtra),r=list.find(x=>x.id===id);if(!r)return;
   const f='wn_'+weekKey(),src=rankAll||rankRows,val=x=>Math.floor(+(rtab==='best'?x.best:x[f])||0),rk=src.filter(x=>val(x)>val(r)).length+1;
   const scope=rscope==='grade'?'학년':rscope==='class'?'반':isAdmin&&!rkSch()?'모든 학교':'학교';
   let who='';
   if(isTeacher&&!me){ // 선생님에게만: 별명 바로 밑에 실제 학생 정보
     const s=students.find(x=>x.id===id);
     who=r.t?'🧑‍🏫 선생님 계정':s?`🔒 ${esc(schName(s.school||'main'))} ${+s.grade||'?'}-${+s.cls||'?'}-${+s.no||'?'} <b>${esc(s.name||'')}</b> <button class="linkbtn" data-sd="${esc(s.id)}" data-pcsd="1">상세</button>`:'🔒 다른 반 학생 (이름은 담임만 볼 수 있어요)'}
-  $('pcBody').innerHTML=`<button class="ghost pcx" id="pcClose">닫기</button>`+profCard({...r,who,wn:r.wk===weekKey()?r[f]:0,rk:`${scope} 랭킹 ${rk}등 · ${rtab==='best'?'최고 강화':'이번 주 맞힌 문제'} 기준`});
+  $('pcBody').innerHTML=`<button class="ghost pcx" id="pcClose">닫기</button>`+profCard({...r,who,wn:r.wk===weekKey()?r[f]:0,rk:ctx||`${scope} 랭킹 ${rk}등 · ${rtab==='best'?'최고 강화':'이번 주 맞힌 문제'} 기준`});
   $('pcModal').hidden=false;$('pcClose').focus()}
 function renderProf(){const el=$('pfBody');if(!el)return;const p=S.prof;
   const chip=(k,v,lbl,on,dis,tip)=>`<button class="chip" data-pf="${k}" data-v="${esc(String(v))}" aria-pressed="${on}" ${dis?'disabled':''} ${tip?`title="${esc(tip)}"`:''}>${lbl}</button>`;
@@ -4670,8 +4672,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.2.4';
+const APP_VER='1.2.5';
 const PATCH=[
+ {v:'1.2.5',d:'2026-12-03',items:[
+  ['🛠️ 여러 친구가 동시에 보스를 때릴 때 공격이 튕겨서 공격권만 돌아오던 문제를 고쳤어요.'],
+  ['👤 보스전 딜 순위에서 친구 별명을 누르면 프로필을 볼 수 있어요.']]},
  {v:'1.2.4',d:'2026-12-03',items:[
   ['📜 패치노트는 이제 계정에 맞는 내용만 보여요: 관리자 전용 변경은 관리자에게만, 선생님 변경은 선생님에게만 떠요.','a']]},
  {v:'1.2.3',d:'2026-12-03',items:[
@@ -4780,6 +4785,13 @@ function bossHelp(){$('bhT2').hidden=!bossWatch();$('bhModal').hidden=false;setT
 function bossHelpOnce(){if(!bossOn()||test)return;let seen=false;try{seen=!!localStorage.getItem(bossHelpKey())}catch(e){}if(seen)return;try{localStorage.setItem(bossHelpKey(),'1')}catch(e){}bossHelp()}
 document.addEventListener('click',e=>{if(e.target.id==='bhOpen')bossHelp();if(e.target.id==='bhOk'||e.target.id==='bhModal')$('bhModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bhModal').hidden)$('bhModal').hidden=true});
+/* 보스 딜 순위에서 이름을 누르면 프로필 */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bpc]');if(!b)return;const id=b.dataset.bpc,ctx=`이번 주 보스 딜 순위 ${b.dataset.bpr}등`;
+  if(id==='local'||(me&&id===me.id&&!S.nick)){showNotice('내 프로필','랭킹 별명을 정하면 친구들에게 프로필이 보여요. 랭킹 탭에서 별명을 정해 보세요.');return}
+  let r=(rankAll||[]).concat(rankRows||[],rankExtra).find(x=>x.id===id);
+  if(!r){try{const d=await FF.getDoc(FF.doc(fs,COL_RANK,id));if(d.exists()){r={id,...d.data()};rankExtra.push(r)}}catch(x){}}
+  if(!r){showNotice('프로필이 없어요','이 친구는 아직 랭킹 별명을 정하지 않아서 프로필이 없어요.');return}
+  openPC(id,ctx)});
 /*BOSS*/
 /* ===== 반 협동 주간 보스전 =====
    보스 문서: sm_boss/{반 문서}_{주 키}  {k,hp,dmg,by:{uid:{n,d,c}},last,lastN,killedAt}
@@ -4792,7 +4804,7 @@ const BOSSES=[
  {k:'ice',nm:'빙결 거인 프로스트가드',sh:'빙결 거인',ic:'❄️'}];
 const BOSS_EPOCH=Date.UTC(2026,10,30),BT_DAY=10,BOSS_HP1=60000;
 const B_RW={all:[20,5000],r1:[30,10000],r23:[15,5000]};
-let bossTOff=false,clsBossOn=true,clsN=0,bossDoc=null,bossKey='',unsubBoss=null,bossView='gate',bossBusy=false,bossLeft=10+Math.floor(Math.random()*11),bossSeen=null,bossLocal=null;
+let bossErr=null,bossTOff=false,clsBossOn=true,clsN=0,bossDoc=null,bossKey='',unsubBoss=null,bossView='gate',bossBusy=false,bossLeft=10+Math.floor(Math.random()*11),bossSeen=null,bossLocal=null;
 function kstDay(d=new Date()){return new Date(d.getTime()+9*3600e3).toISOString().slice(0,10).replace(/-/g,'')}
 function bossWeek(){return weekKey(new Date(Date.now()-8*3600e3))}
 function bossNum(wk){const t=Date.UTC(+wk.slice(1,5),+wk.slice(5,7)-1,+wk.slice(7,9));return Math.max(0,Math.round((t-BOSS_EPOCH)/(7*864e5)))}
@@ -4842,7 +4854,7 @@ function fmtN(n){return Math.round(n).toLocaleString('ko-KR')}
 function bossCD(){const ms=Math.max(0,nextBossAt()-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}일 ${h}시간`:h?`${h}시간 ${m}분`:`${m}분`}
 function renderBossDot(){const t=$('tabBoss');if(!t)return;let dot=t.querySelector('.bdot');const st=bossState(),show=S.bt>0&&!st.killed&&bossOn();
   if(show){if(!dot){dot=document.createElement('span');dot.className='bdot';t.appendChild(dot)}dot.textContent=S.bt}else if(dot)dot.remove()}
-function bossRkHTML(rk,myR){return `${rk.length?rk.slice(0,10).map((x,i)=>`<li class="${x.u===bossUid()?'mine':''}"><span class="n">${i+1}</span><span class="nm">${esc(x.n)}<span class="c">${x.c}번</span></span><span class="v">${fmtN(x.d)}</span></li>`).join(''):'<li><span class="n">-</span><span class="nm">아직 아무도 공격하지 않았어요</span><span></span></li>'}
+function bossRkHTML(rk,myR){return `${rk.length?rk.slice(0,10).map((x,i)=>`<li class="${x.u===bossUid()?'mine':''}"><span class="n">${i+1}</span><span class="nm"><button class="pcname" type="button" data-bpc="${esc(x.u)}" data-bpr="${i+1}" title="프로필 보기">${esc(x.n)}</button><span class="c">${x.c}번</span></span><span class="v">${fmtN(x.d)}</span></li>`).join(''):'<li><span class="n">-</span><span class="nm">아직 아무도 공격하지 않았어요</span><span></span></li>'}
     ${myR>=10?`<li class="mine"><span class="n">${myR+1}</span><span class="nm">${esc(rk[myR].n)}<span class="c">${rk[myR].c}번</span></span><span class="v">${fmtN(rk[myR].d)}</span></li>`:''}`}
 function bossRwMe(){if(bossWatch()||!bossOn())return '';const st=bossState(),rk=bossRanks(st.by),i=rk.findIndex(x=>x.u===bossUid()),c=i<0?0:rk[i].c;
   if(st.killed)return '';
@@ -4907,6 +4919,12 @@ function bossBanner(t){const bn=$('bBanner');if(!bn)return;bn.textContent=t;bn.c
 async function bossWrite(d){
   if(!me){const v=bossLocal.v;if(v.killedAt)throw {code:'killed'};const u=bossUid(),m=v.by[u]||{n:bossName(),d:0,c:0};v.by[u]={n:bossName(),d:m.d+d,c:m.c+1};v.dmg+=d;if(v.dmg>=v.hp){v.killedAt=new Date().toISOString();v.last=u;v.lastN=bossName()}return}
   const ref=bossRef(),hp0=bossHp(),k=bossInfo().b.k,u=bossUid(),nm=bossName();
+  // 보통 공격은 '더하기'만 보내서 여러 친구가 동시에 때려도 부딪히지 않아요. 마지막 한 방(처치)과 첫 공격만 트랜잭션으로 해요.
+  const v0=bossDoc;
+  if(v0&&!v0.killedAt&&(+v0.dmg||0)+d<(+v0.hp||hp0)*0.98){
+    try{await FF.updateDoc(ref,{dmg:FF.increment(d),[`by.${u}.d`]:FF.increment(d),[`by.${u}.c`]:FF.increment(1),[`by.${u}.n`]:nm});return}
+    catch(e){if(!e||!/not-found/.test(e.code||''))throw e}
+  }
   await FF.runTransaction(fs,async tx=>{const sn=await tx.get(ref);const v=sn.exists()?sn.data():{k,hp:hp0,dmg:0,by:{},last:'',lastN:'',killedAt:''};
     if(v.killedAt)throw {code:'killed'};
     const m=(v.by||{})[u]||{n:nm,d:0,c:0},nd=(+v.dmg||0)+d,o={k:v.k||k,hp:+v.hp||hp0,dmg:nd,by:{...(v.by||{}),[u]:{n:nm,d:(+m.d||0)+d,c:(+m.c||0)+1}},last:v.last||'',lastN:v.lastN||'',killedAt:''};
@@ -4919,7 +4937,7 @@ async function bossAttack(){
   me1.style.setProperty('--dx',(mr.left+mr.width/2-(ar.left+ar.width/2))+'px');me1.style.setProperty('--dy',(mr.top-(ar.top+(ar.width<500?140:110)))+'px');
   me1.classList.remove('go');void me1.offsetWidth;me1.classList.add('go');bossPaintHp();
   const L=S.w.L,crit=Math.random()<.15,d=Math.round(bossDmgOf(L)*(.9+Math.random()*.2)*(crit?2:1));
-  let ok=true,why='';const w=bossWrite(d).catch(e=>{ok=false;why=e&&e.code||'err'});
+  let ok=true,why='';const w=bossWrite(d).catch(e=>{ok=false;bossErr=e;why=(e&&e.code||'err').replace(/^firestore\//,'')});
   await wait(380);
   const arE=$('bArena');if(!arE){bossBusy=false;return}
   const cx=ar.width/2+30+(Math.random()*30-15),cy=(ar.width<500?260:240)+Math.random()*40;
@@ -4927,7 +4945,8 @@ async function bossAttack(){
   if(!hamSnd(S.ham||'iron'))hamSnd('iron');
   bossNum1(d,crit?'crit':'',ar.width<500?ar.width/2-100:cx-60,cy-70);
   await w;
-  if(!ok){S.bt++;save();bossLog(why==='killed'?'이미 보스가 쓰러졌어요! 공격권을 돌려받았어요.':'공격이 저장되지 않아 공격권을 돌려받았어요.');bossBusy=false;bossPaintHp();return}
+  if(!ok){S.bt++;save();const m=why==='killed'?'이미 보스가 쓰러졌어요! 공격권을 돌려받았어요.':why==='permission-denied'?'⚠️ 공격이 막혔어요 (보안 규칙). 선생님께 알려 주세요. 공격권은 돌려받았어요.':`⚠️ 공격이 저장되지 않았어요 (${why}). 공격권은 돌려받았어요.`;
+    bossLog(m);const fb=$('fb');fb.className='feedback bad';fb.textContent=m;try{console.warn('boss attack failed',why,bossErr)}catch(x){}bossBusy=false;bossPaintHp();return}
   bossLog(`${bossName()} ${crit?'치명타 ':''}-${fmtN(d)}`);
   if(!me){bossSideList()}
   await wait(440);bossBusy=false;bossPaintHp();
