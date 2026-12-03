@@ -304,6 +304,7 @@ body.testing .codexnote{display:inline}
 .ranklist li.r1 .rk{color:#e8a200}.ranklist li.r2 .rk{color:#9aa4ae}.ranklist li.r3 .rk{color:#c07a3a}
 .ranklist svg{width:46px;height:46px;background:#1d1511;border-radius:10px}
 .ranklist .nk{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ranklist .nk .rkgc{display:block;font-size:11.5px;font-weight:400;color:var(--mute);line-height:1.2;margin-top:1px}
 .ranklist .val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .ranklist .val b{font-family:"Black Han Sans";font-weight:400;font-size:20px;color:var(--ember)}
 .nickform{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -4667,8 +4668,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.2.1';
+const APP_VER='1.2.2';
 const PATCH=[
+ {v:'1.2.2',d:'2026-12-03',items:[
+  ['🏅 학년 랭킹에서 별명 밑에 몇 반인지 작게 보여요.']]},
  {v:'1.2.1',d:'2026-12-03',items:[
   ['⚔️ +135부터 +180까지 새 검 10자루가 생겼어요! 천둥왕의 검 → 성운검 → 그림자 사신검 → 수정룡의 검 → 세계수의 검 → 시간의 검 → 공허 군주의 검 → 혼돈의 마검 → 심판의 성검 → 창세신의 검'],
   ['🪽 새 검마다 전용 날개도 달려요. 도감에서 미리 볼 수 있어요.']]},
@@ -5022,8 +5025,9 @@ function renderRank(){
   if(!rankRows.length){B.innerHTML=off+`<p class="note">${rtab==='best'?'아직 랭킹에 오른 친구가 없어요.':'이번 주에 문제를 맞힌 친구가 아직 없어요. 첫 번째가 되어 보세요!'}</p>`;return}
   const f='wn_'+weekKey(),val=r=>Math.max(0,Math.floor(+(rtab==='best'?r.best:r[f])||0));
   // 같은 기록이면 같은 등수
+  const showGC=rscope==='grade';
   B.innerHTML=off+`<ol class="ranklist">${rankRows.map((r,i)=>{const b=Math.max(0,Math.floor(+r.best||0)),mine=!!playId()&&r.id===playId(),rk=rankRows.filter(x=>val(x)>val(r)).length+1;
-    return `<li class="${mine?'me':''} r${rk}"><span class="rk">${rk}</span><svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(b),b%STEP,'r'+i,b)}</svg><span class="nk"><button class="pcname" data-pc="${esc(r.id)}" title="프로필 보기">${r.t?'<span class="tbadge" title="선생님">🧑‍🏫</span>':''}${esc(r.nick||'?')}</button>${mine?' (나)':''}</span><span class="val">${rtab==='best'?`${esc(gname(gOf(b)))} <b>+${b}</b>`:`<b>${Math.max(0,Math.floor(+r[f]||0))}</b>문제`}</span>${isAdmin||(tClass&&+r.grade===tClass.grade&&+r.cls===tClass.cls)?`<button class="linkbtn" data-rdel="${esc(r.id)}" title="랭킹에서 빼기">빼기</button>`:''}</li>`}).join('')}</ol>`
+    return `<li class="${mine?'me':''} r${rk}"><span class="rk">${rk}</span><svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(b),b%STEP,'r'+i,b)}</svg><span class="nk"><button class="pcname" data-pc="${esc(r.id)}" title="프로필 보기">${r.t?'<span class="tbadge" title="선생님">🧑‍🏫</span>':''}${esc(r.nick||'?')}</button>${mine?' (나)':''}${showGC&&(+r.grade||r.t)?`<small class="rkgc">${r.t?'선생님':`${+r.grade}학년 ${+r.cls||'?'}반`}</small>`:''}</span><span class="val">${rtab==='best'?`${esc(gname(gOf(b)))} <b>+${b}</b>`:`<b>${Math.max(0,Math.floor(+r[f]||0))}</b>문제`}</span>${isAdmin||(tClass&&+r.grade===tClass.grade&&+r.cls===tClass.cls)?`<button class="linkbtn" data-rdel="${esc(r.id)}" title="랭킹에서 빼기">빼기</button>`:''}</li>`}).join('')}</ol>`
     +(TP?'':me?(S.nickTk>0?'<button class="linkbtn" id="nickEdit">내 별명 바꾸기 (변경권 1장 사용)</button>':'<button class="linkbtn" id="nickShop">별명을 바꾸려면 변경권이 필요해요 (상점 → 기타)</button>'):'');
 }
 document.addEventListener('click',async e=>{
