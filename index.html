@@ -925,7 +925,7 @@ a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
   <div class="card lsbox" id="lsBox" hidden></div>
   <h3>학생 관리 <span class="note" id="rosterCount" style="font-family:'Gowun Dodum';font-size:15px"></span> <select id="rosSch" class="tin adminonly" style="width:auto;height:34px;font-size:14px;vertical-align:middle" aria-label="학교로 거르기"></select></h3>
     <div class="chips gcchips" id="rosGC" role="tablist" aria-label="학년·반 고르기" hidden></div>
-  <div class="bulkbar"><button class="btn sm" id="bkOpen" type="button">📋 학생 계정 한꺼번에 만들기</button><button class="ghost" id="bsHelp" type="button">❓ 기초학력 학생 돕는 법</button><label class="ck" id="clsSignupW" hidden><input type="checkbox" id="clsSignup" checked> 우리 반 학생이 스스로 가입할 수 있어요</label><label class="ck" id="clsTopW" hidden><input type="checkbox" id="clsTop" checked> 학교 1등 공지 보이기</label><label class="ck" id="clsBossW" hidden><input type="checkbox" id="clsBoss" checked> 👹 반 협동 보스전 켜기</label><span class="ck" id="clsBossInfo" hidden></span></div>
+  <div class="bulkbar"><button class="btn sm" id="bkOpen" type="button">📋 학생 계정 한꺼번에 만들기</button><button class="ghost" id="bsHelp" type="button">❓ 기초학력 학생 돕는 법</button><b class="ck" id="clsCfgFor" hidden></b><label class="ck" id="clsSignupW" hidden><input type="checkbox" id="clsSignup" checked> 우리 반 학생이 스스로 가입할 수 있어요</label><label class="ck" id="clsTopW" hidden><input type="checkbox" id="clsTop" checked> 학교 1등 공지 보이기</label><label class="ck" id="clsBossW" hidden><input type="checkbox" id="clsBoss" checked> 👹 반 협동 보스전 켜기</label><span class="ck" id="clsBossInfo" hidden></span></div>
   <label class="ck adminonly"><input type="checkbox" id="allowSignup" checked> 학생이 스스로 가입할 수 있어요 (모든 학교)</label>
   <label class="ck adminonly"><input type="checkbox" id="allowRank" checked> 학생에게 랭킹을 보여 줘요</label>
   <p class="note" style="margin:0 0 10px">학생이 가입하면 아래 표에 바로 나타나요. 선생님이 직접 추가할 수도 있어요. 학생이 비밀번호를 잊으면 기록을 지우고 이름에 번호를 붙여 다시 가입하게 해 주세요.</p>
@@ -3948,9 +3948,13 @@ return (text,level='M')=>{for(let t=1;t<=10;t++){try{const q=new QRCode(t,L[leve
 function qrSVG(text,px=120){const m=makeQR(text);if(!m)return'';const n=m.length,q=n+8;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z';return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+q+' '+q+'" width="'+px+'" height="'+px+'" shape-rendering="crispEdges"><rect width="'+q+'" height="'+q+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
 
 var clsCfg={},clsCfgId='',bkRows=[],bkDone=null,bkBusy=false;
-async function loadClsCfg(){clsCfg={};clsCfgId='';if(!tClass)return;clsCfgId=clsDoc(tClass.school,tClass.grade,tClass.cls);
+var cfgCls=null,cfgKey='';
+async function loadClsCfg(c=tClass){clsCfg={};clsCfgId='';cfgCls=c||null;cfgKey=c?`${c.school||'main'}|${c.grade}-${c.cls}`:'';
+  if(!c){['clsSignupW','clsTopW','clsBossW','clsBossInfo','clsCfgFor'].forEach(id=>$(id).hidden=true);return}
+  $('clsCfgFor').hidden=!isAdmin;$('clsCfgFor').textContent=`⚙️ ${schName(c.school||'main')} ${c.grade}학년 ${c.cls}반 설정:`;clsCfgId=clsDoc(c.school||'main',c.grade,c.cls);
   try{const d=await FF.getDoc(FF.doc(fs,COL_SET,clsCfgId));clsCfg=d.exists()?d.data():{}}catch(e){}
   $('clsSignupW').hidden=false;$('clsSignup').checked=clsCfg.signup!==false;$('clsTopW').hidden=false;$('clsTop').checked=clsCfg.topNews!==false;$('clsBossW').hidden=false;$('clsBoss').checked=clsCfg.boss!==false;tBossInfo();
+  if(isAdmin)return;
   if(!clsCfg.onb)showOnboard();else if(needTRange())showTRange()}
 async function saveClsCfg(o){if(!clsCfgId)return;Object.assign(clsCfg,o);try{await FF.setDoc(FF.doc(fs,COL_SET,clsCfgId),o,{merge:true})}catch(e){$('tMsg').textContent='저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}}
 function showOnboard(){$('obT').textContent=`🎉 ${tClass.grade}학년 ${tClass.cls}반 담임 선생님, 환영해요!`;$('obSub').textContent=`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 학생들은 어떻게 들어오게 할까요?`;$('obModal').hidden=false}
@@ -4071,7 +4075,7 @@ function enterStaff(){
   document.querySelectorAll('.adminonly').forEach(el=>el.classList.toggle('off',!isAdmin));
   $('tTitle').textContent=isAdmin?`선생님 관리 (관리자)${adminHome?` · ${schName(adminHome.school)} ${adminHome.grade}학년 ${adminHome.cls}반`:''}`:`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 담임 관리`;
   rgTarget=isAdmin?'class':clsDoc(tClass.school,tClass.grade,tClass.cls);loadRangeTarget();
-  startRoster();if(isAdmin){startReq();startFb();migDone=false;$('clsSignupW').hidden=true;$('clsTopW').hidden=true}else loadClsCfg().then(lsLoad);refreshSchoolUI();render();renderWho();subRank();
+  startRoster();if(isAdmin){startReq();startFb();migDone=false;cfgKey='-';loadClsCfg(null)}else loadClsCfg().then(lsLoad);refreshSchoolUI();render();renderWho();subRank();
   $('allowRank').checked=cfg.ranking!==false;$('allowSignup').checked=cfg.signup!==false;
   $('tabAdmin').hidden=false;$('tabAdmin').textContent=isAdmin?'🧑‍🏫 관리 (관리자)':'🧑‍🏫 우리 반 관리';$('tabTAcct').hidden=!isAdmin;$('tacct').hidden=!isAdmin;setTab('admin');renderReq&&isAdmin&&renderReq();
   startTPlay();
@@ -4468,10 +4472,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rost]');if
 let rosPending=false;
 function rosEditing(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('#roster')&&a.matches('select,input[type=number],input[type=text]'))}
 document.addEventListener('focusout',e=>{if(!rosPending||!e.target.closest||!e.target.closest('#roster'))return;setTimeout(()=>{if(rosPending&&!rosEditing()){rosPending=false;renderRoster()}},250)});
-async function tBossInfo(){const el=$('clsBossInfo');if(!el||!tClass||!clsCfgId)return;if(clsCfg.boss===false){el.hidden=true;return}
+async function tBossInfo(){const el=$('clsBossInfo');if(!el||!cfgCls||!clsCfgId)return;if(clsCfg.boss===false){el.hidden=true;return}
   try{const d=await FF.getDoc(FF.doc(fs,COL_BOSS,clsCfgId+'_'+bossWeek()));const f=bossInfo(),v=d.exists()?d.data():null;el.hidden=false;
     el.textContent=v?(v.killedAt?`${f.b.ic} 이번 주 보스 처치 완료! (${Object.keys(v.by||{}).length}명 참여)`:`${f.b.ic} 이번 주 보스 남은 체력 ${Math.ceil(Math.max(0,v.hp-v.dmg)/v.hp*100)}% · ${Object.keys(v.by||{}).length}명 참여`):`${f.b.ic} 이번 주 보스: ${f.b.sh} (아직 공격 전)`}catch(e){el.hidden=true}}
-function tBossN(){if(!tClass||!clsCfgId||isAdmin&&!tClass)return;const n=students.filter(x=>!x.mergedInto&&(x.school||'main')===(tClass.school||'main')&&+x.grade===+tClass.grade&&+x.cls===+tClass.cls).length;if(n&&n!==+clsCfg.n)saveClsCfg({n})}
+function tBossN(){const c=cfgCls;if(!c||!clsCfgId)return;const n=students.filter(x=>!x.mergedInto&&(x.school||'main')===(c.school||'main')&&+x.grade===+c.grade&&+x.cls===+c.cls).length;if(n&&n!==+clsCfg.n)saveClsCfg({n})}
 function renderRoster(){
   if(!canManage)return;
   try{tBossN()}catch(e){}
@@ -4493,6 +4497,8 @@ function renderRoster(){
     const lab=k=>k==='?'?'반 미입력':k.includes('|')?`${schName(k.split('|')[0])} ${k.split('|')[1]}`:`${k.split('-')[0]}학년 ${k.split('-')[1]}반`;
     const el=$('rosGC');el.hidden=keys.length<2;el.innerHTML=`<button class="chip" data-rgc="*" aria-pressed="${rosGC==='*'}">전체 <small>${list.length}</small></button>`+keys.map(k=>`<button class="chip" data-rgc="${esc(k)}" aria-pressed="${rosGC===k}">${esc(lab(k))} <small>${cnt[k]}</small></button>`).join('');
     if(rosGC!=='*')list=list.filter(s=>gk(s)===rosGC);
+    {let want=null;if(rosGC!=='*'&&rosGC!=='?'){const [sc,gc]=rosGC.includes('|')?rosGC.split('|'):[fs_,rosGC],[g,c]=gc.split('-');want={school:sc||'main',grade:+g,cls:+c}}
+     const wk=want?`${want.school}|${want.grade}-${want.cls}`:'';if(wk!==cfgKey)loadClsCfg(want)}
   }else $('rosGC').hidden=true;
   list=list.sort((a,b)=>((+a.grade||9)-(+b.grade||9))||((+a.cls||99)-(+b.cls||99))||((+a.no||99)-(+b.no||99))||String(a.name).localeCompare(String(b.name),'ko'));
   if(rosSort){const f={solved:s=>+s.solved||0,acc,last:s=>Date.parse(s.last)||0}[rosSort.k];if(f)list=list.slice().sort((a,b)=>(f(a)-f(b))*rosSort.d)}
@@ -4628,8 +4634,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.1.2';
+const APP_VER='1.1.3';
 const PATCH=[
+ {v:'1.1.3',d:'2026-12-03',items:[
+  ['⚙️ 관리자는 학생관리에서 학년·반을 고르면 그 반의 보스전·1등 공지·스스로 가입 설정을 바꿀 수 있어요.',true]]},
  {v:'1.1.2',d:'2026-12-03',items:[
   ['📖 로그인 화면과 화면 위쪽에 「설명서」 버튼이 생겼어요. 그림 설명서를 보고 JPG로 내려받을 수 있어요.'],
   ['🧑‍🏫 선생님용 설명서도 있어요. 학생용 설명서를 내려받아 학생들에게 나눠 줄 수 있어요.',true]]},
