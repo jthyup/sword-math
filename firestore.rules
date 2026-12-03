@@ -183,6 +183,34 @@ service cloud.firestore {
       allow delete: if isTeacher() || myClassOf(resource.data);
     }
 
+    // 반 협동 주간 보스전(sm_boss/{반 문서}_w{주 시작일}): 같은 반 학생만 읽고 때려요. 담임은 자기 반 것을 읽어요.
+    // 한 번에 자기 기록(by.{내 uid})만 바꿀 수 있고, 피해는 늘기만 하며 한 번에 10만 이하, 보스가 쓰러진 뒤에는 못 바꿔요.
+    function stuClsStr() {
+      let d = get(/databases/$(database)/documents/sm_students/$(request.auth.uid)).data;
+      return (d.get('school', 'main') == 'main' ? '' : 's' + d.get('school', 'main') + '_') + 'c' + string(d.get('grade', 0)) + '_' + string(d.get('cls', 0));
+    }
+    function tClsStr() {
+      return (tdoc().get('school', 'main') == 'main' ? '' : 's' + tdoc().school + '_') + 'c' + string(tdoc().grade) + '_' + string(tdoc().cls);
+    }
+    function bossKeysOK() {
+      return request.resource.data.keys().hasOnly(['k', 'hp', 'dmg', 'by', 'last', 'lastN', 'killedAt'])
+        && request.resource.data.dmg is int && request.resource.data.hp is int && request.resource.data.by is map;
+    }
+    match /sm_boss/{id} {
+      allow read: if isTeacher()
+        || (isStaff() && id.matches(tClsStr() + '_w[0-9]{8}'))
+        || (signedIn() && exists(/databases/$(database)/documents/sm_students/$(request.auth.uid)) && id.matches(stuClsStr() + '_w[0-9]{8}'));
+      allow create: if signedIn() && id.matches(stuClsStr() + '_w[0-9]{8}') && bossKeysOK()
+        && request.resource.data.dmg <= 100000 && request.resource.data.hp >= 600000 && request.resource.data.hp <= 20000000
+        && request.resource.data.by.keys().hasOnly([request.auth.uid]);
+      allow update: if signedIn() && id.matches(stuClsStr() + '_w[0-9]{8}') && bossKeysOK()
+        && resource.data.get('killedAt', '') == ''
+        && request.resource.data.hp == resource.data.hp && request.resource.data.k == resource.data.k
+        && request.resource.data.dmg > resource.data.dmg && request.resource.data.dmg <= resource.data.dmg + 100000
+        && request.resource.data.by.diff(resource.data.by).affectedKeys().hasOnly([request.auth.uid]);
+      allow delete: if isTeacher();
+    }
+
     // 학교 1등 공지(sm_top/학교): 그 학교 1등 한 명의 별명·최고 강화만 담아요.
     // 같은 학교 학생만 읽고, 자기 기록이 지금 1등보다 높을 때만 자기 이름으로 바꿀 수 있어요.
     match /sm_top/{sch} {

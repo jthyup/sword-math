@@ -641,6 +641,108 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 @media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}.stage{min-height:500px}}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.msg.show{opacity:1}}
+/* 반 협동 주간 보스전 */
+.bosscard{--c1:#ff6a1a;--c2:#ffe066;--glow:rgba(255,106,26,.45);--bgf:none;padding:14px}
+.bosscard[data-b=tree]{--c1:#51cf66;--c2:#b2f2bb;--glow:rgba(81,207,102,.45);--bgf:hue-rotate(95deg) saturate(.8) brightness(.8)}
+.bosscard[data-b=water]{--c1:#22b8cf;--c2:#99e9f2;--glow:rgba(34,184,207,.45);--bgf:hue-rotate(185deg) saturate(.9) brightness(.8)}
+.bosscard[data-b=ice]{--c1:#74c0fc;--c2:#e7f5ff;--glow:rgba(116,192,252,.45);--bgf:hue-rotate(200deg) saturate(.35)}
+.bosscard .bh{font:400 22px var(--display,inherit);color:var(--c2);margin:0 0 4px}
+.bwrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px}
+.bgate,.barena{position:relative;border-radius:18px;overflow:hidden;border:2px solid #5a3a26;background:#120a07}
+.bgate{padding:16px 12px 18px;text-align:center}
+.bgate .bgl,.barena .bgl{position:absolute;inset:0;background:url(img/boss/gate.webp) center/cover;filter:var(--bgf)}
+.barena .bgl{background-image:url(img/boss/arena.webp)}
+.bgate::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,var(--glow),rgba(0,0,0,.88) 70%);pointer-events:none}
+.bgate .gin{position:relative;z-index:1}
+.bweeks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px auto 12px;max-width:640px}
+.bwk{position:relative;border-radius:12px;border:2px solid #3a2a20;background:rgba(0,0,0,.55);padding:6px 4px;color:#f6e7d4}
+.bwk img{width:100%;height:70px;object-fit:contain;filter:brightness(.5) saturate(.5)}
+.bwk .w{font-size:13px;color:#c4a58a;font-weight:700}.bwk .n{font-size:12px;line-height:1.3}
+.bwk.on{border-color:var(--c1);box-shadow:0 0 16px var(--glow)}.bwk.on img{filter:none}.bwk.on .w{color:var(--c2)}
+.bwk.on.done img{filter:grayscale(1) brightness(.5)}
+.bwk .now{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:11px;padding:0 8px;border-radius:999px;background:var(--c1);color:#111;font-weight:700;display:none;white-space:nowrap}.bwk.on .now{display:block}
+.bwk .ck{position:absolute;z-index:2;top:32%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);font-weight:800;font-size:15px;color:#ffd43b;border:3px solid #ffd43b;border-radius:8px;padding:0 6px;background:rgba(0,0,0,.6);display:none;white-space:nowrap}.bwk.done .ck{display:block}
+.bhero{height:200px;display:grid;place-items:center}.bhero img{height:190px;filter:drop-shadow(0 0 22px var(--glow));animation:bbreathe 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.bgate.rest .bhero img{filter:grayscale(1) brightness(.35);animation:none}
+.bgname{font-size:24px;font-weight:800;color:var(--c2);text-shadow:0 3px 0 #000;margin:4px 0 0}
+.bpills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+.bpill{padding:4px 11px;border-radius:999px;border:1.5px solid #5a3a26;background:rgba(0,0,0,.55);font-size:14px;color:#f6e7d4}.bpill b{color:#ffd27a}
+.bbtn{font-size:19px;font-weight:800;min-height:50px;padding:0 24px;border-radius:14px;border:0;cursor:pointer;color:#2a0e00;background:linear-gradient(180deg,#ffb35a,#ff6a1a);box-shadow:0 5px 0 #8a2f05,0 0 22px rgba(255,106,26,.45)}
+.bbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a2f05}.bbtn[disabled]{filter:grayscale(.8) brightness(.7);cursor:default;transform:none}
+.bbtn.gray{background:linear-gradient(180deg,#ced4da,#868e96);box-shadow:0 5px 0 #343a40;font-size:16px;min-height:42px}
+.brest{margin:0 auto 6px;max-width:500px;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.6);border:1.5px solid var(--c1);font-size:15px;color:#f6e7d4}.brest b{color:#ffd27a}.brest .cd{display:block;font-size:22px;font-weight:800;color:var(--c2);margin-top:2px}
+.bnote{font-size:13px;color:#c4a58a;margin:8px 0 0}
+.barena{height:540px}
+.barena::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.05),rgba(0,0,0,.75) 75%);pointer-events:none;z-index:1}
+.bname{position:absolute;top:10px;left:14px;right:14px;z-index:5}
+.bname .nm{font-size:19px;font-weight:800;color:var(--c2);text-shadow:0 2px 0 #000}.bname small{font-size:13px;color:#d8c3ad;font-weight:400}
+.bhp{position:relative;height:20px;border-radius:12px;background:#2a1410;border:2px solid #000;overflow:hidden;margin-top:5px}
+.bhp i{position:absolute;inset:0 auto 0 0;border-radius:10px}.bhp .trail{background:#fff;opacity:.75;transition:width .9s ease .35s}.bhp .bar{background:linear-gradient(180deg,#ff8a3d,#e8380d);transition:width .2s ease-out}
+.bhp span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+.bboss{position:absolute;left:50%;top:76px;width:360px;height:360px;margin-left:-180px;z-index:2;transform-origin:50% 100%}
+.bboss .sh{position:absolute;left:12%;right:12%;bottom:-4px;height:24px;border-radius:50%;background:radial-gradient(#000 30%,transparent 70%);opacity:.7}
+.bboss .body{position:absolute;inset:0;animation:bbreathe 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.bboss img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 18px var(--glow))}
+.bboss .core{position:absolute;left:50%;top:44%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--c2) 20%,var(--c1) 45%,transparent 70%);mix-blend-mode:screen;opacity:0;pointer-events:none}
+@keyframes bbreathe{50%{transform:scale(1.025,.985)}}
+.bboss.rise{animation:brise 1.3s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes brise{0%{transform:translateY(160px) scale(.6);filter:brightness(0)}60%{filter:brightness(.6)}100%{transform:none;filter:none}}
+.bboss.hit{animation:bknock .38s linear}.bboss.hit img{filter:brightness(1.8) saturate(.6) drop-shadow(0 0 24px #fff)}.bboss.hit .core{animation:bcore .45s ease-out}
+@keyframes bcore{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes bknock{15%{transform:translate(12px,-2px) rotate(2.5deg) scale(.97,1.02)}35%{transform:translate(-9px,2px) rotate(-2deg)}55%{transform:translate(6px,0) rotate(1deg)}75%{transform:translate(-3px,0)}}
+.bboss.dead{animation:bdie 1.6s ease-in forwards}
+@keyframes bdie{30%{transform:translateY(-10px) rotate(-3deg);filter:brightness(2)}to{transform:translateY(90px) scale(.9);filter:brightness(4) blur(8px);opacity:0}}
+.bme{position:absolute;right:20px;bottom:24px;width:130px;height:130px;z-index:4;pointer-events:none}
+.bme .rig{position:absolute;inset:0;transform-origin:50% 88%}
+.bme .rig>svg.bsw{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:50% 88%;animation:bhover 1.8s ease-in-out infinite}
+@keyframes bhover{50%{transform:translateY(-6px)}}
+.bme .arc{position:absolute;left:-50px;top:0;width:230px;height:230px;overflow:visible;opacity:0}
+.bme .arc path{stroke-dasharray:340;stroke-dashoffset:340}
+.bme.go .rig{animation:bdash .8s cubic-bezier(.4,0,.2,1)}
+.bme.go .rig>svg.bsw{animation:bmoon .8s cubic-bezier(.45,0,.25,1)}
+.bme.go .arc{animation:barcop .8s linear}.bme.go .arc path{animation:barcdraw .8s linear}
+@keyframes bdash{0%{transform:none}28%,72%{transform:translate(calc(-1*var(--dx) - 40px),calc(-1*var(--dy))) scale(1.25)}100%{transform:none}}
+@keyframes bmoon{0%,24%{transform:rotate(0)}32%{transform:rotate(-24deg)}52%{transform:rotate(180deg)}70%{transform:rotate(178deg)}100%{transform:rotate(0)}}
+@keyframes barcop{0%,32%{opacity:0}34%,62%{opacity:1}76%,100%{opacity:0}}
+@keyframes barcdraw{0%,32%{stroke-dashoffset:340}52%,100%{stroke-dashoffset:0}}
+.bpt{position:absolute;z-index:4;pointer-events:none;width:var(--s);height:var(--s);animation:bfly .8s cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes bfly{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4);opacity:0}}
+.bpt.tree{background:#8cbd3f;border-radius:0 80% 0 80%}.bpt.tree.b{background:#7a5232;border-radius:2px}
+.bpt.lava{background:radial-gradient(#fff3bf,#ff8a00 55%,#ff3d00);border-radius:50%;box-shadow:0 0 8px #ff6a00}.bpt.lava.b{background:#3a2620;box-shadow:none;border-radius:2px}
+.bpt.water{background:radial-gradient(circle at 35% 30%,#e3fafc,#3bc9db 55%,#1971c2);border-radius:50% 50% 50% 0}
+.bpt.ice{background:linear-gradient(135deg,#fff,#a5d8ff);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:0 0 6px #a5d8ff}
+.bring{position:absolute;z-index:3;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid var(--c2);pointer-events:none;animation:bring .45s ease-out forwards}
+@keyframes bring{to{transform:scale(5);opacity:0;border-width:1px}}
+.bdmg{position:absolute;z-index:6;font-size:32px;font-weight:900;color:#fff;text-shadow:0 3px 0 #000,0 0 12px var(--c1);pointer-events:none;animation:bpop 1.1s ease-out forwards;white-space:nowrap}
+.bdmg.crit{font-size:46px;color:#ffe066;text-shadow:0 4px 0 #a33a00,0 0 18px #ffd43b}.bdmg.crit::before{content:"치명타! ";font-size:22px}
+.bdmg.ally{font-size:16px;color:#d0ebff;text-shadow:0 2px 0 #1c3a5e}
+@keyframes bpop{0%{transform:translateY(10px) scale(.6);opacity:0}15%{transform:translateY(-8px) scale(1.15);opacity:1}100%{transform:translateY(-90px) scale(1);opacity:0}}
+.bbanner{position:absolute;left:0;right:0;top:42%;z-index:7;text-align:center;font-size:clamp(28px,5vw,48px);font-weight:900;color:var(--c2);text-shadow:0 4px 0 #000,0 0 30px var(--c1);opacity:0;pointer-events:none}
+.bbanner.on{animation:bban 1.8s ease-out}
+@keyframes bban{0%{opacity:0;transform:scale(1.6)}15%,75%{opacity:1;transform:none}100%{opacity:0}}
+.barena.quake{animation:bquake .5s linear 2}.barena.thud{animation:bthud .25s ease-out}
+@keyframes bquake{20%{transform:translate(-6px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,0)}}
+@keyframes bthud{30%{transform:translateY(5px)}}
+.bctrl{position:absolute;left:12px;bottom:12px;z-index:5;display:flex;flex-direction:column;gap:7px;align-items:flex-start;max-width:58%}
+.bmy{padding:7px 11px;border-radius:12px;background:rgba(0,0,0,.62);border:1.5px solid #5a3a26;font-size:13px;line-height:1.45;color:#f6e7d4}.bmy b{color:#ffd27a}.bmy .f{font-size:11.5px;color:#c4a58a}
+.btk{font-size:13px;color:#d8c3ad;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:8px}.btk b{color:#ffd27a}
+.bwin{display:none;position:absolute;inset:0;z-index:8;place-items:center;text-align:center;padding:14px;background:radial-gradient(circle,rgba(255,200,80,.22),rgba(0,0,0,.88) 70%);color:#f6e7d4}
+.bwin.on{display:grid}.bwin .t{font-size:clamp(32px,6vw,52px);font-weight:900;color:#ffe066;text-shadow:0 4px 0 #6b3a00,0 0 30px #ffb000}
+.bwin table{margin:8px auto 12px;border-collapse:collapse;font-size:14px}.bwin td{padding:4px 9px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left}.bwin td b{color:#ffd27a}
+.bside{border-radius:18px;border:2px solid #5a3a26;background:linear-gradient(180deg,#1d120c,#120a07);padding:14px;color:#f6e7d4}
+.bside h3{margin:0 0 2px;font-size:18px;color:#ffd27a}.bside .sub{font-size:12.5px;color:#c4a58a}
+.brk{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+.brk li{display:grid;grid-template-columns:24px 1fr auto;gap:6px;align-items:center;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.04);font-size:14px}
+.brk li.mine{background:rgba(255,106,26,.18);outline:1.5px solid #ff6a1a}.brk .n{font-weight:700;color:#c4a58a;text-align:center}.brk .v{font-variant-numeric:tabular-nums;white-space:nowrap;color:#ffd27a}.brk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brk .c{font-size:11px;color:#a08770;margin-left:4px}
+.blog{margin-top:10px;font-size:12.5px;color:#c4a58a;max-height:96px;overflow:hidden;display:flex;flex-direction:column-reverse;gap:2px}
+.brw{margin-top:10px;padding:9px 11px;border-radius:12px;border:1.5px dashed #6b4a32;font-size:13px;line-height:1.6}.brw b{color:#ffd27a}
+.qcard.bossq{box-shadow:0 0 0 3px #ff4d4d,0 0 26px rgba(255,60,60,.55);animation:bqpulse 1.4s ease-in-out infinite}
+@keyframes bqpulse{50%{box-shadow:0 0 0 3px #ff8787,0 0 36px rgba(255,60,60,.75)}}
+.bqtag{display:inline-block;margin-bottom:4px;padding:2px 10px;border-radius:999px;background:linear-gradient(90deg,#c92a2a,#ff6b6b);color:#fff;font-size:13px;font-weight:800;letter-spacing:.02em}
+.tabs [data-tab=boss] .bdot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#e03131;color:#fff;font-size:11px;font-weight:800;margin-left:4px;padding:0 5px}
+@media(max-width:860px){.bwrap{grid-template-columns:1fr}.barena{height:500px}.bboss{width:290px;height:290px;margin-left:-145px;top:86px}.bme{width:100px;height:100px;right:8px}.bme .arc{left:-38px;top:0;width:176px;height:176px}.bdmg{font-size:24px}.bdmg.crit{font-size:34px}.bdmg.crit::before{font-size:16px}.bweeks{gap:5px}.bwk img{height:52px}.bwk .n{font-size:11px}.bhero{height:160px}.bhero img{height:150px}.bctrl{max-width:62%;gap:5px}.bmy{font-size:12px;padding:5px 8px}.bmy .f{display:none}.bbtn{font-size:17px;min-height:44px;padding:0 18px}.bbtn.gray{min-height:36px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.bosscard *{animation-duration:.01s!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -652,7 +754,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 </header>
 
 <nav class="tabs" id="tabs" role="tablist">
-  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="equip">장비</button><button role="tab" data-tab="prof">프로필</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
+  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="equip">장비</button><button role="tab" data-tab="prof">프로필</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden>👹 보스전</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
 </nav>
 <main class="band" style="padding-top:12px">
 <section class="game" data-panel="forge">
@@ -720,6 +822,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
   <div id="rankBody"></div>
   <p class="note" id="rankMe"></p>
 </section>
+<section class="card shelfcard bosscard" id="bossCard" data-panel="boss"><div class="shelfhead"><h2>👹 반 협동 주간 보스전</h2></div><div id="bossBody"></div></section>
 <section class="card shelfcard" data-panel="forge" id="shelfCard">
   <div class="shelfhead"><h2>보관함 <span class="note" id="invCount" style="font-family:'Gowun Dodum';font-size:15px"></span></h2><button class="btn sm" id="keepNew">작업대 무기 보관하고 새로 시작</button></div>
   <div class="shelf" id="shelf"></div>
@@ -778,6 +881,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
       <li>상점 강화대 배경 탭에서 날씨 효과(불티·눈·비·반딧불·벚꽃잎·마법 입자)를 사면 아무 배경에나 켤 수 있어요. 겨울·봄 한정 배경도 있어요</li>
       <li>🔒 버튼으로 아끼는 검을 잠글 수 있어요. 잠긴 검은 강화·판매·합치기가 안 돼요 (강화대와 보관함 모두)</li>
       <li>주관식은 키보드로 치거나 옆의 숫자 키패드를 눌러서 답해요</li>
+      <li>👹 반 협동 보스전: 문제를 풀다 10~20문제마다 나오는 <b>보스 문제</b>를 맞히면 공격권을 받아요(하루 10장까지). 공격력은 작업대에 있는 검으로 정해져요 (3,000 + 강화 단계×100, 신화 검은 1.2배). 매주 월요일 아침 8시에 새 보스가 나오고, 반 친구들과 함께 쓰러뜨리면 2번 이상 공격한 친구 모두 검 조각과 골드를 받아요.</li>
       <li>상점에서 +10·+15·+20 검을 골드나 검 조각(50·100·180개)으로 사서 바로 시작할 수도 있어요</li>
       <li>랭킹 별명은 처음 한 번은 무료로 정하고, 바꿀 때는 상점의 별명 변경권(3,000골드)이 필요해요</li>
       <li>직전에 부서진 검은 상점에서 골드를 내고 한 번 되살릴 수 있어요</li>
@@ -812,7 +916,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
   <div class="card lsbox" id="lsBox" hidden></div>
   <h3>학생 관리 <span class="note" id="rosterCount" style="font-family:'Gowun Dodum';font-size:15px"></span> <select id="rosSch" class="tin adminonly" style="width:auto;height:34px;font-size:14px;vertical-align:middle" aria-label="학교로 거르기"></select></h3>
     <div class="chips gcchips" id="rosGC" role="tablist" aria-label="학년·반 고르기" hidden></div>
-  <div class="bulkbar"><button class="btn sm" id="bkOpen" type="button">📋 학생 계정 한꺼번에 만들기</button><button class="ghost" id="bsHelp" type="button">❓ 기초학력 학생 돕는 법</button><label class="ck" id="clsSignupW" hidden><input type="checkbox" id="clsSignup" checked> 우리 반 학생이 스스로 가입할 수 있어요</label><label class="ck" id="clsTopW" hidden><input type="checkbox" id="clsTop" checked> 학교 1등 공지 보이기</label></div>
+  <div class="bulkbar"><button class="btn sm" id="bkOpen" type="button">📋 학생 계정 한꺼번에 만들기</button><button class="ghost" id="bsHelp" type="button">❓ 기초학력 학생 돕는 법</button><label class="ck" id="clsSignupW" hidden><input type="checkbox" id="clsSignup" checked> 우리 반 학생이 스스로 가입할 수 있어요</label><label class="ck" id="clsTopW" hidden><input type="checkbox" id="clsTop" checked> 학교 1등 공지 보이기</label><label class="ck" id="clsBossW" hidden><input type="checkbox" id="clsBoss" checked> 👹 반 협동 보스전 켜기</label><span class="ck" id="clsBossInfo" hidden></span></div>
   <label class="ck adminonly"><input type="checkbox" id="allowSignup" checked> 학생이 스스로 가입할 수 있어요 (모든 학교)</label>
   <label class="ck adminonly"><input type="checkbox" id="allowRank" checked> 학생에게 랭킹을 보여 줘요</label>
   <p class="note" style="margin:0 0 10px">학생이 가입하면 아래 표에 바로 나타나요. 선생님이 직접 추가할 수도 있어요. 학생이 비밀번호를 잊으면 기록을 지우고 이름에 번호를 붙여 다시 가입하게 해 주세요.</p>
@@ -1020,7 +1124,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:''};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1203,6 +1307,7 @@ function fromRaw(raw){
   o.bgs=Array.isArray(o.bgs)?o.bgs.filter(x=>SHOP_BG.some(b=>b.id===x)):[];o.bg=o.bgs.includes(o.bg)?o.bg:'';
   o.hams=Array.isArray(o.hams)?o.hams.filter(x=>HAM.some(h=>h.id===x&&h.price>0)):[];o.ham=o.hams.includes(o.ham)?o.ham:'';o.ham2=typeof o.ham2==='string'&&o.hams.includes(o.ham2)&&o.ham2!==o.ham?o.ham2:'';
   o.nick=typeof o.nick==='string'?o.nick.slice(0,8):'';o.wk=typeof o.wk==='string'?o.wk:'';
+  for(const k of ['bt','btn'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
   for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
   return o;
 }
@@ -1880,7 +1985,8 @@ function renderQ(){
   const u=U[cur.unit],q=$('q');
   if(cur.none){q.className='q long';q.textContent=cur.q;$('f').hidden=true;$('nkOpt').hidden=true;$('choices').hidden=true;$('choices').innerHTML='';return}
   q.className='q'+(cur.long||cur.choices?' long':'');
-  q.innerHTML=`<span class="unitlbl">${u.sem} ${u.name}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
+  document.querySelector('.qcard').classList.toggle('bossq',!!cur.boss);
+  q.innerHTML=`${cur.boss?'<span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span><br>':''}<span class="unitlbl">${u.sem} ${u.name}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
   const ch=$('choices'),f=$('f');
   if(cur.choices){ch.hidden=false;f.hidden=true;$('nkOpt').hidden=true;ch.innerHTML=cur.choices.map((c,i)=>`<button data-ch="${i}"><span class="key" aria-hidden="true">${i+1}</span>${c}</button>`).join('')}
   else{ch.hidden=true;f.hidden=false;$('nkOpt').hidden=false;ch.innerHTML=''}
@@ -1909,6 +2015,7 @@ async function morph(apply,big,msg){
 let tab='forge';try{tab=localStorage.getItem('forge-tab')||'forge'}catch(e){}
 function setTab(t){
   if(t==='rank'&&$('tabRank').hidden)t='forge';
+  if(t==='boss'&&$('tabBoss').hidden)t='forge';
   if(t==='admin'&&$('tabAdmin').hidden)t='forge';
   if(t==='tacct'&&$('tabTAcct').hidden)t='forge';
   tab=t;try{localStorage.setItem('forge-tab',t)}catch(e){}
@@ -1916,6 +2023,7 @@ function setTab(t){
   document.querySelectorAll('[data-panel]').forEach(el=>el.classList.toggle('tabhide',el.dataset.panel!==t));
   if(t==='forge'){fitAct();if(typeof wxStart==='function')wxStart()}
   if(t==='shop'&&typeof pvWxStart==='function')pvWxStart();
+  if(t==='boss'&&typeof renderBoss==='function'){bossView='gate';renderBoss()}
 }
 function fitAct(){
   const st=$('stage'),a=document.querySelector('.actrow');if(!st||!a||!st.offsetWidth)return;
@@ -1926,7 +2034,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -2362,13 +2470,13 @@ function startTest(){
   S.gold=9999999;S.frag=99999;S.fragTotal=Math.max(S.fragTotal,99999);S.soulFx=true;
   // 테스트 모드: 상점 물건을 모두 가진 상태로 시작 (끝내면 원래대로 돌아가요)
   S.bgs=[...new Set([...S.bgs,...SHOP_BG.map(b=>b.id)])];S.hams=[...new Set([...S.hams,...HAM.filter(h=>h.price).map(h=>h.id)])];
-  S.wx=WX_SHOP.map(w=>w.id);S.scroll=5;S.ward=1;S.shield=3;S.nickTk=1;S.maxCombo=Math.max(S.maxCombo,50);S.booms=Math.max(S.booms,10);S.solved=Math.max(S.solved,500);S.best=Math.max(S.best,50);
-  $('gate').hidden=true;render();renderWho();focusAns();
+  S.wx=WX_SHOP.map(w=>w.id);S.scroll=5;S.ward=1;S.shield=3;S.nickTk=1;S.maxCombo=Math.max(S.maxCombo,50);S.booms=Math.max(S.booms,10);S.solved=Math.max(S.solved,500);S.best=Math.max(S.best,50);S.bt=20;
+  $('gate').hidden=true;render();renderWho();focusAns();bossLocal=null;subBoss();
 }
 function endTest(){
   if(!test||busy)return;
   test=false;forceWin=false;$('forceWin').checked=false;S=fromRaw(beforeTest);beforeTest=null;sel=[];
-  render();renderWho();
+  render();renderWho();subBoss();
   if(mode==='fb'&&!me&&!isTeacher)showGate();
 }
 function flash(text,color){const m=$('msg');m.textContent=text;m.style.color=color;m.classList.remove('show');void m.offsetWidth;m.classList.add('show')}
@@ -2436,10 +2544,11 @@ function closeGr(){$('grModal').hidden=true;$('grCancel').hidden=true;grChange=f
 document.addEventListener('click',e=>{if(e.target.id==='chgGrade'&&me)openGradeChange();if(e.target.id==='grCancel')closeGr()});
 function subClassDoc(){
   if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;
-  if(!me||!myGrade||!me.cls)return;
-  if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;
+  if(!me||!myGrade||!me.cls){if(typeof subBoss==='function')subBoss();return}
+  bossKey='';if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;
   unsubLs=FF.onSnapshot(FF.doc(fs,COL_LS,clsDoc(mySchool,myGrade,me.cls)),d=>{lessonCfg=d.exists()?d.data():null},()=>{});
-  unsubCls=FF.onSnapshot(FF.doc(fs,COL_SET,clsDoc(mySchool,myGrade,me.cls)),d=>{const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];myClassUnits=u.length?u:null;applyRange();topNewsOn=!(d.exists()&&d.data().topNews===false)},()=>{});
+  unsubCls=FF.onSnapshot(FF.doc(fs,COL_SET,clsDoc(mySchool,myGrade,me.cls)),d=>{const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];myClassUnits=u.length?u:null;applyRange();topNewsOn=!(d.exists()&&d.data().topNews===false);
+    {const dd=d.exists()?d.data():{},on=dd.boss!==false,n=+dd.n||0;if(on!==clsBossOn||n!==clsN||!bossKey){clsBossOn=on;clsN=n;subBoss()}}},()=>{});
 }
 function enterStudent(id,data){
   test=false;beforeTest=null;
@@ -2474,7 +2583,7 @@ async function onAuth(u){
   if(signingUp||mode!=='fb')return;
   if(!u){
     me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();stopFb();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();$('tabTAcct').hidden=true;$('tacct').hidden=true;$('tabTAcct').querySelector('.reqdot')?.remove();if(tab==='admin'||tab==='tacct')setTab('forge');$('teacher').hidden=true;subRank();
-    if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;stopTop();tpId=null;if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;lsKey='';
+    if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;stopTop();stopBoss();$('tabBoss').hidden=true;bossKey='';tpId=null;if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;lsKey='';
     if(unsubMe){unsubMe();unsubMe=null}myRange=null;myCare=false;myGrade=0;mySchool='main';$('grModal').hidden=true;$('ntModal').hidden=true;applyRange();$('urModal').hidden=true;
     S=fresh();render();renderWho();showGate(gateMsg);gateMsg='';return;
   }
@@ -3830,7 +3939,7 @@ function qrSVG(text,px=120){const m=makeQR(text);if(!m)return'';const n=m.length
 var clsCfg={},clsCfgId='',bkRows=[],bkDone=null,bkBusy=false;
 async function loadClsCfg(){clsCfg={};clsCfgId='';if(!tClass)return;clsCfgId=clsDoc(tClass.school,tClass.grade,tClass.cls);
   try{const d=await FF.getDoc(FF.doc(fs,COL_SET,clsCfgId));clsCfg=d.exists()?d.data():{}}catch(e){}
-  $('clsSignupW').hidden=false;$('clsSignup').checked=clsCfg.signup!==false;$('clsTopW').hidden=false;$('clsTop').checked=clsCfg.topNews!==false;
+  $('clsSignupW').hidden=false;$('clsSignup').checked=clsCfg.signup!==false;$('clsTopW').hidden=false;$('clsTop').checked=clsCfg.topNews!==false;$('clsBossW').hidden=false;$('clsBoss').checked=clsCfg.boss!==false;tBossInfo();
   if(!clsCfg.onb)showOnboard();else if(needTRange())showTRange()}
 async function saveClsCfg(o){if(!clsCfgId)return;Object.assign(clsCfg,o);try{await FF.setDoc(FF.doc(fs,COL_SET,clsCfgId),o,{merge:true})}catch(e){$('tMsg').textContent='저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}}
 function showOnboard(){$('obT').textContent=`🎉 ${tClass.grade}학년 ${tClass.cls}반 담임 선생님, 환영해요!`;$('obSub').textContent=`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 학생들은 어떻게 들어오게 할까요?`;$('obModal').hidden=false}
@@ -3866,6 +3975,7 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='bsHelp'){$('bsSteps').hidden=true;$('bsModal').hidden=false}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bsModal').hidden){$('bsModal').hidden=true}});
+document.addEventListener('change',e=>{if(e.target.id==='clsBoss')saveClsCfg({boss:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 보스전을 켰어요. 학생 화면에 👹 보스전 탭이 생겨요.':'우리 반 보스전을 껐어요.';tBossInfo()})});
 document.addEventListener('change',e=>{if(e.target.id==='clsTop')saveClsCfg({topNews:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 학생에게 학교 1등 공지가 보여요.':'우리 반 학생에게 학교 1등 공지를 숨겼어요.'})});
 document.addEventListener('change',e=>{if(e.target.id==='clsSignup')saveClsCfg({signup:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 학생이 스스로 가입할 수 있어요.':'우리 반은 학생 스스로 가입을 막았어요. 선생님이 만든 계정으로만 들어와요.'})});
 function bkTarget(){if(tClass)return {...tClass};const s=$('bkS'),g=$('bkG'),c=$('bkC');return {school:s?s.value:(adminHome&&adminHome.school)||'main',grade:g?+g.value:(adminHome&&adminHome.grade)||1,cls:c?+c.value:(adminHome&&adminHome.cls)||1}}
@@ -4347,8 +4457,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rost]');if
 let rosPending=false;
 function rosEditing(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('#roster')&&a.matches('select,input[type=number],input[type=text]'))}
 document.addEventListener('focusout',e=>{if(!rosPending||!e.target.closest||!e.target.closest('#roster'))return;setTimeout(()=>{if(rosPending&&!rosEditing()){rosPending=false;renderRoster()}},250)});
+async function tBossInfo(){const el=$('clsBossInfo');if(!el||!tClass||!clsCfgId)return;if(clsCfg.boss===false){el.hidden=true;return}
+  try{const d=await FF.getDoc(FF.doc(fs,COL_BOSS,clsCfgId+'_'+bossWeek()));const f=bossInfo(),v=d.exists()?d.data():null;el.hidden=false;
+    el.textContent=v?(v.killedAt?`${f.b.ic} 이번 주 보스 처치 완료! (${Object.keys(v.by||{}).length}명 참여)`:`${f.b.ic} 이번 주 보스 남은 체력 ${Math.ceil(Math.max(0,v.hp-v.dmg)/v.hp*100)}% · ${Object.keys(v.by||{}).length}명 참여`):`${f.b.ic} 이번 주 보스: ${f.b.sh} (아직 공격 전)`}catch(e){el.hidden=true}}
+function tBossN(){if(!tClass||!clsCfgId||isAdmin&&!tClass)return;const n=students.filter(x=>!x.mergedInto&&(x.school||'main')===(tClass.school||'main')&&+x.grade===+tClass.grade&&+x.cls===+tClass.cls).length;if(n&&n!==+clsCfg.n)saveClsCfg({n})}
 function renderRoster(){
   if(!canManage)return;
+  try{tBossN()}catch(e){}
   if(rosEditing()){rosPending=true;return}
   rosPending=false;
   $('teacher').hidden=false;
@@ -4502,8 +4617,15 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.0.7';
+const APP_VER='1.1.0';
 const PATCH=[
+ {v:'1.1.0',d:'2026-12-03',items:[
+  ['👹 반 협동 주간 보스전이 열렸어요! 위쪽 「👹 보스전」 탭에서 우리 반 친구들과 함께 보스를 쓰러뜨려요.'],
+  ['❗ 문제를 풀다 보면 빨갛게 빛나는 「보스 공격 문제」가 나와요. 맞히면 보스 공격권 +1 (하루 10장까지)'],
+  ['⚔️ 공격력은 지금 작업대에 있는 검으로 정해져요. 강화를 많이 할수록 세게 때려요!'],
+  ['🎁 보스를 쓰러뜨리면 2번 이상 공격한 친구 모두 검 조각 +20 · 골드 +5,000, 딜 1~3등과 마지막 한 방은 보너스!'],
+  ['📅 1주차 고대 수호목 → 2주차 화산 골렘 → 3주차 심해 물정령 → 4주차 빙결 거인. 매주 월요일 아침 8시에 바뀌어요.'],
+  ['🧑‍🏫 학생관리 탭 위쪽에서 우리 반 보스전을 켜고 끌 수 있고, 이번 주 보스 체력도 볼 수 있어요. 새 보안 규칙(sm_boss)을 꼭 게시해 주세요.',true]]},
  {v:'1.0.7',d:'2026-12-03',items:[
   ['👑 학교 1등 공지에 1등이 강화에 성공한 검 그림이 함께 떠요.']]},
  {v:'1.0.6',d:'2026-12-01',items:[
@@ -4551,6 +4673,158 @@ async function startTPlay(){tpId=null;tpSkipNick=false;const u=auth&&auth.curren
   tpId=u.uid;
   // 이 기기에 서버보다 새 백업이 있으면(저장이 안 됐던 기록) 되찾아서 다시 저장해요
   {const bk=bakLoad();if(bk&&bk.S&&bk.t>srvLast+1500){const b=fromRaw(bk.S);if(b.best>=S.best||b.solved>=S.solved){S=b;setTimeout(()=>{dirty=true;flush();$('fb').className='feedback good';$('fb').textContent='💾 이 기기에 남아 있던 선생님 강화 기록을 되찾아 저장했어요!'},800)}}}lastRankJ='';applyRange();render();renderWho();subTop();if(S.nick){dirty=true;flush()}renderRank()}
+/*BOSS*/
+/* ===== 반 협동 주간 보스전 =====
+   보스 문서: sm_boss/{반 문서}_{주 키}  {k,hp,dmg,by:{uid:{n,d,c}},last,lastN,killedAt}
+   한 주는 월요일 아침 8시에 시작해요. 잡으면 다음 주까지 쉬어요. */
+const COL_BOSS='sm_boss';
+const BOSSES=[
+ {k:'tree',nm:'고대 숲의 수호목 엘더루트',sh:'고대 수호목',ic:'🌳'},
+ {k:'lava',nm:'화산 골렘 카르곤',sh:'화산 골렘',ic:'🌋'},
+ {k:'water',nm:'심해의 물정령 아쿠아론',sh:'심해 물정령',ic:'🌊'},
+ {k:'ice',nm:'빙결 거인 프로스트가드',sh:'빙결 거인',ic:'❄️'}];
+const BOSS_EPOCH=Date.UTC(2026,10,30),BT_DAY=10,BOSS_HP1=60000;
+const B_RW={all:[20,5000],r1:[30,10000],r23:[15,5000]};
+let clsBossOn=true,clsN=0,bossDoc=null,bossKey='',unsubBoss=null,bossView='gate',bossBusy=false,bossLeft=10+Math.floor(Math.random()*11),bossSeen=null,bossLocal=null;
+function kstDay(d=new Date()){return new Date(d.getTime()+9*3600e3).toISOString().slice(0,10).replace(/-/g,'')}
+function bossWeek(){return weekKey(new Date(Date.now()-8*3600e3))}
+function bossNum(wk){const t=Date.UTC(+wk.slice(1,5),+wk.slice(5,7)-1,+wk.slice(7,9));return Math.max(0,Math.round((t-BOSS_EPOCH)/(7*864e5)))}
+function bossInfo(){const wk=bossWeek(),i=bossNum(wk),b=BOSSES[i%4],round=Math.floor(i/4);return {wk,i,b,round,mult:Math.pow(1.2,i%4)*(1+.2*round)}}
+function bossHp(){const f=bossInfo();return Math.round(Math.max(10,clsN||25)*BOSS_HP1*f.mult/1000)*1000}
+function bossDmgOf(L){L=Math.max(0,Math.floor(+L||0));return Math.round((3000+L*100)*(L>=100?1.2:1))}
+function nextBossAt(){const k=new Date(Date.now()+9*3600e3-8*3600e3),day=(k.getUTCDay()+6)%7;return Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()-day+7)-9*3600e3+8*3600e3}
+function bossOn(){return (mode==='fb'&&!!me&&!tpId&&!!myGrade&&!!me.cls&&clsBossOn)||(test&&!me)}
+function bossName(){return (S.nick||(me&&me.name)||'선생님').slice(0,8)}
+function bossUid(){return me?me.id:'local'}
+function btToday(){if(S.btd!==kstDay()){S.btd=kstDay();S.btn=0}return S.btn}
+function bossCanEarn(){return bossOn()&&btToday()<BT_DAY}
+function bossRef(){return FF.doc(fs,COL_BOSS,bossKey)}
+function subBoss(){
+  stopBoss();const on=bossOn();$('tabBoss').hidden=!on;if(!on){if(tab==='boss')setTab('forge');return}
+  bossKey=(me?clsDoc(mySchool,myGrade,me.cls):'test')+'_'+bossWeek();bossSeen=null;
+  if(!me){bossLocal=bossLocal&&bossLocal.key===bossKey?bossLocal:{key:bossKey,v:{k:bossInfo().b.k,hp:bossHp(),dmg:0,by:{},last:'',lastN:'',killedAt:''}};bossDoc=bossLocal.v;renderBoss();return}
+  unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;bossClaim();
+    if(tab==='boss'&&bossView==='battle'&&$('bArena')){bossPaintHp();bossSideList();renderBossDot();if(bossState().killed&&!bossBusy)bossKilledFx()}else renderBoss()},()=>{});
+  renderBoss();
+}
+function stopBoss(){if(unsubBoss){unsubBoss();unsubBoss=null}bossDoc=null;bossSeen=null}
+/* 다른 친구가 때리면 숫자를 띄워요 */
+function bossAllies(v){
+  if(!v||!v.by){bossSeen=v&&v.by?JSON.parse(JSON.stringify(v.by)):{};return}
+  const was=bossSeen;bossSeen=JSON.parse(JSON.stringify(v.by));if(!was||tab!=='boss'||bossView!=='battle')return;
+  let n=0;for(const u in v.by){if(u===bossUid())continue;const d=(+v.by[u].d||0)-(was[u]?+was[u].d||0:0);if(d>0&&n<3){n++;setTimeout(()=>bossAllyHit(v.by[u].n||'친구',d),n*250)}}
+}
+function bossAllyHit(nm,d){const ar=$('bArena');if(!ar)return;const w=ar.clientWidth,x=w/2-110+Math.random()*220,y=200+Math.random()*120;
+  bossNum1(d,'ally',x-40,y-40,nm);bossBurst(x,y,6);bossHit();bossLog(`${nm} -${d.toLocaleString('ko-KR')}`)}
+function bossState(){
+  const f=bossInfo(),v=bossDoc,hp=v&&v.hp?v.hp:bossHp(),dmg=v?+v.dmg||0:0;
+  return {f,hp,dmg,left:Math.max(0,hp-dmg),killed:!!(v&&v.killedAt),by:v&&v.by?v.by:{}}}
+function bossRanks(by){return Object.entries(by).map(([u,x])=>({u,n:x.n||'친구',d:+x.d||0,c:+x.c||0})).sort((a,b)=>b.d-a.d)}
+function fmtN(n){return Math.round(n).toLocaleString('ko-KR')}
+function bossCD(){const ms=Math.max(0,nextBossAt()-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}일 ${h}시간`:h?`${h}시간 ${m}분`:`${m}분`}
+function renderBossDot(){const t=$('tabBoss');if(!t)return;let dot=t.querySelector('.bdot');const st=bossState(),show=S.bt>0&&!st.killed&&bossOn();
+  if(show){if(!dot){dot=document.createElement('span');dot.className='bdot';t.appendChild(dot)}dot.textContent=S.bt}else if(dot)dot.remove()}
+function bossRkHTML(rk,myR){return `${rk.length?rk.slice(0,10).map((x,i)=>`<li class="${x.u===bossUid()?'mine':''}"><span class="n">${i+1}</span><span class="nm">${esc(x.n)}<span class="c">${x.c}번</span></span><span class="v">${fmtN(x.d)}</span></li>`).join(''):'<li><span class="n">-</span><span class="nm">아직 아무도 공격하지 않았어요</span><span></span></li>'}
+    ${myR>=10?`<li class="mine"><span class="n">${myR+1}</span><span class="nm">${esc(rk[myR].n)}<span class="c">${rk[myR].c}번</span></span><span class="v">${fmtN(rk[myR].d)}</span></li>`:''}`}
+function bossSideList(){const el=$('bRk');if(!el)return;const rk=bossRanks(bossState().by);if($('bRkN'))$('bRkN').textContent=rk.length;el.innerHTML=bossRkHTML(rk,rk.findIndex(x=>x.u===bossUid()))}
+function renderBoss(){
+  renderBossDot();const box=$('bossBody');if(!box||!bossOn())return;
+  const st=bossState(),f=st.f,b=f.b,card=$('bossCard');card.dataset.b=b.k;
+  const rk=bossRanks(st.by),myR=rk.findIndex(x=>x.u===bossUid());
+  const side=`<aside class="bside"><h3>🗡️ 우리 반 딜 순위</h3><div class="sub">이번 주 ${esc(b.sh)}에게 준 피해 · <span id="bRkN">${rk.length}</span>명 참여</div>
+    <ol class="brk" id="bRk">${bossRkHTML(rk,myR)}</ol>
+    <div class="blog" id="bLog"></div>
+    <div class="brw">🎁 처치 보상 (공격 2번 이상)<br>모두 <b>검 조각 +${B_RW.all[0]} · 골드 +${fmtN(B_RW.all[1])}</b><br>🥇 1등 <b>+${B_RW.r1[0]} · +${fmtN(B_RW.r1[1])}</b> 더 · 🥈🥉 <b>+${B_RW.r23[0]} · +${fmtN(B_RW.r23[1])}</b> 더<br>🗡️ 마지막 한 방: <b>보스 슬레이어</b> 칭호${S.bsl===f.wk?' <b>(나!)</b>':''}</div></aside>`;
+  const weeks=`<div class="bweeks">${[0,1,2,3].map(j=>{const x=BOSSES[j],on=j===f.i%4;return `<div class="bwk${on?' on':''}${on&&st.killed?' done':''}"><span class="now">이번 주</span><span class="ck">처치!</span><img src="img/boss/${x.k}.webp" alt=""><div class="w">${j+1}주차</div><div class="n">${x.ic} ${x.sh}</div></div>`}).join('')}</div>`;
+  if(bossView==='gate'||st.killed){
+    const nx=BOSSES[(f.i+1)%4];
+    box.innerHTML=`<div class="bwrap"><div class="bgate${st.killed?' rest':''}"><div class="bgl"></div><div class="gin">${weeks}
+      <div class="bhero"><img src="img/boss/${b.k}.webp" alt="${esc(b.nm)}"></div>
+      <div class="bgname">${st.killed?`${b.ic} ${esc(b.nm)} 처치 완료`:`${b.ic} ${f.i%4+1}주차 보스: ${esc(b.nm)}${f.round?` <small style="font-size:14px;color:#ffa8a8">(${f.round+1}바퀴째 · 더 강해짐)</small>`:''}`}</div>
+      ${st.killed?`<div class="brest">🏆 <b>${esc(st.by[bossDoc.last]?.n||bossDoc.lastN||'')}</b>의 마지막 한 방으로 우리 반이 보스를 쓰러뜨렸어요!<br>다음 보스가 나올 때까지 쉬는 시간이에요. 보스 문제로 받은 공격권은 계속 모아둘 수 있어요.<span class="cd">${nx.ic} ${esc(nx.sh)}까지 ${bossCD()}</span></div>`
+      :`<div class="bpills"><span class="bpill">보스 체력 <b>${fmtN(st.hp)}</b></span><span class="bpill">남은 체력 <b>${Math.ceil(st.left/st.hp*100)}%</b></span><span class="bpill">참여 <b>${rk.length}명</b></span><span class="bpill">내 공격권 <b>${S.bt}</b>장</span></div>
+      <button class="bbtn" id="bEnter" type="button">⚔️ 보스전 입장하기</button>
+      <p class="bnote">문제를 풀다 나오는 <b style="color:#ff8787">👹 보스 문제</b>를 맞히면 공격권을 받아요 (오늘 ${btToday()}/${BT_DAY}장). 공격력은 지금 작업대에 있는 검의 강화 단계로 정해져요.</p>`}
+    </div></div>${side}</div>`;
+    return;
+  }
+  const L=S.w.L,dm=bossDmgOf(L),p=st.left/st.hp*100;
+  box.innerHTML=`<div class="bwrap"><div class="barena" id="bArena"><div class="bgl"></div>
+    <div class="bname"><div class="nm">${b.ic} ${esc(b.nm)} <small>${f.i%4+1}주차 주간 보스</small></div><div class="bhp"><i class="trail" id="bTrail" style="width:${p}%"></i><i class="bar" id="bBar" style="width:${p}%"></i><span id="bHpT">${fmtN(st.left)} / ${fmtN(st.hp)}</span></div></div>
+    <div class="bboss" id="bBoss"><div class="sh"></div><div class="body"><img src="img/boss/${b.k}.webp" alt="${esc(b.nm)}"><div class="core"></div></div></div>
+    <div class="bme" id="bMe"><div class="rig"><svg class="arc" viewBox="0 0 230 230" aria-hidden="true"><defs><linearGradient id="bag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff3bf"/></linearGradient></defs><path d="M115 10 A105 105 0 0 1 115 220" fill="none" stroke="var(--c1)" stroke-width="20" stroke-linecap="round" opacity=".45"/><path d="M115 10 A105 105 0 0 1 115 220" fill="none" stroke="url(#bag)" stroke-width="8" stroke-linecap="round"/></svg><svg class="bsw" viewBox="-24 -48 176 176" aria-hidden="true">${swordSVG(gOf(L),0,'bt',L,false)}</svg></div></div>
+    <div class="bctrl"><div class="bmy">내 검 <b>${esc(wname(L))}</b><br>한 번 공격 <b>${fmtN(dm)}</b> · 치명타 15% (×2)<div class="f">(3,000 + ${L}×100)${L>=100?' × 신화 1.2':''}</div></div>
+      <button class="bbtn" id="bAtk" type="button"${S.bt<1?' disabled':''}>⚔️ 공격!</button><span class="btk">남은 공격권 <b id="bTk">${S.bt}</b>장 · 오늘 받은 ${btToday()}/${BT_DAY}</span>
+      <button class="bbtn gray" id="bBack" type="button">입구로</button></div>
+    <div class="bbanner" id="bBanner"></div>
+    <div class="bwin" id="bWin"><div><div class="t">🏆 보스 처치!</div><p id="bWinMsg" style="margin:4px 0"></p><div id="bWinRw"></div><button class="bbtn" id="bWinOk" type="button">확인</button></div></div>
+  </div>${side}</div>`;
+}
+function bossPaintHp(){const st=bossState(),p=st.left/st.hp*100;if(!$('bBar'))return;$('bBar').style.width=p+'%';$('bTrail').style.width=p+'%';$('bHpT').textContent=`${fmtN(st.left)} / ${fmtN(st.hp)}`;$('bTk').textContent=S.bt;$('bAtk').disabled=S.bt<1||bossBusy||st.killed}
+function bossLog(t){const l=$('bLog');if(!l)return;const d=document.createElement('div');d.textContent=t;l.prepend(d);while(l.children.length>6)l.lastChild.remove()}
+function bossNum1(v,cls,x,y,who){const ar=$('bArena');if(!ar)return;const d=document.createElement('div');d.className='bdmg '+cls;d.textContent=(who?who+' ':'')+'-'+fmtN(v);d.style.left=Math.max(6,x)+'px';d.style.top=y+'px';ar.appendChild(d);setTimeout(()=>d.remove(),1150)}
+function bossBurst(x,y,n){const ar=$('bArena');if(!ar)return;const k=bossInfo().b.k;
+  const r=document.createElement('div');r.className='bring';r.style.left=x+'px';r.style.top=y+'px';ar.appendChild(r);setTimeout(()=>r.remove(),500);
+  for(let i=0;i<n;i++){const p=document.createElement('div'),a=Math.random()*Math.PI*2,d=60+Math.random()*120,s=6+Math.random()*(k==='ice'?16:10);
+   p.className='bpt '+k+(Math.random()<.35?' b':'');p.style.cssText=`left:${x}px;top:${y}px;--s:${s}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+(k==='water'||k==='lava'?60:20)}px;--r:${Math.random()*720-360}deg`;
+   ar.appendChild(p);setTimeout(()=>p.remove(),850)}}
+function bossHit(){const b=$('bBoss');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
+function bossBanner(t){const bn=$('bBanner');if(!bn)return;bn.textContent=t;bn.classList.remove('on');void bn.offsetWidth;bn.classList.add('on')}
+async function bossWrite(d){
+  if(!me){const v=bossLocal.v;if(v.killedAt)throw {code:'killed'};const u=bossUid(),m=v.by[u]||{n:bossName(),d:0,c:0};v.by[u]={n:bossName(),d:m.d+d,c:m.c+1};v.dmg+=d;if(v.dmg>=v.hp){v.killedAt=new Date().toISOString();v.last=u;v.lastN=bossName()}return}
+  const ref=bossRef(),hp0=bossHp(),k=bossInfo().b.k,u=bossUid(),nm=bossName();
+  await FF.runTransaction(fs,async tx=>{const sn=await tx.get(ref);const v=sn.exists()?sn.data():{k,hp:hp0,dmg:0,by:{},last:'',lastN:'',killedAt:''};
+    if(v.killedAt)throw {code:'killed'};
+    const m=(v.by||{})[u]||{n:nm,d:0,c:0},nd=(+v.dmg||0)+d,o={k:v.k||k,hp:+v.hp||hp0,dmg:nd,by:{...(v.by||{}),[u]:{n:nm,d:(+m.d||0)+d,c:(+m.c||0)+1}},last:v.last||'',lastN:v.lastN||'',killedAt:''};
+    if(nd>=o.hp){o.killedAt=new Date().toISOString();o.last=u;o.lastN=nm}
+    tx.set(ref,o)});
+}
+async function bossAttack(){
+  const st=bossState();if(bossBusy||S.bt<1||st.killed)return;bossBusy=true;S.bt--;save();
+  const me1=$('bMe'),ar=$('bArena').getBoundingClientRect(),mr=me1.getBoundingClientRect();
+  me1.style.setProperty('--dx',(mr.left+mr.width/2-(ar.left+ar.width/2))+'px');me1.style.setProperty('--dy',(mr.top-(ar.top+(ar.width<500?140:110)))+'px');
+  me1.classList.remove('go');void me1.offsetWidth;me1.classList.add('go');bossPaintHp();
+  const L=S.w.L,crit=Math.random()<.15,d=Math.round(bossDmgOf(L)*(.9+Math.random()*.2)*(crit?2:1));
+  let ok=true,why='';const w=bossWrite(d).catch(e=>{ok=false;why=e&&e.code||'err'});
+  await wait(380);
+  const arE=$('bArena');if(!arE){bossBusy=false;return}
+  const cx=ar.width/2+30+(Math.random()*30-15),cy=(ar.width<500?260:240)+Math.random()*40;
+  bossHit();arE.classList.remove('thud');void arE.offsetWidth;arE.classList.add('thud');bossBurst(cx,cy,crit?26:14);
+  if(!hamSnd(S.ham||'iron'))hamSnd('iron');
+  bossNum1(d,crit?'crit':'',ar.width<500?ar.width/2-100:cx-60,cy-70);
+  await w;
+  if(!ok){S.bt++;save();bossLog(why==='killed'?'이미 보스가 쓰러졌어요! 공격권을 돌려받았어요.':'공격이 저장되지 않아 공격권을 돌려받았어요.');bossBusy=false;bossPaintHp();return}
+  bossLog(`${bossName()} ${crit?'치명타 ':''}-${fmtN(d)}`);
+  if(!me){bossSideList()}
+  await wait(440);bossBusy=false;bossPaintHp();
+  const s2=bossState();if(s2.killed)bossKilledFx();
+}
+function bossKilledFx(){const b=$('bBoss'),ar=$('bArena');if(!b||b.classList.contains('dead'))return;
+  setTimeout(()=>{b.classList.add('dead');ar.classList.add('quake');bossBurst(ar.clientWidth/2,280,40);
+   $('bWinMsg').innerHTML=`우리 반이 <b style="color:var(--c2)">${esc(bossInfo().b.nm)}</b>을(를) 쓰러뜨렸어요!`;$('bWinRw').innerHTML=bossRwHTML();
+   setTimeout(()=>$('bWin').classList.add('on'),1200)},250)}
+function bossRwCalc(){const st=bossState();if(!st.killed)return null;const rk=bossRanks(st.by),i=rk.findIndex(x=>x.u===bossUid());if(i<0)return {none:true};const r=rk[i];
+  if(r.c<2)return {few:true,c:r.c};let fr=B_RW.all[0],g=B_RW.all[1];const tags=[];
+  if(i===0){fr+=B_RW.r1[0];g+=B_RW.r1[1];tags.push('🥇 딜 1등')}else if(i<3){fr+=B_RW.r23[0];g+=B_RW.r23[1];tags.push(i===1?'🥈 딜 2등':'🥉 딜 3등')}
+  if(bossDoc.last===bossUid())tags.push('🗡️ 보스 슬레이어');return {fr,g,tags,rank:i+1}}
+function bossRwHTML(){const r=bossRwCalc();if(!r)return'';if(r.none)return '<p>이번 보스에는 공격하지 않아서 보상이 없어요.</p>';if(r.few)return `<p>공격을 ${r.c}번 했어요. 보상은 2번 이상 공격한 친구만 받아요.</p>`;
+  return `<table><tr><td>내 순위</td><td><b>${r.rank}등</b></td></tr><tr><td>받은 보상</td><td><b>검 조각 +${r.fr} · 골드 +${fmtN(r.g)}</b></td></tr>${r.tags.length?`<tr><td>칭호</td><td><b>${r.tags.join(' · ')}</b></td></tr>`:''}</table>`}
+/* 처치 보상은 한 번만 받아요 (S.brw = 받은 보스 문서) */
+function bossClaim(){
+  if(!bossDoc||!bossDoc.killedAt||S.brw===bossKey||test)return;
+  const r=bossRwCalc();S.brw=bossKey;
+  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;S.gold+=r.g;if(bossDoc.last===bossUid())S.bsl=bossInfo().wk;render();
+    if(!(tab==='boss'&&bossView==='battle')){const m=$('fb');m.className='feedback good';m.textContent=`🏆 우리 반이 보스를 쓰러뜨렸어요! 검 조각 +${r.fr} · 골드 +${fmtN(r.g)}`}}
+  save();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='bEnter'){bossView='battle';renderBoss();const b=$('bBoss');b.classList.add('rise');$('bArena').classList.add('quake');setTimeout(()=>$('bArena')?.classList.remove('quake'),1100);bossBanner(`${bossInfo().b.ic} ${bossInfo().b.sh} 출현!`)}
+  if(t.id==='bAtk')bossAttack();
+  if(t.id==='bBack'||t.id==='bWinOk'){bossView='gate';renderBoss()}
+});
+setInterval(()=>{if(tab==='boss'&&bossOn()&&bossView==='gate'&&bossState().killed)renderBoss()},60000);
+
 // 학교 1등 공지: 학교마다 1등 한 명만 담은 작은 문서(sm_top/학교)를 지켜봐요
 let unsubTop=null,topDoc=undefined,topNewsOn=true,bestAtEnter=0,topQ=null,topT=0,topLast=0;
 function stopTop(){if(unsubTop){unsubTop();unsubTop=null}topDoc=undefined;topQ=null;clearTimeout(topT);topLast=0;const el=$('topNews');if(el)el.classList.remove('on')}
@@ -4724,7 +4998,12 @@ function answer(ok,given){
     fb.className='feedback ok';fb.textContent=`정답! 강화권 +${g}${notes.length?' · '+notes.join(' · '):''}`;
   }else if(S.combo>=3&&S.shield>0){S.shield--;fb.className='feedback bad';fb.innerHTML=`아쉬워요. 정답은 ${cur.ans} · <span style="color:#74c0fc">🛡️ 콤보 방패가 ${S.combo}콤보를 지켜줬어요 (남은 방패 ${S.shield}개)</span>`}
   else{if(S.combo)$('combo').classList.remove('show');S.combo=0;fb.className='feedback bad';fb.innerHTML=`아쉬워요. 정답은 ${cur.ans}`}
-  cur=gen();$('ans').value='';render();save();focusAns();
+  if(cur.boss){
+    if(ok){btToday();if(S.btn<BT_DAY){S.bt++;S.btn++;fb.innerHTML+=` · <b style="color:#ff8787">👹 보스 공격권 +1</b> (오늘 ${S.btn}/${BT_DAY})`}bossLeft=10+Math.floor(Math.random()*11)}
+    else{bossLeft=5+Math.floor(Math.random()*6);fb.innerHTML+=' · 👹 보스 문제는 곧 또 나와요!'}
+  }else bossLeft--;
+  cur=gen();if(bossLeft<=0&&!cur.none&&bossCanEarn())cur.boss=true;
+  $('ans').value='';render();save();focusAns();renderBossDot();
 }
 function nkPress(k){const a=$('ans');
   if(k==='del')a.value=a.value.slice(0,-1);else if(a.value.length<10&&!(k==='.'&&a.value.includes('.')))a.value+=(k==='.'&&!a.value?'0.':k);
