@@ -4833,7 +4833,7 @@ function subBoss(){
   const tc=bossWatch()?bossTCls():null;if(bossWatch()&&!tc){$('tabBoss').hidden=false;renderBoss();return}bossKey=(me?clsDoc(mySchool,myGrade,me.cls):tc?clsDoc(tc.school,tc.grade,tc.cls):'test')+'_'+bossWeek();bossSeen=null;
   if(!me&&!tc){bossLocal=bossLocal&&bossLocal.key===bossKey?bossLocal:{key:bossKey,v:{k:bossInfo().b.k,hp:bossHp(),dmg:0,by:{},last:'',lastN:'',killedAt:''}};bossDoc=bossLocal.v;renderBoss();return}
   if(tc){bossTOff=false;FF.getDoc(FF.doc(fs,COL_SET,clsDoc(tc.school,tc.grade,tc.cls))).then(d=>{bossTOff=d.exists()&&d.data().boss===false;renderBoss()}).catch(()=>{})}
-  unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;bossClaim();
+  unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;bossClaim();bossFinish();
     if(tab==='boss'&&bossView==='battle'&&$('bArena')){bossPaintHp();bossSideList();renderBossDot();if(bossState().killed&&!bossBusy)bossKilledFx()}else renderBoss()},()=>{});
   renderBoss();
 }
@@ -4848,7 +4848,7 @@ function bossAllyHit(nm,d){const ar=$('bArena');if(!ar)return;const w=ar.clientW
   bossNum1(d,'ally',x-40,y-40,nm);bossBurst(x,y,6);bossHit();bossLog(`${nm} -${d.toLocaleString('ko-KR')}`)}
 function bossState(){
   const f=bossInfo(),v=bossDoc,hp=v&&v.hp?v.hp:bossHp(),dmg=v?+v.dmg||0:0;
-  return {f,hp,dmg,left:Math.max(0,hp-dmg),killed:!!(v&&v.killedAt),by:v&&v.by?v.by:{}}}
+  return {f,hp,dmg,left:Math.max(0,hp-dmg),killed:!!(v&&(v.killedAt||(+v.dmg||0)>=(+v.hp||hp))),by:v&&v.by?v.by:{}}}
 function bossRanks(by){return Object.entries(by).map(([u,x])=>({u,n:x.n||'친구',d:+x.d||0,c:+x.c||0})).sort((a,b)=>b.d-a.d)}
 function fmtN(n){return Math.round(n).toLocaleString('ko-KR')}
 function bossCD(){const ms=Math.max(0,nextBossAt()-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}일 ${h}시간`:h?`${h}시간 ${m}분`:`${m}분`}
@@ -4916,6 +4916,12 @@ function bossBurst(x,y,n){const ar=$('bArena');if(!ar)return;const k=bossInfo().
    ar.appendChild(p);setTimeout(()=>p.remove(),850)}}
 function bossHit(){const b=$('bBoss');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
 function bossBanner(t){const bn=$('bBanner');if(!bn)return;bn.textContent=t;bn.classList.remove('on');void bn.offsetWidth;bn.classList.add('on')}
+/* 더하기로 체력이 0이 됐는데 아직 '처치' 표시가 없으면, 공격했던 친구가 처치를 마무리해요 (한 명만 성공) */
+let bossFinT=0;
+function bossFinish(){const v=bossDoc;if(!me||!v||v.killedAt||(+v.dmg||0)<(+v.hp||1)||!(v.by||{})[bossUid()]||Date.now()-bossFinT<4000)return;bossFinT=Date.now();
+  const ref=bossRef(),u=bossUid(),nm=bossName();
+  FF.runTransaction(fs,async tx=>{const sn=await tx.get(ref);if(!sn.exists())return;const x=sn.data();if(x.killedAt||(+x.dmg||0)<(+x.hp||1))return;
+    tx.set(ref,{...x,dmg:(+x.dmg||0)+1,killedAt:new Date().toISOString(),last:u,lastN:nm})}).catch(()=>{})}
 async function bossWrite(d){
   if(!me){const v=bossLocal.v;if(v.killedAt)throw {code:'killed'};const u=bossUid(),m=v.by[u]||{n:bossName(),d:0,c:0};v.by[u]={n:bossName(),d:m.d+d,c:m.c+1};v.dmg+=d;if(v.dmg>=v.hp){v.killedAt=new Date().toISOString();v.last=u;v.lastN=bossName()}return}
   const ref=bossRef(),hp0=bossHp(),k=bossInfo().b.k,u=bossUid(),nm=bossName();
