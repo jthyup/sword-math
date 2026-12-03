@@ -752,6 +752,9 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
 .gmn{margin-top:12px;text-align:center}.mnchips{margin:0 0 8px}
 @media(max-width:600px){.mnbox h2{font-size:19px}.mnbox .note{font-size:12px}}
+.bhbox{width:min(100%,560px)}.bhbox h2{color:#ffd27a;margin:0 0 8px}.bhl{margin:0;padding-left:22px;line-height:1.7}.bhl li{margin:4px 0}.bhl b{color:#ffd27a}.bhl .bqtag{font-size:12px;vertical-align:1px}
+.bhtip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,154,60,.1);border-left:4px solid #ffb35a;font-size:14px;line-height:1.7}.bhtip b{color:#ffd27a}
+.bhelp{position:absolute;right:14px;top:12px}
 </style>
 </head>
 <body>
@@ -831,7 +834,7 @@ a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
   <div id="rankBody"></div>
   <p class="note" id="rankMe"></p>
 </section>
-<section class="card shelfcard bosscard" id="bossCard" data-panel="boss"><div class="shelfhead"><h2>👹 반 협동 주간 보스전</h2></div><div id="bossBody"></div></section>
+<section class="card shelfcard bosscard" id="bossCard" data-panel="boss"><div class="shelfhead"><h2>👹 반 협동 주간 보스전</h2><button class="ghost" id="bhOpen" type="button">❓ 공격권 받는 법</button></div><div id="bossBody"></div></section>
 <section class="card shelfcard" data-panel="forge" id="shelfCard">
   <div class="shelfhead"><h2>보관함 <span class="note" id="invCount" style="font-family:'Gowun Dodum';font-size:15px"></span></h2><button class="btn sm" id="keepNew">작업대 무기 보관하고 새로 시작</button></div>
   <div class="shelf" id="shelf"></div>
@@ -2032,7 +2035,7 @@ function setTab(t){
   document.querySelectorAll('[data-panel]').forEach(el=>el.classList.toggle('tabhide',el.dataset.panel!==t));
   if(t==='forge'){fitAct();if(typeof wxStart==='function')wxStart()}
   if(t==='shop'&&typeof pvWxStart==='function')pvWxStart();
-  if(t==='boss'&&typeof renderBoss==='function'){bossView='gate';renderBoss()}
+  if(t==='boss'&&typeof renderBoss==='function'){bossView='gate';renderBoss();bossHelpOnce()}
 }
 function fitAct(){
   const st=$('stage'),a=document.querySelector('.actrow');if(!st||!a||!st.offsetWidth)return;
@@ -4634,8 +4637,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.1.5';
+const APP_VER='1.1.6';
 const PATCH=[
+ {v:'1.1.6',d:'2026-12-03',items:[
+  ['❓ 보스전 탭을 처음 열면 「보스 공격권 받는 법」이 떠요. 탭 오른쪽 위 버튼으로 언제든 다시 볼 수 있어요.']]},
  {v:'1.1.5',d:'2026-12-03',items:[
   ['👀 선생님 계정에도 👹 보스전 탭이 생겼어요. 우리 반 보스 체력·딜 순위를 보고, 「구경하기」로 학생들의 공격을 실시간으로 볼 수 있어요 (선생님은 공격하지 않아요).',true]]},
  {v:'1.1.4',d:'2026-12-03',items:[
@@ -4712,6 +4717,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
   if(t.id==='mnClose'){$('mnModal').hidden=true;mnLast&&mnLast.isConnected&&mnLast.focus()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mnModal').hidden){$('mnModal').hidden=true}});
 document.addEventListener('click',e=>{if(e.target.id==='mnModal')$('mnModal').hidden=true});
+/* 보스전 탭을 처음 열면 공격권 받는 법을 한 번 보여줘요 */
+function bossHelpKey(){return 'sm-bosshelp:'+(me?me.id:(auth&&auth.currentUser?auth.currentUser.uid:'x'))}
+function bossHelp(){$('bhT2').hidden=!bossWatch();$('bhModal').hidden=false;setTimeout(()=>$('bhOk').focus(),0)}
+function bossHelpOnce(){if(!bossOn()||test)return;let seen=false;try{seen=!!localStorage.getItem(bossHelpKey())}catch(e){}if(seen)return;try{localStorage.setItem(bossHelpKey(),'1')}catch(e){}bossHelp()}
+document.addEventListener('click',e=>{if(e.target.id==='bhOpen')bossHelp();if(e.target.id==='bhOk'||e.target.id==='bhModal')$('bhModal').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bhModal').hidden)$('bhModal').hidden=true});
 /*BOSS*/
 /* ===== 반 협동 주간 보스전 =====
    보스 문서: sm_boss/{반 문서}_{주 키}  {k,hp,dmg,by:{uid:{n,d,c}},last,lastN,killedAt}
@@ -5257,5 +5268,15 @@ async function startFirebase(){
 <div class="gate" id="mnModal" hidden><div class="gbox mnbox" role="dialog" aria-modal="true" aria-labelledby="mnT"><h2 id="mnT">📖 소드매스 마스터 사용 설명서</h2><div class="chips mnchips"><button class="chip" data-mn="student" aria-pressed="true" type="button">🧒 학생용</button><button class="chip" data-mn="teacher" aria-pressed="false" type="button">🧑‍🏫 선생님용</button></div>
   <div class="mnview" id="mnView"><img id="mnImg" alt="소드매스 마스터 학생 사용 설명서: 들어가기, 문제 풀기, 강화, 보관·합치기·판매, 반 협동 보스전, 탭 안내, 약속" loading="lazy"></div>
   <div class="actions"><span class="note">아래로 내려 보세요 · 휴대폰은 내려받은 뒤 사진첩에서 크게 볼 수 있어요</span><span style="display:flex;gap:8px"><a class="btn mndl" id="mnDl" href="img/manual/manual-student.jpg" download="소드매스마스터_학생설명서.jpg">⬇️ JPG 내려받기</a><button class="ghost" id="mnClose" type="button">닫기</button></span></div></div></div>
+<div class="gate" id="bhModal" hidden><div class="gbox bhbox" role="dialog" aria-modal="true" aria-labelledby="bhT"><h2 id="bhT">👹 보스 공격권 받는 법</h2>
+  <ol class="bhl">
+   <li><b>강화·보관함</b> 탭에서 평소처럼 문제를 풀어요.</li>
+   <li><b>10~20문제마다</b> 문제 칸이 빨갛게 빛나면서 <span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span> 표시가 붙어요.</li>
+   <li>그 문제를 <b>맞히면 보스 공격권 +1</b>! 강화권도 평소처럼 같이 받아요.</li>
+   <li><b>틀리면</b> 공격권은 없고, 다음 보스 문제가 <b>5~10문제 뒤</b>에 더 빨리 나와요.</li>
+   <li>공격권이 생기면 이 탭에서 <b>「⚔️ 보스전 입장하기」 → 「⚔️ 공격!」</b>을 눌러요.</li></ol>
+  <div class="bhtip">💡 공격권은 <b>하루 최대 10장</b>, 받은 공격권은 날이 바뀌어도 사라지지 않아요.<br>⚔️ 공격력은 지금 <b>작업대에 있는 검</b>으로 정해져요. 강할수록 세게 때려요!<br>🎁 반 친구들과 보스를 쓰러뜨리면 <b>2번 이상 공격한 친구 모두</b> 검 조각과 골드를 받아요.<br>📅 매주 <b>월요일 아침 8시</b>에 새 보스가 나와요.</div>
+  <p class="note" id="bhT2" hidden style="margin:8px 0 0">🧑‍🏫 선생님은 구경 모드예요. 학생들에게 이 방법을 알려 주세요.</p>
+  <div class="actions" style="justify-content:flex-end"><button class="btn" id="bhOk" type="button">알겠어요!</button></div></div></div>
 </body>
 </html>
