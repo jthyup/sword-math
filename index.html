@@ -426,12 +426,13 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .tbl{overflow-x:auto}
 .tbadge{margin-right:3px}.sdnow{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 12px;margin:6px 0}.sdhist{max-height:260px;overflow:auto;border:1px solid rgba(255,255,255,.08);border-radius:10px}.sdhr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 12px;border-top:1px solid rgba(255,255,255,.06)}.sdhr:first-child{border-top:0}.sdhr .wt{min-width:86px;color:#bfa58a;font-size:14px}.sdhr span:nth-child(2){flex:1}.sdman{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.sdman .tin{width:80px}.tnickbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:rgba(99,230,190,.08);border:1.5px solid rgba(99,230,190,.35);border-radius:12px;padding:8px 12px;margin:0 0 10px}.tnickbar b{color:#96f2d7}
 .topnews{position:fixed;left:50%;top:96px;transform:translate(-50%,-30px) scale(.92);opacity:0;z-index:9000;width:min(92vw,560px);display:flex;align-items:center;gap:14px;padding:12px 20px 12px 14px;border-radius:18px;background:linear-gradient(100deg,#2a1a05 0%,#5c3d0c 45%,#2a1a05 100%);border:2px solid #ffd43b;box-shadow:0 0 0 4px rgba(255,212,59,.18),0 12px 30px rgba(0,0,0,.6);pointer-events:none;overflow:hidden;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .35s}
-.topnews.on{transform:translate(-50%,0) scale(1);opacity:1}
+.topnews.on{transform:translate(-50%,0) scale(1);opacity:1}.topnews:not(.on) .tnx{pointer-events:none}
 .topnews::after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:rkshine 2.2s ease-in-out infinite}
 @keyframes rkshine{to{left:110%}}
 .topnews .cr{font-size:40px;line-height:1;filter:drop-shadow(0 0 8px rgba(255,212,59,.7))}.topnews .tx{display:flex;flex-direction:column;line-height:1.35;min-width:0}.topnews .t1{font-size:13px;color:#ffd43b;font-weight:800;letter-spacing:.06em}.topnews .t2{font-size:19px;color:#fff3bf}.topnews b{color:#ffd43b}
 .topnews .tnsw{position:relative;flex:none;width:72px;height:72px;border-radius:14px;background:radial-gradient(circle,rgba(255,212,59,.28),rgba(0,0,0,.25) 70%);box-shadow:inset 0 0 0 1px rgba(255,212,59,.35)}.topnews .tnsw svg{width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(255,212,59,.55));animation:tnbob 1.6s ease-in-out infinite}.topnews .tnic{position:absolute;right:-8px;top:-10px;font-size:24px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}.topnews .tx .t3{font-size:12px;color:#e9d8a6;opacity:.85}
 @keyframes tnbob{50%{transform:translateY(-3px) rotate(-4deg)}}
+.topnews .tnx{pointer-events:auto;position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,212,59,.6);background:rgba(0,0,0,.45);color:#fff3bf;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:2}.topnews .tnx:hover{background:rgba(0,0,0,.7)}.topnews.mine .tnx{border-color:rgba(150,242,215,.6)}.topnews{padding-right:46px!important}
 .topnews.mine .tnsw{background:radial-gradient(circle,rgba(99,230,190,.28),rgba(0,0,0,.25) 70%);box-shadow:inset 0 0 0 1px rgba(99,230,190,.4)}
 .topnews.mine{background:linear-gradient(100deg,#062e22 0%,#11704f 45%,#062e22 100%);border-color:#63e6be;box-shadow:0 0 0 4px rgba(99,230,190,.18),0 12px 30px rgba(0,0,0,.6)}.topnews.mine .t1,.topnews.mine b{color:#96f2d7}.topnews.mine .t2{color:#e6fcf5}
 @media (max-width:600px){.topnews{top:70px;gap:10px;padding:10px 14px 10px 10px}.topnews .cr{font-size:30px}.topnews .tnsw{width:56px;height:56px}.topnews .tnic{font-size:19px}.topnews .t2{font-size:16px}}
@@ -4672,8 +4673,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.2.5';
+const APP_VER='1.2.6';
 const PATCH=[
+ {v:'1.2.6',d:'2026-12-03',items:[
+  ['✕ 학교 1등 공지 오른쪽 위 ✕ 버튼으로 바로 닫을 수 있어요.']]},
  {v:'1.2.5',d:'2026-12-03',items:[
   ['🛠️ 여러 친구가 동시에 보스를 때릴 때 공격이 튕겨서 공격권만 돌아오던 문제를 고쳤어요.'],
   ['👤 보스전 딜 순위에서 친구 별명을 누르면 프로필을 볼 수 있어요.']]},
@@ -5020,8 +5023,9 @@ function topNews(v,prev,away){
 }
 function showTopNews(){if(!topQ)return;const q=topQ;topQ=null;topLast=Date.now();
   let el=$('topNews');if(!el){el=document.createElement('div');el.id='topNews';el.setAttribute('role','status');document.body.appendChild(el)}
-  el.className='topnews'+(q.mine?' mine':'');el.innerHTML=`<span class="tnsw" aria-hidden="true"><svg viewBox="-8 -8 144 144">${swordSVG(gOf(q.b),q.b%STEP,'tn'+q.b,q.b,false)}</svg><span class="tnic">${q.ic}</span></span><span class="tx"><span class="t1">${q.t1}</span><span class="t2">${q.msg}</span><span class="t3">⚔️ ${esc(gname(gOf(q.b)))}</span></span>`;void el.offsetWidth;el.classList.add('on');sfxFanfare();
+  el.className='topnews'+(q.mine?' mine':'');el.innerHTML=`<span class="tnsw" aria-hidden="true"><svg viewBox="-8 -8 144 144">${swordSVG(gOf(q.b),q.b%STEP,'tn'+q.b,q.b,false)}</svg><span class="tnic">${q.ic}</span></span><span class="tx"><span class="t1">${q.t1}</span><span class="t2">${q.msg}</span><span class="t3">⚔️ ${esc(gname(gOf(q.b)))}</span></span><button class="tnx" type="button" aria-label="공지 닫기">✕</button>`;void el.offsetWidth;el.classList.add('on');sfxFanfare();
   clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),7000)}
+document.addEventListener('click',e=>{if(e.target.closest('.tnx')){const el=$('topNews');if(el){el.classList.remove('on');clearTimeout(el._t)}}});
 function sfxFanfare(){if(!sndOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
   const t0=AC.currentTime;[[523,0],[659,.1],[784,.2],[1047,.32]].forEach(([f,d],i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t0+d,len=i===3?.5:.12;
     g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.16,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+len);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+len+.02)})}
