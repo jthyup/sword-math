@@ -429,9 +429,12 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .topnews::after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:rkshine 2.2s ease-in-out infinite}
 @keyframes rkshine{to{left:110%}}
 .topnews .cr{font-size:40px;line-height:1;filter:drop-shadow(0 0 8px rgba(255,212,59,.7))}.topnews .tx{display:flex;flex-direction:column;line-height:1.35;min-width:0}.topnews .t1{font-size:13px;color:#ffd43b;font-weight:800;letter-spacing:.06em}.topnews .t2{font-size:19px;color:#fff3bf}.topnews b{color:#ffd43b}
+.topnews .tnsw{position:relative;flex:none;width:72px;height:72px;border-radius:14px;background:radial-gradient(circle,rgba(255,212,59,.28),rgba(0,0,0,.25) 70%);box-shadow:inset 0 0 0 1px rgba(255,212,59,.35)}.topnews .tnsw svg{width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(255,212,59,.55));animation:tnbob 1.6s ease-in-out infinite}.topnews .tnic{position:absolute;right:-8px;top:-10px;font-size:24px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}.topnews .tx .t3{font-size:12px;color:#e9d8a6;opacity:.85}
+@keyframes tnbob{50%{transform:translateY(-3px) rotate(-4deg)}}
+.topnews.mine .tnsw{background:radial-gradient(circle,rgba(99,230,190,.28),rgba(0,0,0,.25) 70%);box-shadow:inset 0 0 0 1px rgba(99,230,190,.4)}
 .topnews.mine{background:linear-gradient(100deg,#062e22 0%,#11704f 45%,#062e22 100%);border-color:#63e6be;box-shadow:0 0 0 4px rgba(99,230,190,.18),0 12px 30px rgba(0,0,0,.6)}.topnews.mine .t1,.topnews.mine b{color:#96f2d7}.topnews.mine .t2{color:#e6fcf5}
-@media (max-width:600px){.topnews{top:70px;gap:10px;padding:10px 14px 10px 10px}.topnews .cr{font-size:30px}.topnews .t2{font-size:16px}}
-@media (prefers-reduced-motion:reduce){.topnews::after{animation:none}.topnews{transition:opacity .3s}}
+@media (max-width:600px){.topnews{top:70px;gap:10px;padding:10px 14px 10px 10px}.topnews .cr{font-size:30px}.topnews .tnsw{width:56px;height:56px}.topnews .tnic{font-size:19px}.topnews .t2{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.topnews::after{animation:none}.topnews .tnsw svg{animation:none}.topnews{transition:opacity .3s}}
 .dupbox{background:rgba(255,212,59,.08);border:1.5px solid rgba(255,212,59,.45);border-radius:14px;padding:12px 14px;margin:8px 0}.dupbox h3{margin:0 0 8px;font-size:17px}.dup{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.7}.dupbtns{display:flex;gap:6px;flex-wrap:wrap}.dupbtns .ghost{min-height:48px;padding:0 14px;border-radius:12px}.dup .old,.dup .new{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}.dup .old{background:#2f9e44;color:#fff}.dup .new{background:#495057;color:#fff}
 .bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.bulkbar .ck{margin:0}
 .pnbox{width:min(100%,620px)}.pnbox h2{color:#ffd27a;margin-bottom:2px}.pnv{margin:12px 0 4px;font-size:15px;color:#ffb36b;font-weight:700}.pnv small{color:#a8927e;font-weight:400;margin-left:6px}.pnl{margin:0;padding-left:0;list-style:none;display:grid;gap:6px}.pnl li{font-size:15px;line-height:1.55;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04)}.pnl li.t{border-left:3px solid #63e6be;border-radius:0 10px 10px 0}.pnl li.t::before{content:'선생님 ';font-size:12px;color:#63e6be;font-weight:700}
@@ -1923,7 +1926,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -4499,8 +4502,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.0.6';
+const APP_VER='1.0.7';
 const PATCH=[
+ {v:'1.0.7',d:'2026-12-03',items:[
+  ['👑 학교 1등 공지에 1등이 강화에 성공한 검 그림이 함께 떠요.']]},
  {v:'1.0.6',d:'2026-12-01',items:[
   ['🔓 +0 나무 검이 잠긴 채로 풀리지 않아 강화도, 보관도 안 되던 문제를 고쳤어요. 다시 들어오면 저절로 풀려 있어요.']]},
  {v:'1.0.5',d:'2026-12-01',items:[
@@ -4578,11 +4583,11 @@ function topNews(v,prev,away){
   else if(away){t1='그동안 학교 1등이 바뀌었어요';msg=`지금 1등은 <b>${n}</b>님 · <b>+${b}</b> 검`;ic='📢'}
   else if(prev&&prev.uid===v.uid){t1='학교 1등 신기록!';msg=`<b>${n}</b>님이 <b>+${b}</b> 검으로 기록을 올렸어요`;ic='🔥'}
   else{t1='학교 1등 탄생!';msg=`<b>${n}</b>님이 <b>+${b}</b> 검으로 1등에 올랐어요`}
-  topQ={t1,msg,ic,mine};const wait=Math.max(0,topLast+15000-Date.now());clearTimeout(topT);topT=setTimeout(showTopNews,wait);
+  topQ={t1,msg,ic,mine,b};const wait=Math.max(0,topLast+15000-Date.now());clearTimeout(topT);topT=setTimeout(showTopNews,wait);
 }
 function showTopNews(){if(!topQ)return;const q=topQ;topQ=null;topLast=Date.now();
   let el=$('topNews');if(!el){el=document.createElement('div');el.id='topNews';el.setAttribute('role','status');document.body.appendChild(el)}
-  el.className='topnews'+(q.mine?' mine':'');el.innerHTML=`<span class="cr" aria-hidden="true">${q.ic}</span><span class="tx"><span class="t1">${q.t1}</span><span class="t2">${q.msg}</span></span>`;void el.offsetWidth;el.classList.add('on');sfxFanfare();
+  el.className='topnews'+(q.mine?' mine':'');el.innerHTML=`<span class="tnsw" aria-hidden="true"><svg viewBox="-8 -8 144 144">${swordSVG(gOf(q.b),q.b%STEP,'tn'+q.b,q.b,false)}</svg><span class="tnic">${q.ic}</span></span><span class="tx"><span class="t1">${q.t1}</span><span class="t2">${q.msg}</span><span class="t3">⚔️ ${esc(gname(gOf(q.b)))}</span></span>`;void el.offsetWidth;el.classList.add('on');sfxFanfare();
   clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),7000)}
 function sfxFanfare(){if(!sndOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
   const t0=AC.currentTime;[[523,0],[659,.1],[784,.2],[1047,.32]].forEach(([f,d],i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t0+d,len=i===3?.5:.12;
