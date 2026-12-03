@@ -1076,7 +1076,18 @@ const GRADES=[
  ['고대 마도검','myth4','#b77dff','#b77dff','#ffffff','#3bc9db','#2b1a4e','#c58bff'],
  ['화산의 마검','myth5','#ff6b1a','#ff6b1a','#ffffff','#ff6b1a','#3b1005','#ff8a3d'],
  ['불사조의 검','myth6','#ffb000','#ffb000','#ffffff','#ffb000','#a33a00','#ffd43b'],
- ['빙룡의 신검','myth7','#74d4ff','#74d4ff','#ffffff','#74d4ff','#0b4f7a','#a5e8ff']
+ ['빙룡의 신검','myth7','#74d4ff','#74d4ff','#ffffff','#74d4ff','#0b4f7a','#a5e8ff'],
+ // +135~+180 초월 등급 (img/sw/m8~m17.webp + 날개 wingm8~17)
+ ['천둥왕의 검','myth8','#ffd43b','#ffd43b','#ffffff','#ffd43b','#4a3500','#ffe066'],
+ ['성운검','myth9','#b26bff','#b26bff','#ffffff','#e599f7','#1a0533','#d0a3ff'],
+ ['그림자 사신검','myth10','#868e96','#868e96','#ffffff','#495057','#0b0c10','#adb5bd'],
+ ['수정룡의 검','myth11','#74c0fc','#74c0fc','#ffffff','#a5d8ff','#0b3d66','#a5e8ff'],
+ ['세계수의 검','myth12','#69db7c','#69db7c','#ffffff','#2f9e44','#1b3d1f','#8ce99a'],
+ ['시간의 검','myth13','#dee2e6','#dee2e6','#ffffff','#f2c94c','#2b2f36','#e9ecef'],
+ ['공허 군주의 검','myth14','#9c36b5','#9c36b5','#ffffff','#5f00b3','#12001f','#cc5de8'],
+ ['혼돈의 마검','myth15','#ff6b6b','#51cf66','#ffffff','#339af0','#1a1a1a','#f783ac'],
+ ['심판의 성검','myth16','#fff3bf','#fff3bf','#ffffff','#f2c94c','#5c3d00','#fff9db'],
+ ['창세신의 검','myth17','#ffe8a3','#ffe8a3','#ffffff','#ffb000','#3d2600','#fff3bf']
 ].map(([name,shape,b0,b1,edge,guard,grip,glow])=>({name,shape,blade:[b0,b1],edge,guard,grip,glow}));
 const LAST=GRADES.length-1,MYTH0=20,WARD_MAX=150; // +150 이상 검은 파괴 방지 부적이 막지 못해요 // 20번째 등급(+100)부터 신화
 const gv=g=>GRADES[Math.min(g,LAST)];
@@ -1307,7 +1318,7 @@ function swordSVG(gr,lv,uid,L=0,anim=false){
   const glowR=T.glow?(0.35+k/(STEP-1)*0.4):(k?0.1+k*0.05:0),stars=gr>LAST?Math.min(gr-LAST,5):0;
   return `${fx.back}<defs><radialGradient id="${h}"><stop offset="0" stop-color="${gc}" stop-opacity="${glowR}"/><stop offset="1" stop-color="${gc}" stop-opacity="0"/></radialGradient></defs>
   ${glowR?`<circle cx="64" cy="64" r="64" fill="url(#${h})"/>`:''}
-  ${Math.min(gr,LAST)>=MYTH0?`<g transform="translate(64 ${(anim?SW_BIG:SW_SMALL).cy+4}) scale(${(anim?SW_BIG:SW_SMALL).s}) translate(-64 -64)"><image href="img/sw/m${Math.min(gr,LAST)-MYTH0+1}.png" x="11" y="-14" width="106" height="159" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/></g>`:`<g transform="translate(64 ${(anim?SW_BIG:SW_SMALL).cy}) rotate(-45) scale(${(anim?SW_BIG:SW_SMALL).s}) translate(-64 -64)"><image href="${SPR[Math.min(gr,LAST)]}" x="0" y="0" width="128" height="128" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/></g>`}
+  ${Math.min(gr,LAST)>=MYTH0?`<g transform="translate(64 ${(anim?SW_BIG:SW_SMALL).cy+4}) scale(${(anim?SW_BIG:SW_SMALL).s}) translate(-64 -64)">${(k2=>`<image href="img/sw/m${k2}.${k2>7?'webp':'png'}" x="11" y="-14" width="106" height="159" preserveAspectRatio="xMidYMid meet"${k2>7?'':' style="image-rendering:pixelated"'}/>`)(Math.min(gr,LAST)-MYTH0+1)}</g>`:`<g transform="translate(64 ${(anim?SW_BIG:SW_SMALL).cy}) rotate(-45) scale(${(anim?SW_BIG:SW_SMALL).s}) translate(-64 -64)"><image href="${SPR[Math.min(gr,LAST)]}" x="0" y="0" width="128" height="128" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/></g>`}
   ${Array.from({length:k},(_,i)=>`<circle cx="${11+i*13}" cy="11" r="4.5" fill="#ffd27a" stroke="#6b3410" stroke-width="1.5"/>`).join('')}
   ${Array.from({length:stars},(_,i)=>`<path transform="translate(${74+i*10} 108) scale(.42)" d="M12 0 l3.5 8 8.5 .6 -6.5 5.6 2 8.3 -7.5-4.5 -7.5 4.5 2-8.3 -6.5-5.6 8.5-.6Z" fill="#ffe066" stroke="#6b3410" stroke-width="2"/>`).join('')}${fx.front}`;
 }
@@ -4656,8 +4667,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.2.0';
+const APP_VER='1.2.1';
 const PATCH=[
+ {v:'1.2.1',d:'2026-12-03',items:[
+  ['⚔️ +135부터 +180까지 새 검 10자루가 생겼어요! 천둥왕의 검 → 성운검 → 그림자 사신검 → 수정룡의 검 → 세계수의 검 → 시간의 검 → 공허 군주의 검 → 혼돈의 마검 → 심판의 성검 → 창세신의 검'],
+  ['🪽 새 검마다 전용 날개도 달려요. 도감에서 미리 볼 수 있어요.']]},
  {v:'1.2.0',d:'2026-12-03',items:[
   ['⚠️ +150 이상 검은 🧿 파괴 방지 부적으로 지킬 수 없어요. 부적이 있어도 파괴되면 그대로 부서져요. 그만큼 더 신중하게 강화해요!']]},
  {v:'1.1.9',d:'2026-12-03',items:[
