@@ -740,6 +740,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 .qcard.bossq{box-shadow:0 0 0 3px #ff4d4d,0 0 26px rgba(255,60,60,.55);animation:bqpulse 1.4s ease-in-out infinite}
 @keyframes bqpulse{50%{box-shadow:0 0 0 3px #ff8787,0 0 36px rgba(255,60,60,.75)}}
 .bqtag{display:inline-block;margin-bottom:4px;padding:2px 10px;border-radius:999px;background:linear-gradient(90deg,#c92a2a,#ff6b6b);color:#fff;font-size:13px;font-weight:800;letter-spacing:.02em}
+.pcbd .bslb{color:#ffd43b;text-shadow:0 0 8px rgba(255,170,0,.6)}
 .tabs [data-tab=boss] .bdot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#e03131;color:#fff;font-size:11px;font-weight:800;margin-left:4px;padding:0 5px}
 @media(max-width:860px){.bwrap{grid-template-columns:1fr}.barena{height:500px}.bboss{width:290px;height:290px;margin-left:-145px;top:86px}.bme{width:100px;height:100px;right:8px}.bme .arc{left:-38px;top:0;width:176px;height:176px}.bdmg{font-size:24px}.bdmg.crit{font-size:34px}.bdmg.crit::before{font-size:16px}.bweeks{gap:5px}.bwk img{height:52px}.bwk .n{font-size:11px}.bhero{height:160px}.bhero img{height:150px}.bctrl{max-width:62%;gap:5px}.bmy{font-size:12px;padding:5px 8px}.bmy .f{display:none}.bbtn{font-size:17px;min-height:44px;padding:0 18px}.bbtn.gray{min-height:36px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.bosscard *{animation-duration:.01s!important;transition:none!important}}
@@ -1094,7 +1095,7 @@ const SAYS=['안녕! 👋','오늘은 +50 간다!! 🔥','같이 강화하자 �
 const repLv=(X=S)=>{const p=X.prof;return p.rep==='best'?X.best:p.rep==='pick'?Math.min(p.repL,X.best):X.w.L};
 function pubProf(S=window.__S0||null){if(!S)S=curS();const p=S.prof,o={L:repLv(S),cur:S.w.L,t:TITLES.some(x=>x.id===p.title&&x.ok(S))?p.title:'',bg:S.bgs.includes(p.bg)?p.bg:'',s:p.say>=0&&p.say<SAYS.length?p.say:-1};
   if(p.show.combo)o.mc=S.maxCombo;if(p.show.booms)o.bm=S.booms;if(p.show.ham){o.h=S.ham||'wood';if(S.ham2)o.h2=S.ham2}if(!p.show.best)o.nb=1;if(p.show.wk)o.sw=1;
-  o.bd=[S.fragTotal>=300?'f2':S.fragTotal>=100?'f1':'',`hm${S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length}`].filter(Boolean);return o}
+  o.bd=[S.fragTotal>=300?'f2':S.fragTotal>=100?'f1':'',`hm${S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length}`,S.bslN>0?`bs${Math.min(99,S.bslN)}${S.bsl===bossWeek()?'w':''}`:''].filter(Boolean);return o}
 const ACH=[
   {id:'frag1',name:'조각 수집가 I', need:100, reward:'강화대 배경 「영혼의 빛 동굴」', has:s=>s.bgs.includes('soul'), give:s=>{if(!s.bgs.includes('soul'))s.bgs.push('soul')}},
   {id:'frag2',name:'조각 수집가 II',need:300, reward:'망치 불꽃 「혼불」 (푸른 영혼의 불꽃)', has:s=>s.soulFx, give:s=>{s.soulFx=true}}];
@@ -1124,7 +1125,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:''};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1307,7 +1308,7 @@ function fromRaw(raw){
   o.bgs=Array.isArray(o.bgs)?o.bgs.filter(x=>SHOP_BG.some(b=>b.id===x)):[];o.bg=o.bgs.includes(o.bg)?o.bg:'';
   o.hams=Array.isArray(o.hams)?o.hams.filter(x=>HAM.some(h=>h.id===x&&h.price>0)):[];o.ham=o.hams.includes(o.ham)?o.ham:'';o.ham2=typeof o.ham2==='string'&&o.hams.includes(o.ham2)&&o.ham2!==o.ham?o.ham2:'';
   o.nick=typeof o.nick==='string'?o.nick.slice(0,8):'';o.wk=typeof o.wk==='string'?o.wk:'';
-  for(const k of ['bt','btn'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
+  for(const k of ['bt','btn','bslN'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
   for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
   return o;
 }
@@ -2034,7 +2035,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -2328,7 +2329,7 @@ function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,M
   if(p.mc!=null)st.push(['최고 콤보',`${n(p.mc)}콤보`]);
   if(p.bm!=null)st.push(['부순 검',`${n(p.bm)}자루${n(p.bm)?' 💥':''}`]);
   if(p.sw&&d.wn!=null)st.push(['이번 주 맞힌 문제',`${n(d.wn)}개`]);
-  const bd=(Array.isArray(p.bd)?p.bd:[]).map(x=>x==='f2'?'💎 조각 300개':x==='f1'?'🧩 조각 100개':/^hm\d+$/.test(x)&&+x.slice(2)>0?`🔨 망치 ${+x.slice(2)}/${HAM.length-1}`:'').filter(Boolean);
+  const bd=(Array.isArray(p.bd)?p.bd:[]).map(x=>x==='f2'?'💎 조각 300개':x==='f1'?'🧩 조각 100개':/^hm\d+$/.test(x)&&+x.slice(2)>0?`🔨 망치 ${+x.slice(2)}/${HAM.length-1}`:/^bs\d+w?$/.test(x)?(x.endsWith('w')?`<b class="bslb">🗡️ 이번 주 보스 슬레이어</b>${parseInt(x.slice(2))>1?` ×${parseInt(x.slice(2))}`:''}`:`🗡️ 보스 슬레이어${parseInt(x.slice(2))>1?` ×${parseInt(x.slice(2))}`:''}`):'').filter(Boolean);
   if(n(p.mc)>=21)bd.push(`🔥 ${n(p.mc)>=50?50:21}콤보 달성`);
   return `<div class="pcard"><div class="pcl" style="${bg?`background-image:${bg}`:''}"><span class="pclv">+${L}</span><svg viewBox="-40 -52 208 226" aria-hidden="true">${swordSVG(gOf(L),L%STEP,'pc'+(d.uid||'x'),L,true)}</svg></div>
    <div class="pcr">${tl?`<span class="pctt">${tl.name}</span>`:''}<h2 class="pcnm">${esc(d.nick||'?')}</h2>${d.who?`<span class="pcwho">${d.who}</span>`:''}${d.rk?`<span class="pcrk">${esc(d.rk)}</span>`:''}
@@ -4617,8 +4618,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.1.0';
+const APP_VER='1.1.1';
 const PATCH=[
+ {v:'1.1.1',d:'2026-12-03',items:[
+  ['🗡️ 보스에게 마지막 한 방을 친 친구는 랭킹 프로필에 「보스 슬레이어」 배지가 붙어요. 그 주에는 금빛으로 빛나요!']]},
  {v:'1.1.0',d:'2026-12-03',items:[
   ['👹 반 협동 주간 보스전이 열렸어요! 위쪽 「👹 보스전」 탭에서 우리 반 친구들과 함께 보스를 쓰러뜨려요.'],
   ['❗ 문제를 풀다 보면 빨갛게 빛나는 「보스 공격 문제」가 나와요. 맞히면 보스 공격권 +1 (하루 10장까지)'],
@@ -4813,7 +4816,7 @@ function bossRwHTML(){const r=bossRwCalc();if(!r)return'';if(r.none)return '<p>�
 function bossClaim(){
   if(!bossDoc||!bossDoc.killedAt||S.brw===bossKey||test)return;
   const r=bossRwCalc();S.brw=bossKey;
-  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;S.gold+=r.g;if(bossDoc.last===bossUid())S.bsl=bossInfo().wk;render();
+  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;S.gold+=r.g;if(bossDoc.last===bossUid()){S.bsl=bossInfo().wk;S.bslN++}render();
     if(!(tab==='boss'&&bossView==='battle')){const m=$('fb');m.className='feedback good';m.textContent=`🏆 우리 반이 보스를 쓰러뜨렸어요! 검 조각 +${r.fr} · 골드 +${fmtN(r.g)}`}}
   save();
 }
