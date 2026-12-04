@@ -1041,6 +1041,7 @@ body.eqopen{overflow:hidden}
     <div id="sosBox" class="sosbox" hidden></div>
     <div id="apBox" hidden></div>
     <details class="msgbox" id="msgBox"><summary>💬 메시지 <span id="msgSumDot"></span><small class="note" id="msgFor"></small></summary>
+      <div class="note" id="msgOther" hidden style="margin:8px 0 0"></div>
       <form class="ntcrow" id="ntcForm"><b>📢 반 공지</b><input id="ntcIn" class="tin" maxlength="80" placeholder="반 학생 화면 위에 바로 떠요 (80자)"><button class="btn" type="submit">보내기</button></form>
       <div class="note" id="ntcLast"></div>
       <div class="msgtwo"><div class="msglist" id="msgList"></div>
@@ -2169,6 +2170,7 @@ function setTab(t){
   document.querySelectorAll('[data-panel]').forEach(el=>el.classList.toggle('tabhide',el.dataset.panel!==t));
   if(t==='forge'){fitAct();if(typeof wxStart==='function')wxStart()}
   if(t==='shop'&&typeof pvWxStart==='function')pvWxStart();
+  if(t==='admin'&&$('msgBox')&&Object.values(tMsgs||{}).some(x=>+x.tu>0)){$('msgBox').open=true}
   if(t==='boss'&&typeof renderBoss==='function'){bossView='gate';renderBoss();bossHelpOnce()}
 }
 function fitAct(){
@@ -4845,7 +4847,7 @@ function startSos(){if(unsubSos){unsubSos();unsubSos=null}sosList=[];if(!canMana
   const q=isAdmin?FF.collection(fs,COL_SOS):FF.query(FF.collection(fs,COL_SOS),FF.where('sc','==',tClass.school||'main'),FF.where('g','==',+tClass.grade),FF.where('c','==',+tClass.cls));
   unsubSos=FF.onSnapshot(q,snap=>{sosList=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.at).localeCompare(String(a.at)));renderSos()},()=>{sosList=[];renderSos()})}
 function renderSos(){const box=$('sosBox');if(!box)return;const t=$('tabAdmin');let dot=t&&t.querySelector('.sosdot');
-  if(t){if(sosList.length){if(!dot){dot=document.createElement('span');dot.className='reqdot sosdot';t.appendChild(dot)}dot.textContent=sosList.length}else if(dot)dot.remove()}
+  if(t){if(sosList.length){if(!dot){dot=document.createElement('span');dot.className='reqdot sosdot';t.appendChild(dot)}dot.textContent=sosList.length;dot.title=`특훈 도움 요청 ${sosList.length}개`}else if(dot)dot.remove()}
   box.hidden=!sosList.length;if(!sosList.length){box.innerHTML='';return}
   box.innerHTML=`<h3>🆘 특훈 도움 요청 <span class="reqdot">${sosList.length}</span></h3>`+sosList.map(a=>`<div class="apit"><div class="h"><span><b style="color:#ffd27a">${esc(a.name||'')}</b> ${+a.g||'?'}-${+a.c||'?'}-${+a.no||'?'} · ⛓️ ${esc(a.un||'')}</span><span>${hhmm(a.at)}</span></div>
     <div class="note" style="margin:2px 0">특훈에서 ${+a.n||0}문제 풀어 ${+a.ok||0}개 맞힘</div>${(a.w||[]).length?`<div class="note" style="margin:2px 0">최근 틀린 답: ${(a.w||[]).map(esc).join(' · ')}</div>`:''}
@@ -4894,13 +4896,15 @@ document.addEventListener('submit',e=>{if(e.target.id==='chatForm'){e.preventDef
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('chatModal').hidden)$('chatModal').hidden=true});
 /* 선생님 */
 function msgCls(){return cfgCls||tClass||null}
-function startTMsg(){if(unsubTMsg){unsubTMsg();unsubTMsg=null}tMsgs={};if(!canManage)return;const c=msgCls();if(!c){renderTMsg();return}
-  const q=FF.query(FF.collection(fs,COL_MSG),FF.where('sc','==',c.school||'main'),FF.where('g','==',+c.grade),FF.where('c','==',+c.cls));
+function startTMsg(){if(unsubTMsg){unsubTMsg();unsubTMsg=null}tMsgs={};if(!canManage)return;const c=msgCls();if(!c&&!isAdmin){renderTMsg();return}
+  const q=isAdmin?FF.collection(fs,COL_MSG):FF.query(FF.collection(fs,COL_MSG),FF.where('sc','==',c.school||'main'),FF.where('g','==',+c.grade),FF.where('c','==',+c.cls));
   unsubTMsg=FF.onSnapshot(q,snap=>{tMsgs={};snap.docs.forEach(d=>tMsgs[d.id]=d.data());renderTMsg()},()=>{renderTMsg()})}
 function tName(){return isAdmin?'관리자 선생님':`${(tInfo&&tInfo.name)||''} 선생님`.trim()}
 function renderTMsg(){const box=$('msgBox');if(!box)return;const c=msgCls();box.hidden=!canManage;
   const un=Object.values(tMsgs).reduce((a,x)=>a+(+x.tu||0),0);$('msgSumDot').innerHTML=un?`<span class="reqdot">${un}</span>`:'';
-  const t=$('tabAdmin');let dot=t&&t.querySelector('.msgdot');if(t){if(un){if(!dot){dot=document.createElement('span');dot.className='reqdot msgdot';t.appendChild(dot)}dot.textContent=un}else if(dot)dot.remove()}
+  const t=$('tabAdmin');let dot=t&&t.querySelector('.msgdot');if(t){if(un){if(!dot){dot=document.createElement('span');dot.className='reqdot msgdot';t.appendChild(dot)}dot.textContent=un;dot.title=`학생 답장 ${un}개 (💬 메시지)`}else if(dot)dot.remove()}
+  {const inC=x=>c&&(x.sc||'main')===(c.school||'main')&&+x.g===+c.grade&&+x.c===+c.cls,other=Object.entries(tMsgs).filter(([id,x])=>+x.tu>0&&!inC(x));
+   $('msgOther').innerHTML=other.length?`📬 다른 반에서 온 답장: ${other.map(([id,x])=>{const st=students.find(y=>y.id===id);return `<button class="linkbtn" type="button" data-chat="${esc(id)}">${esc(st?st.name:'학생')} (${+x.g}-${+x.c}) <span class="reqdot">${+x.tu}</span></button>`}).join(' ')}`:'';$('msgOther').hidden=!other.length}
   if(!c){$('msgFor').textContent='반을 고르면 메시지를 보낼 수 있어요';$('msgList').innerHTML='';return}
   $('msgFor').textContent=`→ ${schName(c.school||'main')} ${c.grade}학년 ${c.cls}반`;
   const n=clsCfg&&clsCfg.ntc;$('ntcLast').textContent=n&&n.t?`마지막 공지 (${hhmm(n.at)}): ${n.t}`:'';
@@ -4943,7 +4947,7 @@ function startAp(){if(unsubAp){unsubAp();unsubAp=null}appeals=[];if(!canManage)r
   const q=isAdmin?FF.collection(fs,COL_AP):FF.query(FF.collection(fs,COL_AP),FF.where('sc','==',tClass.school||'main'),FF.where('g','==',+tClass.grade),FF.where('c','==',+tClass.cls));
   unsubAp=FF.onSnapshot(q,snap=>{appeals=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.at).localeCompare(String(a.at)));renderAp()},()=>{appeals=[];renderAp()})}
 function renderAp(){const box=$('apBox');if(!box)return;const t=$('tabAdmin');let dot=t&&t.querySelector('.apdot');
-  if(t){if(appeals.length){if(!dot){dot=document.createElement('span');dot.className='reqdot apdot';t.appendChild(dot)}dot.textContent=appeals.length}else if(dot)dot.remove()}
+  if(t){if(appeals.length){if(!dot){dot=document.createElement('span');dot.className='reqdot apdot';t.appendChild(dot)}dot.textContent=appeals.length;dot.title=`막힌 계정 풀어달라는 요청 ${appeals.length}개`}else if(dot)dot.remove()}
   box.hidden=!appeals.length;if(!appeals.length){box.innerHTML='';return}
   const fmt=x=>{const d=new Date(x);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
   box.innerHTML=`<h3>🔓 풀어달라는 요청 <span class="reqdot">${appeals.length}</span></h3>`+appeals.map(a=>`<div class="apit"><div class="h"><span>막힌 계정 <b style="color:#fff">${esc(a.acct||'?')}</b>${isAdmin?` · ${esc(schName(a.sc||'main'))} ${+a.g||'?'}-${+a.c||'?'}`:''}</span><span>${fmt(a.at)}</span></div>
@@ -5043,8 +5047,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.3.4';
+const APP_VER='1.3.5';
 const PATCH=[
+ {v:'1.3.5',d:'2026-12-04',items:[
+  ['💬 관리자는 모든 반 학생 답장을 한꺼번에 받아요. 관리 탭의 빨간 숫자 위에 마우스를 올리면 무슨 알림인지 보이고, 답장이 있으면 「💬 메시지」가 저절로 펼쳐져요.','a']]},
  {v:'1.3.4',d:'2026-12-04',items:[
   ['📜 버전은 로고 밑에, 패치노트 버튼은 맨 위 제목 옆으로 옮겼어요.']]},
  {v:'1.3.3',d:'2026-12-04',items:[
