@@ -826,6 +826,26 @@ a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
 .eqcard.eqpop .shelfhead{position:sticky;top:-1px;z-index:2;background:inherit;padding-bottom:6px}
 body.eqopen{overflow:hidden}
 @media(max-width:600px){.eqcard.eqpop{width:96vw;max-height:90vh}}
+.exbtn{margin-left:6px;border:1.5px solid #ffd27a;color:#ffd27a;background:rgba(255,212,59,.08);border-radius:999px;padding:2px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;vertical-align:1px}
+.exbox{margin:8px auto 0;max-width:560px;text-align:left;background:rgba(255,212,59,.07);border:1.5px solid #c27c0e;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.65}
+.exq{font-size:13px;color:#c4a58a;margin-bottom:6px}.exq s{color:#ff8787}.qrev .exq{display:none}
+.exbox h4{margin:2px 0 4px;color:#ffd27a;font-size:15px}.exmis{margin:0 0 8px;padding:7px 10px;border-radius:10px;background:rgba(224,49,49,.12);border:1px solid #e03131;color:#ffc9c9;font-size:14px}
+.exst{display:grid;gap:4px}.exst>div{padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.04)}.exok{color:#8ce99a}.exk{color:#a5d8ff;font-weight:700}
+.excol{float:left;margin:0 12px 6px 0;font-family:ui-monospace,"Noto Sans Mono CJK KR",monospace;background:#120a07;border-radius:10px;padding:8px 12px;line-height:1.35;font-size:18px;text-align:right}.excol .exc{color:#ff8787;font-size:13px}.excol hr{border:0;border-top:2px solid #c4a58a;margin:4px 0}
+.exsvg{float:left;margin:0 10px 6px 0}.exbox::after{content:"";display:block;clear:both}
+.qrev .exbox{margin-top:10px}
+.qcard.jailq{background:linear-gradient(180deg,#22262e,#14171c)!important;border-color:#868e96!important}
+.qcard.jailq::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(173,181,189,.14) 34px 40px);pointer-events:none;z-index:0}
+.qcard.jailq>*{position:relative;z-index:1}.qcard.jailq .qnav{position:absolute}
+.jailtag{text-align:center;margin-bottom:4px}.jailtag .jt{display:inline-block;padding:3px 14px;border-radius:999px;background:#343a40;border:1.5px solid #adb5bd;font-weight:800;font-size:14px}
+.jprog{display:flex;gap:8px;justify-content:center;margin:8px 0 2px}.jprog i{width:30px;height:30px;border-radius:50%;border:2px solid #868e96;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800}.jprog i.on{background:#2f9e44;border-color:#8ce99a}
+.jsub{font-size:12.5px;color:#adb5bd}
+.jailsos{margin:10px auto 0;max-width:520px;padding:8px 12px;border-radius:12px;background:rgba(77,171,247,.12);border:1.5px solid #4dabf7;color:#d0ebff;font-size:14px;text-align:center}
+.jailfx{position:fixed;inset:0;z-index:70;display:none;place-items:center;text-align:center;padding:20px;background:rgba(10,12,16,.82);cursor:pointer}.jailfx.on{display:grid;animation:jfx .3s ease-out}
+.jailfx.in{background:radial-gradient(circle,#3a3f48,rgba(10,12,16,.92) 70%)}.jailfx.out{background:radial-gradient(circle,rgba(255,212,59,.3),rgba(10,8,5,.9) 70%)}
+.jailfx .big{font-size:84px;animation:jdrop .5s cubic-bezier(.2,1.4,.4,1)}.jailfx .et{font-size:30px;font-weight:900}.jailfx p{color:#ced4da;font-size:16px}
+@keyframes jfx{from{opacity:0}}@keyframes jdrop{from{transform:translateY(-60px) scale(.6)}}
+.sosbox{margin:6px 0 12px;padding:12px;border-radius:14px;border:1.5px solid #4dabf7;background:rgba(77,171,247,.06)}.sosbox h3{margin:0 0 8px;font-size:17px}
 </style>
 </head>
 <body>
@@ -898,6 +918,8 @@ body.eqopen{overflow:hidden}
       <label class="nkopt" id="nkOpt"><input type="checkbox" id="nkShow" checked> 키패드 보이기</label>
       <div class="choices" id="choices" hidden></div>
       <div class="feedback" id="fb" aria-live="polite">문제를 맞히면 강화권을 받아요!</div>
+      <div class="exbox" id="exBox" hidden></div>
+      <div class="jailsos" id="jailSos" hidden>🆘 <b>선생님께 도움을 요청했어요.</b><br>선생님이 도와주실 때까지 이 유형을 연습해요! 3문제를 맞히면 스스로 나올 수도 있어요.</div>
     </div>
   </div>
 </section>
@@ -1014,6 +1036,7 @@ body.eqopen{overflow:hidden}
   </form>
   <p class="note" id="tMsg">학생은 로그인 화면에서 "처음 왔어요"로 가입하고, 다음부터 이름과 비밀번호 4자리로 들어와요.</p>
   <div class="tbl" style="margin-top:14px">
+    <div id="sosBox" class="sosbox" hidden></div>
     <div id="apBox" hidden></div>
     <details class="msgbox" id="msgBox"><summary>💬 메시지 <span id="msgSumDot"></span><small class="note" id="msgFor"></small></summary>
       <form class="ntcrow" id="ntcForm"><b>📢 반 공지</b><input id="ntcIn" class="tin" maxlength="80" placeholder="반 학생 화면 위에 바로 떠요 (80자)"><button class="btn" type="submit">보내기</button></form>
@@ -1228,7 +1251,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,jail:null,jfr:'',wr:{}};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1411,6 +1434,8 @@ function fromRaw(raw){
   o.bgs=Array.isArray(o.bgs)?o.bgs.filter(x=>SHOP_BG.some(b=>b.id===x)):[];o.bg=o.bgs.includes(o.bg)?o.bg:'';
   o.hams=Array.isArray(o.hams)?o.hams.filter(x=>HAM.some(h=>h.id===x&&h.price>0)):[];o.ham=o.hams.includes(o.ham)?o.ham:'';o.ham2=typeof o.ham2==='string'&&o.hams.includes(o.ham2)&&o.ham2!==o.ham?o.ham2:'';
   o.nick=typeof o.nick==='string'?o.nick.slice(0,8):'';o.wk=typeof o.wk==='string'?o.wk:'';
+  if(!o.jail||typeof o.jail!=='object'||!o.jail.u)o.jail=null;if(!o.wr||typeof o.wr!=='object'||Array.isArray(o.wr))o.wr={};o.jfr=typeof o.jfr==='string'?o.jfr.slice(0,40):'';
+  if(typeof raw.jfree==='string'&&raw.jfree&&raw.jfree!==o.jfr){o.jail=null;o.jfr=raw.jfree;o.wr={}}
   for(const k of ['bt','btn','bslN'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
   for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
   return o;
@@ -1988,7 +2013,7 @@ const LG={
 // 단원 평가: 그 단원의 자동 문제 차시를 섞어서 내요
 for(const sem in LS)for(const u of LS[sem]){const pool=u.ls.filter(l=>LG[l.id]).map(l=>l.id);for(const l of u.ls)if(l.ty==='E'&&pool.length)LG[l.id]=()=>LG[pick(pool)]()}
 // 선생님 문제: 배열 [{q,a,w:[오답...]}]
-function lsCustomQ(it){return it.w&&it.w.length?mc(esc(it.q),esc(it.a),it.w.map(esc)):num(esc(it.q),String(it.a).trim(),{long:true})}
+function lsCustomQ(it){const p=it.w&&it.w.length?mc(esc(it.q),esc(it.a),it.w.map(esc)):num(esc(it.q),String(it.a).trim(),{long:true});if(it.ex)p.ex=String(it.ex).slice(0,300);return p}
 let lessonCfg=null,unsubLs=null; // 학생: 우리 반 차시 설정
 function lessonQ(){
   if(!lessonCfg||!lessonCfg.on)return null;
@@ -2030,9 +2055,10 @@ function renderLs(){const el=$('lsBox');if(!el)return;if(!canManage){el.hidden=t
    <div class="lsdet"><div class="lshead"><b>${L.lab}차시 · ${esc(L.t)}</b><label class="ck" style="margin:0"><input type="checkbox" id="lsOn" ${lsDoc.on[lsSel]?'checked':''} ${LG[lsSel]||items.length?'':'disabled'}> 학생에게 내기</label></div>
     ${LG[lsSel]?`<div class="lssub">🎲 자동 문제 예시 <small class="note">숫자가 매번 바뀌어요</small> <button class="linkbtn" data-lsre="1">다른 예시</button></div>${[0,1,2].map(()=>lsSample(lsSel)).join('')}`:`<p class="note" style="margin:6px 0">${L.ty==='A'?'놀이·활동 차시라 자동 문제가 없어요. 필요하면 아래에서 문제를 넣어 주세요.':'자동 문제가 없는 차시예요. 아래에서 문제를 넣어 주세요.'}</p>`}
     <div class="lssub">✏️ 선생님 문제 ${items.length}개</div>
-    ${items.map((it,i)=>`<div class="lsq"><span>${esc(it.q)}</span><b>답 ${esc(it.a)}</b>${it.w&&it.w.length?`<small>객관식</small>`:''}<button class="linkbtn" data-lsdel="${i}">지우기</button></div>`).join('')||'<p class="note" style="margin:4px 0">아직 없어요.</p>'}
+    ${items.map((it,i)=>`<div class="lsq"><span>${esc(it.q)}</span><b>답 ${esc(it.a)}</b>${it.w&&it.w.length?`<small>객관식</small>`:''}${it.ex?`<small title="${esc(it.ex)}">💡해설</small>`:''}<button class="linkbtn" data-lsdel="${i}">지우기</button></div>`).join('')||'<p class="note" style="margin:4px 0">아직 없어요.</p>'}
     <div class="lsadd"><div class="row" style="gap:6px;flex-wrap:wrap"><input class="tin" id="lsQ" maxlength="200" placeholder="문제 (예: 276 × 3 = ?)" style="flex:1;min-width:200px"><input class="tin" id="lsA" maxlength="40" placeholder="답" style="width:100px"><button class="btn sm" id="lsAdd">＋ 문제 넣기</button></div>
      <input class="tin" id="lsW" maxlength="120" placeholder="객관식 오답 (쉼표로 구분, 비우면 주관식)" style="width:100%;margin-top:6px">
+     <input class="tin" id="lsEx" maxlength="300" placeholder="💡 해설 (선택) · 학생이 틀리면 보여줘요" style="width:100%;margin-top:6px">
      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="ghost" id="lsVar" style="font-size:13px">🎲 숫자만 바꿔 비슷한 문제 10개 만들기</button><button class="ghost" id="lsPasteBtn" style="font-size:13px">📋 여러 문제 붙여넣기</button></div>
      <div id="lsPasteW" ${lsPaste?'':'hidden'} style="margin-top:8px"><textarea id="lsPasteT" placeholder="한 줄에 하나씩: 문제 | 답 | 오답1, 오답2 (오답은 비워도 돼요)" style="width:100%;min-height:110px;border-radius:12px;padding:10px;font:inherit;font-size:15px;background:rgba(0,0,0,.35);color:inherit;border:1.5px solid #4a3226"></textarea><button class="btn sm" id="lsPasteGo" style="margin-top:6px">붙여 넣은 문제 넣기</button></div>
      <div class="err" id="lsErr"></div></div></div></div>`}
@@ -2051,13 +2077,14 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-lsall]')){const U0=LS[lsSem][lsUnit];U0.ls.forEach(x=>delete lsDoc.on[x.id]);renderLs();lsSave('이 단원 차시를 모두 껐어요.');return}
   const d=e.target.closest('[data-lsdel]');if(d){const arr=(lsDoc.items[lsSel]||[]).slice();arr.splice(+d.dataset.lsdel,1);if(arr.length)lsDoc.items[lsSel]=arr;else{delete lsDoc.items[lsSel];if(!LG[lsSel])delete lsDoc.on[lsSel]}renderLs();lsSave('문제를 지웠어요.');return}
   const add=list=>{const arr=(lsDoc.items[lsSel]||[]).concat(list).slice(0,60);lsDoc.items[lsSel]=arr;if(!lsDoc.on[lsSel])lsDoc.on[lsSel]=true;renderLs();lsSave(`${list.length}문제를 넣었어요. 이 차시는 학생에게 나가요.`)};
-  if(e.target.id==='lsAdd'){const q=$('lsQ').value.trim(),a=$('lsA').value.trim(),w=$('lsW').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3);if(!q||!a){$('lsErr').textContent='문제와 답을 모두 써 주세요.';return}add([{q,a,...(w.length?{w}:{})}]);return}
+  if(e.target.id==='lsAdd'){const q=$('lsQ').value.trim(),a=$('lsA').value.trim(),ex=$('lsEx').value.trim().slice(0,300),w=$('lsW').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3);if(!q||!a){$('lsErr').textContent='문제와 답을 모두 써 주세요.';return}add([{q,a,...(w.length?{w}:{}),...(ex?{ex}:{})}]);return}
   if(e.target.id==='lsVar'){const q=$('lsQ').value.trim()||((lsDoc.items[lsSel]||[]).slice(-1)[0]||{}).q,v=q&&lsVariants(q);if(!v){$('lsErr').textContent='"247 × 3 = ?"처럼 계산식 문제를 위 칸에 쓰면 숫자만 바꿔 10개를 만들어요.';return}add(v);return}
   if(e.target.id==='lsPasteBtn'){lsPaste=!lsPaste;$('lsPasteW').hidden=!lsPaste;return}
   if(e.target.id==='lsPasteGo'){const list=$('lsPasteT').value.split('\n').map(s=>s.split('|').map(x=>x.trim())).filter(x=>x[0]&&x[1]).map(([q,a,w])=>({q:q.slice(0,200),a:a.slice(0,40),...(w?{w:w.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3)}:{})}));if(!list.length){$('lsErr').textContent='"문제 | 답" 모양으로 한 줄씩 써 주세요.';return}lsPaste=false;add(list);return}
 });
 
 function gen(){
+  if(S.jail&&GEN[S.jail.u]&&me){const p=GEN[S.jail.u]();p.unit=S.jail.u;p.jail=true;return p}
   {const lq=lessonQ();if(lq)return lq}
   const pool=chosen();
   if(!pool.length)return {none:true,unit:null,q:'위에서 풀고 싶은 단원을 골라 주세요.',ans:null};
@@ -2089,7 +2116,7 @@ function renderQ(){
   const u=U[cur.unit],q=$('q');
   if(cur.none){q.className='q long';q.textContent=cur.q;$('f').hidden=true;$('nkOpt').hidden=true;$('choices').hidden=true;$('choices').innerHTML='';return}
   q.className='q'+(cur.long||cur.choices?' long':'');
-  document.querySelector('.qcard').classList.toggle('bossq',!!cur.boss);
+  document.querySelector('.qcard').classList.toggle('bossq',!!cur.boss);jailRender();
   q.innerHTML=`${cur.boss?'<span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span><br>':''}<span class="unitlbl">${u.sem} ${u.name}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
   const ch=$('choices'),f=$('f');
   if(cur.choices){ch.hidden=false;f.hidden=true;$('nkOpt').hidden=true;ch.innerHTML=cur.choices.map((c,i)=>`<button data-ch="${i}"><span class="key" aria-hidden="true">${i+1}</span>${c}</button>`).join('')}
@@ -2146,7 +2173,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -2679,7 +2706,8 @@ function enterStudent(id,data){
   mySchool=typeof data.school==='string'&&data.school?data.school:'main';myRange=normR(data.range);myCare=data.care===true;myGrade=+data.grade||0;me.cls=+data.cls||0;me.no=+data.no||0;me.gch=data.gch||'';applyRange();
   if(unsubMe)unsubMe();
   unsubMe=FF.onSnapshot(FF.doc(fs,COL_ST,id),d=>{if(!me)return;if(!d.exists()){if(!signingUp&&!(d.metadata&&d.metadata.fromCache)){dirty=false;clearTimeout(wTimer);gateMsg='선생님이 기록을 지웠어요. 다시 가입해 주세요.';logout()}return}
-    {const dd=d.data();if(dd.blk){dirty=false;clearTimeout(wTimer);if(unsubMe){unsubMe();unsubMe=null}stopTop();stopBoss();showBlocked(id,dd);return}
+    {const dd=d.data();if(typeof dd.jfree==='string'&&dd.jfree&&dd.jfree!==S.jfr){S.jfr=dd.jfree;if(S.jail){S.jail=null;S.wr={};cur=gen();render();jailFx(false,true);save()}}
+     if(dd.blk){dirty=false;clearTimeout(wTimer);if(unsubMe){unsubMe();unsubMe=null}stopTop();stopBoss();showBlocked(id,dd);return}
      if(dd.mergedInto){dirty=false;clearTimeout(wTimer);gateMsg=`이 계정은 '${dd.mergedInto}' 계정으로 합쳐졌어요. 이제 '${dd.mergedInto}' 이름으로 로그인해 주세요.`;logout();return}
      if((dd.school||'main')!==mySchool){mySchool=dd.school||'main';lastRankJ='';renderWho();subTop()}
      if(dd.tfix&&dd.tfix!==me.tfix){me.tfix=dd.tfix;const f=fromRaw(dd);S.w=f.w;S.inv=f.inv;S.best=Math.max(S.best,f.best);sel=[];render();dirty=true;bakSave();clearTimeout(wTimer);wTimer=setTimeout(flush,700);$('fb').className='feedback good';$('fb').textContent='🛠️ 선생님이 검을 되돌려 주셨어요!'}
@@ -4317,7 +4345,7 @@ document.addEventListener('click',async e=>{
   try{await FF.setDoc(FF.doc(fs,COL_SET,rgTarget),{units:[]},{merge:true});$('rMsg').textContent='이 반 범위를 지웠어요. 이제 기본 범위를 따라요.';loadRangeTarget()}catch(x){$('rMsg').textContent='지우지 못했어요.'}
 });
 function startRoster(){
-  stopRoster();startAp();startTMsg();
+  stopRoster();startAp();startTMsg();startSos();
   const q=isAdmin?FF.collection(fs,COL_ST):FF.query(FF.collection(fs,COL_ST),FF.where('school','==',tClass.school),FF.where('grade','==',tClass.grade),FF.where('cls','==',tClass.cls));
   unsubRoster=FF.onSnapshot(q,snap=>{const all=snap.docs.map(d=>({id:d.id,...d.data()}));students=all.filter(s=>!s.mergedInto);renderRoster();autoMerge();fillTargets();if(isAdmin)migrateMain()},
     ()=>{$('tMsg').textContent='학생 기록을 불러오지 못했어요. Firestore 보안 규칙을 넣었는지 확인해 주세요.'});
@@ -4403,7 +4431,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-schs
   if(!n){$('tMsg').textContent='학교 이름을 써 주세요.';return}
   if(schools.some(x=>x.id!==id&&x.name===n)){$('tMsg').textContent='같은 이름의 학교가 이미 있어요.';return}
   try{await FF.setDoc(FF.doc(fs,COL_SCH,id),{name:n},{merge:true});$('tMsg').textContent=`학교 이름을 '${n}'(으)로 저장했어요.`}catch(x){$('tMsg').textContent='저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}});
-function stopRoster(){if(unsubRoster){unsubRoster();unsubRoster=null}students=[];if(unsubAp){unsubAp();unsubAp=null}appeals=[];if(unsubTMsg){unsubTMsg();unsubTMsg=null}tMsgs={}}
+function stopRoster(){if(unsubRoster){unsubRoster();unsubRoster=null}students=[];if(unsubAp){unsubAp();unsubAp=null}appeals=[];if(unsubTMsg){unsubTMsg();unsubTMsg=null}tMsgs={};if(unsubSos){unsubSos();unsubSos=null}sosList=[]}
 /* 기록 점검: 앞뒤가 안 맞는 기록 찾기 (개발자 도구로 고친 흔적) */
 function audit(s){
   const st=fromRaw(s),why=[];
@@ -4630,7 +4658,7 @@ function renderRoster(){
     const fresh7=s.self&&s.joined&&Date.now()-Date.parse(s.joined)<7*864e5,aw=audit(s);if(aw.length)flagged++;
     const myId=sid(+s.grade,+s.cls,+s.no),dupId=myId&&list.filter(x=>(x.school||'main')===(s.school||'main')&&sid(+x.grade,+x.cls,+x.no)===myId).length>1;
     const gcn=+s.grade&&+s.cls?`${+s.grade}-${+s.cls}-${+s.no||'?'}`:'<span class="note">미입력</span>';
-    const name=`<td class="stk"><button class="sdname" data-sd="${esc(s.id)}" title="자세히 보기">${esc(s.name)}</button>${fresh7?'<span class="newdot" title="최근 7일 안에 가입">새로</span>':''}${aw.length&&T!=='game'?' <span title="기록 확인 필요 (게임 탭)">⚠️</span>':''}${s.blk?'<span class="blktag" title="막힌 계정">막힘</span>':''}<button class="chatbtn" type="button" data-chat="${esc(s.id)}" title="메시지 보내기" aria-label="${esc(s.name)}에게 메시지">💬</button></td>`;
+    const name=`<td class="stk"><button class="sdname" data-sd="${esc(s.id)}" title="자세히 보기">${esc(s.name)}</button>${fresh7?'<span class="newdot" title="최근 7일 안에 가입">새로</span>':''}${aw.length&&T!=='game'?' <span title="기록 확인 필요 (게임 탭)">⚠️</span>':''}${s.blk?'<span class="blktag" title="막힌 계정">막힘</span>':''}${s.jail&&s.jail.u?`<span title="특훈의 방 (${esc((U[s.jail.u]||{}).name||'')})"> ⛓️</span>`:''}<button class="chatbtn" type="button" data-chat="${esc(s.id)}" title="메시지 보내기" aria-label="${esc(s.name)}에게 메시지">💬</button></td>`;
     if(T==='acct')return `<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${fs_==='*'?`<small class="note" style="display:block">${esc(schName(s.school||'main'))}</small>`:''}${myId?`<b${dupId?' style="color:#ff8787" title="같은 ID 학생이 있어요"':''}>${myId}</b>${dupId?` ⚠️ <button class="linkbtn" data-dmerge="${esc(s.id)}">${s.dupPick?'합치기 (학생이 골랐어요)':s.dupAsk?'합치기 (학생 대답 기다리는 중)':'합치기'}</button>`:''}`:'<span class="note">미입력</span>'}</td><td style="font-variant-numeric:tabular-nums">${gcn}</td>${name}<td>${s.nick?esc(s.nick):'-'}</td><td style="white-space:nowrap">${normR(s.range)?`<b>개별 ${normR(s.range).length}개</b>`:'반 공통'} <button class="linkbtn" data-srange="${esc(s.id)}">정하기</button></td></tr>`;
     if(T==='learn')return `<tr>${name}<td class="n">${+s.solved||0}</td><td class="n${a>=0&&a<60?' sdlo':''}">${a<0?'-':a+'%'}</td><td class="weak" title="${esc(weak(s))}">${weakHTML(s)}</td><td style="white-space:nowrap"><label><input type="checkbox" data-care="${esc(s.id)}" ${s.care===true?'checked':''}> 켜기</label></td><td class="lastc" style="font-variant-numeric:tabular-nums">${last}</td></tr>`;
     if(T==='game')return `<tr>${name.replace(`data-sd="${esc(s.id)}" title="자세히 보기"`,`data-stuprof="${esc(s.id)}" title="프로필 보기"`)}<td style="white-space:nowrap">${wpnCell(st.w.L,s.id+'c')}</td><td style="white-space:nowrap">${wpnCell(st.best,s.id+'b')}</td><td class="n">${st.gold.toLocaleString('ko-KR')}</td><td class="n">${+s.booms||0}</td><td>${aw.length?`<div class="auditflag" title="${esc(aw.join(' / '))}">⚠️ <span class="aflong">기록 확인 필요</span><span class="afshort">확인</span><small>${esc(aw.join(' · '))}</small></div>`:'<span class="note okmark" title="이상 없음">✓<span class="oktx"> 이상 없음</span></span>'}</td></tr>`;
@@ -4678,6 +4706,147 @@ document.addEventListener('click',async e=>{
   }
 });
 
+/* ===== 틀린 문제 해설 (문제 문장으로 풀이를 만들어요) ===== */
+const EX_TERM={
+ '선분':'두 점을 곧게 이은 선이에요. 양쪽 끝이 있어요.',
+ '직선':'선분을 양쪽으로 끝없이 늘인 곧은 선이에요. 끝이 없어요.',
+ '반직선':'한 점에서 시작해 한쪽으로만 끝없이 늘인 곧은 선이에요.',
+ '각':'한 점에서 그은 두 반직선으로 이루어진 도형이에요.',
+ '변':'각을 이루는 두 반직선을 변이라고 해요.',
+ '꼭짓점':'두 반직선이 만나는 점을 꼭짓점이라고 해요.',
+ '직각삼각형':'한 각이 직각인 삼각형이에요.',
+ '직사각형':'네 각이 모두 직각인 사각형이에요.',
+ '정사각형':'네 각이 모두 직각이고 네 변의 길이가 모두 같은 사각형이에요.',
+ '지름':'원 위의 두 점을 이은 선분 중 원의 중심을 지나는 선분이에요. 원을 똑같이 둘로 나눠요.',
+ '반지름':'원의 중심과 원 위의 한 점을 이은 선분이에요. 지름의 반이에요.',
+ '중심':'원의 한가운데 점이에요. 원 위의 모든 점까지 거리가 같아요.',
+ '2배':'한 원에서 지름 = 반지름 × 2 예요.',
+ '셀 수 없이 많아요':'원의 중심에서 원 위의 어느 점으로든 그을 수 있어서 반지름은 셀 수 없이 많아요.'};
+const exN=x=>Number(String(x).replace(/,/g,''));
+function exBat(w){w=String(w).trim();const ch=w.slice(-1);if(/[0-9]/.test(ch)){const n=String(w).replace(/[^0-9]/g,'');if(/[1-9]$/.test(n))return '013678'.includes(ch);const z=n.match(/0+$/)[0].length;return z%4===1||z%4===2||z===4}
+  const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28!==0;return /[LlMmNn]$/.test(ch)}
+const jo=(w,a,b)=>`${w}${exBat(w)?a:b}`;
+const exB=x=>`<b class="exok">${x}</b>`;
+function exMis(t){return `<div class="exmis">🔎 ${t}</div>`}
+function exSteps(a){return `<div class="exst">${a.map(x=>`<div>${x}</div>`).join('')}</div>`}
+function exCol(a,b,op,res,carry){ // 세로셈 그림
+  const w=Math.max(String(a).length,String(b).length,String(res).length)+1,pad=s=>String(s).padStart(w,' ').replace(/ /g,'&nbsp;');
+  return `<div class="excol">${carry?`<span class="exc">${pad(carry)}</span><br>`:''}${pad(a)}<br>${op}${pad(b).slice(6)}<hr>${exB(pad(res))}</div>`}
+function exCarry(a,b){let c='',k=0,x=a,y=b,s='';while(x||y){const d=x%10+y%10+k;k=d>=10?1:0;s=(k?'1':' ')+s;x=Math.floor(x/10);y=Math.floor(y/10)}return s.trim()?s.slice(1)+' ':''}
+function exFrac(s){const m=String(s).match(/^(\d+)\s*(\d+)\/(\d+)$|^(\d+)\/(\d+)$/);if(!m)return null;return m[4]?{w:0,n:+m[4],d:+m[5]}:{w:+m[1],n:+m[2],d:+m[3]}}
+function explain(q,ans,my,ex){
+  q=String(q||'').replace(/\s+/g,' ').trim();ans=String(ans??'').trim();my=String(my??'').trim();
+  const out=(mis,steps,extra='')=>(mis?exMis(mis):'')+`<h4>💡 이렇게 풀어요</h4>`+extra+exSteps(steps);
+  if(ex)return `<h4>💡 선생님 해설</h4><div class="exst"><div>${esc(ex).replace(/\n/g,'<br>')}</div></div>`;
+  let m;
+  // 덧셈
+  if(m=q.match(/^(\d+) \+ (\d+) = \?$/)){const a=+m[1],b=+m[2],r=a+b,y=exN(my),st=[];
+    let mis='';if(y&&(r-y)%10===0&&r-y>0&&String(r-y).replace(/0/g,'')==='1')mis='받아올림을 빠뜨렸어요! 자리 숫자의 합이 10을 넘으면 1을 윗자리로 올려요.';
+    const da=String(a).split('').reverse(),db=String(b).split('').reverse(),nm=['일','십','백','천','만'];let k=0;
+    for(let i=0;i<Math.max(da.length,db.length);i++){const x=+(da[i]||0),z=+(db[i]||0),s=x+z+k;st.push(`${nm[i]}의 자리: ${x} + ${z}${k?' + 1(올림)':''} = ${s}${s>=10?` → ${s%10} 쓰고 <span class="exk">1 올림</span>`:''}`);k=s>=10?1:0}
+    if(k)st.push(`남은 올림 1을 맨 앞에 써요`);st.push(`답: ${exB(r)}`);
+    return out(mis,st,exCol(a,b,'+',r,exCarry(a,b)))}
+  // 뺄셈
+  if(m=q.match(/^(\d+) [−-] (\d+) = \?$/)){const a=+m[1],b=+m[2],r=a-b,y=exN(my),st=[];let mis='';
+    if(y&&y-r>0&&String(y-r).replace(/0/g,'')==='1')mis='받아내림을 빠뜨렸어요! 위의 숫자가 작으면 윗자리에서 10을 빌려 와요.';
+    else if(y===a+b)mis='더하기를 했어요! 이 문제는 빼기(−)예요.';
+    const da=String(a).split('').reverse(),db=String(b).split('').reverse(),nm=['일','십','백','천','만'];let k=0;
+    for(let i=0;i<da.length;i++){let x=+da[i]-k,z=+(db[i]||0);if(i>=db.length&&!k)break;let bor=x<z;st.push(`${nm[i]}의 자리: ${bor?`${x} − ${z}는 못 빼서 <span class="exk">10을 빌려</span> ${x+10} − ${z} = ${x+10-z}`:`${x} − ${z} = ${x-z}`}${k?' (빌려준 1을 뺐어요)':''}`);k=bor?1:0}
+    st.push(`답: ${exB(r)} · 확인: ${r} + ${b} = ${a}`);return out(mis,st)}
+  // 곱셈
+  if(m=q.match(/^(\d+) × (\d+) = \?$/)){const a=+m[1],b=+m[2],r=a*b,y=exN(my),st=[];let mis='';
+    if(y&&(y===a+b))mis='더하기를 했어요! × 는 곱하기예요.';else if(y&&a%10===0&&b%10===0&&y*10===r)mis='0의 개수를 하나 빠뜨렸어요.';else if(y&&Math.abs(y-r)===Math.min(a,b)||y&&Math.abs(y-r)===Math.max(a,b)&&Math.max(a,b)<10)mis='곱셈구구 한 칸을 헷갈렸어요. 구구단을 한 번 더 외워 봐요.';
+    if(a%10===0&&b%10===0){const za=String(a).match(/0+$/)[0].length,zb=String(b).match(/0+$/)[0].length,x=a/10**za,z=b/10**zb;st.push(`0을 빼고 먼저 곱해요: ${x} × ${z} = ${x*z}`);st.push(`뺀 0의 개수(${za+zb}개)만큼 뒤에 붙여요 → ${exB(r)}`)}
+    else if(b<10&&a>=10){const t=a-a%10,o=a%10;st.push(`${jo(a,'을','를')} ${jo(t,'과','와')} ${jo(o,'으로','로')} 나눠서 곱해요`);st.push(`${t} × ${b} = ${t*b}`);if(o)st.push(`${o} × ${b} = ${o*b}`);st.push(`${t*b} + ${o*b} = ${exB(r)}`)}
+    else if(a<10&&b>=10){const t=b-b%10,o=b%10;st.push(`${jo(b,'을','를')} ${jo(t,'과','와')} ${jo(o,'으로','로')} 나눠서 곱해요`);st.push(`${a} × ${t} = ${a*t}`);if(o)st.push(`${a} × ${o} = ${a*o}`);st.push(`${a*t} + ${a*o} = ${exB(r)}`)}
+    else if(a<10&&b<10){st.push(`${a}단: ${[...Array(b)].map((_,i)=>a*(i+1)).join(', ')}`);st.push(`${a} × ${b} = ${exB(r)}`)}
+    else{const t=b-b%10,o=b%10;st.push(`${jo(b,'을','를')} ${jo(t,'과','와')} ${jo(o,'으로','로')} 나눠서 곱해요`);st.push(`${a} × ${t} = ${a*t}`);if(o)st.push(`${a} × ${o} = ${a*o}`);st.push(`${a*t} + ${a*o} = ${exB(r)}`)}
+    return out(mis,st)}
+  // □ × b = c
+  if(m=q.match(/^\? × (\d+) = (\d+)$/)){const b=+m[1],c=+m[2],r=c/b,y=exN(my);
+    return out(y&&y*b!==c?`${y} × ${b} = ${y*b} 이라서 ${jo(c,'이','가')} 아니에요.`:'',[`${b}단에서 ${jo(c,'이','가')} 되는 수를 찾아요`,`${b}단: ${[...Array(Math.min(9,r+1))].map((_,i)=>b*(i+1)).join(', ')}`,`${exB(r)} × ${b} = ${c}`])}
+  // 몫과 나머지
+  if(m=q.match(/^(\d+) ÷ (\d+)의 몫과 나머지는\?$/)){const a=+m[1],b=+m[2],qq=Math.floor(a/b),rr=a%b;let mis='';const mm=my.match(/몫 (\d+) · 나머지 (\d+)/);
+    if(mm&&+mm[2]>=b)mis=`나머지(${mm[2]})가 나누는 수(${b})보다 크면 안 돼요! 몫을 하나 더 키워요.`;else if(mm&&+mm[1]*b+ +mm[2]!==a)mis=`확인해 봐요: ${b} × ${mm[1]} + ${mm[2]} = ${b* +mm[1]+ +mm[2]} 이라서 ${a}가 아니에요.`;
+    return out(mis,[`${b}단에서 ${a}를 넘지 않는 가장 큰 수: ${b} × ${qq} = ${b*qq}`,`나머지: ${a} − ${b*qq} = ${rr} (나누는 수 ${b}보다 작아요)`,`답: ${exB(`몫 ${qq} · 나머지 ${rr}`)}`,`확인: ${b} × ${qq} + ${rr} = ${a}`])}
+  // 나눗셈
+  if(m=q.match(/^(\d+) ÷ (\d+) = \?$/)){const a=+m[1],b=+m[2],r=a/b,y=exN(my);let mis='';
+    if(y&&y!==r&&y*b>a)mis=`${b} × ${y} = ${y*b} 이라서 ${a}보다 커요. 더 작은 수를 넣어 봐요.`;else if(y&&y!==r&&y*b<a)mis=`${b} × ${y} = ${y*b} 이라서 ${a}보다 작아요. 더 큰 수를 넣어 봐요.`;
+    if(r<10)return out(mis,[`나눗셈은 <span class="exk">곱셈구구</span>로 거꾸로 생각해요`,`${b} × □ = ${a} → ${b}단: ${[...Array(r)].map((_,i)=>b*(i+1)).join(', ')}`,`${b} × ${exB(r)} = ${a} 이니까 ${a} ÷ ${b} = ${exB(r)}`]);
+    const zr=(String(r).match(/0+$/)||[''])[0].length;if(zr&&a%10**zr===0)return out(mis,[`0을 빼고 먼저 나눠요: ${a/10**zr} ÷ ${b} = ${r/10**zr}`,`뺀 0 ${zr}개를 뒤에 붙여요 → ${exB(r)}`,`확인: ${b} × ${r} = ${a}`]);
+    const p1=Math.floor(r/10)*10*b,p2=a-p1;return out(mis,[`${jo(a,'을','를')} ${jo(p1,'과','와')} ${jo(p2,'으로','로')} 나눠요`,`${p1} ÷ ${b} = ${p1/b}`,`${p2} ÷ ${b} = ${p2/b}`,`${p1/b} + ${p2/b} = ${exB(r)}`,`확인: ${b} × ${r} = ${a}`])}
+  // 단위 바꾸기
+  const UN=[['km','m',1000],['cm','mm',10],['m','cm',100],['L','mL',1000],['kg','g',1000],['분','초',60],['시간','분',60],['t','kg',1000]];
+  for(const [B,S_,f] of UN){const re=new RegExp(`^(\\d+) ?${B} (\\d+) ?${S_} = \\? ?${S_}$`);if(m=q.match(re)){const a=+m[1],b=+m[2],r=a*f+b,y=exN(my);let mis='';
+    if(y&&y===a*10+b&&f!==10)mis=`1 ${B}를 10 ${S_}로 계산했어요! <b>1 ${B} = ${f} ${S_}</b>예요.`;else if(y&&y===a*100+b&&f!==100)mis=`<b>1 ${B} = ${f} ${S_}</b>예요.`;else if(y===a+b)mis=`단위를 바꾸지 않고 그냥 더했어요. <b>1 ${B} = ${f} ${S_}</b>예요.`;
+    return out(mis,[`1 ${B} = <span class="exk">${f} ${S_}</span>`,`${a} ${B} = ${f} × ${a} = ${a*f} ${S_}`,`${a*f} + ${b} = ${exB(r+' '+S_)}`])}}
+  // 같은 단위끼리 더하기/빼기 (시간·분, L·mL, kg·g)
+  if(m=q.match(/^(\d+) ?(시간|분|L|kg|km|m) (\d+) ?(분|초|mL|g|m|cm) ([+−-]) (\d+) ?\2 (\d+) ?\4 = \?(?: ?(\S+))?$/)){const [_,a1,B,b1,S2,op,a2,b2,only]=m;const f={'시간':60,'분':60,'L':1000,'kg':1000,'km':1000,'m':100}[B];
+    const A=+a1*f+ +b1,C=+a2*f+ +b2,R=op==='+'?A+C:A-C,big=Math.floor(R/f),sm=R%f,st=[];
+    st.push(`${jo(B,'은','는')} ${B}끼리, ${jo(S2,'은','는')} ${S2}끼리 계산해요`);
+    if(op==='+'){const s2=+b1+ +b2;const sp0=/[가-힣]/.test(B)?'':' ';st.push(`${S2}: ${b1} + ${b2} = ${s2}${s2>=f?` → ${f}${sp0}${jo(S2,'을','를')} 넘어서 <span class="exk">1${sp0}${jo(B,'으로','로')} 올림</span>, 남은 ${s2-f}${sp0}${S2}`:''}`);st.push(`${B}: ${a1} + ${a2}${s2>=f?' + 1':''} = ${big}`)}
+    else{const borrow=+b1<+b2;st.push(`${S2}: ${borrow?`${b1} − ${b2}는 못 빼서 1 ${B}를 <span class="exk">${f} ${S2}로 빌려</span> ${+b1+f} − ${b2} = ${+b1+f- +b2}`:`${b1} − ${b2} = ${b1-b2}`}`);st.push(`${B}: ${a1}${borrow?' − 1':''} − ${a2} = ${big}`)}
+    const sp=/[가-힣]/.test(B)?'':' ';st.push(`답: ${exB(only&&only===S2?R+sp+S2:`${big}${sp}${B} ${sm}${sp}${S2}`)}`);if(only&&only===S2)st.push(`(${big}${sp}${B} ${sm}${sp}${S2} = ${R}${sp}${S2})`);
+    return out('',st)}
+  // ○ cm ○ mm는 몇 cm
+  if(m=q.match(/^(\d+) cm (\d+) mm는 몇 cm일까요\?$/))return out(my&&my.startsWith(m[2]+'.')?'cm와 mm 자리를 바꿨어요.':'',[`1 mm = 0.1 cm 예요`,`${m[2]} mm = 0.${m[2]} cm`,`${m[1]} cm + 0.${m[2]} cm = ${exB(m[1]+'.'+m[2]+' cm')}`]);
+  if(m=q.match(/^0\.1이 (\d+)개인 수는\?$/))return out('',[`0.1이 10개면 1이에요`,`0.1이 ${m[1]}개 → ${exB((+m[1]/10).toString())}`]);
+  // 원
+  if(m=q.match(/^반지름이 (\d+) cm인 원의 지름은/))return out(exN(my)===+m[1]/2?'지름과 반지름을 바꿨어요. 지름이 반지름보다 길어요!':'',[`지름 = 반지름 × 2`,`${m[1]} × 2 = ${exB(+m[1]*2+' cm')}`],exCircle());
+  if(m=q.match(/^지름이 (\d+) cm인 원의 반지름은/))return out(exN(my)===+m[1]*2?'반지름을 2배로 했어요. 반지름은 지름의 <b>반</b>이에요.':'',[`반지름 = 지름 ÷ 2`,`${m[1]} ÷ 2 = ${exB(+m[1]/2+' cm')}`],exCircle());
+  if(m=q.match(/^한 변이 (\d+) cm인 정사각형의 네 변의 길이의 합/))return out('',[`정사각형은 네 변의 길이가 모두 같아요`,`${m[1]} × 4 = ${exB(+m[1]*4+' cm')}`]);
+  // 분수
+  if(m=q.match(/^(\d+)의 (\d+)\/(\d+) = \?$/)){const n=+m[1],a=+m[2],b=+m[3];return out('',[`${jo(n,'을','를')} 똑같이 ${b}묶음으로 나누면 한 묶음은 ${n} ÷ ${b} = ${n/b}`,`그중 ${a}묶음: ${n/b} × ${a} = ${exB(n/b*a)}`])}
+  if(m=q.match(/^전체를 똑같이 (\d+)부분으로 나눈 것 중의 (\d+)부분/))return out(my===`${m[1]}/${m[2]}`?'분자와 분모를 바꿨어요!':'',[`전체 부분 수가 <span class="exk">분모(아래)</span>: ${m[1]}`,`가리키는 부분 수가 분자(위): ${m[2]}`,`답: ${exB(m[2]+'/'+m[1])}`]);
+  if(m=q.match(/^가분수로 나타내 보세요: (\d+) (\d+)\/(\d+)$/)){const w=+m[1],n=+m[2],d=+m[3];return out('',[`자연수 ${w} = ${w*d}/${d}`,`${w*d}/${d} + ${n}/${d} = ${exB((w*d+n)+'/'+d)}`])}
+  if(m=q.match(/^대분수로 나타내 보세요: (\d+)\/(\d+)$/)){const n=+m[1],d=+m[2];return out('',[`${n} ÷ ${d} = ${Math.floor(n/d)} … ${n%d}`,`몫은 자연수, 나머지는 분자로: ${exB(Math.floor(n/d)+' '+(n%d)+'/'+d)}`])}
+  if(/^더 큰 (분)?수를 고르세요\.$/.test(q)&&!isNaN(Number(ans))&&!isNaN(Number(my)))return out('',[`소수는 <span class="exk">자연수 부분</span>을 먼저 비교하고, 같으면 소수 첫째 자리를 비교해요`,`${ans} > ${my}`]);
+  if(/^더 큰 (분)?수를 고르세요\.$/.test(q)){const f=exFrac(ans);if(f){const o=exFrac(my);if(o&&o.d===f.d)return out('',[`분모가 같으면 <span class="exk">분자가 클수록</span> 큰 분수예요`,`${f.n}/${f.d} > ${o.n}/${o.d}`]);
+    if(o&&o.n===f.n)return out('분자가 같을 때는 분모가 작을수록 커요!',[`분자가 같으면 <span class="exk">분모가 작을수록</span> 한 조각이 커요`,`${f.n}/${f.d} > ${o.n}/${o.d}`]);return out('',[`정답: ${exB(ans)}`])}}
+  // 그림그래프
+  if(/큰 그림 10명 · 작은 그림 1명/.test(q))return out('',[`큰 그림 1개 = <span class="exk">10명</span>, 작은 그림 1개 = 1명`,`큰 그림 수 × 10 + 작은 그림 수를 세요`,/더 많을까요/.test(q)?'두 반의 학생 수를 각각 구한 뒤 큰 수에서 작은 수를 빼요':'',`답: ${exB(ans)}`].filter(Boolean));
+  // 용어 문제
+  const term=ans.replace(/개$/,'');if(EX_TERM[ans])return out('',[`<b>${ans}</b>: ${EX_TERM[ans]}`].concat(EX_TERM[my]?[`(내가 고른 <b>${my}</b>: ${EX_TERM[my]})`]:[]));
+  if(/직각이 몇 개/.test(q))return out('',[`직각은 ㄴ자처럼 반듯하게 꺾인 각이에요`,/직각삼각형/.test(q)?'직각삼각형은 한 각만 직각이에요 → 1개':'직사각형과 정사각형은 네 각이 모두 직각이에요 → 4개',`답: ${exB(ans)}`]);
+  return '';
+}
+function exCircle(){return `<svg class="exsvg" width="86" height="86" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="38" fill="none" stroke="#c4a58a" stroke-width="2"/><line x1="7" y1="45" x2="83" y2="45" stroke="#74c0fc" stroke-width="3"/><line x1="45" y1="45" x2="83" y2="45" stroke="#8ce99a" stroke-width="5"/><circle cx="45" cy="45" r="3" fill="#fff"/><text x="12" y="38" fill="#74c0fc" font-size="10">지름</text><text x="54" y="60" fill="#8ce99a" font-size="10">반지름</text></svg>`}
+
+let lastEx='';
+function exShow(){const b=$('exBox');if(!lastEx){b.hidden=true;return}b.innerHTML=lastEx;b.hidden=false;const x=$('exOpen');if(x)x.remove()}
+function exHide(){const b=$('exBox');if(b){b.hidden=true;b.innerHTML=''}}
+document.addEventListener('click',e=>{if(e.target.id==='exOpen')exShow()});
+/* ===== 특훈의 방 ===== */
+const COL_SOS='sm_sos';
+function jailRender(){const qc=document.querySelector('.qcard');if(!qc)return;const j=S.jail&&cur.jail?S.jail:null;qc.classList.toggle('jailq',!!j);
+  let t=$('jailTag');if(!t){t=document.createElement('div');t.id='jailTag';t.className='jailtag';qc.insertBefore(t,$('q'))}
+  if(!j){t.hidden=true;$('jailSos').hidden=true;return}const un=U[j.u];t.hidden=false;
+  t.innerHTML=`<span class="jt">⛓️ 특훈의 방 · ${un?esc(un.sem+' '+un.name):''}</span><div class="jprog">${[0,1,2].map(i=>`<i class="${i<j.ok?'on':''}">${i<j.ok?'✓':i+1}</i>`).join('')}</div><div class="jsub">탈출까지 정답 ${3-j.ok}개 · 푼 문제 ${j.n}${j.sos?'':'/10'}</div>`;
+  $('jailSos').hidden=!j.sos}
+function jailFx(enter,byT){const el=$('jailFx')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'jailFx',className:'jailfx'}));
+  const un=S.jail&&U[S.jail.u];
+  el.innerHTML=enter?`<div><div class="big">⛓️</div><div class="et">특훈의 방에 들어왔어요!</div><p>${un?esc(jo(un.sem+' '+un.name,'을','를')):''} ${myCare?5:3}번 연속 틀렸어요.<br>이 유형 <b style="color:#8ce99a">3문제</b>를 맞히면 탈출할 수 있어요.<br>특훈 중에는 강화권이 없어요.</p></div>`
+   :`<div><div class="big">🔓</div><div class="et" style="color:#ffe066">${byT?'선생님이 풀어주셨어요!':'탈출 성공!'}</div><p>${byT?'다시 강화권을 받을 수 있어요.':'🎟️ 탈출 보상 강화권 +2'}</p></div>`;
+  el.className='jailfx on '+(enter?'in':'out');clearTimeout(el._t);el._t=setTimeout(()=>el.className='jailfx',2200)}
+document.addEventListener('click',e=>{if(e.target.closest('#jailFx'))$('jailFx').className='jailfx'});
+function jailSosSend(){if(!me||!S.jail||test)return;const j=S.jail,un=U[j.u];
+  FF.setDoc(FF.doc(fs,COL_SOS,me.id),{uid:me.id,name:String(me.name||'').slice(0,20),sc:mySchool||'main',g:+myGrade||0,c:+me.cls||0,no:+me.no||0,u:j.u,un:un?(un.sem+' '+un.name).slice(0,30):'',n:j.n,ok:j.ok,w:(j.w||[]).slice(-3).map(x=>String(x).slice(0,50)),at:j.sos||new Date().toISOString()}).catch(()=>{})}
+function jailSosClear(){if(!me||test)return;FF.deleteDoc(FF.doc(fs,COL_SOS,me.id)).catch(()=>{})}
+/* 선생님: 특훈 도움 요청 */
+let unsubSos=null,sosList=[];
+function startSos(){if(unsubSos){unsubSos();unsubSos=null}sosList=[];if(!canManage)return;
+  const q=isAdmin?FF.collection(fs,COL_SOS):FF.query(FF.collection(fs,COL_SOS),FF.where('sc','==',tClass.school||'main'),FF.where('g','==',+tClass.grade),FF.where('c','==',+tClass.cls));
+  unsubSos=FF.onSnapshot(q,snap=>{sosList=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.at).localeCompare(String(a.at)));renderSos()},()=>{sosList=[];renderSos()})}
+function renderSos(){const box=$('sosBox');if(!box)return;const t=$('tabAdmin');let dot=t&&t.querySelector('.sosdot');
+  if(t){if(sosList.length){if(!dot){dot=document.createElement('span');dot.className='reqdot sosdot';t.appendChild(dot)}dot.textContent=sosList.length}else if(dot)dot.remove()}
+  box.hidden=!sosList.length;if(!sosList.length){box.innerHTML='';return}
+  box.innerHTML=`<h3>🆘 특훈 도움 요청 <span class="reqdot">${sosList.length}</span></h3>`+sosList.map(a=>`<div class="apit"><div class="h"><span><b style="color:#ffd27a">${esc(a.name||'')}</b> ${+a.g||'?'}-${+a.c||'?'}-${+a.no||'?'} · ⛓️ ${esc(a.un||'')}</span><span>${hhmm(a.at)}</span></div>
+    <div class="note" style="margin:2px 0">특훈에서 ${+a.n||0}문제 풀어 ${+a.ok||0}개 맞힘</div>${(a.w||[]).length?`<div class="note" style="margin:2px 0">최근 틀린 답: ${(a.w||[]).map(esc).join(' · ')}</div>`:''}
+    <div class="apbar"><button class="ghost unbbtn" type="button" data-jfree="${esc(a.id)}">🔓 풀어주기</button><button class="ghost" type="button" data-jfree="${esc(a.id)}" data-jr="1" style="border-color:#4dabf7;color:#a5d8ff">📉 범위 바꾸고 풀어주기</button><button class="ghost" type="button" data-chat="${esc(a.id)}" style="border-color:#c27c0e;color:#ffe8a3">💬 메시지</button></div></div>`).join('')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-jfree]');if(!b||!canManage)return;const id=b.dataset.jfree;
+  try{await FF.setDoc(FF.doc(fs,COL_ST,id),{jfree:new Date().toISOString()},{merge:true});try{await FF.deleteDoc(FF.doc(fs,COL_SOS,id))}catch(x){}
+    $('tMsg').textContent='특훈의 방에서 풀어줬어요. 학생 화면이 바로 바뀌어요.';if(b.dataset.jr)openSR(id)}catch(x){$('tMsg').textContent='풀어주지 못했어요. 새 보안 규칙을 게시했는지 확인해 주세요.'}});
+
 /* ===== 지난 3문제 다시 보기 (이 기기에만, 저장 안 함) ===== */
 var qHist=[],qSel=-1;
 function renderQNav(){const nav=$('qNav');if(!nav)return;nav.hidden=!qHist.length;const n=qHist.length;
@@ -4688,7 +4857,7 @@ function renderQNav(){const nav=$('qNav');if(!nav)return;nav.hidden=!qHist.lengt
   r.innerHTML=`<span class="rvtag">🔍 ${ago}문제 전 · 다시 보기${h.boss?' · 👹 보스 문제':''}</span><div class="q">${h.qh}</div>`+
    (h.chs?`<div class="rch">${h.chs.map((c,i)=>`<div class="${i===h.ai?'co':i===h.mi?'cx':''}">${i===h.ai?'✅ ':i===h.mi?'❌ ':''}${c}${i===h.mi?' <small>(내 답)</small>':''}</div>`).join('')}</div>`
     :`<div class="cmp"><div class="my${h.ok?' okk':''}">내 답<b>${esc(h.my||'-')}</b></div><div class="okb">정답<b>${esc(h.ans)}</b></div></div>`)+
-   `<div class="res" style="color:${h.ok?'#8ce99a':'#ff8787'}">${h.ok?'⭕ 맞혔어요!':'❌ 틀렸어요. 정답과 비교해 보세요.'}</div><button class="ghost back" id="qBack" type="button">지금 문제로 돌아가기 ▶▶</button>`;
+   `<div class="res" style="color:${h.ok?'#8ce99a':'#ff8787'}">${h.ok?'⭕ 맞혔어요!':'❌ 틀렸어요. 정답과 비교해 보세요.'}</div>${h.exh?`<div class="exbox">${h.exh}</div>`:''}<button class="ghost back" id="qBack" type="button">지금 문제로 돌아가기 ▶▶</button>`;
   r.hidden=false}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='qPrev'){qSel=qSel<0?qHist.length-1:Math.max(0,qSel-1);renderQNav()}
@@ -4867,8 +5036,12 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.3.0';
+const APP_VER='1.3.1';
 const PATCH=[
+ {v:'1.3.1',d:'2026-12-04',items:[
+  ['💡 문제를 틀리면 「해설 보기」로 풀이를 볼 수 있어요. 내 답을 보고 어디서 실수했는지도 알려줘요. ◀ 지난 문제 다시 보기에도 해설이 나와요.'],
+  ['⛓️ 같은 단원을 3번 연속 틀리면 「특훈의 방」에 들어가요. 그 유형 3문제를 맞히면 탈출하고 강화권 +2! 특훈 중에는 강화권이 없어요.'],
+  ['🆘 특훈에서 10문제 넘게 못 나온 학생은 관리 탭 맨 위 「특훈 도움 요청」에 떠요. 풀어주거나 범위를 바꿔 줄 수 있어요. 선생님 문제에 「해설」 칸도 생겼어요. 새 보안 규칙을 게시해 주세요.',true]]},
  {v:'1.3.0',d:'2026-12-04',items:[
   ['🛡️ 「장비」를 누르면 화면이 바뀌지 않고 장비 창이 팝업으로 떠요. ✕나 바깥을 누르면 닫혀요.']]},
  {v:'1.2.9',d:'2026-12-03',items:[
@@ -5033,7 +5206,7 @@ function bossOn(){return (mode==='fb'&&!!me&&!tpId&&!!myGrade&&!!me.cls&&clsBoss
 function bossName(){return (S.nick||(me&&me.name)||'선생님').slice(0,8)}
 function bossUid(){return me?me.id:'local'}
 function btToday(){if(S.btd!==kstDay()){S.btd=kstDay();S.btn=0}return S.btn}
-function bossCanEarn(){return bossOn()&&!bossWatch()&&btToday()<BT_DAY}
+function bossCanEarn(){return bossOn()&&!bossWatch()&&!S.jail&&btToday()<BT_DAY}
 function bossRef(){return FF.doc(fs,COL_BOSS,bossKey)}
 function subBoss(){
   stopBoss();const on=bossOn();$('tabBoss').hidden=!on;if(!on){if(tab==='boss')setTab('forge');return}
@@ -5354,12 +5527,20 @@ document.addEventListener('keydown',e=>{
 function answer(ok,given){
   if(cur.none)return;
   try{const qh=$('q').innerHTML.replace(/<span class="bqtag">.*?<\/span>(<br>)?/,''),chs=cur.choices?[...document.querySelectorAll('#choices [data-ch],[data-ch]')].map(b=>b.innerHTML.replace(/<span class="key"[^>]*>.*?<\/span>/,'')):null;
-    qHist.push({qh,ok:!!ok,my:String(given??''),ans:String(cur.ans),chs,mi:cur.choices?cur.choices.indexOf(given):-1,ai:cur.choices?cur.choices.indexOf(cur.ans):-1,boss:!!cur.boss});if(qHist.length>3)qHist.shift();qSel=-1}catch(e){}
+    const exh=ok?'':explain(plainQ(cur.q),plainQ(cur.ans),plainQ(String(given??'')),cur.ex);lastEx=exh?`<div class="exq">방금 문제: <b>${esc(plainQ(cur.q).replace(/\?$/,'□').slice(0,80))}</b> · 정답 <b class="exok">${esc(plainQ(String(cur.ans)))}</b> · 내 답 <s>${esc(plainQ(String(given??'')))}</s></div>`+exh:'';
+    qHist.push({exh,qh,ok:!!ok,my:plainQ(String(given??'')),ans:plainQ(String(cur.ans)),chs,mi:cur.choices?cur.choices.indexOf(given):-1,ai:cur.choices?cur.choices.indexOf(cur.ans):-1,boss:!!cur.boss});if(qHist.length>3)qHist.shift();qSel=-1}catch(e){}
   const fb=$('fb'),u=cur.unit,bu=Array.isArray(S.byUnit[u])?S.byUnit[u]:[0,0];
   if(!ok){S.wrong.push({q:plainQ(cur.q).slice(0,60),a:plainQ(cur.ans).slice(0,20),m:plainQ(given).slice(0,20),u,t:Date.now()});if(S.wrong.length>WRONG_MAX)S.wrong=S.wrong.slice(-WRONG_MAX)}
   S.solved++;S.byUnit[u]=[bu[0]+(ok?1:0),bu[1]+1];
   {const wk=weekKey();if(S.wk!==wk){S.wk=wk;S.wn=0}if(ok)S.wn++}
-  if(ok){
+  const wasJail=!!(S.jail&&cur.jail);let jailMsg='';
+  if(wasJail){S.jail.n++;if(ok)S.jail.ok++;else S.jail.w=[...(S.jail.w||[]),`${plainQ(cur.q).slice(0,30)} → ${plainQ(String(given??'')).slice(0,12)}`].slice(-3);
+    if(S.jail.ok>=3){const u=S.jail.u;S.jail=null;S.wr={};S.tk+=2;jailMsg='escape';jailSosClear();}
+    else if(S.jail.n>10&&!S.jail.sos){S.jail.sos=new Date().toISOString();jailSosSend()}
+    else if(S.jail.sos)jailSosSend()}
+  else if(me&&GEN[u]&&!test){if(ok)delete S.wr[u];else{S.wr[u]=(+S.wr[u]||0)+1;if(S.wr[u]>=(myCare?5:3)){S.jail={u,n:0,ok:0,at:new Date().toISOString(),w:[]};S.wr={};jailMsg='enter'}}}
+  if(ok&&wasJail){S.right++;fb.className='feedback ok';fb.textContent=jailMsg==='escape'?'🔓 탈출 성공! 탈출 보상 강화권 +2':`정답! 탈출까지 ${3-S.jail.ok}문제 남았어요 (특훈 중에는 강화권이 없어요)`}
+  else if(ok){
     S.right++;S.combo++;const c=S.combo;if(c>S.maxCombo)S.maxCombo=c;let g=cur.hard?2:1;const notes=[],tags=[];
     const tier=c>=21?2:c>=11?1:0,okUnit=comboUnitOK(u);
     if(tier&&okUnit){g+=tier;notes.push(`${c}콤보: 강화권 +${tier}장 더`);tags.push(`강화권 +${tier} 더`)}
@@ -5368,6 +5549,8 @@ function answer(ok,given){
     fb.className='feedback ok';fb.textContent=`정답! 강화권 +${g}${notes.length?' · '+notes.join(' · '):''}`;
   }else if(S.combo>=3&&S.shield>0){S.shield--;fb.className='feedback bad';fb.innerHTML=`아쉬워요. 정답은 ${cur.ans} · <span style="color:#74c0fc">🛡️ 콤보 방패가 ${S.combo}콤보를 지켜줬어요 (남은 방패 ${S.shield}개)</span>`}
   else{if(S.combo)$('combo').classList.remove('show');S.combo=0;fb.className='feedback bad';fb.innerHTML=`아쉬워요. 정답은 ${cur.ans}`}
+  if(!ok&&lastEx){fb.innerHTML+=` <button class="exbtn" id="exOpen" type="button">💡 해설 보기</button>`;if(wasJail)exShow()}else exHide();
+  if(jailMsg==='enter')jailFx(true);else if(jailMsg==='escape')jailFx(false);
   if(cur.boss){
     if(ok){btToday();if(S.btn<BT_DAY){S.bt++;S.btn++;fb.innerHTML+=` · <b style="color:#ff8787">👹 보스 공격권 +1</b> (오늘 ${S.btn}/${BT_DAY})`}bossLeft=10+Math.floor(Math.random()*11)}
     else{bossLeft=5+Math.floor(Math.random()*6);fb.innerHTML+=' · 👹 보스 문제는 곧 또 나와요!'}

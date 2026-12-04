@@ -263,6 +263,21 @@ service cloud.firestore {
         || (isStaff() && resource.data.sc == tdoc().get('school', 'main') && resource.data.g == tdoc().grade && resource.data.c == tdoc().cls);
     }
 
+    // 특훈의 방 도움 요청(sm_sos/{학생 uid}): 학생 본인이 쓰고 지우고, 그 반 담임과 관리자가 읽고 지워요
+    match /sm_sos/{uid} {
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'sc', 'g', 'c', 'no', 'u', 'un', 'n', 'ok', 'w', 'at'])
+        && request.resource.data.uid == uid
+        && request.resource.data.sc == get(/databases/$(database)/documents/sm_students/$(uid)).data.get('school', 'main')
+        && request.resource.data.g == get(/databases/$(database)/documents/sm_students/$(uid)).data.get('grade', 0)
+        && request.resource.data.c == get(/databases/$(database)/documents/sm_students/$(uid)).data.get('cls', 0)
+        && request.resource.data.w is list && request.resource.data.w.size() <= 3;
+      allow read: if (signedIn() && request.auth.uid == uid) || isTeacher()
+        || (isStaff() && resource.data.sc == tdoc().get('school', 'main') && resource.data.g == tdoc().grade && resource.data.c == tdoc().cls);
+      allow delete: if (signedIn() && request.auth.uid == uid) || isTeacher()
+        || (isStaff() && resource.data.sc == tdoc().get('school', 'main') && resource.data.g == tdoc().grade && resource.data.c == tdoc().cls);
+    }
+
     // 담임↔학생 1:1 메시지(sm_msg/{학생 uid}): 담임(그 반)·관리자가 먼저 말을 걸고, 학생은 그 뒤에 답만 할 수 있어요
     function msgStaffOK(d) {
       return isTeacher() || (isStaff() && d.sc == tdoc().get('school', 'main') && d.g == tdoc().grade && d.c == tdoc().cls);
