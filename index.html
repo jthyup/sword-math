@@ -1081,6 +1081,10 @@ h1,h2,h3,.btitle,.shelfhead h2{font-family:"Warhaven","Black Han Sans",sans-seri
 .sellbtn small,.hlabel small{font-family:"Warhaven",sans-serif!important;font-weight:400}
 /* 작은 버튼 */
 .ghost,.chip,.linkbtn.pill,.tabs .sndbtn{border:6px solid transparent!important;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#f3dcc0;font-family:"DNF Blade","Warhaven",sans-serif;font-weight:700}
+.pechips button{border:6px solid transparent!important;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#f3dcc0!important;font-family:"DNF Blade","Warhaven",sans-serif;font-weight:700}
+.pechips button[aria-selected=true]{border-width:9px 6px!important;border-image:url(img/ui/f_btn_normal.png) 9 6 fill/9px 6px stretch!important;color:#fff3dc!important;text-shadow:0 2px 0 #5a1e04}
+.testbar .ghost{color:#fff3dc!important}
+.ghost,.chip,.tabs button,.nkp button,.choices button,.wxcard,.hcard,.fcard{color:#f3dcc0!important}.chip[aria-pressed=true],.tabs button[aria-selected=true]{color:#fff3dc!important}
 .ghost:hover,.chip:hover{filter:brightness(1.15)}.ghost:active,.chip:active{transform:translateY(2px)}
 .chip[aria-pressed=true]{border-image:url(img/ui/f_btn_normal.png) 9 6 fill/6px stretch!important;border-width:6px!important;color:#fff3dc!important}
 /* 탭 */
@@ -5383,8 +5387,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.6.1';
+const APP_VER='1.6.2';
 const PATCH=[
+ {v:'1.6.2',d:'2026-12-05',items:[
+  ['👀 어두운 도트 버튼 위에 어두운 글자가 겹쳐 안 보이던 곳들을 밝은 글자로 고쳤어요.']]},
  {v:'1.6.1',d:'2026-12-05',items:[
   ['📚 문제 범위는 선생님이 연 단원에서 1개만 뺄 수 있어요. 다른 단원을 누르면 빼 둔 단원은 다시 켜지고 새로 누른 단원이 빠져요.']]},
  {v:'1.6.0',d:'2026-12-05',items:[
