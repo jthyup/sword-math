@@ -5320,8 +5320,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.5.1';
+const APP_VER='1.5.2';
 const PATCH=[
+ {v:'1.5.2',d:'2026-12-04',items:[
+  ['🏆 시험의 탑이 닫혀 있는 동안은 랭킹의 「🗼 탑 최고 층」 칸도 숨겨요 (창조주는 계속 볼 수 있어요).','a']]},
  {v:'1.5.1',d:'2026-12-04',items:[
   ['🗼 시험의 탑은 조금 더 다듬은 뒤 다시 열려요! 탑은 검을 +30까지 강화하면 들어갈 수 있어요.'],
   ['🗼 시험의 탑 새 단장: 줌인 화면 · 15초 · 몹 5마리 · 도트 UI와 새 글꼴 · 바로 베기 · 커진 미니보스 · 다음 층 바로 도전/상점으로 버튼 · 도전 중 상점 숨김','a'],
@@ -5949,6 +5951,7 @@ async function myRank(){
 }
 function renderRank(){
   const card=$('rankCard');card.hidden=!rankVisible();$('tabRank').hidden=card.hidden;if(card.hidden&&tab==='rank')setTab('forge');if(card.hidden){$('rankMe').textContent='';return}
+  {const tb=document.querySelector('[data-rtab="tower"]');if(tb){const on=cfg.tower===true||isAdmin;tb.hidden=!on;if(!on&&rtab==='tower'){rtab='best';subRank();return}}}
   document.querySelectorAll('[data-rtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rtab===rtab));
   document.querySelectorAll('[data-rsc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rsc===rscope));
   {const rs=$('rkS');rs.hidden=!isAdmin;if(isAdmin){const v=rs.dataset.h?rs.value:(adminHome?adminHome.school:''),h=`<option value="">모든 학교</option>`+schOpts('');if(rs.dataset.h!==h){rs.innerHTML=h;rs.dataset.h=h;rs.value=v}}$('rscA').textContent=isAdmin?'전체':'우리 학교'}
@@ -6268,7 +6271,7 @@ async function startFirebase(){
   FF.onSnapshot(FF.doc(fs,COL_SET,'class'),d=>{
     const dd=d.exists()?d.data():{},v=dd.units,u=Array.isArray(v)?v.filter(x=>U[x]):[];
     const wasSignup=cfg.signup,wasRank=cfg.ranking,wasTw=cfg.tower;cfg={signup:dd.signup!==false,ranking:dd.ranking!==false,tower:dd.tower===true};$('allowSignup').checked=cfg.signup;$('allowRank').checked=cfg.ranking;$('allowTower').checked=cfg.tower;
-    if(wasTw!==cfg.tower){twTab();if(!$('clsBossW').hidden)$('clsTowerW').hidden=!cfg.tower}
+    if(wasTw!==cfg.tower){twTab();renderRank();if(!$('clsBossW').hidden)$('clsTowerW').hidden=!cfg.tower}
     if(wasRank!==cfg.ranking)subRank();
     if(wasSignup!==cfg.signup&&!me&&!isTeacher&&!$('gate').hidden&&!joining&&mode==='fb')showGate();
     classUnits=u.length?u:DEFAULT_UNITS.slice();
