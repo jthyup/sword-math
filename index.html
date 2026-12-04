@@ -3091,7 +3091,7 @@ async function onAuth(u){
   }
   const google=(u.providerData||[]).some(x=>x.providerId==='google.com');
   if(google){
-    if(u.email===TEACHER_EMAIL){isAdmin=true;tClass=null;tInfo={name:'창조주'};adminHome=null;try{const d=await FF.getDoc(FF.doc(fs,COL_T,u.uid));if(d.exists()&&d.data().school)adminHome={school:d.data().school,grade:+d.data().grade||0,cls:+d.data().cls||0}}catch(e){}enterStaff();return}
+    if(u.email===TEACHER_EMAIL){setTimeout(()=>{try{blogClean()}catch(e){}},8000);isAdmin=true;tClass=null;tInfo={name:'창조주'};adminHome=null;try{const d=await FF.getDoc(FF.doc(fs,COL_T,u.uid));if(d.exists()&&d.data().school)adminHome={school:d.data().school,grade:+d.data().grade||0,cls:+d.data().cls||0}}catch(e){}enterStaff();return}
     let td=null;try{const d=await FF.getDoc(FF.doc(fs,COL_T,u.uid));td=d.exists()?d.data():null}catch(e){}
     if(td&&td.status==='approved'&&+td.grade&&+td.cls){isAdmin=false;tClass={school:td.school||'main',grade:+td.grade,cls:+td.cls};tInfo=td;enterStaff();return}
     showReqForm(u,td);
@@ -5411,8 +5411,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.6.4';
+const APP_VER='1.6.5';
 const PATCH=[
+ {v:'1.6.5',d:'2026-12-05',items:[
+  ['🧹 보스전 진단 기록은 4주가 지나면 창조주가 접속할 때 자동으로 지워져요.','a']]},
  {v:'1.6.4',d:'2026-12-05',items:[
   ['🏫 선생님 계정 요청에서 학교 이름을 치면 등록된 학교를 찾아 주고, 없으면 새 학교로 바로 추가할 수 있어요.',true]]},
  {v:'1.6.3',d:'2026-12-05',items:[
@@ -5620,6 +5622,9 @@ function bossLogSave(ok,why,d){if(!me||test||mode!=='fb'||!bossKey)return;if(ok)
     v:APP_VER,t:new Date().toISOString(),ty:[typeof me.cls,typeof myGrade,mySchool||'main'].join('/').slice(0,40),ua:String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,90)};
   FF.setDoc(FF.doc(fs,COL_BLOG,me.id+'_'+Date.now()),body).catch(()=>{});bossErr=null}
 const BLOG_WHY={'permission-denied':'보안 규칙에 막힘','killed':'이미 처치된 보스','late':'서버 응답 9초 넘게 없음','unavailable':'인터넷 연결 끊김','deadline-exceeded':'서버 응답 시간 초과','aborted':'동시에 너무 많이 눌림 (충돌)','failed-precondition':'오프라인/조건 불일치','not-found':'보스 문서 없음','err':'알 수 없는 오류','resource-exhausted':'요청이 너무 많음'};
+/* 진단 기록은 4주가 지나면 관리자가 접속할 때 지워요 (하루 한 번) */
+async function blogClean(){if(!isAdmin||mode!=='fb')return;try{const k='sm-blogclean',d=kstDay();if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}catch(e){}
+  try{const old=new Date(Date.now()-28*864e5).toISOString(),sn=await FF.getDocs(FF.query(FF.collection(fs,COL_BLOG),FF.where('t','<',old),FF.limit(300)));for(const x of sn.docs){try{await FF.deleteDoc(x.ref)}catch(e){}}}catch(e){}}
 async function bossDiag(){const c=bossTCls();if(!c)return;const cd=clsDoc(c.school,c.grade,c.cls),wk=weekKey();
   $('bdModal').hidden=false;$('bdBody').innerHTML='<p class="note">기록을 불러오는 중…</p>';
   let rows=[];try{const q=FF.query(FF.collection(fs,COL_BLOG),FF.where('cd','==',cd),FF.where('wk','==',wk));const sn=await FF.getDocs(q);rows=sn.docs.map(x=>x.data()).sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,150)}
