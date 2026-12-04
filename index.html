@@ -849,6 +849,10 @@ body.eqopen{overflow:hidden}
 .jailfx .big{font-size:84px;animation:jdrop .5s cubic-bezier(.2,1.4,.4,1)}.jailfx .et{font-size:30px;font-weight:900}.jailfx p{color:#ced4da;font-size:16px}
 @keyframes jfx{from{opacity:0}}@keyframes jdrop{from{transform:translateY(-60px) scale(.6)}}
 .sosbox{margin:6px 0 12px;padding:12px;border-radius:14px;border:1.5px solid #4dabf7;background:rgba(77,171,247,.06)}.sosbox h3{margin:0 0 8px;font-size:17px}
+.slayer{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;margin:-18px auto 6px;padding:7px 18px 7px 14px;border-radius:12px;background:linear-gradient(180deg,#e9c46a,#a8741a 55%,#6b4410);border:2px solid #fff3bf;box-shadow:0 4px 0 #3d2608,0 0 22px rgba(255,200,80,.55),inset 0 1px 0 rgba(255,255,255,.6);color:#2a1600}
+.slayer .sk{font-size:12px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:rgba(42,22,0,.85);color:#ffe8a3}
+.slayer b{font-size:22px;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.5)}.slayer .me{font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;background:#e03131;color:#fff}
+.slayer.wait{background:linear-gradient(180deg,#868e96,#495057);border-color:#ced4da;color:#fff}.slayer.wait b{font-size:15px;text-shadow:none}
 </style>
 </head>
 <body>
@@ -5047,8 +5051,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.3.7';
+const APP_VER='1.3.8';
 const PATCH=[
+ {v:'1.3.8',d:'2026-12-04',items:[
+  ['🗡️ 보스를 쓰러뜨리면 마지막 한 방을 친 친구 이름이 보스 발밑 금빛 명판에 박제돼요!']]},
  {v:'1.3.7',d:'2026-12-04',items:[
   ['🛠️ 보스 체력이 조금 남았을 때 반 친구들이 한꺼번에 때리면 공격이 튕기던 문제를 고쳤어요.']]},
  {v:'1.3.6',d:'2026-12-04',items:[
@@ -5287,9 +5293,9 @@ function renderBoss(){
   if(bossView==='gate'||st.killed){
     const nx=BOSSES[(f.i+1)%4];
     box.innerHTML=bossAdmBar()+`<div class="bwrap"><div class="bgate${st.killed?' rest':''}"><div class="bgl"></div><div class="gin">${weeks}
-      <div class="bhero"><img src="img/boss/${b.k}.webp" alt="${esc(b.nm)}"></div>
+      <div class="bhero"><img src="img/boss/${b.k}.webp" alt="${esc(b.nm)}"></div>${st.killed?(()=>{const sl=bossDoc&&bossDoc.last?{n:st.by[bossDoc.last]?.n||bossDoc.lastN}:null;return `<div class="slayer${sl?'':' wait'}"><span class="sk">🗡️ 보스 슬레이어</span><b>${sl?esc(sl.n):'마무리 확인 중…'}</b>${sl&&bossDoc.last===bossUid()?'<span class="me">나!</span>':''}</div>`})():''}
       <div class="bgname">${st.killed?`${b.ic} ${esc(b.nm)} 처치 완료`:`${b.ic} ${f.i%4+1}주차 보스: ${esc(b.nm)}${f.round?` <small style="font-size:14px;color:#ffa8a8">(${f.round+1}바퀴째 · 더 강해짐)</small>`:''}`}</div>
-      ${st.killed?`<div class="brest">🏆 <b>${esc(st.by[bossDoc.last]?.n||bossDoc.lastN||'')}</b>의 마지막 한 방으로 우리 반이 보스를 쓰러뜨렸어요!<br>다음 보스가 나올 때까지 쉬는 시간이에요. 보스 문제로 받은 공격권은 계속 모아둘 수 있어요.<span class="cd">${nx.ic} ${esc(nx.sh)}까지 ${bossCD()}</span></div>`
+      ${st.killed?`<div class="brest">🏆 ${bossDoc&&bossDoc.last?`<b>${esc(st.by[bossDoc.last]?.n||bossDoc.lastN||'')}</b>의 마지막 한 방으로 `:''}우리 반이 보스를 쓰러뜨렸어요!<br>다음 보스가 나올 때까지 쉬는 시간이에요. 보스 문제로 받은 공격권은 계속 모아둘 수 있어요.<span class="cd">${nx.ic} ${esc(nx.sh)}까지 ${bossCD()}</span></div>`
       :`<div class="bpills"><span class="bpill">보스 체력 <b>${fmtN(st.hp)}</b></span><span class="bpill">남은 체력 <b>${Math.ceil(st.left/st.hp*100)}%</b></span><span class="bpill">참여 <b>${rk.length}명</b></span>${tw?`<span class="bpill">🧑‍🏫 ${tc.grade}학년 ${tc.cls}반</span>`:`<span class="bpill">내 공격권 <b>${S.bt}</b>장</span>`}</div>
       ${tw&&bossTOff?'<p class="brest" style="border-color:#ff8787">⛔ 지금 이 반은 보스전이 꺼져 있어서 학생 화면에 보이지 않아요. 관리 탭 → 학생 관리의 「👹 반 협동 보스전 켜기」로 켤 수 있어요.</p>':''}
       <button class="bbtn" id="bEnter" type="button">${tw?'👀 구경하기':'⚔️ 보스전 입장하기'}</button>
@@ -5321,11 +5327,13 @@ function bossHit(){const b=$('bBoss');if(!b)return;b.classList.remove('hit');voi
 function bossBanner(t){const bn=$('bBanner');if(!bn)return;bn.textContent=t;bn.classList.remove('on');void bn.offsetWidth;bn.classList.add('on')}
 /* 더하기로 체력이 0이 됐는데 아직 '처치' 표시가 없으면, 공격했던 친구가 처치를 마무리해요 (한 명만 성공) */
 let bossFinT=0,lastHitAt=0;
-function bossFinish(force){const v=bossDoc;if(!me||!v||v.killedAt||(+v.dmg||0)<(+v.hp||1)||!(v.by||{})[bossUid()]||(!force&&Date.now()-bossFinT<4000))return;bossFinT=Date.now();
-  if(!force&&Date.now()-lastHitAt>8000){setTimeout(()=>bossFinish(true),1500+Math.random()*2500);return} // 방금 때린 친구가 먼저 마무리하게 기다려요
-  const ref=bossRef(),u=bossUid(),nm=bossName();
-  FF.runTransaction(fs,async tx=>{const sn=await tx.get(ref);if(!sn.exists())return;const x=sn.data();if(x.killedAt||(+x.dmg||0)<(+x.hp||1))return;
-    tx.set(ref,{...x,dmg:(+x.dmg||0)+1,killedAt:new Date().toISOString(),last:u,lastN:nm})}).catch(()=>{})}
+function bossSlayer(v){const e=Object.entries((v&&v.by)||{});if(!e.length)return null;e.sort((x,y)=>(+y[1].t||0)-(+x[1].t||0)||(+y[1].d||0)-(+x[1].d||0));return {u:e[0][0],n:e[0][1].n||'친구'}}
+/* 체력이 0 아래로 내려갔는데 '처치' 표시가 없으면, 반 친구 누구든 마무리해요. 마지막 한 방은 가장 늦게 때린 친구예요 */
+function bossFinish(force){const v=bossDoc;if(!me||!v||v.killedAt||(+v.dmg||0)<(+v.hp||1)||(!force&&Date.now()-bossFinT<4000))return;bossFinT=Date.now();
+  if(!force){setTimeout(()=>bossFinish(true),(Date.now()-lastHitAt<8000?200:1200)+Math.random()*2500);return}
+  const ref=bossRef();
+  FF.runTransaction(fs,async tx=>{const sn=await tx.get(ref);if(!sn.exists())return;const x=sn.data();if(x.killedAt||(+x.dmg||0)<(+x.hp||1))return;const sl=bossSlayer(x);if(!sl)return;
+    tx.set(ref,{...x,dmg:(+x.dmg||0)+1,killedAt:new Date().toISOString(),last:sl.u,lastN:String(sl.n).slice(0,12)})}).catch(()=>{setTimeout(()=>{bossFinT=0;bossFinish()},3000)})}
 async function bossWrite(d){
   if(!me){const v=bossLocal.v;if(v.killedAt)throw {code:'killed'};const u=bossUid(),m=v.by[u]||{n:bossName(),d:0,c:0};v.by[u]={n:bossName(),d:m.d+d,c:m.c+1};v.dmg+=d;if(v.dmg>=v.hp){v.killedAt=new Date().toISOString();v.last=u;v.lastN=bossName()}return}
   const ref=bossRef(),hp0=bossHp(),k=bossInfo().b.k,u=bossUid(),nm=bossName();
@@ -5334,12 +5342,12 @@ async function bossWrite(d){
   const v0=bossDoc;
   if(v0&&(v0.killedAt||(+v0.dmg||0)>=(+v0.hp||hp0)))throw {code:'killed'};
   if(v0){
-    try{await FF.updateDoc(ref,{dmg:FF.increment(d),[`by.${u}.d`]:FF.increment(d),[`by.${u}.c`]:FF.increment(1),[`by.${u}.n`]:nm});lastHitAt=Date.now();return}
+    try{await FF.updateDoc(ref,{dmg:FF.increment(d),[`by.${u}.d`]:FF.increment(d),[`by.${u}.c`]:FF.increment(1),[`by.${u}.n`]:nm,[`by.${u}.t`]:Date.now()});lastHitAt=Date.now();return}
     catch(e){const c=String(e&&e.code||'');if(/permission-denied/.test(c)&&bossDoc&&bossDoc.killedAt)throw {code:'killed'};if(!/not-found/.test(c))throw e}
   }
   await FF.runTransaction(fs,async tx=>{const sn=await tx.get(ref);const v=sn.exists()?sn.data():{k,hp:hp0,dmg:0,by:{},last:'',lastN:'',killedAt:''};
     if(v.killedAt)throw {code:'killed'};
-    const m=(v.by||{})[u]||{n:nm,d:0,c:0},nd=(+v.dmg||0)+d,o={k:v.k||k,hp:+v.hp||hp0,dmg:nd,by:{...(v.by||{}),[u]:{n:nm,d:(+m.d||0)+d,c:(+m.c||0)+1}},last:v.last||'',lastN:v.lastN||'',killedAt:''};
+    const m=(v.by||{})[u]||{n:nm,d:0,c:0},nd=(+v.dmg||0)+d,o={k:v.k||k,hp:+v.hp||hp0,dmg:nd,by:{...(v.by||{}),[u]:{n:nm,d:(+m.d||0)+d,c:(+m.c||0)+1,t:Date.now()}},last:v.last||'',lastN:v.lastN||'',killedAt:''};
     if(nd>=o.hp){o.killedAt=new Date().toISOString();o.last=u;o.lastN=nm}
     tx.set(ref,o)});
 }
