@@ -979,6 +979,7 @@ body.dng{background:#050302}
 .schl button:hover,.schl button:focus-visible{background:rgba(255,154,60,.18)}.schl button.add{color:#8ce99a;font-weight:700}
 .schsel{font-size:14px;min-height:22px}.schsel .ok{color:#8ce99a}.schsel .nw{color:#ffd27a}.schsel .mu{color:var(--mute)}
 .privlink{text-align:center;font-size:13.5px;color:var(--mute);margin:10px 0 0}.privlink a{color:#ffd27a}
+#rkEditBtn{margin-left:auto}#rkEditBtn.on{color:#8ce99a!important}.rankcard .shelfhead{flex-wrap:wrap}
 .bhbox{width:min(100%,560px)}.bhbox h2{color:#ffd27a;margin:0 0 8px}.bhl{margin:0;padding-left:22px;line-height:1.7}.bhl li{margin:4px 0}.bhl b{color:#ffd27a}.bhl .bqtag{font-size:12px;vertical-align:1px}
 .bhtip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,154,60,.1);border-left:4px solid #ffb35a;font-size:14px;line-height:1.7}.bhtip b{color:#ffd27a}
 .bossadm{margin:0 0 10px;align-items:center}.bossadm .chip{font-size:13px;padding:3px 10px}
@@ -1213,7 +1214,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   </div>
 </section>
 <section class="card shelfcard rankcard" id="rankCard" data-panel="rank" hidden>
-  <div class="shelfhead"><h2>랭킹</h2><div class="chips"><button class="chip" data-rtab="best" aria-pressed="true">최고 무기</button><button class="chip" data-rtab="week" aria-pressed="false">이번 주 맞힌 문제</button><button class="chip" data-rtab="tower" aria-pressed="false">🗼 탑 최고 층</button></div></div>
+  <div class="shelfhead"><h2>랭킹</h2><div class="chips"><button class="chip" data-rtab="best" aria-pressed="true">최고 무기</button><button class="chip" data-rtab="week" aria-pressed="false">이번 주 맞힌 문제</button><button class="chip" data-rtab="tower" aria-pressed="false">🗼 탑 최고 층</button></div><button class="ghost" id="rkEditBtn" type="button" hidden>✏️ 수정</button></div>
   <div class="chips rscope"><button class="chip" data-rsc="all" aria-pressed="true" id="rscA">우리 학교</button><button class="chip" data-rsc="grade" aria-pressed="false" id="rscG">우리 학년</button><button class="chip" data-rsc="class" aria-pressed="false" id="rscC">우리 반</button><select id="rkS" class="tin" style="width:auto;height:36px;max-width:12em" hidden aria-label="학교"></select><span id="rscPick" hidden><select id="rkG" class="tin" style="width:auto;height:36px"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select> <input id="rkC" type="number" min="1" max="20" value="1" class="tin" style="width:3.4em;height:36px" aria-label="반"> 반</span></div>
   <div id="rankBody"></div>
   <p class="note" id="rankMe"></p>
@@ -5395,6 +5396,7 @@ document.addEventListener('click',async e=>{
 });
 
 /* ---------- 랭킹 ---------- */
+let rkEdit=false;const rkStaff=()=>isTeacher&&!me;
 let rankAll=null,rscope='all',rtab='best',unsubRank=null,rankRows=[],editingNick=false,myRankT=null;
 // 한국 시간 월요일 0시 기준 주 이름 (예: w20261123)
 function weekKey(d=new Date()){
@@ -5413,8 +5415,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.6.6';
+const APP_VER='1.6.7';
 const PATCH=[
+ {v:'1.6.7',d:'2026-12-05',items:[
+  ['🏆 선생님 랭킹: 10등까지가 아니라 모든 학생이 보여요. 「빼기」는 「✏️ 수정」을 눌렀을 때만 나와요. 전체·학년별 랭킹에는 별명 밑에 학년·반이 보여요.',true]]},
  {v:'1.6.6',d:'2026-12-05',items:[
   ['📄 로그인 화면과 설명 탭 아래에 「개인정보 처리 안내」가 생겼어요. 어떤 정보를 왜 모으고 언제 지우는지 알려 줘요.']]},
  {v:'1.6.5',d:'2026-12-05',items:[
@@ -6064,12 +6068,12 @@ function subRank(){
   const col=FF.collection(fs,COL_RANK),f='wn_'+weekKey(),[g,c]=rkGC();
   let sc=rscope;if(sc!=='all'&&!g)sc='all';if(sc==='class'&&!c)sc='grade';
   let q;const sch=rkSch();
-  if(sc==='all'&&!sch)q=rtab==='best'?FF.query(col,FF.orderBy('best','desc'),FF.limit(10)):rtab==='tower'?FF.query(col,FF.where('tf','>',0),FF.orderBy('tf','desc'),FF.limit(10)):FF.query(col,FF.where(f,'>',0),FF.orderBy(f,'desc'),FF.limit(10));
+  if(sc==='all'&&!sch)q=rtab==='best'?FF.query(col,FF.orderBy('best','desc'),FF.limit(rkStaff()?1000:10)):rtab==='tower'?FF.query(col,FF.where('tf','>',0),FF.orderBy('tf','desc'),FF.limit(rkStaff()?1000:10)):FF.query(col,FF.where(f,'>',0),FF.orderBy(f,'desc'),FF.limit(rkStaff()?1000:10));
   else if(sc==='all'){q=FF.query(col,FF.where('school','==',sch));sc='school'}
   else{const w=[FF.where('grade','==',g)];if(sc==='class')w.push(FF.where('cls','==',c));if(sch)w.unshift(FF.where('school','==',sch));q=FF.query(col,...w)}
   unsubRank=FF.onSnapshot(q,snap=>{
     let rows=snap.docs.map(d=>({id:d.id,...d.data()}));
-    if(sc!=='all'){const v=r=>rtab==='best'?(+r.best||0):rtab==='tower'?(+r.tf||0):(+r[f]||0);rankAll=rows.filter(r=>rtab==='best'||v(r)>0).sort((a,b)=>v(b)-v(a));rows=rankAll.slice(0,10)}else rankAll=null;
+    if(sc!=='all'){const v=r=>rtab==='best'?(+r.best||0):rtab==='tower'?(+r.tf||0):(+r[f]||0);rankAll=rows.filter(r=>rtab==='best'||v(r)>0).sort((a,b)=>v(b)-v(a));rows=rankAll.slice(0,rkStaff()?100000:10)}else rankAll=null;
     rankRows=rows;renderRank();clearTimeout(myRankT);myRankT=setTimeout(myRank,400)},()=>{rankRows=null;renderRank()});
 }
 async function myRank(){
@@ -6106,12 +6110,13 @@ function renderRank(){
   if(!rankRows.length){B.innerHTML=off+`<p class="note">${rtab==='best'?'아직 랭킹에 오른 친구가 없어요.':rtab==='tower'?'아직 탑을 오른 친구가 없어요. 첫 번째가 되어 보세요!':'이번 주에 문제를 맞힌 친구가 아직 없어요. 첫 번째가 되어 보세요!'}</p>`;return}
   const f='wn_'+weekKey(),val=r=>Math.max(0,Math.floor(+(rtab==='best'?r.best:rtab==='tower'?r.tf:r[f])||0));
   // 같은 기록이면 같은 등수
-  const showGC=rscope==='grade';
+  const showGC=rscope!=='class';{const eb=$('rkEditBtn');if(eb){eb.hidden=!(isAdmin||tClass);eb.textContent=rkEdit?'✅ 수정 끝':'✏️ 수정';eb.classList.toggle('on',rkEdit)}}
   B.innerHTML=off+`<ol class="ranklist">${rankRows.map((r,i)=>{const b=Math.max(0,Math.floor(+r.best||0)),mine=!!playId()&&r.id===playId(),rk=rankRows.filter(x=>val(x)>val(r)).length+1;
-    return `<li class="${mine?'me':''} r${rk}"><span class="rk">${rk}</span><svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(b),b%STEP,'r'+i,b)}</svg><span class="nk"><button class="pcname" data-pc="${esc(r.id)}" title="프로필 보기">${r.t?'<span class="tbadge" title="선생님">🧑‍🏫</span>':''}${esc(r.nick||'?')}</button>${mine?' (나)':''}${showGC&&(+r.grade||r.t)?`<small class="rkgc">${r.t?'선생님':`${+r.grade}학년 ${+r.cls||'?'}반`}</small>`:''}</span><span class="val">${rtab==='best'?`${esc(gname(gOf(b)))} <b>+${b}</b>`:rtab==='tower'?`🗼 <b>${Math.max(0,Math.floor(+r.tf||0))}</b>층`:`<b>${Math.max(0,Math.floor(+r[f]||0))}</b>문제`}</span>${isAdmin||(tClass&&+r.grade===tClass.grade&&+r.cls===tClass.cls)?`<button class="linkbtn" data-rdel="${esc(r.id)}" title="랭킹에서 빼기">빼기</button>`:''}</li>`}).join('')}</ol>`
+    return `<li class="${mine?'me':''} r${rk}"><span class="rk">${rk}</span><svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(b),b%STEP,'r'+i,b)}</svg><span class="nk"><button class="pcname" data-pc="${esc(r.id)}" title="프로필 보기">${r.t?'<span class="tbadge" title="선생님">🧑‍🏫</span>':''}${esc(r.nick||'?')}</button>${mine?' (나)':''}${showGC&&(+r.grade||r.t)?`<small class="rkgc">${isAdmin&&!rkSch()?esc(schName(r.school||'main'))+' ':''}${r.t?'선생님':`${+r.grade}학년 ${+r.cls||'?'}반`}</small>`:''}</span><span class="val">${rtab==='best'?`${esc(gname(gOf(b)))} <b>+${b}</b>`:rtab==='tower'?`🗼 <b>${Math.max(0,Math.floor(+r.tf||0))}</b>층`:`<b>${Math.max(0,Math.floor(+r[f]||0))}</b>문제`}</span>${rkEdit&&(isAdmin||(tClass&&+r.grade===tClass.grade&&+r.cls===tClass.cls))?`<button class="linkbtn" data-rdel="${esc(r.id)}" title="랭킹에서 빼기">빼기</button>`:''}</li>`}).join('')}</ol>`
     +(TP?'':me?(S.nickTk>0?'<button class="linkbtn" id="nickEdit">내 별명 바꾸기 (변경권 1장 사용)</button>':'<button class="linkbtn" id="nickShop">별명을 바꾸려면 변경권이 필요해요 (상점 → 기타)</button>'):'');
 }
 document.addEventListener('click',async e=>{
+  if(e.target.id==='rkEditBtn'){rkEdit=!rkEdit;renderRank();return}
   const t=e.target.closest('[data-rtab]');
   if(t&&t.dataset.rtab!==rtab){rtab=t.dataset.rtab;subRank()}
   const sc=e.target.closest('[data-rsc]');if(sc&&sc.dataset.rsc!==rscope){rscope=sc.dataset.rsc;subRank()}
