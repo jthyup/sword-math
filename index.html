@@ -383,7 +383,8 @@ ul{margin:0;padding-left:1.2em}li{margin:4px 0}
 .lgmark svg{width:92px;height:92px;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 18px rgba(255,140,40,.5))}
 .lg-master{font:900 clamp(14px,1.8vw,19px) "Gowun Dodum",sans-serif;letter-spacing:.9em;padding-left:.9em;color:#ffd27a;margin:6px 0 2px}
 .brand{display:flex;align-items:center;gap:14px}.bmark{display:flex;flex-direction:column;align-items:center;gap:2px}.bver{font-size:11px;color:var(--mute);letter-spacing:.04em;white-space:nowrap}
-.btitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pnbtn{min-height:32px;padding:0 12px;font-size:13px;border-color:#8a5a3a;color:#ffd27a;background:rgba(0,0,0,.3)}.bmark svg{width:clamp(52px,7vw,72px);height:auto;display:block;filter:drop-shadow(0 0 12px rgba(255,140,40,.45))}
+.btitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pnbtn{min-height:32px;padding:0 12px;font-size:13px;border-color:#8a5a3a;color:#ffd27a;background:rgba(0,0,0,.3)}.hrbtn{border-color:#3a6a8a;color:#a5d8ff}.hrbtn.spin{opacity:.7;pointer-events:none}
+.bmark svg{width:clamp(52px,7vw,72px);height:auto;display:block;filter:drop-shadow(0 0 12px rgba(255,140,40,.45))}
 header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-serif;letter-spacing:.8em;-webkit-text-fill-color:#ffd27a;color:#ffd27a;margin-top:2px}
 .lg-title{margin:0;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(44px,6vw,72px);line-height:1;background:linear-gradient(180deg,#fff3c4 0%,#ffb347 45%,#e8590c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,140,40,.55)) drop-shadow(0 4px 0 rgba(0,0,0,.6))}
 .lg-sub{margin:8px 0 0;color:#f0dcc4;font-size:15px;text-shadow:0 2px 6px rgba(0,0,0,.9)}
@@ -860,7 +861,7 @@ body.eqopen{overflow:hidden}
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
 <header class="band wrap">
-  <div class="brand"><span class="bmark"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="HBL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e3"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#8f9aa8"/></linearGradient><linearGradient id="HGD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#e8590c"/></linearGradient><radialGradient id="HGL"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><g id="HSW"><rect x="56" y="18" width="8" height="62" rx="2" fill="url(#HBL)"/><path d="M56 18 L60 10 L64 18Z" fill="#fff"/><rect x="44" y="78" width="32" height="7" rx="3" fill="url(#HGD)"/><rect x="57" y="85" width="6" height="16" rx="2" fill="#8a5a3b"/><circle cx="60" cy="104" r="4" fill="url(#HGD)"/></g></defs><path d="M60 6 L104 20 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V20 Z" fill="#2a1710" stroke="url(#HGD)" stroke-width="5"/><circle cx="60" cy="58" r="40" fill="url(#HGL)"/><use href="#HSW" transform="rotate(45 60 60)"/><use href="#HSW" transform="rotate(-45 60 60)"/></svg><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button">📜 패치노트</button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
+  <div class="brand"><span class="bmark"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="HBL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e3"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#8f9aa8"/></linearGradient><linearGradient id="HGD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#e8590c"/></linearGradient><radialGradient id="HGL"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><g id="HSW"><rect x="56" y="18" width="8" height="62" rx="2" fill="url(#HBL)"/><path d="M56 18 L60 10 L64 18Z" fill="#fff"/><rect x="44" y="78" width="32" height="7" rx="3" fill="url(#HGD)"/><rect x="57" y="85" width="6" height="16" rx="2" fill="#8a5a3b"/><circle cx="60" cy="104" r="4" fill="url(#HGD)"/></g></defs><path d="M60 6 L104 20 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V20 Z" fill="#2a1710" stroke="url(#HGD)" stroke-width="5"/><circle cx="60" cy="58" r="40" fill="url(#HGL)"/><use href="#HSW" transform="rotate(45 60 60)"/><use href="#HSW" transform="rotate(-45 60 60)"/></svg><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button">📜 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)">🔄 새로고침</button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
   <div class="stats"><span>푼 문제 <b id="sSolved">0</b></span><span>정답률 <b id="sAcc">0%</b></span><span>연속 정답 <b id="sCombo">0</b></span><span>최고 무기 <b id="sBest">나무 검</b></span><span>파괴 <b id="sBoom">0</b>번</span></div>
 </header>
@@ -1312,6 +1313,15 @@ setInterval(()=>{if(adoptPend&&!busy&&!collecting){const d=adoptPend;adoptPend=n
 const bakKey=()=>'sm-bak:'+playId();
 function bakSave(){if(test||!playId())return;try{localStorage.setItem(bakKey(),JSON.stringify({t:Date.now(),S}))}catch(e){}}
 function bakLoad(){try{return JSON.parse(localStorage.getItem(bakKey())||'null')}catch(e){return null}}
+/* 🔄 새로고침 = Ctrl+Shift+R: 기록을 먼저 저장하고, 저장된 캐시를 지운 뒤 서버에서 최신 파일을 새로 받아요 */
+async function hardReload(){const b=$('hardRe');if(b){b.classList.add('spin');b.textContent='🔄 저장 중…'}
+  try{if(dirty&&!test){clearTimeout(wTimer);let n=0;while(writing&&n++<30)await wait(100);await Promise.race([flush(),wait(4000)])}}catch(e){}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
+  try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
+  const u=new URL(location.href);u.searchParams.set('r',Date.now().toString(36));location.replace(u.toString())}
+document.addEventListener('click',e=>{if(e.target.closest('#hardRe'))hardReload()});
+if(/[?&]r=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('r');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
 function flushNow(){if(rankPend){dirty=true;rankForce=true}if(dirty&&!test){clearTimeout(wTimer);flush()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow()});
 addEventListener('pagehide',flushNow);
@@ -5064,8 +5074,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.4.2';
+const APP_VER='1.4.3';
 const PATCH=[
+ {v:'1.4.3',d:'2026-12-04',items:[
+  ['🔄 맨 위 「소드매스」 이름 옆에 새로고침 버튼이 생겼어요. 기록을 저장한 뒤 최신 버전을 새로 받아 와요 (Ctrl+Shift+R과 같아요).']]},
  {v:'1.4.2',d:'2026-12-04',items:[
   ['🧩 같은 계정을 두 창(기기)에서 켜 두면 검 조각·골드가 사라지던 문제를 고쳤어요. 다른 창에서 플레이하면 그 기록으로 자동으로 맞춰요.']]},
  {v:'1.4.1',d:'2026-12-04',items:[
