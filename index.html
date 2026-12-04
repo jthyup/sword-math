@@ -1086,7 +1086,7 @@ body.eqopen{overflow:hidden}
   <h2 id="bsT">💗 기초학력이 부족한 학생 도와주기</h2><p class="note" style="margin-top:0">반 범위와 따로, <b>한 학생에게만</b> 쉬운 문제를 더 줄 수 있어요. 관리 탭에서 이렇게 해 주세요.</p>
   <div class="bsgrid">
     <div class="bsstep"><em>1단계 · 학습 탭</em><b>🔍 약한 단원 찾기</b><span>학생 이름을 누르면 단원별 정답률이 나와요. <i class="lo">빨간 단원</i>이 정답률 60% 미만이에요.</span></div>
-    <div class="bsstep"><em>2단계 · 계정 탭</em><b>📚 개별 범위 정하기</b><span>그 학생 줄의 <u>정하기</u>를 눌러 아래 학년 단원을 넣어요. 그 학생만 그 문제를 풀어요.</span></div>
+    <div class="bsstep"><em>2단계 · 학습 탭</em><b>📚 개별 범위 정하기</b><span>그 학생 줄의 <u>정하기</u>를 눌러 아래 학년 단원을 넣어요. 그 학생만 그 문제를 풀어요.</span></div>
     <div class="bsstep"><em>3단계 · 학습 탭</em><b>💪 기초 지원 켜기</b><span>낮은 학년 문제를 풀어도 11콤보부터 강화권을 받아서, 친구들과 강화 속도가 비슷해져요.</span></div>
   </div>
   <div class="bsex"><b>예시</b> 이유주 · <i class="lo">3학년 곱셈 42%</i> → 개별 범위 <span class="tg">2학년 곱셈 · 곱셈구구</span> + <span class="tg">기초 지원 켜짐</span></div>
@@ -4654,8 +4654,8 @@ function renderRoster(){
   if(isAdmin){mvUI();const ids=new Set(students.map(s=>s.id));[...mvSel].forEach(i=>{if(!ids.has(i))mvSel.delete(i)})}
   const sh=(k,lbl,n)=>`<th class="${n?'n ':''}sortable" data-rsort="${k}" title="눌러서 정렬">${lbl}${rosSort&&rosSort.k===k?(rosSort.d>0?' ▲':' ▼'):''}</th>`;
   const careTh=`<th>기초 지원 <span class="note" title="켜면 자기 학년보다 낮은 단원에서도 11콤보부터 강화권을 더 받아요" style="font-size:12px;cursor:help">ⓘ</span></th>`;
-  const heads={acct:'<th>ID</th><th>학년-반-번호</th><th class="stk">학생</th><th>랭킹 별명</th><th>문제 범위</th>',
-    learn:`<th class="stk">학생</th>${sh('solved','푼 문제',1)}${sh('acc','정답률',1)}<th>약한 단원</th>${careTh}${sh('last','마지막 접속')}`,
+  const heads={acct:'<th>ID</th><th>학년-반-번호</th><th class="stk">학생</th><th>랭킹 별명</th>',
+    learn:`<th class="stk">학생</th>${sh('solved','푼 문제',1)}${sh('acc','정답률',1)}<th>약한 단원</th><th>문제 범위</th>${careTh}${sh('last','마지막 접속')}`,
     game:'<th class="stk">학생</th><th>현재 무기</th><th>최고 무기</th><th class="n">골드</th><th class="n">파괴</th><th>기록 점검</th>',
     edit:`${isAdmin?'<th><input type="checkbox" id="mvAll" aria-label="모두 고르기"></th>':''}<th class="stk">학생</th><th>학년-반-번호</th><th>랭킹 별명</th><th></th>`};
   $('rosHead').innerHTML=`<tr>${heads[T]}</tr>`;
@@ -4668,8 +4668,8 @@ function renderRoster(){
     const myId=sid(+s.grade,+s.cls,+s.no),dupId=myId&&list.filter(x=>(x.school||'main')===(s.school||'main')&&sid(+x.grade,+x.cls,+x.no)===myId).length>1;
     const gcn=+s.grade&&+s.cls?`${+s.grade}-${+s.cls}-${+s.no||'?'}`:'<span class="note">미입력</span>';
     const name=`<td class="stk"><button class="sdname" data-sd="${esc(s.id)}" title="자세히 보기">${esc(s.name)}</button>${fresh7?'<span class="newdot" title="최근 7일 안에 가입">새로</span>':''}${aw.length&&T!=='game'?' <span title="기록 확인 필요 (게임 탭)">⚠️</span>':''}${s.blk?'<span class="blktag" title="막힌 계정">막힘</span>':''}${s.jail&&s.jail.u?`<span title="특훈의 방 (${esc((U[s.jail.u]||{}).name||'')})"> ⛓️</span>`:''}<button class="chatbtn" type="button" data-chat="${esc(s.id)}" title="메시지 보내기" aria-label="${esc(s.name)}에게 메시지">💬</button></td>`;
-    if(T==='acct')return `<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${fs_==='*'?`<small class="note" style="display:block">${esc(schName(s.school||'main'))}</small>`:''}${myId?`<b${dupId?' style="color:#ff8787" title="같은 ID 학생이 있어요"':''}>${myId}</b>${dupId?` ⚠️ <button class="linkbtn" data-dmerge="${esc(s.id)}">${s.dupPick?'합치기 (학생이 골랐어요)':s.dupAsk?'합치기 (학생 대답 기다리는 중)':'합치기'}</button>`:''}`:'<span class="note">미입력</span>'}</td><td style="font-variant-numeric:tabular-nums">${gcn}</td>${name}<td>${s.nick?esc(s.nick):'-'}</td><td style="white-space:nowrap">${normR(s.range)?`<b>개별 ${normR(s.range).length}개</b>`:'반 공통'} <button class="linkbtn" data-srange="${esc(s.id)}">정하기</button></td></tr>`;
-    if(T==='learn')return `<tr>${name}<td class="n">${+s.solved||0}</td><td class="n${a>=0&&a<60?' sdlo':''}">${a<0?'-':a+'%'}</td><td class="weak" title="${esc(weak(s))}">${weakHTML(s)}</td><td style="white-space:nowrap"><label><input type="checkbox" data-care="${esc(s.id)}" ${s.care===true?'checked':''}> 켜기</label></td><td class="lastc" style="font-variant-numeric:tabular-nums">${last}</td></tr>`;
+    if(T==='acct')return `<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${fs_==='*'?`<small class="note" style="display:block">${esc(schName(s.school||'main'))}</small>`:''}${myId?`<b${dupId?' style="color:#ff8787" title="같은 ID 학생이 있어요"':''}>${myId}</b>${dupId?` ⚠️ <button class="linkbtn" data-dmerge="${esc(s.id)}">${s.dupPick?'합치기 (학생이 골랐어요)':s.dupAsk?'합치기 (학생 대답 기다리는 중)':'합치기'}</button>`:''}`:'<span class="note">미입력</span>'}</td><td style="font-variant-numeric:tabular-nums">${gcn}</td>${name}<td>${s.nick?esc(s.nick):'-'}</td></tr>`;
+    if(T==='learn')return `<tr>${name}<td class="n">${+s.solved||0}</td><td class="n${a>=0&&a<60?' sdlo':''}">${a<0?'-':a+'%'}</td><td class="weak" title="${esc(weak(s))}">${weakHTML(s)}</td><td style="white-space:nowrap">${normR(s.range)?`<b>개별 ${normR(s.range).length}개</b>`:'반 공통'} <button class="linkbtn" data-srange="${esc(s.id)}">정하기</button></td><td style="white-space:nowrap"><label><input type="checkbox" data-care="${esc(s.id)}" ${s.care===true?'checked':''}> 켜기</label></td><td class="lastc" style="font-variant-numeric:tabular-nums">${last}</td></tr>`;
     if(T==='game')return `<tr>${name.replace(`data-sd="${esc(s.id)}" title="자세히 보기"`,`data-stuprof="${esc(s.id)}" title="프로필 보기"`)}<td style="white-space:nowrap">${wpnCell(st.w.L,s.id+'c')}</td><td style="white-space:nowrap">${wpnCell(st.best,s.id+'b')}</td><td class="n">${st.gold.toLocaleString('ko-KR')}</td><td class="n">${+s.booms||0}</td><td>${aw.length?`<div class="auditflag" title="${esc(aw.join(' / '))}">⚠️ <span class="aflong">기록 확인 필요</span><span class="afshort">확인</span><small>${esc(aw.join(' · '))}</small></div>`:'<span class="note okmark" title="이상 없음">✓<span class="oktx"> 이상 없음</span></span>'}</td></tr>`;
     return `<tr>${isAdmin?`<td><input type="checkbox" data-mv="${esc(s.id)}" ${mvSel.has(s.id)?'checked':''} aria-label="고르기"></td>`:''}${name}<td style="white-space:nowrap"><select data-stg="${esc(s.id)}" aria-label="학년" class="tin" style="width:auto"><option value="">?</option>${SGR.map(g=>`<option value="${g}" ${String(s.grade)===g?'selected':''}>${g}</option>`).join('')}</select>-<input data-stc="${esc(s.id)}" type="number" min="1" max="20" value="${+s.cls||''}" aria-label="반" class="tin">-<input data-stn="${esc(s.id)}" type="number" min="1" max="50" value="${+s.no||''}" aria-label="번호" class="tin"></td><td>${s.nick?`${esc(s.nick)} <button class="linkbtn" data-clrnick="${esc(s.id)}">지우기</button>`:'-'}</td><td style="white-space:nowrap">${s.blk?`<button class="ghost unbbtn" data-unblk="${esc(s.id)}">✅ 풀어주기</button>`:`<button class="ghost blkbtn" data-blk="${esc(s.id)}">🚫 막기</button>`} <button class="ghost danger" data-del="${esc(s.id)}">학생 삭제</button></td></tr>`}).join('')
     ||`<tr><td colspan="8" class="note">아직 학생이 없어요. 학생이 가입하면 여기에 바로 나타나요.</td></tr>`;
@@ -5047,8 +5047,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.3.5';
+const APP_VER='1.3.6';
 const PATCH=[
+ {v:'1.3.6',d:'2026-12-04',items:[
+  ['📚 학생별 「문제 범위 정하기」를 학생 관리 「계정」 탭에서 「학습」 탭으로 옮겼어요. 약한 단원 바로 옆에서 정할 수 있어요.',true]]},
  {v:'1.3.5',d:'2026-12-04',items:[
   ['💬 관리자는 모든 반 학생 답장을 한꺼번에 받아요. 관리 탭의 빨간 숫자 위에 마우스를 올리면 무슨 알림인지 보이고, 답장이 있으면 「💬 메시지」가 저절로 펼쳐져요.','a']]},
  {v:'1.3.4',d:'2026-12-04',items:[
