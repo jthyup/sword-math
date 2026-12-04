@@ -788,6 +788,25 @@ a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
 .bttip{margin:0;padding:10px 12px 10px 32px;border-radius:12px;background:linear-gradient(135deg,rgba(255,212,59,.14),rgba(255,138,61,.08));border:1.5px solid #b8860b;line-height:1.65;font-size:14.5px}.bttip li{margin:3px 0}.bttip b{color:#ffd27a}
 .btwarn{margin:8px 0 0;font-size:13.5px;color:#ffa8a8}.btbtns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}.tipbtn{min-height:28px;padding:0 10px;font-size:13px;margin-left:6px}
 @media(max-width:520px){.btg{grid-template-columns:1fr}}
+.bossgo{position:fixed;inset:0;z-index:90;background:#000;display:grid;place-items:center;align-content:center;gap:18px;animation:bgIn .45s ease both;pointer-events:all}
+.bossgo.fade{animation:bgOut .7s ease forwards}.bossgo.out{animation-duration:.35s}.bossgo.out.fade{animation-duration:.4s}
+@keyframes bgIn{from{opacity:0}to{opacity:1}}@keyframes bgOut{to{opacity:0;visibility:hidden}}
+.bgdoor{position:relative;width:min(70vw,360px);aspect-ratio:3/4;border-radius:180px 180px 10px 10px;overflow:hidden;box-shadow:0 0 0 4px #3a2a20,0 0 60px rgba(255,60,30,.35);animation:bgZoom 1.5s cubic-bezier(.6,0,.9,.4) .35s both}
+.bgdoor .bgeye{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(255,90,40,.55),#120604 70%);display:grid;place-items:center}
+.bgdoor .bgeye img{width:86%;filter:brightness(.15) drop-shadow(0 0 18px rgba(255,60,30,.9));animation:bgEye 1.1s ease .5s both}
+.bgdoor i{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#2a1a10 0 22px,#21140c 22px 26px),#2a1a10;box-shadow:inset 0 0 30px #000;z-index:2}
+.bgdoor i.l{left:0;border-right:2px solid #6b4a32;animation:bgL .9s ease-in .55s both}.bgdoor i.r{right:0;border-left:2px solid #6b4a32;animation:bgR .9s ease-in .55s both}
+@keyframes bgL{to{transform:translateX(-102%)}}@keyframes bgR{to{transform:translateX(102%)}}
+@keyframes bgZoom{0%{transform:scale(.8);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(3.2);opacity:1}}
+@keyframes bgEye{from{filter:brightness(0)}to{filter:brightness(.35) drop-shadow(0 0 24px rgba(255,60,30,1))}}
+.bgt{text-align:center;color:#ffd27a;animation:bgTxt 1.5s ease both}.bgt b{display:block;font-size:clamp(22px,4vw,32px);text-shadow:0 0 18px rgba(255,90,40,.8)}.bgt small{color:#c4a58a;font-size:14px}
+@keyframes bgTxt{0%{opacity:0;transform:translateY(8px)}25%,70%{opacity:1;transform:none}100%{opacity:0}}
+.bossgo.out .bgt{animation:none}
+.dng>header.band,.dng>#tabs,.dng .bshead,.dng .topnews,.dng #ntcBar{display:none!important}
+.dng main.band{padding-top:10px!important}.dng .bosscard{margin-top:0;padding:10px;background:#0b0604;border-color:#3a2418}
+.dng .bwrap{gap:10px}.dng .barena{height:calc(100vh - 44px);height:calc(100dvh - 44px);min-height:480px;border-color:#7a4a2a;box-shadow:0 0 40px rgba(255,80,30,.15)}
+.dng .bwrap>.bside{max-height:calc(100dvh - 44px);overflow:auto}
+body.dng{background:#050302}
 .bhbox{width:min(100%,560px)}.bhbox h2{color:#ffd27a;margin:0 0 8px}.bhl{margin:0;padding-left:22px;line-height:1.7}.bhl li{margin:4px 0}.bhl b{color:#ffd27a}.bhl .bqtag{font-size:12px;vertical-align:1px}
 .bhtip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,154,60,.1);border-left:4px solid #ffb35a;font-size:14px;line-height:1.7}.bhtip b{color:#ffd27a}
 .bossadm{margin:0 0 10px;align-items:center}.bossadm .chip{font-size:13px;padding:3px 10px}
@@ -2240,6 +2259,7 @@ function setTab(t){
   if(t==='shop'&&typeof pvWxStart==='function')pvWxStart();
   if(t==='admin'&&$('msgBox')&&(Object.values(tMsgs||{}).some(x=>+x.tu>0)||!$('sosBox').hidden||!$('apBox').hidden)){$('msgBox').open=true;admSub('msg')}
   if(t==='boss'&&typeof renderBoss==='function'){bossView='gate';renderBoss();bossHelpOnce()}
+  if(t!=='boss')document.body.classList.remove('dng');
 }
 function fitAct(){
   const st=$('stage'),a=document.querySelector('.actrow');if(!st||!a||!st.offsetWidth)return;
@@ -5118,8 +5138,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.4.5';
+const APP_VER='1.4.6';
 const PATCH=[
+ {v:'1.4.6',d:'2026-12-04',items:[
+  ['🚪 보스전에 들어가면 화면이 어두워지고 보스 방 문이 열리면서 입장해요!'],
+  ['🏰 보스 방 안에서는 위쪽 탭이 사라지고 던전 화면만 크게 보여요. 「🚪 던전 나가기」로 나올 수 있어요.']]},
  {v:'1.4.5',d:'2026-12-04',items:[
   ['💡 검이 처음 부서지면 검 조각으로 할 수 있는 것과 검을 지키는 고수의 팁을 알려 줘요. 상점 검 조각 칸의 「💡 조각 팁」으로 언제든 다시 볼 수 있어요.']]},
  {v:'1.4.4',d:'2026-12-04',items:[
@@ -5351,6 +5374,14 @@ function bossPreview(j){const f=bossInfo(),ci=f.i%4;if(j===ci){$('bpModal').hidd
   $('bpModal').hidden=false;setTimeout(()=>$('bpOk').focus(),0)}
 document.addEventListener('click',e=>{const w=e.target.closest('[data-bwk]');if(w){bossPreview(+w.dataset.bwk);return}if(e.target.id==='bpOk'||e.target.id==='bpModal')$('bpModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('bpModal')&&!$('bpModal').hidden)$('bpModal').hidden=true});
+/* 보스 방 입장 연출: 화면이 어두워지고 → 문이 열리며 빨려 들어간 뒤 → 보스 방이 밝아져요 */
+let bossGoing=false;
+function bossGo(cb,out){bossGoing=true;const f=bossInfo(),b=f.b,o=document.createElement('div');o.className='bossgo'+(out?' out':'');
+  o.innerHTML=out?'<div class="bgt"><small>보스 방을 나가는 중…</small></div>':`<div class="bgdoor"><i class="l"></i><i class="r"></i><div class="bgeye"><img src="img/boss/${b.k}.webp" alt=""></div></div><div class="bgt"><b>${b.ic} ${esc(b.sh)}의 방</b><small>${f.i%4+1}주차 보스 · 입장 중…</small></div>`;
+  document.body.appendChild(o);try{if(typeof sndOn!=='undefined'&&sndOn&&typeof sfxWhoosh==='function')sfxWhoosh()}catch(e){}
+  const mid=out?420:1500;
+  setTimeout(()=>{cb();window.scrollTo({top:Math.max(0,($('tabs')?.getBoundingClientRect().top||0)+scrollY-6)});o.classList.add('fade')},mid);
+  setTimeout(()=>{o.remove();bossGoing=false},mid+(out?420:700))}
 function bossCD(){const ms=Math.max(0,nextBossAt()-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}일 ${h}시간`:h?`${h}시간 ${m}분`:`${m}분`}
 function renderBossDot(){const t=$('tabBoss');if(!t)return;let dot=t.querySelector('.bdot');const st=bossState(),show=S.bt>0&&!st.killed&&bossOn();
   if(show){if(!dot){dot=document.createElement('span');dot.className='bdot';t.appendChild(dot)}dot.textContent=S.bt}else if(dot)dot.remove()}
@@ -5375,7 +5406,10 @@ function bossRwCard(tw,st,f){const R=(fr,g)=>`<span class="rv"><span class="fr">
    <div class="rwnote">1~3등 보상은 참여 보상을 합친 값이에요</div>
    ${tw?'':`<div id="bRwMe">${bossRwMe()}</div>`}${S.bsl===f.wk&&!tw?'<div class="rwme slay">🗡️ 이번 주 <b>보스 슬레이어</b>는 나!</div>':''}</aside>`}
 function bossSideList(){if($('bRwMe'))$('bRwMe').innerHTML=bossRwMe();const el=$('bRk');if(!el)return;const rk=bossRanks(bossState().by);if($('bRkN'))$('bRkN').textContent=rk.length;el.innerHTML=bossRkHTML(rk,rk.findIndex(x=>x.u===bossUid()))}
-function renderBoss(){
+/* 보스 방(전투) 안에서는 위쪽 제목·탭을 숨기고 던전 화면만 보여요 */
+function syncDng(){const on=tab==='boss'&&bossView==='battle'&&!!$('bArena');if(document.body.classList.contains('dng')!==on){document.body.classList.toggle('dng',on);if(on)window.scrollTo(0,0)}}
+function renderBoss(){renderBoss0();syncDng()}
+function renderBoss0(){
   renderBossDot();const box=$('bossBody');if(!box||!bossOn())return;
   if(isAdmin&&bossWatch()&&!bossTCls()){box.innerHTML=bossAdmBar()+'<p class="note">위에서 볼 반을 골라 주세요.</p>';return}
   const st=bossState(),f=st.f,b=f.b,card=$('bossCard');card.dataset.b=b.k;const tw=bossWatch(),tc=tw?bossTCls():null;
@@ -5402,10 +5436,10 @@ function renderBoss(){
   box.innerHTML=bossAdmBar()+`<div class="bwrap"><div class="barena" id="bArena"><div class="bgl"></div>
     <div class="bname"><div class="nm">${b.ic} ${esc(b.nm)} <small>${f.i%4+1}주차 주간 보스</small></div><div class="bhp"><i class="trail" id="bTrail" style="width:${p}%"></i><i class="bar" id="bBar" style="width:${p}%"></i><span id="bHpT">${fmtN(st.left)} / ${fmtN(st.hp)}</span></div></div>
     <div class="bboss" id="bBoss"><div class="sh"></div><div class="body"><img src="img/boss/${b.k}.webp" alt="${esc(b.nm)}"><div class="core"></div></div></div>
-    ${tw?`<div class="bctrl"><div class="bmy">🧑‍🏫 <b>구경 모드</b><br>${tc.grade}학년 ${tc.cls}반 학생들의 공격이 실시간으로 보여요</div><button class="bbtn gray" id="bBack" type="button">입구로</button></div>`:`    <div class="bme" id="bMe"><div class="rig"><svg class="arc" viewBox="0 0 230 230" aria-hidden="true"><defs><linearGradient id="bag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff3bf"/></linearGradient></defs><path d="M115 10 A105 105 0 0 1 115 220" fill="none" stroke="var(--c1)" stroke-width="20" stroke-linecap="round" opacity=".45"/><path d="M115 10 A105 105 0 0 1 115 220" fill="none" stroke="url(#bag)" stroke-width="8" stroke-linecap="round"/></svg><svg class="bsw" viewBox="-24 -48 176 176" aria-hidden="true">${swordSVG(gOf(L),0,'bt',L,false)}</svg></div></div>
+    ${tw?`<div class="bctrl"><div class="bmy">🧑‍🏫 <b>구경 모드</b><br>${tc.grade}학년 ${tc.cls}반 학생들의 공격이 실시간으로 보여요</div><button class="bbtn gray" id="bBack" type="button">🚪 던전 나가기</button></div>`:`    <div class="bme" id="bMe"><div class="rig"><svg class="arc" viewBox="0 0 230 230" aria-hidden="true"><defs><linearGradient id="bag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff3bf"/></linearGradient></defs><path d="M115 10 A105 105 0 0 1 115 220" fill="none" stroke="var(--c1)" stroke-width="20" stroke-linecap="round" opacity=".45"/><path d="M115 10 A105 105 0 0 1 115 220" fill="none" stroke="url(#bag)" stroke-width="8" stroke-linecap="round"/></svg><svg class="bsw" viewBox="-24 -48 176 176" aria-hidden="true">${swordSVG(gOf(L),0,'bt',L,false)}</svg></div></div>
     <div class="bctrl"><div class="bmy">내 검 <b>${esc(wname(L))}</b><br>한 번 공격 <b>${fmtN(dm)}</b> · 치명타 15% (×2)<div class="f">(3,000 + ${L}×100)${L>=100?' × 신화 1.2':''}</div></div>
       <button class="bbtn" id="bAtk" type="button"${S.bt<1?' disabled':''}>⚔️ 공격!</button><span class="btk">남은 공격권 <b id="bTk">${S.bt}</b>장 · 오늘 받은 ${btToday()}/${BT_DAY}</span>
-      <button class="bbtn gray" id="bBack" type="button">입구로</button></div>`}
+      <button class="bbtn gray" id="bBack" type="button">🚪 던전 나가기</button></div>`}
     <div class="bbanner" id="bBanner"></div>
     <div class="bwin" id="bWin"><div><div class="t">🏆 보스 처치!</div><p id="bWinMsg" style="margin:4px 0"></p><div id="bWinRw"></div><button class="bbtn" id="bWinOk" type="button">확인</button></div></div>
   </div>${side}</div>`;
@@ -5498,10 +5532,11 @@ function bossClaim(manual){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.id==='bEnter'){bossView='battle';renderBoss();const b=$('bBoss');b.classList.add('rise');$('bArena').classList.add('quake');setTimeout(()=>$('bArena')?.classList.remove('quake'),1100);bossBanner(`${bossInfo().b.ic} ${bossInfo().b.sh} 출현!`)}
+  if(t.id==='bEnter'){if(bossGoing)return;const go=()=>{bossView='battle';renderBoss();const b=$('bBoss');b.classList.add('rise');$('bArena').classList.add('quake');setTimeout(()=>$('bArena')?.classList.remove('quake'),1100);bossBanner(`${bossInfo().b.ic} ${bossInfo().b.sh} 출현!`)};
+    if(RM)go();else bossGo(go)}
   if(t.id==='bAtk')bossAttack();
   if(t.id==='bRwGet'){t.disabled=true;bossClaim(true);if($('bRwMe'))$('bRwMe').innerHTML=bossRwMe()}
-  if(t.id==='bBack'||t.id==='bWinOk'){bossView='gate';renderBoss()}
+  if(t.id==='bBack'||t.id==='bWinOk'){if(RM||t.id==='bWinOk'){bossView='gate';renderBoss()}else bossGo(()=>{bossView='gate';renderBoss()},true)}
 });
 setInterval(()=>{if(tab==='boss'&&bossOn()&&bossView==='gate'&&bossState().killed)renderBoss()},60000);
 
