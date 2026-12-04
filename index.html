@@ -5149,8 +5149,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.4.7';
+const APP_VER='1.4.8';
 const PATCH=[
+ {v:'1.4.8',d:'2026-12-04',items:[
+  ['🛠️ 보스를 공격했는데 체력과 순위가 안 바뀌면 서버에서 다시 읽어 와서 바로 보여 줘요. 그래도 안 되면 원인을 화면에 알려 줘요.']]},
  {v:'1.4.7',d:'2026-12-04',items:[
   ['🛒 상점 탭을 누르면 프로필·장비처럼 팝업으로 떠요. 강화하다가 바로 사고 닫을 수 있어요.'],
   ['✨ 상점의 배경·망치·검·검 조각·기타 버튼이 아이콘이 달린 입체 버튼으로 바뀌었어요.']]},
@@ -5507,14 +5509,23 @@ async function bossAttack(){
   bossHit();arE.classList.remove('thud');void arE.offsetWidth;arE.classList.add('thud');bossBurst(cx,cy,crit?26:14);
   if(!hamSnd(S.ham||'iron'))hamSnd('iron');
   bossNum1(d,crit?'crit':'',ar.width<500?ar.width/2-100:cx-60,cy-70);
-  await w;
+  let late=false;await Promise.race([w,wait(9000).then(()=>{late=true})]);
+  if(late){bossLog('⏳ 서버 응답이 늦어요…');const fb=$('fb');fb.className='feedback bad';fb.textContent='⏳ 공격이 서버에 늦게 닿고 있어요. 인터넷 연결을 확인하고 🔄 새로고침을 눌러 주세요.';bossBusy=false;bossPaintHp();w.then(()=>{if(ok)bossVerify(d)});return}
   if(!ok){S.bt++;save();const m=why==='killed'||(bossDoc&&bossState().killed)?'이미 보스가 쓰러졌어요! 공격권을 돌려받았어요.':why==='permission-denied'?'⚠️ 공격이 막혔어요 (보안 규칙). 선생님께 알려 주세요. 공격권은 돌려받았어요.':`⚠️ 공격이 저장되지 않았어요 (${why}). 공격권은 돌려받았어요.`;
     bossLog(m);const fb=$('fb');fb.className='feedback bad';fb.textContent=m;try{console.warn('boss attack failed',why,bossErr)}catch(x){}bossBusy=false;bossPaintHp();return}
   bossLog(`${bossName()} ${crit?'치명타 ':''}-${fmtN(d)}`);
-  if(!me){bossSideList()}
+  if(!me){bossSideList()}else bossVerify(d);
   await wait(440);bossBusy=false;bossPaintHp();
   const s2=bossState();if(s2.killed)bossKilledFx();
 }
+/* 공격은 저장됐는데 화면(실시간 구독)이 안 바뀌면: 서버에서 직접 다시 읽고, 구독을 다시 걸어요 */
+let bossVfyT=0;
+function bossVerify(d){const key=bossKey,u=bossUid(),c0=bossDoc&&bossDoc.by&&bossDoc.by[u]?+bossDoc.by[u].c||0:0;clearTimeout(bossVfyT);
+  bossVfyT=setTimeout(async()=>{if(bossKey!==key)return;const now=bossDoc&&bossDoc.by&&bossDoc.by[u];if(now&&(+now.c||0)>=c0)return;
+    try{const get=FF.getDocFromServer||FF.getDoc,sn=await get(bossRef());const v=sn.exists()?sn.data():null;
+      if(v&&v.by&&v.by[u]){subBoss();bossDoc=v;bossSeen=JSON.parse(JSON.stringify(v.by));renderBoss();if(tab==='boss'&&bossView==='battle'&&$('bArena')){bossPaintHp();bossSideList()}}
+      else{const fb=$('fb');fb.className='feedback bad';fb.textContent=`⚠️ 공격 기록이 서버에서 안 보여요 (${key}). 🔄 새로고침 후 다시 해 보고, 계속되면 선생님께 이 문구를 보여 주세요.`;bossLog('⚠️ 기록 확인 실패')}}
+    catch(e){const fb=$('fb');fb.className='feedback bad';fb.textContent=`⚠️ 보스 기록을 읽지 못했어요 (${String(e&&e.code||e).replace(/^firestore\//,'')}). 🔄 새로고침해 주세요.`}},2500)}
 function bossKilledFx(){const b=$('bBoss'),ar=$('bArena');if(!b||b.classList.contains('dead'))return;
   setTimeout(()=>{b.classList.add('dead');ar.classList.add('quake');bossBurst(ar.clientWidth/2,280,40);
    $('bWinMsg').innerHTML=`우리 반이 <b style="color:var(--c2)">${esc(bossInfo().b.nm)}</b>을(를) 쓰러뜨렸어요!`;$('bWinRw').innerHTML=bossRwHTML();
