@@ -1061,18 +1061,81 @@ body.eqopen{overflow:hidden}
 .slayer .sk{font-size:12px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:rgba(42,22,0,.85);color:#ffe8a3}
 .slayer b{font-size:22px;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.5)}.slayer .me{font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;background:#e03131;color:#fff}
 .slayer.wait{background:linear-gradient(180deg,#868e96,#495057);border-color:#ced4da;color:#fff}.slayer.wait b{font-size:15px;text-shadow:none}
+
+/* ================= 🔨 대장간 도트 스킨 (시험의 탑 UI를 게임 전체로) =================
+   창·버튼: control panel UI 팩을 대장간 색(그을린 쇠·숯불 주황)으로 다시 칠함
+   글꼴: 제목·본문 = 넥슨 워헤이븐체, 버튼·숫자 = 던파 연단된 칼날체 */
+body{font-family:"Warhaven","Gowun Dodum",system-ui,sans-serif}
+.teacher,.tacct,.gbox.srbox,.msgbox,.rules{font-family:"Gowun Dodum",system-ui,sans-serif}
+h1,h2,h3,.btitle,.shelfhead h2{font-family:"Warhaven","Black Han Sans",sans-serif!important;font-weight:700;letter-spacing:0}
+/* 창 */
+.card:not(.towercard),.gbox:not(.twunbox):not(.btbox){border:12px solid transparent!important;border-image:url(img/ui/f_panel.png) 12 fill/12px stretch!important;border-radius:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 10px 26px rgba(0,0,0,.5)!important}
+.card:not(.towercard){padding:12px}
+/* 큰 버튼 */
+.btn,.hlabel,.hammer{font-family:"DNF Blade","Warhaven",sans-serif!important;font-weight:700;border:9px 6px solid transparent;border-style:solid!important;border-color:transparent!important;border-width:9px 6px!important;border-image:url(img/ui/f_btn_normal.png) 9 6 fill/9px 6px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#fff3dc!important;text-shadow:0 2px 0 #5a1e04}
+.btn:hover:not(:disabled),.hammerbtn:hover .hlabel{border-image-source:url(img/ui/f_btn_hover.png)!important}
+.btn:active:not(:disabled),.hammerbtn:active .hlabel{border-image-source:url(img/ui/f_btn_pressed.png)!important;transform:translateY(2px)}
+.btn:disabled,.hammerbtn.locked .hlabel{border-image-source:url(img/ui/f_btn_disabled.png)!important;color:#c9a98a!important;filter:none!important}
+/* 판매 버튼은 금색 그대로, 테두리만 도트로 */
+.sellbtn{border-radius:0!important;box-shadow:0 4px 0 #5a3a08,inset 0 0 0 3px #1a0f08,inset 0 0 0 5px #ffe08a!important;font-family:"DNF Blade","Warhaven",sans-serif!important;font-weight:700}
+.sellbtn small,.hlabel small{font-family:"Warhaven",sans-serif!important;font-weight:400}
+/* 작은 버튼 */
+.ghost,.chip,.linkbtn.pill,.tabs .sndbtn{border:6px solid transparent!important;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#f3dcc0;font-family:"DNF Blade","Warhaven",sans-serif;font-weight:700}
+.ghost:hover,.chip:hover{filter:brightness(1.15)}.ghost:active,.chip:active{transform:translateY(2px)}
+.chip[aria-pressed=true]{border-image:url(img/ui/f_btn_normal.png) 9 6 fill/6px stretch!important;border-width:6px!important;color:#fff3dc!important}
+/* 탭 */
+.tabs button{border:6px solid transparent!important;border-bottom-width:6px!important;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch!important;border-radius:0!important;background:none!important;font-family:"DNF Blade","Warhaven",sans-serif;font-weight:700;color:#e8cfae;margin-bottom:4px}
+.tabs button[aria-selected=true]{border-width:9px 6px!important;border-image:url(img/ui/f_btn_normal.png) 9 6 fill/9px 6px stretch!important;color:#fff3dc;text-shadow:0 2px 0 #5a1e04}
+.tabs [role=tab].admintab{filter:hue-rotate(180deg) saturate(.7)}
+.tabs .twtab{filter:none}.tabs .twtab:not([aria-selected=true]){border-image:url(img/ui/panel_thin.png) 6 fill/6px stretch!important;color:#e5dbff!important;background:none!important}
+.tabs .twtab[aria-selected=true]{border-image:url(img/ui/button_red_normal.png) 9 6 fill/9px 6px stretch!important;background:none!important}
+/* 입력칸 */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border:6px solid transparent!important;border-image:url(img/ui/f_slot.png) 3 fill/6px stretch!important;border-radius:0!important;background:none!important;color:#fff0dc}
+/* 숫자판 */
+.nkp button{border:6px solid transparent!important;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch!important;border-radius:0!important;background:none!important;box-shadow:0 4px 0 #120b07!important;font-family:"DNF Blade",sans-serif!important;font-weight:700;color:#fff0dc}
+.nkp button:active{transform:translateY(3px);box-shadow:0 1px 0 #120b07!important}
+/* 골드 칸 */
+.goldbar{border:12px solid transparent!important;border-image:url(img/ui/f_panel.png) 12 fill/12px stretch!important;border-radius:0!important;background:none!important}
+.goldbar b,.goldbar strong,#gold,#shopGold{font-family:"DNF Blade",sans-serif}
+
+/* --- 창 안쪽 상자들 --- */
+.wxcard,.hcard,.fcard,.shopcard .item,.pcard,.eqpanel,.bwk,.bside,.ranklist li,.clsntc,.hamsum,.rwme,.bgate .bcd,.qcard,.stage{border-radius:0!important}
+.wxcard,.hcard,.fcard,.shopcard .item,.pcard,.eqpanel,.bwk,.bside,.ranklist li,.clsntc,.hamsum,.rwme{border:6px solid transparent!important;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch!important;background:none!important;box-shadow:0 4px 0 rgba(0,0,0,.45)!important}
+.slot,.eqbox,.oddbar,.shoppv,.bpill,.goldpill,.eqlbl,.twpill{border-radius:0!important}
+.slot,.eqbox,.oddbar,.bpill,.goldpill{border:6px solid transparent!important;border-image:url(img/ui/f_slot.png) 3 fill/6px stretch!important;background:none!important;box-shadow:none!important}
+.shoppv{border-radius:0!important;box-shadow:inset 0 0 0 3px #1a0f08,inset 0 0 0 6px #5a3e26!important}
+button.bt{font-size:14px!important;line-height:1.15;padding:2px 6px!important}
+/* 고른 것·장착 중 표시: 금테 */
+.hcard.on,.shopcard .item.on,.wxcard.on,.ranklist li.me{box-shadow:0 0 0 3px #f0b440,0 4px 0 rgba(0,0,0,.45)!important}
+.bwk.on{box-shadow:0 0 0 3px #51cf66!important}.bwk.on.done{box-shadow:0 0 0 3px #ffd27a!important}
+.bside.brwc{box-shadow:0 0 0 3px #b8860b!important}
+/* 카드 안 버튼 */
+button.bt,.bbtn{font-family:"DNF Blade","Warhaven",sans-serif!important;font-weight:700;border-style:solid!important;border-color:transparent!important;border-width:9px 6px!important;border-image:url(img/ui/f_btn_normal.png) 9 6 fill/9px 6px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#fff3dc!important;text-shadow:0 2px 0 #5a1e04}
+button.bt:hover:not(:disabled),.bbtn:hover:not(:disabled){border-image-source:url(img/ui/f_btn_hover.png)!important}
+button.bt:active:not(:disabled),.bbtn:active:not(:disabled){border-image-source:url(img/ui/f_btn_pressed.png)!important;transform:translateY(2px)}
+button.bt:disabled,.bbtn:disabled{border-image-source:url(img/ui/f_btn_disabled.png)!important;color:#b8977a!important;text-shadow:none}
+button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch!important;color:#f3dcc0!important;text-shadow:none}
+.qar{border-radius:0!important;background:none!important}
+.shopcat .chip i.pi{width:18px;height:18px}
+.tabs button .pi{margin-right:2px}
+.choices button{border:6px solid transparent!important;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch!important;border-radius:0!important;background:none!important;box-shadow:0 4px 0 #120b07!important}
+.choices button:hover{filter:brightness(1.15)}.choices button:active{transform:translateY(3px);box-shadow:0 1px 0 #120b07!important}
+.choices .key{border-radius:0!important;font-family:"DNF Blade",sans-serif}
+.qcard.bossq .choices button{background:rgba(80,8,8,.75)!important;background-clip:padding-box!important}
+/* 휴대폰 */
+@media(max-width:600px){.card:not(.towercard){padding:8px}.tabs button{padding:6px 10px;font-size:14px}.btn{font-size:17px}.wxcard,.hcard,.fcard{padding:6px!important}}
 </style>
 </head>
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
 <header class="band wrap">
-  <div class="brand"><span class="bmark"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="HBL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e3"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#8f9aa8"/></linearGradient><linearGradient id="HGD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#e8590c"/></linearGradient><radialGradient id="HGL"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><g id="HSW"><rect x="56" y="18" width="8" height="62" rx="2" fill="url(#HBL)"/><path d="M56 18 L60 10 L64 18Z" fill="#fff"/><rect x="44" y="78" width="32" height="7" rx="3" fill="url(#HGD)"/><rect x="57" y="85" width="6" height="16" rx="2" fill="#8a5a3b"/><circle cx="60" cy="104" r="4" fill="url(#HGD)"/></g></defs><path d="M60 6 L104 20 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V20 Z" fill="#2a1710" stroke="url(#HGD)" stroke-width="5"/><circle cx="60" cy="58" r="40" fill="url(#HGL)"/><use href="#HSW" transform="rotate(45 60 60)"/><use href="#HSW" transform="rotate(-45 60 60)"/></svg><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button">📜 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)">🔄 새로고침</button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
+  <div class="brand"><span class="bmark"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="HBL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e3"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#8f9aa8"/></linearGradient><linearGradient id="HGD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#e8590c"/></linearGradient><radialGradient id="HGL"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><g id="HSW"><rect x="56" y="18" width="8" height="62" rx="2" fill="url(#HBL)"/><path d="M56 18 L60 10 L64 18Z" fill="#fff"/><rect x="44" y="78" width="32" height="7" rx="3" fill="url(#HGD)"/><rect x="57" y="85" width="6" height="16" rx="2" fill="#8a5a3b"/><circle cx="60" cy="104" r="4" fill="url(#HGD)"/></g></defs><path d="M60 6 L104 20 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V20 Z" fill="#2a1710" stroke="url(#HGD)" stroke-width="5"/><circle cx="60" cy="58" r="40" fill="url(#HGL)"/><use href="#HSW" transform="rotate(45 60 60)"/><use href="#HSW" transform="rotate(-45 60 60)"/></svg><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
   <div class="stats"><span>푼 문제 <b id="sSolved">0</b></span><span>정답률 <b id="sAcc">0%</b></span><span>연속 정답 <b id="sCombo">0</b></span><span>최고 무기 <b id="sBest">나무 검</b></span><span>파괴 <b id="sBoom">0</b>번</span></div>
 </header>
 
 <nav class="tabs" id="tabs" role="tablist">
-  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="prof">프로필·장비</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden>👹 보스전</button><button role="tab" data-tab="tower" id="tabTower" class="twtab" hidden>🗼 시험의 탑</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
+  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="prof">프로필·장비</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden><i class="pi" style="--i:url(img/ui/ic2_demon.png)" aria-hidden="true"></i> 보스전</button><button role="tab" data-tab="tower" id="tabTower" class="twtab" hidden>🗼 시험의 탑</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
 </nav>
 <main class="band" style="padding-top:12px">
 <section class="game" data-panel="forge">
@@ -1163,8 +1226,8 @@ body.eqopen{overflow:hidden}
   <div id="eqBody"></div>
 </section>
 <section class="card shelfcard shopcard" data-panel="shop">
-  <div class="shelfhead"><h2>🛒 상점</h2><span class="goldpill">가진 골드 <b id="shopGold">0</b></span><button class="ghost eqx pex" type="button" aria-label="닫기">✕ 닫기</button></div>
-  <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true"><i>🏞️</i>강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false"><i>🔨</i>망치</button><button class="chip" data-stab="sword" aria-pressed="false"><i>⚔️</i>검</button><button class="chip" data-stab="frag" aria-pressed="false"><i>🧩</i>검 조각·복구</button><button class="chip" data-stab="etc" aria-pressed="false"><i>🎁</i>기타</button></div>
+  <div class="shelfhead"><h2><i class="pi big" style="--i:url(img/ui/ic_bag.png)" aria-hidden="true"></i> 상점</h2><span class="goldpill">가진 골드 <b id="shopGold">0</b></span><button class="ghost eqx pex" type="button" aria-label="닫기">✕ 닫기</button></div>
+  <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true"><i class="pi" style="--i:url(img/ui/ic2_pic.png)" aria-hidden="true"></i>강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_hammer.png)" aria-hidden="true"></i>망치</button><button class="chip" data-stab="sword" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_sword.png)" aria-hidden="true"></i>검</button><button class="chip" data-stab="frag" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_puzzle.png)" aria-hidden="true"></i>검 조각·복구</button><button class="chip" data-stab="etc" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_gift.png)" aria-hidden="true"></i>기타</button></div>
   <div class="shoppv" id="shopPv"><canvas class="wxcv" id="pvWxCv" aria-hidden="true"></canvas><span id="shopPvName"></span></div>
   <div id="wxBox" hidden></div>
   <div class="shopgrid" id="shopGrid"></div>
@@ -1539,7 +1602,7 @@ const bakKey=()=>'sm-bak:'+playId();
 function bakSave(){if(test||!playId())return;try{localStorage.setItem(bakKey(),JSON.stringify({t:Date.now(),S}))}catch(e){}}
 function bakLoad(){try{return JSON.parse(localStorage.getItem(bakKey())||'null')}catch(e){return null}}
 /* 🔄 새로고침 = Ctrl+Shift+R: 기록을 먼저 저장하고, 저장된 캐시를 지운 뒤 서버에서 최신 파일을 새로 받아요 */
-async function hardReload(){const b=$('hardRe');if(b){b.classList.add('spin');b.textContent='🔄 저장 중…'}
+async function hardReload(){const b=$('hardRe');if(b){b.classList.add('spin');b.textContent='저장 중…'}
   try{if(dirty&&!test){clearTimeout(wTimer);let n=0;while(writing&&n++<30)await wait(100);await Promise.race([flush(),wait(4000)])}}catch(e){}
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
@@ -2874,7 +2937,7 @@ function renderShelf(){
 const canTest=()=>isTeacher&&canManage;
 function renderWho(){
   const w=$('who'),tb=canTest()&&!test?'<button class="ghost testbtn" id="testOn">테스트 모드</button>':'';
-  const mnb='<button class="ghost mnbtn" id="mnOpen" type="button">📖 설명서</button>';
+  const mnb='<button class="ghost mnbtn" id="mnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_book.png)" aria-hidden="true"></i> 설명서</button>';
   const chb=mode==='fb'&&me&&myMsg?`<button class="ghost mbtn" id="chatOpen" type="button">💬 선생님${myMsg.su>0?`<span class="reqdot">${myMsg.su}</span>`:''}</button>`:'';
   if(mode==='fb'&&me)w.innerHTML=mnb+chb+`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
   else if(mode==='fb'&&isTeacher)w.innerHTML=mnb+`<span><b>${isAdmin?'👑 창조주':'선생님'}</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
@@ -5320,8 +5383,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.5.2';
+const APP_VER='1.6.0';
 const PATCH=[
+ {v:'1.6.0',d:'2026-12-05',items:[
+  ['🔨 대장간이 새 옷을 입었어요! 창·버튼·탭이 도트 쇠판과 숯불 주황 버튼으로 바뀌고, 글꼴도 묵직한 판타지 글꼴로 바뀌었어요.'],
+  ['🖱️ 버튼을 누르면 꾹 눌리는 손맛이 생겼어요. 아이콘도 도트 그림으로 바꿨어요.']]},
  {v:'1.5.2',d:'2026-12-04',items:[
   ['🏆 시험의 탑이 닫혀 있는 동안은 랭킹의 「🗼 탑 최고 층」 칸도 숨겨요 (창조주는 계속 볼 수 있어요).','a']]},
  {v:'1.5.1',d:'2026-12-04',items:[
