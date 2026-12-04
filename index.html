@@ -1302,6 +1302,12 @@ let FAPP=null,FA=null,FF=null,fbApp=null,auth=null,fs=null,fbApp2=null,unsubRost
 let unsubMe=null,lastRankJ='',gateMsg='',me=null,mode='loading',students=[],canManage=false,isTeacher=false,isAdmin=false,tClass=null,tInfo=null,unsubReq=null,unsubCls=null,myClassUnits=null,cfg={signup:true,ranking:true},joining=false;
 let lastRankCore='',lastRankT=0,rankPend=false,rankForce=false;
 let writing=false,dirty=false,wTimer=null,hist=[],histT=0,denyRetry=0;
+/* 같은 계정을 두 창·두 기기에서 열면, 오래된 창이 저장하면서 새 기록(검 조각 등)을 덮어써요.
+   저장할 때 이 창 표시(sess)를 남기고, 다른 창이 저장한 걸 보면 그 기록으로 맞춰요. */
+const SESS=Math.random().toString(36).slice(2,10);let seenLast='',adoptPend=null;
+function adoptServer(dd){if(!me)return;const keepBq=S.bq;S=fromRaw(dd);if(keepBq&&!S.bq)S.bq=true;hist=Array.isArray(dd.hist)?dd.hist.slice(-30):hist;dirty=false;clearTimeout(wTimer);sel=[];lastRankJ='';bakSave();render();
+  const m=$('fb');m.className='feedback';m.textContent='📱 다른 창(기기)에서 플레이한 기록으로 맞췄어요. 한 곳에서만 플레이해야 기록이 안 꼬여요!'}
+setInterval(()=>{if(adoptPend&&!busy&&!collecting){const d=adoptPend;adoptPend=null;adoptServer(d)}},800);
 // 저장 안전장치: 저장할 때마다 이 기기에도 백업해 두고, 새로고침·창 닫기 직전에도 바로 저장해요
 const bakKey=()=>'sm-bak:'+playId();
 function bakSave(){if(test||!playId())return;try{localStorage.setItem(bakKey(),JSON.stringify({t:Date.now(),S}))}catch(e){}}
@@ -1331,7 +1337,7 @@ async function flush(){
   writing=true;dirty=false;
   // 선생님도 자기 기록(sm_tplay)으로 강화하고 랭킹에 참여해요. 테스트 모드 기록은 저장하지 않아요.
   const T=!me,pid=T?tpId:me.id,psch=playSch(),wk=weekKey();
-  const body=T?{...S,name:(tInfo&&tInfo.name)||'선생님',school:psch,last:new Date().toISOString()}:{...S,name:me.name,school:mySchool,last:new Date().toISOString()};
+  const body=T?{...S,name:(tInfo&&tInfo.name)||'선생님',school:psch,last:new Date().toISOString()}:{...S,name:me.name,school:mySchool,last:new Date().toISOString(),sess:SESS};if(!T)seenLast=body.last;
   // merge 저장은 안쪽 칸을 지우지 못해서, 잠금(lk)을 풀거나 무기를 바꿔도 서버에 lk:true가 남았어요. 항상 true/false로 적어요.
   body.w={...S.w,lk:!!S.w.lk};
   const rb=S.nick?{uid:pid,nick:S.nick,best:S.best,school:psch,grade:T?tpGC()[0]:(myGrade||0),cls:T?tpGC()[1]:(me.cls||0),wk,['wn_'+wk]:S.wk===wk?S.wn:0,p:pubProf(),...(T?{t:true}:{})}:null;
@@ -2722,7 +2728,10 @@ function enterStudent(id,data){
     if(bk&&bk.S&&bk.t>srv+1500){const b=fromRaw(bk.S);if(JSON.stringify([b.w,b.inv,b.gold,b.best,b.solved])!==JSON.stringify([S.w,S.inv,S.gold,S.best,S.solved])){if(data.nick===''&&S.nick==='')b.nick='';S=b;restored=true}}}sel=[];joining=false;$('combo').className='combo';
   mySchool=typeof data.school==='string'&&data.school?data.school:'main';myRange=normR(data.range);myCare=data.care===true;myGrade=+data.grade||0;me.cls=+data.cls||0;me.no=+data.no||0;me.gch=data.gch||'';applyRange();
   if(unsubMe)unsubMe();
-  unsubMe=FF.onSnapshot(FF.doc(fs,COL_ST,id),d=>{if(!me)return;if(!d.exists()){if(!signingUp&&!(d.metadata&&d.metadata.fromCache)){dirty=false;clearTimeout(wTimer);gateMsg='선생님이 기록을 지웠어요. 다시 가입해 주세요.';logout()}return}
+  seenLast=data.last||'';adoptPend=null;
+  unsubMe=FF.onSnapshot(FF.doc(fs,COL_ST,id),d=>{if(!me)return;
+    if(d.exists()){const dd=d.data();if(dd.sess&&dd.sess!==SESS&&dd.last&&dd.last!==seenLast&&!(d.metadata&&d.metadata.hasPendingWrites)&&!dd.blk&&!dd.mergedInto){seenLast=dd.last;if(busy||collecting)adoptPend=dd;else adoptServer(dd)}}
+    if(!d.exists()){if(!signingUp&&!(d.metadata&&d.metadata.fromCache)){dirty=false;clearTimeout(wTimer);gateMsg='선생님이 기록을 지웠어요. 다시 가입해 주세요.';logout()}return}
     {const dd=d.data();if(typeof dd.jfree==='string'&&dd.jfree&&dd.jfree!==S.jfr){S.jfr=dd.jfree;if(S.jail){S.jail=null;S.wr={};cur=gen();render();jailFx(false,true);save()}}
      if(dd.blk){dirty=false;clearTimeout(wTimer);if(unsubMe){unsubMe();unsubMe=null}stopTop();stopBoss();showBlocked(id,dd);return}
      if(dd.mergedInto){dirty=false;clearTimeout(wTimer);gateMsg=`이 계정은 '${dd.mergedInto}' 계정으로 합쳐졌어요. 이제 '${dd.mergedInto}' 이름으로 로그인해 주세요.`;logout();return}
@@ -5055,8 +5064,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.4.1';
+const APP_VER='1.4.2';
 const PATCH=[
+ {v:'1.4.2',d:'2026-12-04',items:[
+  ['🧩 같은 계정을 두 창(기기)에서 켜 두면 검 조각·골드가 사라지던 문제를 고쳤어요. 다른 창에서 플레이하면 그 기록으로 자동으로 맞춰요.']]},
  {v:'1.4.1',d:'2026-12-04',items:[
   ['🔍 보스전 위쪽 2~4주차 보스 카드를 누르면 다음 보스를 미리 볼 수 있어요. 등장 날짜·남은 날·예상 체력도 알려 줘요.']]},
  {v:'1.4.0',d:'2026-12-04',items:[
