@@ -383,7 +383,13 @@ ul{margin:0;padding-left:1.2em}li{margin:4px 0}
 .lgmark svg{width:92px;height:92px;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 18px rgba(255,140,40,.5))}
 .lg-master{font:900 clamp(14px,1.8vw,19px) "Gowun Dodum",sans-serif;letter-spacing:.9em;padding-left:.9em;color:#ffd27a;margin:6px 0 2px}
 .brand{display:flex;align-items:center;gap:14px}.bmark{display:flex;flex-direction:column;align-items:center;gap:2px}.bver{font-size:11px;color:var(--mute);letter-spacing:.04em;white-space:nowrap}
-.btitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pnbtn{min-height:32px;padding:0 12px;font-size:13px;border-color:#8a5a3a;color:#ffd27a;background:rgba(0,0,0,.3)}.hrbtn{border-color:#3a6a8a;color:#a5d8ff}.hrbtn.spin{opacity:.7;pointer-events:none}
+.btitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pnbtn{min-height:32px;padding:0 12px;font-size:13px;border-color:#8a5a3a;color:#ffd27a;background:rgba(0,0,0,.3)}.asubs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;padding:6px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid #4a3426;position:sticky;top:6px;z-index:5;backdrop-filter:blur(6px)}
+.asubs button{flex:1 1 auto;position:relative;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid transparent;background:transparent;color:#e9d6bf;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.asubs button:hover{background:rgba(255,255,255,.06)}.asubs button[aria-selected="true"]{background:linear-gradient(180deg,#ff9a4d,#e8590c);color:#fff;border-color:#ffc08a;box-shadow:0 3px 12px rgba(232,89,12,.35)}
+.asubs .ad{position:absolute;top:3px;right:5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#fa5252;color:#fff;font-size:11px;font-style:normal;line-height:18px;display:none;box-shadow:0 0 0 2px #1a110b}.asubs .ad.on{display:block}
+.apane{display:none;padding-top:6px;animation:apin .18s ease}.apane.on{display:block}@keyframes apin{from{opacity:0;transform:translateY(4px)}}
+.apane>h3:first-child{margin-top:8px}
+.hrbtn{border-color:#3a6a8a;color:#a5d8ff}.hrbtn.spin{opacity:.7;pointer-events:none}
 .bmark svg{width:clamp(52px,7vw,72px);height:auto;display:block;filter:drop-shadow(0 0 12px rgba(255,140,40,.45))}
 header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-serif;letter-spacing:.8em;-webkit-text-fill-color:#ffd27a;color:#ffd27a;margin-top:2px}
 .lg-title{margin:0;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(44px,6vw,72px);line-height:1;background:linear-gradient(180deg,#fff3c4 0%,#ffb347 45%,#e8590c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,140,40,.55)) drop-shadow(0 4px 0 rgba(0,0,0,.6))}
@@ -1025,39 +1031,57 @@ body.eqopen{overflow:hidden}
 <div class="wrap card">
   <h2 id="tTitle">선생님 관리</h2>
   <div id="linkBox" class="linkbox" hidden></div>
-  <h3>출제 범위</h3>
-  <div class="row adminonly" style="margin:0 0 6px"><label for="rgTarget" class="note" style="margin:0;white-space:nowrap;flex:none;width:auto">어느 반 범위를 정할까요?</label><select id="rgTarget" class="tin" style="width:auto;height:36px"></select></div>
-  <p class="note" style="margin-top:0" id="rgNote">체크한 단원에서만 문제가 나와요. 진도에 맞춰 바꿔 주세요.</p>
-  <div id="range" style="margin-top:10px"></div>
-  <div class="row"><button class="btn sm" id="saveRange">출제 범위 저장</button><button class="ghost" id="clearRange" hidden>이 반 범위 지우기 (기본 따르기)</button><span class="note" id="rMsg" style="margin:0"></span></div>
-  <div class="card lsbox" id="lsBox" hidden></div>
+  <div class="asubs" role="tablist" aria-label="관리 메뉴">
+    <button type="button" role="tab" data-asub="ros">👩‍🎓 학생 명단<i class="ad" id="adRos"></i></button>
+    <button type="button" role="tab" data-asub="acct">➕ 계정·설정</button>
+    <button type="button" role="tab" data-asub="range">📚 출제 범위</button>
+    <button type="button" role="tab" data-asub="ls" id="asubLs">📘 우리 반 문제</button>
+    <button type="button" role="tab" data-asub="msg">💬 메시지·알림<i class="ad" id="adMsg"></i></button>
+  </div>
+  <p class="note" id="tMsg">학생은 로그인 화면에서 "처음 왔어요"로 가입하고, 다음부터 이름과 비밀번호 4자리로 들어와요.</p>
+  <div class="apane" data-ap="ros">
   <h3>학생 관리 <span class="note" id="rosterCount" style="font-family:'Gowun Dodum';font-size:15px"></span> <select id="rosSch" class="tin adminonly" style="width:auto;height:34px;font-size:14px;vertical-align:middle" aria-label="학교로 거르기"></select></h3>
     <div class="chips gcchips" id="rosGC" role="tablist" aria-label="학년·반 고르기" hidden></div>
+  <div class="tbl" style="margin-top:14px">
+    <div class="chips rostabs" role="tablist" aria-label="학생 목록 보기"><button class="chip" data-rost="acct">계정</button><button class="chip" data-rost="learn">학습</button><button class="chip" data-rost="game">게임</button><button class="chip rosedit" data-rost="edit">✏️ 수정</button><span class="note" id="rosHint" style="margin:0 0 0 6px"></span></div>
+    <div id="dupBox" class="dupbox" hidden></div>
+    <div class="row" id="moveBar" style="gap:6px;margin:8px 0" hidden><span class="note" id="mvCount">학생을 골라 다른 학교로 옮길 수 있어요</span><select id="mvTo" class="tin" style="width:auto;max-width:14em" aria-label="옮길 학교"></select><button class="ghost" id="mvBtn">고른 학생 학교 옮기기</button></div>
+    <table class="rtbl" style="margin-top:8px"><thead id="rosHead"></thead><tbody id="roster"></tbody></table>
+  </div>
+  </div>
+  <div class="apane" data-ap="acct">
+  <h3>계정 만들기·반 설정</h3>
   <div class="bulkbar"><button class="btn sm" id="bkOpen" type="button">📋 학생 계정 한꺼번에 만들기</button><button class="ghost" id="bsHelp" type="button">❓ 기초학력 학생 돕는 법</button><b class="ck" id="clsCfgFor" hidden></b><label class="ck" id="clsSignupW" hidden><input type="checkbox" id="clsSignup" checked> 우리 반 학생이 스스로 가입할 수 있어요</label><label class="ck" id="clsTopW" hidden><input type="checkbox" id="clsTop" checked> 학교 1등 공지 보이기</label><label class="ck" id="clsBossW" hidden><input type="checkbox" id="clsBoss" checked> 👹 반 협동 보스전 켜기</label><span class="ck" id="clsBossInfo" hidden></span></div>
   <label class="ck adminonly"><input type="checkbox" id="allowSignup" checked> 학생이 스스로 가입할 수 있어요 (모든 학교)</label>
   <label class="ck adminonly"><input type="checkbox" id="allowRank" checked> 학생에게 랭킹을 보여 줘요</label>
-  <p class="note" style="margin:0 0 10px">학생이 가입하면 아래 표에 바로 나타나요. 선생님이 직접 추가할 수도 있어요. 학생이 비밀번호를 잊으면 기록을 지우고 이름에 번호를 붙여 다시 가입하게 해 주세요.</p>
+  <p class="note" style="margin:0 0 10px">학생이 가입하면 「👩‍🎓 학생 명단」에 바로 나타나요. 선생님이 직접 추가할 수도 있어요. 학생이 비밀번호를 잊으면 기록을 지우고 이름에 번호를 붙여 다시 가입하게 해 주세요.</p>
   <form id="addForm" class="adminonly" autocomplete="off">
     <select id="newSch" class="tin" style="max-width:12em" aria-label="학교"></select>
     <input id="newName" placeholder="학생 이름 또는 번호+별명" maxlength="12" aria-label="학생 이름" required>
     <input id="newPin" placeholder="비밀번호 4자리" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" aria-label="비밀번호 4자리" required style="max-width:180px">
     <button class="btn sm">학생 추가</button>
   </form>
-  <p class="note" id="tMsg">학생은 로그인 화면에서 "처음 왔어요"로 가입하고, 다음부터 이름과 비밀번호 4자리로 들어와요.</p>
-  <div class="tbl" style="margin-top:14px">
+  </div>
+  <div class="apane" data-ap="range">
+  <h3>출제 범위</h3>
+  <div class="row adminonly" style="margin:0 0 6px"><label for="rgTarget" class="note" style="margin:0;white-space:nowrap;flex:none;width:auto">어느 반 범위를 정할까요?</label><select id="rgTarget" class="tin" style="width:auto;height:36px"></select></div>
+  <p class="note" style="margin-top:0" id="rgNote">체크한 단원에서만 문제가 나와요. 진도에 맞춰 바꿔 주세요.</p>
+  <div id="range" style="margin-top:10px"></div>
+  <div class="row"><button class="btn sm" id="saveRange">출제 범위 저장</button><button class="ghost" id="clearRange" hidden>이 반 범위 지우기 (기본 따르기)</button><span class="note" id="rMsg" style="margin:0"></span></div>
+  </div>
+  <div class="apane" data-ap="ls">
+  <div class="card lsbox" id="lsBox" hidden></div>
+  </div>
+  <div class="apane" data-ap="msg">
     <div id="sosBox" class="sosbox" hidden></div>
     <div id="apBox" hidden></div>
-    <details class="msgbox" id="msgBox"><summary>💬 메시지 <span id="msgSumDot"></span><small class="note" id="msgFor"></small></summary>
+    <details class="msgbox" id="msgBox" open><summary>💬 메시지 <span id="msgSumDot"></span><small class="note" id="msgFor"></small></summary>
       <div class="note" id="msgOther" hidden style="margin:8px 0 0"></div>
       <form class="ntcrow" id="ntcForm"><b>📢 반 공지</b><input id="ntcIn" class="tin" maxlength="80" placeholder="반 학생 화면 위에 바로 떠요 (80자)"><button class="btn" type="submit">보내기</button></form>
       <div class="note" id="ntcLast"></div>
       <div class="msgtwo"><div class="msglist" id="msgList"></div>
         <div class="msgpane" id="msgPane"><div class="note" style="padding:14px">왼쪽에서 학생을 골라 말을 걸어 보세요. 학생은 선생님이 말을 건 뒤에만 답할 수 있어요.</div></div></div>
     </details>
-    <div class="chips rostabs" role="tablist" aria-label="학생 목록 보기"><button class="chip" data-rost="acct">계정</button><button class="chip" data-rost="learn">학습</button><button class="chip" data-rost="game">게임</button><button class="chip rosedit" data-rost="edit">✏️ 수정</button><span class="note" id="rosHint" style="margin:0 0 0 6px"></span></div>
-    <div id="dupBox" class="dupbox" hidden></div>
-    <div class="row" id="moveBar" style="gap:6px;margin:8px 0" hidden><span class="note" id="mvCount">학생을 골라 다른 학교로 옮길 수 있어요</span><select id="mvTo" class="tin" style="width:auto;max-width:14em" aria-label="옮길 학교"></select><button class="ghost" id="mvBtn">고른 학생 학교 옮기기</button></div>
-    <table class="rtbl" style="margin-top:8px"><thead id="rosHead"></thead><tbody id="roster"></tbody></table>
   </div>
 </div>
 </section>
@@ -1322,6 +1346,15 @@ async function hardReload(){const b=$('hardRe');if(b){b.classList.add('spin');b.
   const u=new URL(location.href);u.searchParams.set('r',Date.now().toString(36));location.replace(u.toString())}
 document.addEventListener('click',e=>{if(e.target.closest('#hardRe'))hardReload()});
 if(/[?&]r=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('r');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
+/* 관리 탭 안의 작은 탭 (한 화면에 하나씩) */
+let aSub='ros';try{aSub=localStorage.getItem('adm-sub')||'ros'}catch(e){}
+function admSub(t){const lsb=$('asubLs');if(!lsb)return;if(t==='ls'&&lsb.hidden)t='ros';aSub=t;try{localStorage.setItem('adm-sub',t)}catch(e){}
+  document.querySelectorAll('[data-asub]').forEach(b=>b.setAttribute('aria-selected',b.dataset.asub===t));document.querySelectorAll('[data-ap]').forEach(p=>p.classList.toggle('on',p.dataset.ap===t))}
+function admDots(){const lsb=$('asubLs');if(!lsb)return;lsb.hidden=$('lsBox').hidden;if(aSub==='ls'&&lsb.hidden)admSub('ros');
+  const un=+(($('msgSumDot').textContent||'0').replace(/\D/g,''))||0,al=un+($('sosBox').hidden?0:$('sosBox').querySelectorAll('.apit').length)+($('apBox').hidden?0:$('apBox').querySelectorAll('.apit').length||1);
+  const m=$('adMsg');m.textContent=al||'';m.classList.toggle('on',al>0);const r=$('adRos'),d=!$('dupBox').hidden;r.textContent=d?'!':'';r.classList.toggle('on',d)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-asub]');if(b)admSub(b.dataset.asub)});
+setInterval(admDots,1000);setTimeout(()=>admSub(aSub),0);
 function flushNow(){if(rankPend){dirty=true;rankForce=true}if(dirty&&!test){clearTimeout(wTimer);flush()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow()});
 addEventListener('pagehide',flushNow);
@@ -2194,7 +2227,7 @@ function setTab(t){
   document.querySelectorAll('[data-panel]').forEach(el=>el.classList.toggle('tabhide',el.dataset.panel!==t));
   if(t==='forge'){fitAct();if(typeof wxStart==='function')wxStart()}
   if(t==='shop'&&typeof pvWxStart==='function')pvWxStart();
-  if(t==='admin'&&$('msgBox')&&Object.values(tMsgs||{}).some(x=>+x.tu>0)){$('msgBox').open=true}
+  if(t==='admin'&&$('msgBox')&&(Object.values(tMsgs||{}).some(x=>+x.tu>0)||!$('sosBox').hidden||!$('apBox').hidden)){$('msgBox').open=true;admSub('msg')}
   if(t==='boss'&&typeof renderBoss==='function'){bossView='gate';renderBoss();bossHelpOnce()}
 }
 function fitAct(){
@@ -4948,7 +4981,7 @@ async function tSend(t){t=String(t||'').trim().slice(0,200);const st=students.fi
   const m=[...((old&&old.m)||[]),{f:'t',t,at:new Date().toISOString()}].slice(-30);
   const body={sc:st.school||'main',g:+st.grade||0,c:+st.cls||0,tn:tName(),m,su:(old?+old.su||0:0)+1,tu:0};
   try{await FF.setDoc(FF.doc(fs,COL_MSG,st.id),body);const i=$('tChatIn');if(i)i.value=''}catch(e){$('tMsg').textContent='메시지를 보내지 못했어요. 새 보안 규칙을 게시했는지 확인해 주세요.'}}
-document.addEventListener('click',async e=>{const c=e.target.closest('[data-chat]');if(c&&canManage){chatSel=c.dataset.chat;$('msgBox').open=true;renderTMsg();if(!c.closest('#msgList'))$('msgBox').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('tChatIn')&&$('tChatIn').focus(),50);return}
+document.addEventListener('click',async e=>{const c=e.target.closest('[data-chat]');if(c&&canManage){chatSel=c.dataset.chat;$('msgBox').open=true;admSub('msg');renderTMsg();if(!c.closest('#msgList'))$('msgBox').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('tChatIn')&&$('tChatIn').focus(),50);return}
   if(e.target.id==='chatDel'&&chatSel){if(!e.target.dataset.c){e.target.dataset.c=1;e.target.textContent='정말 지울까요?';return}try{await FF.deleteDoc(FF.doc(fs,COL_MSG,chatSel))}catch(x){}}});
 document.addEventListener('submit',async e=>{if(e.target.id==='tChatForm'){e.preventDefault();tSend($('tChatIn').value)}
   if(e.target.id==='ntcForm'){e.preventDefault();const t=$('ntcIn').value.trim().slice(0,80);if(!t||!msgCls())return;await saveClsCfg({ntc:{t,at:new Date().toISOString(),by:tName()}});$('ntcIn').value='';$('tMsg').textContent='반 공지를 보냈어요. 지금 접속한 학생 화면에 바로 떠요.';renderTMsg()}});
@@ -5074,8 +5107,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.4.3';
+const APP_VER='1.4.4';
 const PATCH=[
+ {v:'1.4.4',d:'2026-12-04',items:[
+  ['🗂️ 관리 탭을 학생 명단 · 계정·설정 · 출제 범위 · 우리 반 문제 · 메시지·알림 작은 탭으로 나눴어요. 알림이 오면 빨간 숫자로 알려 줘요.',true]]},
  {v:'1.4.3',d:'2026-12-04',items:[
   ['🔄 맨 위 「소드매스」 이름 옆에 새로고침 버튼이 생겼어요. 기록을 저장한 뒤 최신 버전을 새로 받아 와요 (Ctrl+Shift+R과 같아요).']]},
  {v:'1.4.2',d:'2026-12-04',items:[
