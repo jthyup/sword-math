@@ -973,6 +973,11 @@ body.dng{background:#050302}
 @media(max-width:600px){.twgate{min-height:600px}.twarena{height:320px}.twmob{transform:scale(.65);transform-origin:50% 100%}.twmob.boss{transform:none}.twhero{transform:scale(.65);transform-origin:50% 100%}
   .twgo{width:100%}.twcard .ic{font-size:24px}.twcard .d{font-size:10.5px}.twmsl{grid-template-columns:1fr}.twhead h2{font-size:20px}}
 .bdbox{font-family:"Gowun Dodum",sans-serif}.bdbox h3{margin:14px 0 6px}.bdtbl{max-height:46vh;overflow:auto}.bdtbl td small{display:block;color:var(--mute);font-size:11.5px;word-break:break-all}.bdtbl tr.no td{color:#ffa8a8}.bdtbl tr.ok td:nth-child(3){color:#8ce99a}.bdsum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.bdsum span{padding:4px 10px;background:rgba(224,49,49,.15);border:1px solid #c92a2a}
+.schpick{position:relative}.schpick input{width:100%}
+.schl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;display:grid;max-height:280px;overflow:auto;border:12px solid transparent;border-image:url(img/ui/f_panel.png) 12 fill/12px stretch;box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.schl button{font:inherit;font-size:17px;text-align:left;padding:10px 12px;min-height:44px;background:none;border:0;border-bottom:1px solid rgba(255,190,120,.15);color:#f3dcc0;cursor:pointer}
+.schl button:hover,.schl button:focus-visible{background:rgba(255,154,60,.18)}.schl button.add{color:#8ce99a;font-weight:700}
+.schsel{font-size:14px;min-height:22px}.schsel .ok{color:#8ce99a}.schsel .nw{color:#ffd27a}.schsel .mu{color:var(--mute)}
 .bhbox{width:min(100%,560px)}.bhbox h2{color:#ffd27a;margin:0 0 8px}.bhl{margin:0;padding-left:22px;line-height:1.7}.bhl li{margin:4px 0}.bhl b{color:#ffd27a}.bhl .bqtag{font-size:12px;vertical-align:1px}
 .bhtip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,154,60,.1);border-left:4px solid #ffb35a;font-size:14px;line-height:1.7}.bhtip b{color:#ffd27a}
 .bossadm{margin:0 0 10px;align-items:center}.bossadm .chip{font-size:13px;padding:3px 10px}
@@ -2518,7 +2523,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -4570,15 +4575,18 @@ function enterStaff(){
   setTimeout(()=>{if(isTeacher&&['obModal','trModal','bsModal','bkModal'].every(id=>!$(id)||$(id).hidden))showPatch()},1800);
 }
 /* 선생님 계정 요청 (구글 로그인 후) */
-function showReqForm(u,td){
+function showReqForm(u,td){setTimeout(()=>{try{if(td&&td.school){$('rqS').value=td.school}schPaint()}catch(e){}},0);
   const g=$('gbox');$('gate').hidden=false;
   const st=td&&td.status;
   g.innerHTML=`<h2>선생님 계정 요청</h2>
    ${st==='pending'?`<p class="note" style="margin:0 0 6px;color:#ffd98a">요청을 보냈어요. 관리자 선생님이 승인하면 이 구글 계정으로 들어올 수 있어요.<br>보낸 내용: ${esc(td.school?schName(td.school):td.newSchool||'')} ${+td.grade}학년 ${+td.cls}반 ${esc(td.name||'')}</p>`:st==='rejected'?'<p class="note" style="margin:0 0 6px;color:#ff8787">요청이 거절되었어요. 내용을 고쳐 다시 보낼 수 있어요.</p>':'<p class="note" style="margin:0 0 6px">담임을 맡은 반을 적어 보내 주세요. 관리자 선생님이 승인하면 그 반 학생들을 관리할 수 있어요.</p>'}
    <p class="note" style="margin:0">구글 계정: <b>${esc(u.email||'')}</b></p>
    <form class="signup" id="reqForm" autocomplete="off">
-    <label for="rqS">학교</label><select id="rqS" required style="font:inherit;font-size:18px;min-height:52px;border-radius:12px;padding:0 10px">${schOpts(td&&td.school||lastSch())}<option value="__new" ${td&&!td.school&&td.newSchool?'selected':''}>목록에 없어요 (새 학교)</option></select>
-    <div id="rqNewW" ${td&&!td.school&&td.newSchool?'':'hidden'} style="display:grid;gap:6px"><label for="rqNew">새 학교 이름 (정식 이름으로)</label><input id="rqNew" maxlength="30" value="${esc(td&&td.newSchool||'')}" placeholder="예: 행복초등학교"></div>
+    <label for="rqSq">학교</label>
+    <div class="schpick"><input id="rqSq" maxlength="30" autocomplete="off" placeholder="학교 이름을 쳐 보세요 (예: 구미인덕)" value="${esc(td&&td.school?schName(td.school):td&&td.newSchool||'')}" aria-describedby="rqSsel" role="combobox" aria-controls="rqSl" aria-expanded="false"><div id="rqSl" class="schl" role="listbox" hidden></div></div>
+    <div id="rqSsel" class="schsel"></div>
+    <select id="rqS" hidden><option value="">고르지 않음</option>${schOpts(td&&td.school||'')}<option value="__new" ${td&&!td.school&&td.newSchool?'selected':''}>새 학교</option></select>
+    <div id="rqNewW" hidden><input id="rqNew" maxlength="30" value="${esc(td&&td.newSchool||'')}"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="display:grid;gap:6px"><label for="rqG">학년</label><select id="rqG" required style="font:inherit;font-size:18px;min-height:52px;border-radius:12px;padding:0 10px"><option value="">고르기</option>${SGR.map(x=>`<option value="${x}" ${td&&String(td.grade)===x?'selected':''}>${x}학년</option>`).join('')}</select></div>
     <div style="display:grid;gap:6px"><label for="rqC">반</label><input id="rqC" type="number" min="1" max="20" inputmode="numeric" value="${td&&td.cls?+td.cls:''}" required></div></div>
     <label for="rqN">담임 선생님 이름</label><input id="rqN" maxlength="20" value="${esc(td&&td.name||'')}" placeholder="예: 김민지" required>
@@ -4590,6 +4598,7 @@ function showReqForm(u,td){
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='reqForm')return;e.preventDefault();
   const u=auth.currentUser,g=+$('rqG').value,c=+$('rqC').value,n=$('rqN').value.trim(),m=$('rqM').value.trim(),sv=$('rqS').value,nw=sv==='__new'?$('rqNew').value.trim():'';
+  if(!sv){$('rqErr').textContent='학교를 쳐서 목록에서 고르거나 새 학교로 추가해 주세요.';$('rqSq').focus();return}
   if(sv==='__new'&&nw.length<2){$('rqErr').textContent='새 학교 이름을 써 주세요.';return}
   if(sv==='__new'&&schools.some(x=>x.name===nw)){$('rqErr').textContent='그 학교는 이미 목록에 있어요. 목록에서 골라 주세요.';return}
   if(!u){return}
@@ -4604,7 +4613,21 @@ document.addEventListener('change',e=>{if(e.target.id==='rosSch'){rosGC=null;ren
 var rosGC=null;document.addEventListener('click',e=>{const b=e.target.closest('[data-rgc]');if(!b)return;rosGC=b.dataset.rgc;mvSel&&mvSel.clear&&mvSel.clear();renderRoster()});
 document.addEventListener('change',async e=>{const s=e.target.closest('[data-tsch]');if(!s||!isAdmin)return;const r=teachers.find(x=>x.id===s.dataset.tsch);if(!r)return;
   try{await FF.setDoc(FF.doc(fs,COL_T,r.id),{school:s.value},{merge:true});$('tMsg').textContent=`${r.name||'담임'} 선생님 학교를 ${schName(s.value)}(으)로 바꿨어요. 그 반 학생도 옮겨야 하면 학생 목록에서 골라 '학교 옮기기'를 눌러 주세요.`}catch(x){$('tMsg').textContent='바꾸지 못했어요.'}});
-document.addEventListener('change',e=>{if(e.target.id==='rqS')$('rqNewW').hidden=e.target.value!=='__new'});
+/* 학교 찾기: 치면 목록에서 찾아 주고, 없으면 새 학교로 추가 */
+const schNorm=x=>String(x||'').replace(/\s+/g,'').replace(/(초등학교|초교|초)$/,'');
+function schPaint(){const sv=$('rqS')&&$('rqS').value,el=$('rqSsel');if(!el)return;
+  el.innerHTML=sv&&sv!=='__new'?`<span class="ok">🏫 <b>${esc(schName(sv))}</b> · 등록된 학교예요</span>`:sv==='__new'?`<span class="nw">➕ <b>${esc($('rqNew').value)}</b> · 새 학교로 신청해요. 관리자가 승인하면 목록에 추가돼요.</span>`:'<span class="mu">아직 학교를 고르지 않았어요.</span>'}
+function schList(){const q=$('rqSq').value.trim(),L=$('rqSl');const n=schNorm(q);
+  if(!q){L.hidden=true;$('rqSq').setAttribute('aria-expanded','false');return}
+  const hits=schools.filter(x=>x.name&&schNorm(x.name).includes(n)).sort((a,b)=>a.name.localeCompare(b.name,'ko')).slice(0,8),exact=hits.some(x=>schNorm(x.name)===n);
+  L.innerHTML=hits.map(x=>`<button type="button" role="option" data-schp="${esc(x.id)}">🏫 ${esc(x.name)}</button>`).join('')+(exact||q.length<2?'':`<button type="button" role="option" class="add" data-schnew="1">➕ 「${esc(q)}」 새 학교로 추가하기</button>`)+(hits.length||q.length>=2?'':'<p class="note">두 글자 이상 쳐 주세요.</p>');
+  L.hidden=false;$('rqSq').setAttribute('aria-expanded','true')}
+document.addEventListener('input',e=>{if(e.target.id==='rqSq'){$('rqS').value='';schPaint();schList()}});
+document.addEventListener('focusin',e=>{if(e.target.id==='rqSq'&&e.target.value)schList()});
+document.addEventListener('click',e=>{const p=e.target.closest('[data-schp]'),nw=e.target.closest('[data-schnew]');
+  if(p){$('rqS').value=p.dataset.schp;$('rqSq').value=schName(p.dataset.schp);$('rqSl').hidden=true;schPaint()}
+  else if(nw){let q=$('rqSq').value.trim();if(!/(초등학교|중학교|고등학교|학교)$/.test(q))q=q.replace(/초$/,'')+'초등학교';$('rqS').value='__new';$('rqNew').value=q;$('rqSq').value=q;$('rqSl').hidden=true;schPaint()}
+  else if($('rqSl')&&!e.target.closest('.schpick'))$('rqSl').hidden=true});
 document.addEventListener('click',async e=>{if(e.target.id==='rqOut'){try{await FA.signOut(auth)}catch(x){}}});
 /* 관리자: 담임 요청 목록 */
 var teachers=[];
@@ -4711,7 +4734,7 @@ function refreshSchoolUI(){
   for(const id of ['liSch','suSch']){const el=$(id);if(!el)continue;
     if(schLock&&el.type==='hidden'){if(lockOK()){const n=$(id+'Name');if(n)n.textContent=schName(schLock)}else if(schools.length){schLock='';try{localStorage.removeItem('sm-school-lock')}catch(e){}if(!$('gate').hidden&&!me&&!isTeacher)showGate()}continue}
     const v=el.value||lastSch(),h=`<option value="" ${v?'':'selected'} disabled>학교를 골라 주세요</option>`+schOpts(v);if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;el.value=v}}
-  for(const id of ['rqS']){const el=$(id);if(!el)continue;const v=el.value||lastSch();const h=schOpts(v)+(id==='rqS'?'<option value="__new">목록에 없어요 (새 학교)</option>':'');if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;el.value=v}}
+  for(const id of ['rqS']){const el=$(id);if(!el)continue;const v=el.value;const h='<option value="">고르지 않음</option>'+schOpts(v)+'<option value="__new">새 학교</option>';if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;el.value=v}}
   if(isAdmin){const ns=$('newSch');if(ns){const v=ns.value||'main';ns.innerHTML=schOpts(v);ns.value=v}renderSchools();fillTargets();renderReq();renderRank()}
   if(me)renderWho();
   renderLinkBox();
@@ -5388,8 +5411,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.6.3';
+const APP_VER='1.6.4';
 const PATCH=[
+ {v:'1.6.4',d:'2026-12-05',items:[
+  ['🏫 선생님 계정 요청에서 학교 이름을 치면 등록된 학교를 찾아 주고, 없으면 새 학교로 바로 추가할 수 있어요.',true]]},
  {v:'1.6.3',d:'2026-12-05',items:[
   ['🩺 보스전 공격 결과를 기록해요. 선생님 보스전 구경 화면의 「보스전 진단」에서 누가 언제 왜 막혔는지 표로 볼 수 있어요.',true]]},
  {v:'1.6.2',d:'2026-12-05',items:[
