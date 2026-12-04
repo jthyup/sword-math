@@ -819,13 +819,15 @@ a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
 .qrev .rch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px auto;max-width:460px}.qrev .rch div{border:1.5px solid #5a3a26;border-radius:12px;padding:10px;font-size:18px}.qrev .rch .cx{border-color:#e03131;background:rgba(224,49,49,.15)}.qrev .rch .co{border-color:#2f9e44;background:rgba(47,158,68,.15)}.qrev .rch small{font-size:11px;opacity:.8}
 .qrev .res{font-weight:800;margin:6px 0}.qrev .back{margin-top:10px}
 .eqx{display:none}.eqcard.eqpop .eqx{display:inline-flex;align-items:center;height:auto;min-height:0;padding:6px 14px}
-.eqcard.eqpop{display:block!important}.eqcard.eqpop .shelfhead{display:flex!important;justify-content:space-between;align-items:center}
+.eqpop{display:block!important}.eqpop .shelfhead{display:flex!important;justify-content:space-between;align-items:center}.eqpop .pex{display:inline-flex;align-items:center;padding:6px 14px}.pex{display:none}
+.pechips{display:flex;gap:6px}.pechips button{font:inherit;font-size:16px;font-weight:800;padding:7px 16px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.3);color:var(--mute);cursor:pointer}.pechips button[aria-selected=true]{background:linear-gradient(180deg,#ffb35a,#ff6a1a);color:#2a0e00;border-color:#ffd27a}
+.pehead #pfNote{flex:1;min-width:0}
 .eqback{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
-.eqcard.eqpop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:42;width:min(94vw,1000px);max-height:88vh;overflow:auto;margin:0;box-shadow:0 24px 70px rgba(0,0,0,.75),0 0 0 2px rgba(255,179,90,.35);animation:eqin .22s ease-out}
+.eqpop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:42;width:min(94vw,1000px);max-height:88vh;overflow:auto;margin:0;box-shadow:0 24px 70px rgba(0,0,0,.75),0 0 0 2px rgba(255,179,90,.35);animation:eqin .22s ease-out}
 @keyframes eqin{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%)}}
-.eqcard.eqpop .shelfhead{position:sticky;top:-1px;z-index:2;background:inherit;padding-bottom:6px}
+.eqpop .shelfhead{position:sticky;top:-1px;z-index:2;background:inherit;padding-bottom:6px}
 body.eqopen{overflow:hidden}
-@media(max-width:600px){.eqcard.eqpop{width:96vw;max-height:90vh}}
+@media(max-width:600px){.eqpop{width:96vw;max-height:90vh}}
 .exbtn{margin-left:6px;border:1.5px solid #ffd27a;color:#ffd27a;background:rgba(255,212,59,.08);border-radius:999px;padding:2px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;vertical-align:1px}
 .exbox{margin:8px auto 0;max-width:560px;text-align:left;background:rgba(255,212,59,.07);border:1.5px solid #c27c0e;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.65}
 .exq{font-size:13px;color:#c4a58a;margin-bottom:6px}.exq s{color:#ff8787}.qrev .exq{display:none}
@@ -857,7 +859,7 @@ body.eqopen{overflow:hidden}
 </header>
 
 <nav class="tabs" id="tabs" role="tablist">
-  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="equip">장비</button><button role="tab" data-tab="prof">프로필</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden>👹 보스전</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
+  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="prof">프로필·장비</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden>👹 보스전</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
 </nav>
 <main class="band" style="padding-top:12px">
 <section class="game" data-panel="forge">
@@ -937,13 +939,13 @@ body.eqopen{overflow:hidden}
   <p class="note" id="invMsg"></p>
 </section>
 <section class="card shelfcard pfcard" data-panel="prof">
-  <div class="shelfhead"><h2>프로필 관리</h2><span class="note" id="pfNote"></span></div>
+  <div class="shelfhead pehead"><div class="pechips" role="tablist"><button type="button" role="tab" data-pe="prof" aria-selected="true">👤 프로필</button><button type="button" role="tab" data-pe="equip" aria-selected="false">🛡️ 장비</button></div><span class="note" id="pfNote"></span><button class="ghost eqx pex" type="button" aria-label="닫기">✕ 닫기</button></div>
   <div id="pfBody"></div>
 </section>
 <div class="gate" id="pcModal" hidden><div class="pcwrap" role="dialog" aria-modal="true" aria-label="친구 프로필"><div id="pcBody"></div></div></div>
 <div class="eqback" id="eqBack" hidden></div>
 <section class="card shelfcard eqcard" data-panel="equip">
-  <div class="shelfhead"><h2>🛡️ 장비</h2><button class="ghost eqx" id="eqClose" type="button" aria-label="장비 창 닫기">✕ 닫기</button></div>
+  <div class="shelfhead pehead"><div class="pechips" role="tablist"><button type="button" role="tab" data-pe="prof" aria-selected="false">👤 프로필</button><button type="button" role="tab" data-pe="equip" aria-selected="true">🛡️ 장비</button></div><button class="ghost eqx pex" id="eqClose" type="button" aria-label="닫기">✕ 닫기</button></div>
   <div id="eqBody"></div>
 </section>
 <section class="card shelfcard shopcard" data-panel="shop">
@@ -2143,15 +2145,20 @@ async function morph(apply,big,msg){
   if(big)sparks(40);if(msg)flash(msg,'#ffd27a');
   await wait(750);sw.classList.remove('reveal');busy=false;render();
 }
-let tab='forge';try{tab=localStorage.getItem('forge-tab')||'forge'}catch(e){}if(tab==='equip')tab='forge';
-/* 장비는 탭을 옮기지 않고 팝업으로 떠요 */
-let eqLast=null;
-function openEq(){const c=document.querySelector('.eqcard');if(!c)return;eqLast=document.activeElement;c.classList.remove('tabhide');c.classList.add('eqpop');c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label','장비');$('eqBack').hidden=false;document.body.classList.add('eqopen');try{render()}catch(e){}setTimeout(()=>$('eqClose').focus(),0)}
-function closeEq(){const c=document.querySelector('.eqcard');if(!c||!c.classList.contains('eqpop'))return;c.classList.remove('eqpop');c.removeAttribute('role');c.removeAttribute('aria-modal');c.classList.toggle('tabhide',tab!=='equip');$('eqBack').hidden=true;document.body.classList.remove('eqopen');if(eqLast&&eqLast.isConnected)eqLast.focus()}
-document.addEventListener('click',e=>{if(e.target.id==='eqClose'||e.target.id==='eqBack')closeEq()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.eqcard.eqpop'))closeEq()});
+let tab='forge';try{tab=localStorage.getItem('forge-tab')||'forge'}catch(e){}if(tab==='equip'||tab==='prof')tab='forge';
+/* 프로필·장비는 탭을 옮기지 않고 팝업으로 떠요 (프로필 먼저) */
+let eqLast=null,peCur='';
+function peCard(k){return document.querySelector(k==='equip'?'.eqcard':'.pfcard')}
+function openPE(k){if(!peCur)eqLast=document.activeElement;['prof','equip'].forEach(x=>{const c=peCard(x);if(!c)return;const on=x===k;c.classList.toggle('eqpop',on);c.classList.toggle('tabhide',!on);if(on){c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label',x==='equip'?'장비':'프로필')}else{c.removeAttribute('role');c.removeAttribute('aria-modal')}});
+  peCur=k;document.querySelectorAll('[data-pe]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pe===k));$('eqBack').hidden=false;document.body.classList.add('eqopen');try{render()}catch(e){}
+  if(k==='prof'&&typeof renderProf==='function')try{renderProf()}catch(e){}
+  setTimeout(()=>{const x=peCard(k).querySelector('.pex');x&&x.focus()},0)}
+function openEq(){openPE('equip')}
+function closeEq(){if(!peCur)return;['prof','equip'].forEach(x=>{const c=peCard(x);if(!c)return;c.classList.remove('eqpop');c.removeAttribute('role');c.removeAttribute('aria-modal');c.classList.toggle('tabhide',tab!==x)});peCur='';$('eqBack').hidden=true;document.body.classList.remove('eqopen');if(eqLast&&eqLast.isConnected)eqLast.focus()}
+document.addEventListener('click',e=>{if(e.target.closest('.pex')||e.target.id==='eqBack'){closeEq();return}const p=e.target.closest('[data-pe]');if(p)openPE(p.dataset.pe)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&peCur)closeEq()});
 function setTab(t){
-  if(t==='equip'){openEq();return}
+  if(t==='equip'||t==='prof'){openPE(t);return}
   closeEq();
   if(t==='rank'&&$('tabRank').hidden)t='forge';
   if(t==='boss'&&$('tabBoss').hidden)t='forge';
@@ -5036,8 +5043,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.3.1';
+const APP_VER='1.3.2';
 const PATCH=[
+ {v:'1.3.2',d:'2026-12-04',items:[
+  ['👤 「프로필·장비」 탭 하나로 합쳤어요. 누르면 팝업 창이 뜨고, 위쪽 버튼으로 프로필과 장비를 오가요.']]},
  {v:'1.3.1',d:'2026-12-04',items:[
   ['💡 문제를 틀리면 「해설 보기」로 풀이를 볼 수 있어요. 내 답을 보고 어디서 실수했는지도 알려줘요. ◀ 지난 문제 다시 보기에도 해설이 나와요.'],
   ['⛓️ 같은 단원을 3번 연속 틀리면 「특훈의 방」에 들어가요. 그 유형 3문제를 맞히면 탈출하고 강화권 +2! 특훈 중에는 강화권이 없어요.'],
