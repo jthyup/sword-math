@@ -762,7 +762,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 .rwl .rv{display:flex;gap:10px;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}.rwl .fr{color:#a5d8ff}.rwl .gd{color:#ffd43b}.rwl .ttl{color:#ffc9c9;font-size:15px}
 .rwnote{margin-top:6px;font-size:11.5px;color:#a08770}
 .rwme{margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(255,138,61,.25),rgba(255,212,59,.12));border:1.5px solid #ff8a3d;font-size:14px;line-height:1.5;text-align:center}.rwme b{color:#ffd27a}.rwme .big{font-size:17px;font-weight:900;color:#fff3bf}
-.rwme.need{border-style:dashed}.rwme.slay{border-color:#ff6b6b;background:rgba(255,107,107,.15)}
+.rwme.need{border-style:dashed}.rwme.done{border-color:#51cf66;background:rgba(81,207,102,.13)}.rwget{width:100%;margin-top:10px;min-height:50px;font-size:18px;animation:rwpulse 1.4s ease-in-out infinite}@keyframes rwpulse{50%{box-shadow:0 0 0 6px rgba(255,210,122,.25)}}.rwme.slay{border-color:#ff6b6b;background:rgba(255,107,107,.15)}
 @media(max-width:1180px){.bwrap{grid-template-columns:minmax(0,1fr) 250px}.bwrap>.brwc{grid-column:2}.bwrap>.bgate,.bwrap>.barena{grid-row:span 2}}
 @media(max-width:860px){.bwrap{grid-template-columns:1fr}.bwrap>.brwc{grid-column:auto}.bwrap>.bgate,.bwrap>.barena{grid-row:auto}.barena{height:500px}.bboss{width:290px;height:290px;margin-left:-145px;top:86px}.bme{width:100px;height:100px;right:8px}.bme .arc{left:-38px;top:0;width:176px;height:176px}.bdmg{font-size:24px}.bdmg.crit{font-size:34px}.bdmg.crit::before{font-size:16px}.bweeks{gap:5px}.bwk img{height:52px}.bwk .n{font-size:11px}.bhero{height:160px}.bhero img{height:150px}.bctrl{max-width:62%;gap:5px}.bmy{font-size:12px;padding:5px 8px}.bmy .f{display:none}.bbtn{font-size:17px;min-height:44px;padding:0 18px}.bbtn.gray{min-height:36px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.bosscard *{animation-duration:.01s!important;transition:none!important}}
@@ -5053,8 +5053,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.3.9';
+const APP_VER='1.4.0';
 const PATCH=[
+ {v:'1.4.0',d:'2026-12-04',items:[
+  ['🎁 보스전 처치 보상 칸에 「처치 보상 받기」 버튼이 생겼어요. 자동으로 안 들어왔으면 눌러서 받고, 이미 받았으면 「지급 완료」로 보여요.']]},
  {v:'1.3.9',d:'2026-12-04',items:[
   ['👹 보스 문제가 나왔을 때 강화하거나 새로고침해도 보스 문제가 사라지지 않아요. 맞히거나 틀릴 때까지 남아 있어요.'],
   ['🎁 보스 처치 보상이 안 들어오던 문제를 고쳤어요. 지난주 보스 보상을 못 받았다면 다음 접속 때 자동으로 받아요.']]},
@@ -5271,7 +5273,11 @@ function renderBossDot(){const t=$('tabBoss');if(!t)return;let dot=t.querySelect
 function bossRkHTML(rk,myR){return `${rk.length?rk.slice(0,10).map((x,i)=>`<li class="${x.u===bossUid()?'mine':''}"><span class="n">${i+1}</span><span class="nm"><button class="pcname" type="button" data-bpc="${esc(x.u)}" data-bpr="${i+1}" title="프로필 보기">${esc(x.n)}</button><span class="c">${x.c}번</span></span><span class="v">${fmtN(x.d)}</span></li>`).join(''):'<li><span class="n">-</span><span class="nm">아직 아무도 공격하지 않았어요</span><span></span></li>'}
     ${myR>=10?`<li class="mine"><span class="n">${myR+1}</span><span class="nm">${esc(rk[myR].n)}<span class="c">${rk[myR].c}번</span></span><span class="v">${fmtN(rk[myR].d)}</span></li>`:''}`}
 function bossRwMe(){if(bossWatch()||!bossOn())return '';const st=bossState(),rk=bossRanks(st.by),i=rk.findIndex(x=>x.u===bossUid()),c=i<0?0:rk[i].c;
-  if(st.killed)return '';
+  if(st.killed){
+    if(S.brw===bossKey){const r=bossRwCalc();return `<div class="rwme done">✅ <b>지급 완료</b>${r&&!r.none&&!r.few?`<br><span class="big">🧩 조각 ${r.fr} · 💰 ${fmtN(r.g)}골드</span>`:''}</div>`}
+    if(i<0)return '<div class="rwme need">이번 보스에는 공격하지 않아서 보상이 없어요.</div>';
+    if(c<2)return `<div class="rwme need">공격을 ${c}번 했어요. 보상은 2번 이상 공격한 친구만 받아요.</div>`;
+    return '<button class="bbtn rwget" id="bRwGet" type="button">🎁 처치 보상 받기</button>'}
   if(c<2)return `<div class="rwme need">⚔️ 공격 <b>${2-c}번</b> 더 하면 보상을 받아요!</div>`;
   const fr=B_RW.all[0]+(i===0?B_RW.r1[0]:i<3?B_RW.r23[0]:0),g=B_RW.all[1]+(i===0?B_RW.r1[1]:i<3?B_RW.r23[1]:0);
   return `<div class="rwme">지금 내 순위 <b>${i+1}등</b> → 잡으면<br><span class="big">🧩 조각 ${fr}<br>💰 ${fmtN(g)}골드</span></div>`}
@@ -5398,8 +5404,9 @@ function bossClaimPrev(){
       const m=$('fb');m.className='feedback good';m.textContent=`🏆 지난주 보스 처치 보상을 받았어요! 검 조각 +${fr} · 골드 +${fmtN(g)}`}
     save()}).catch(()=>{})}
 /* 처치 보상은 한 번만 받아요 (S.brw = 받은 보스 문서) */
-function bossClaim(){
-  if(!me||!bossDoc||!bossDoc.killedAt||S.brw===bossKey||test)return;
+function bossClaim(manual){
+  if(!me||!bossDoc||S.brw===bossKey||test)return;
+  if(!bossDoc.killedAt){if(!(manual&&bossState().killed))return;bossFinish(true)}
   const r=bossRwCalc();S.brw=bossKey;
   if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;S.gold+=r.g;if(bossDoc.last===bossUid()){S.bsl=bossInfo().wk;S.bslN++}render();
     if(!(tab==='boss'&&bossView==='battle')){const m=$('fb');m.className='feedback good';m.textContent=`🏆 우리 반이 보스를 쓰러뜨렸어요! 검 조각 +${r.fr} · 골드 +${fmtN(r.g)}`}}
@@ -5409,6 +5416,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='bEnter'){bossView='battle';renderBoss();const b=$('bBoss');b.classList.add('rise');$('bArena').classList.add('quake');setTimeout(()=>$('bArena')?.classList.remove('quake'),1100);bossBanner(`${bossInfo().b.ic} ${bossInfo().b.sh} 출현!`)}
   if(t.id==='bAtk')bossAttack();
+  if(t.id==='bRwGet'){t.disabled=true;bossClaim(true);if($('bRwMe'))$('bRwMe').innerHTML=bossRwMe()}
   if(t.id==='bBack'||t.id==='bWinOk'){bossView='gate';renderBoss()}
 });
 setInterval(()=>{if(tab==='boss'&&bossOn()&&bossView==='gate'&&bossState().killed)renderBoss()},60000);
