@@ -853,6 +853,15 @@ body.dng{background:#050302}
 .qrev .rch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px auto;max-width:460px}.qrev .rch div{border:1.5px solid #5a3a26;border-radius:12px;padding:10px;font-size:18px}.qrev .rch .cx{border-color:#e03131;background:rgba(224,49,49,.15)}.qrev .rch .co{border-color:#2f9e44;background:rgba(47,158,68,.15)}.qrev .rch small{font-size:11px;opacity:.8}
 .qrev .res{font-weight:800;margin:6px 0}.qrev .back{margin-top:10px}
 .eqx{display:none}.eqcard.pepop .eqx{display:inline-flex;align-items:center;height:auto;min-height:0;padding:6px 14px}
+.shopcat{gap:8px;padding:8px;margin:2px 0 12px;border-radius:16px;background:linear-gradient(180deg,#0d0805,#1a110b);box-shadow:inset 0 2px 6px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,200,140,.08)}
+.shopcat .chip{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:800;color:#f1dcc3;border:1px solid #6b4a32;
+  background:linear-gradient(180deg,#5a3d29 0%,#3b271a 55%,#2c1d13 100%);box-shadow:0 4px 0 #160d07,0 6px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,220,180,.25);text-shadow:0 1px 0 #000;transform:translateY(0);transition:transform .08s,box-shadow .08s,filter .15s}
+.shopcat .chip i{font-style:normal;font-size:19px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.6))}
+.shopcat .chip:hover{filter:brightness(1.15)}.shopcat .chip:active{transform:translateY(3px);box-shadow:0 1px 0 #160d07,0 2px 4px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,220,180,.2)}
+.shopcat .chip[aria-pressed="true"]{color:#2a1300;border-color:#ffd27a;text-shadow:0 1px 0 rgba(255,255,255,.4);
+  background:linear-gradient(180deg,#ffe7a3 0%,#ffb84d 50%,#e8840c 100%);box-shadow:0 4px 0 #8a4a05,0 6px 14px rgba(255,150,40,.45),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 4px rgba(150,70,0,.35)}
+@media(max-width:600px){.shopcat .chip{min-height:42px;padding:0 12px;font-size:14px}.shopcat .chip i{font-size:17px}}
+.shopcard.pepop .pex{display:inline-flex;align-items:center}.shopcard.pepop .goldpill{margin-left:auto;margin-right:8px}
 .pepop{display:block!important}.pepop .shelfhead{display:flex!important;justify-content:space-between;align-items:center}.pepop .pex{display:inline-flex;align-items:center;padding:6px 14px}.pex{display:none}
 .pechips{display:flex;gap:6px}.pechips button{font:inherit;font-size:16px;font-weight:800;padding:7px 16px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.3);color:var(--mute);cursor:pointer}.pechips button[aria-selected=true]{background:linear-gradient(180deg,#ffb35a,#ff6a1a);color:#2a0e00;border-color:#ffd27a}
 .pehead #pfNote{flex:1;min-width:0}
@@ -987,8 +996,8 @@ body.eqopen{overflow:hidden}
   <div id="eqBody"></div>
 </section>
 <section class="card shelfcard shopcard" data-panel="shop">
-  <div class="shelfhead"><h2>상점</h2><span class="goldpill">가진 골드 <b id="shopGold">0</b></span></div>
-  <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true">강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false">망치</button><button class="chip" data-stab="sword" aria-pressed="false">검</button><button class="chip" data-stab="frag" aria-pressed="false">검 조각·복구</button><button class="chip" data-stab="etc" aria-pressed="false">기타</button></div>
+  <div class="shelfhead"><h2>🛒 상점</h2><span class="goldpill">가진 골드 <b id="shopGold">0</b></span><button class="ghost eqx pex" type="button" aria-label="닫기">✕ 닫기</button></div>
+  <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true"><i>🏞️</i>강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false"><i>🔨</i>망치</button><button class="chip" data-stab="sword" aria-pressed="false"><i>⚔️</i>검</button><button class="chip" data-stab="frag" aria-pressed="false"><i>🧩</i>검 조각·복구</button><button class="chip" data-stab="etc" aria-pressed="false"><i>🎁</i>기타</button></div>
   <div class="shoppv" id="shopPv"><canvas class="wxcv" id="pvWxCv" aria-hidden="true"></canvas><span id="shopPvName"></span></div>
   <div id="wxBox" hidden></div>
   <div class="shopgrid" id="shopGrid"></div>
@@ -2236,17 +2245,18 @@ async function morph(apply,big,msg){
 let tab='forge';try{tab=localStorage.getItem('forge-tab')||'forge'}catch(e){}if(tab==='equip'||tab==='prof')tab='forge';
 /* 프로필·장비는 탭을 옮기지 않고 팝업으로 떠요 (프로필 먼저) */
 let eqLast=null,peCur='';
-function peCard(k){return document.querySelector(k==='equip'?'.eqcard':'.pfcard')}
-function openPE(k){if(!peCur)eqLast=document.activeElement;['prof','equip'].forEach(x=>{const c=peCard(x);if(!c)return;const on=x===k;c.classList.toggle('pepop',on);c.classList.toggle('tabhide',!on);if(on){c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label',x==='equip'?'장비':'프로필')}else{c.removeAttribute('role');c.removeAttribute('aria-modal')}});
+function peCard(k){return document.querySelector(k==='equip'?'.eqcard':k==='shop'?'.shopcard':'.pfcard')}
+function openPE(k){if(!peCur)eqLast=document.activeElement;['prof','equip','shop'].forEach(x=>{const c=peCard(x);if(!c)return;const on=x===k;c.classList.toggle('pepop',on);c.classList.toggle('tabhide',!on);if(on){c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label',x==='equip'?'장비':x==='shop'?'상점':'프로필')}else{c.removeAttribute('role');c.removeAttribute('aria-modal')}});
   peCur=k;document.querySelectorAll('[data-pe]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pe===k));$('eqBack').hidden=false;document.body.classList.add('eqopen');try{render()}catch(e){}
   if(k==='prof'&&typeof renderProf==='function')try{renderProf()}catch(e){}
+  if(k==='shop'){try{renderShop()}catch(e){}if(typeof pvWxStart==='function')pvWxStart()}
   setTimeout(()=>{const x=peCard(k).querySelector('.pex');x&&x.focus()},0)}
 function openEq(){openPE('equip')}
-function closeEq(){if(!peCur)return;['prof','equip'].forEach(x=>{const c=peCard(x);if(!c)return;c.classList.remove('pepop');c.removeAttribute('role');c.removeAttribute('aria-modal');c.classList.toggle('tabhide',tab!==x)});peCur='';$('eqBack').hidden=true;document.body.classList.remove('eqopen');if(eqLast&&eqLast.isConnected)eqLast.focus()}
+function closeEq(){if(!peCur)return;['prof','equip','shop'].forEach(x=>{const c=peCard(x);if(!c)return;c.classList.remove('pepop');c.removeAttribute('role');c.removeAttribute('aria-modal');c.classList.toggle('tabhide',tab!==x)});peCur='';$('eqBack').hidden=true;document.body.classList.remove('eqopen');if(eqLast&&eqLast.isConnected)eqLast.focus()}
 document.addEventListener('click',e=>{if(e.target.closest('.pex')||e.target.id==='eqBack'){closeEq();return}const p=e.target.closest('[data-pe]');if(p)openPE(p.dataset.pe)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&peCur)closeEq()});
 function setTab(t){
-  if(t==='equip'||t==='prof'){openPE(t);return}
+  if(t==='equip'||t==='prof'||t==='shop'){openPE(t);return}
   closeEq();
   if(t==='rank'&&$('tabRank').hidden)t='forge';
   if(t==='boss'&&$('tabBoss').hidden)t='forge';
@@ -2513,7 +2523,7 @@ function wxLoop(){const cv=$('wxCv'),st=$('stage');if(!wxKind||!cv||!st||RM){wxR
 let pvP=[],pvRun=false,pvKindPrev='';
 function pvKind(){if(previewWx)return previewWx;const pid=previewBg===null?S.bg:previewBg;return (SHOP_BG.find(b=>b.id===pid)||{}).wx||(previewBg===null?S.wxOn:'')}
 function pvWxStart(){const k=pvKind();if(k!==pvKindPrev){pvP=[];pvKindPrev=k}if(k&&!pvRun&&!RM){pvRun=true;requestAnimationFrame(pvLoop)}if(!k){const c=$('pvWxCv');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height)}}
-function pvLoop(){const cv=$('pvWxCv'),box=$('shopPv'),k=pvKind();if(!k||!cv||RM||tab!=='shop'||box.hidden){pvRun=false;if(cv)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);return}
+function pvLoop(){const cv=$('pvWxCv'),box=$('shopPv'),k=pvKind();if(!k||!cv||RM||(tab!=='shop'&&peCur!=='shop')||box.hidden){pvRun=false;if(cv)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);return}
   if(k!==pvKindPrev){pvP=[];pvKindPrev=k}
   const W=box.clientWidth,H=box.clientHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   const cx=cv.getContext('2d');cx.clearRect(0,0,W,H);let n=WXRATE[k]*(W/600);while(n>0){if(Math.random()<n&&pvP.length<220)pvP.push(WXM[k](W,H));n--}
@@ -5138,8 +5148,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.4.6';
+const APP_VER='1.4.7';
 const PATCH=[
+ {v:'1.4.7',d:'2026-12-04',items:[
+  ['🛒 상점 탭을 누르면 프로필·장비처럼 팝업으로 떠요. 강화하다가 바로 사고 닫을 수 있어요.'],
+  ['✨ 상점의 배경·망치·검·검 조각·기타 버튼이 아이콘이 달린 입체 버튼으로 바뀌었어요.']]},
  {v:'1.4.6',d:'2026-12-04',items:[
   ['🚪 보스전에 들어가면 화면이 어두워지고 보스 방 문이 열리면서 입장해요!'],
   ['🏰 보스 방 안에서는 위쪽 탭이 사라지고 던전 화면만 크게 보여요. 「🚪 던전 나가기」로 나올 수 있어요.']]},
