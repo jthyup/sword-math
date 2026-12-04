@@ -807,6 +807,82 @@ a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
 .dng .bwrap{gap:10px}.dng .barena{height:calc(100vh - 44px);height:calc(100dvh - 44px);min-height:480px;border-color:#7a4a2a;box-shadow:0 0 40px rgba(255,80,30,.15)}
 .dng .bwrap>.bside{max-height:calc(100dvh - 44px);overflow:auto}
 body.dng{background:#050302}
+
+/* 🗼 시험의 탑 */
+.twtab{background:linear-gradient(180deg,#9775fa,#6741d9)!important;color:#fff!important;border-color:#b197fc!important}
+.twtab[aria-selected="true"]{box-shadow:0 0 16px rgba(151,117,250,.7)}
+.towercard{padding:0;overflow:hidden;border-color:#5f3dc4;background:#0b0710}
+.twgate{position:relative;min-height:520px;display:grid}
+.twgate>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.twgate::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,5,20,.1),rgba(10,5,20,.35) 45%,rgba(10,5,20,.92))}
+.twgin{position:relative;z-index:1;align-self:end;text-align:center;padding:24px 18px 26px;color:#f3edff}
+.twgin h2{font:400 clamp(30px,5vw,44px)/1.1 var(--title,"Black Han Sans"),sans-serif;margin:0 0 4px;color:#e5dbff;text-shadow:0 0 18px rgba(151,117,250,.9),0 3px 0 #2b1a5a}
+.twgin p{margin:6px auto;max-width:620px}.twgin b{color:#ffd27a}
+.twpills{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.twpill{padding:4px 12px;border-radius:999px;border:1.5px solid #6741d9;background:rgba(20,10,40,.7);font-size:14px;color:#e5dbff}.twpill b{color:#ffd27a}
+.twget{font-size:14px;color:#d0bfff}.twnext{display:inline-block;padding:6px 12px;border-radius:12px;border:1.5px dashed #c27c0e;background:rgba(255,212,59,.1);font-size:14px;color:#ffe8a3}
+.twenter{margin-top:10px;min-height:54px;padding:0 30px;font-size:19px;background:linear-gradient(180deg,#b197fc,#7048e8);border-color:#d0bfff;color:#fff;box-shadow:0 5px 0 #3b1f8c,0 0 24px rgba(151,117,250,.55)}
+.twdg{padding:10px;color:#f3edff}
+.twhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.twhead h2{margin:0;font-size:24px;color:#e5dbff;flex:1 1 auto}.twhead h2 small{font-size:15px;color:#ffd27a;margin-left:6px}
+.twexit{border-color:#8a5a3a;color:#ffd27a}.twexit.quit{border-color:#ff8787;color:#ffc9c9;background:rgba(224,49,49,.15)}
+.twarena{position:relative;height:clamp(300px,52vh,440px);margin-top:8px;border-radius:16px;overflow:hidden;border:2px solid #5f3dc4;background:#0b0710}
+.twbg{position:absolute;inset:0;background:url(img/tower/hall.webp) 0 100%/auto 100% repeat-x}
+.twarena.bossfl .twbg{background-image:url(img/tower/boss.webp);background-size:cover;background-repeat:no-repeat;background-position:50% 70%!important}
+.twarena::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 28%,transparent 72%,rgba(0,0,0,.55));pointer-events:none}
+.twworld{position:absolute;left:0;bottom:12%;height:220px;z-index:2}
+.twmob{position:absolute;bottom:0;width:90px;height:110px;margin-left:-45px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:opacity .3s,transform .3s}
+.twmob .hpb{width:70px;height:7px;border-radius:4px;background:#2a1410;border:1px solid #000;overflow:hidden;margin-bottom:4px}.twmob .hpb i{display:block;height:100%;background:linear-gradient(90deg,#ff6b6b,#e03131);transition:width .12s}
+.twmob img.mi{height:84px;width:auto;max-width:150px;image-rendering:pixelated;animation:twidle 1.2s ease-in-out infinite;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))}.twmob.hit img.mi{filter:brightness(2.2)}
+.twmob svg{width:72px;height:72px;image-rendering:pixelated;animation:twidle 1.2s ease-in-out infinite}
+.twmob.boss{width:160px;height:210px;margin-left:-80px}.twmob.boss .hpb{width:130px;height:9px}.twmob.boss img{width:160px;height:160px;object-fit:contain;transform:scaleX(-1);animation:twidle 1.6s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,60,60,.6))}
+.twmob.hit svg,.twmob.hit img{filter:brightness(2.2)}.twmob.hit{animation:twknock .25s}.twmob.dead{opacity:0;transform:translateY(-20px) scale(.6)}
+@keyframes twidle{50%{transform:translateY(-4px)}}@keyframes twknock{30%{transform:translateX(10px)}}
+.twhero{position:absolute;bottom:0;width:120px;height:150px;z-index:3}
+.twhero .twsw{position:absolute;left:0;bottom:0;width:120px;height:150px;overflow:visible;transform-origin:50% 85%;transform:rotate(20deg);filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+.twhero.run .twsw{transform:rotate(55deg) translateY(6px);animation:twbob .3s ease-in-out infinite}@keyframes twbob{50%{transform:rotate(55deg) translateY(0)}}
+.twhero.atk .twsw{animation:twswing var(--as,.5s) ease-in-out}
+@keyframes twswing{0%{transform:rotate(20deg)}38%{transform:translate(-18px,-34px) rotate(-80deg) scale(1.3)}54%{transform:translate(-20px,-38px) rotate(-88deg) scale(1.35)}66%{transform:translate(26px,6px) rotate(155deg) scale(1.4)}78%{transform:translate(24px,8px) rotate(150deg) scale(1.35)}100%{transform:rotate(20deg)}}
+.twslash{position:absolute;bottom:30px;width:110px;height:110px;margin-left:-55px;z-index:4;pointer-events:none;border-radius:50%;border-right:8px solid rgba(230,220,255,.95);transform:rotate(30deg);animation:twsfx .25s ease-out forwards;filter:drop-shadow(0 0 8px #b197fc)}
+@keyframes twsfx{0%{opacity:0;transform:rotate(-40deg) scale(.6)}40%{opacity:1}100%{opacity:0;transform:rotate(60deg) scale(1.1)}}
+.twdmg{position:absolute;bottom:120px;z-index:6;font:400 22px "Black Han Sans",sans-serif;color:#fff;text-shadow:0 2px 0 #000;pointer-events:none;animation:twpop .8s ease-out forwards;white-space:nowrap}
+.twdmg.crit{color:#ffe066;font-size:30px;text-shadow:0 3px 0 #a33a00,0 0 12px #ffd43b}
+@keyframes twpop{0%{transform:translateY(0) scale(.6);opacity:0}15%{transform:translateY(-8px) scale(1.15);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.twhud{position:absolute;left:12px;right:12px;top:10px;z-index:7;display:flex;gap:10px;align-items:center}
+.twtbar{flex:1;height:22px;border-radius:12px;background:#1a1030;border:2px solid #000;overflow:hidden;position:relative}.twtbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#9775fa,#74c0fc)}.twtbar.low i{background:linear-gradient(90deg,#ff6b6b,#ffa94d)}
+.twtbar span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px;text-shadow:0 1px 2px #000}
+.twkills{font:400 20px "Black Han Sans",sans-serif;color:#ffd27a;text-shadow:0 2px 0 #000;white-space:nowrap}
+.twmini{position:absolute;left:12px;right:12px;bottom:10px;z-index:7;display:flex;gap:4px}.twmini i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.15)}.twmini i.d{background:#69db7c}.twmini i.b{outline:1.5px solid #ff6b6b}
+.twcd{position:absolute;inset:0;z-index:8;display:grid;place-items:center;font:400 90px "Black Han Sans",sans-serif;color:#e5dbff;text-shadow:0 6px 0 #3b1f8c;pointer-events:none}
+.twres{position:absolute;inset:0;z-index:9;display:none;background:rgba(5,2,12,.8);text-align:center;padding:10px;overflow:auto}.twres.on{display:flex;flex-direction:column;align-items:center;justify-content:safe center}.twres>div{margin:auto 0}
+.twres .tt{font:400 clamp(28px,5vw,40px) "Black Han Sans",sans-serif;color:#ffe066;text-shadow:0 4px 0 #6b3a00}.twres .tt.f{color:#ff8787;text-shadow:0 4px 0 #5c0d0d}
+.twres .bars{width:min(360px,90vw);margin:4px auto;text-align:left;font-size:13px}.twres .bars div{display:flex;height:9px;border-radius:7px;overflow:hidden;margin:4px 0}.twres .bars .m{background:#4dabf7}.twres .bars .a{background:#ff8a3d}
+.twres .btns{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.twchest{display:inline-block;font-size:24px;vertical-align:-3px;animation:twch 1s ease-in-out infinite}.twrws{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin:4px 0}.twrw.big{border-width:2px;box-shadow:0 0 18px rgba(255,212,59,.35)}.twrw small{display:block;font-weight:400;font-size:12px;color:#a5d8ff}.twres .tt{line-height:1.15}@keyframes twch{50%{transform:scale(1.12) rotate(-4deg)}}
+.twrw{display:inline-block;margin:2px auto;padding:8px 14px;border-radius:12px;background:rgba(255,212,59,.12);border:1.5px solid #ffd43b;color:#fff3bf;font-weight:700}
+.twtip{font-size:13px;color:#a5d8ff;margin-top:4px}
+.twctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.twfl{display:flex;align-items:center;gap:6px}.twfl b{font:400 28px "Black Han Sans",sans-serif;color:#ffd27a;min-width:90px;text-align:center}
+.twfl button{width:42px;height:42px;border-radius:12px;border:1.5px solid #6741d9;background:#1a1030;color:#e5dbff;font-weight:900;cursor:pointer}.twfl button[disabled]{opacity:.3}
+.twgo{font:400 20px "Black Han Sans",sans-serif;min-height:50px;padding:0 26px;border-radius:14px;border:0;color:#2a0e00;cursor:pointer;background:linear-gradient(180deg,#ffb35a,#ff6a1a);box-shadow:0 5px 0 #8a2f05}.twgo small{font:13px var(--body,inherit);opacity:.8}
+.twgo[disabled]{filter:grayscale(.8) brightness(.7);cursor:default}.twgo.gray{background:linear-gradient(180deg,#ced4da,#868e96);box-shadow:0 5px 0 #343a40}
+.twhint{flex:1 1 260px;font-size:13.5px;color:#ffe8a3}
+.twshop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.twcard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:2px solid #6741d9;color:#f3edff;cursor:pointer;font:inherit;text-align:center;
+  background:linear-gradient(180deg,#3a2a6a,#1d1238);box-shadow:0 4px 0 #120a26,inset 0 1px 0 rgba(255,255,255,.15);transition:transform .08s}
+.twcard:hover{transform:translateY(-2px)}.twcard:active{transform:translateY(2px);box-shadow:0 1px 0 #120a26}
+.twcard .ic{font-size:30px;line-height:1.1}.twcard .nm{font-weight:800;font-size:14px}.twcard .lv{font-size:11px;color:#a5d8ff}.twcard .d{font-size:11px;color:#c5b8e8;min-height:30px}
+.twcard .pr{margin-top:2px;padding:3px 10px;border-radius:999px;background:rgba(255,212,59,.18);color:#ffe8a3;font-weight:800;font-size:13px}
+.twcard[aria-disabled="true"]{opacity:.45;filter:grayscale(.4)}.twcard.mx{border-color:#2f9e44}.twcard.buy{animation:twbuy .5s}@keyframes twbuy{40%{transform:scale(1.08);box-shadow:0 0 18px #ffd43b}}
+.twcard.no{animation:twno .35s}@keyframes twno{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.twstats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 10px;font-size:13px;margin:10px 0 6px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.35)}.twstats b{color:#ffd27a}.twstats .w{grid-column:1/-1;color:#d0bfff}
+.twstats em{font-style:normal;margin-left:6px;padding:1px 8px;border-radius:999px}.twstats em.ok{background:rgba(81,207,102,.2);color:#8ce99a}.twstats em.no{background:rgba(255,135,135,.15);color:#ffa8a8}
+.twms{font-size:13.5px}.twms summary{cursor:pointer;color:#ffd27a;padding:4px 0}.twmsl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}.twmsl div{padding:3px 0;border-bottom:1px solid #2d2050}.twmsl b{color:#ffd27a;margin-right:8px}.twmsl .done{opacity:.5}
+.dng .towercard{margin-top:0}
+.twgo-fx .bgdoor{box-shadow:0 0 0 4px #3b1f8c,0 0 60px rgba(151,117,250,.5)}.twgo-fx .bgdoor .bgeye{background:#0b0710}.twgo-fx .bgdoor .bgeye img{width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+.twgo-fx .bgdoor i{background:repeating-linear-gradient(90deg,#2b1d4a 0 22px,#21163a 22px 26px),#2b1d4a;border-color:#7048e8!important}.twgo-fx .bgt{color:#e5dbff}.twgo-fx .bgt b{text-shadow:0 0 18px rgba(151,117,250,.9)}
+@media(max-width:900px){.twshop{grid-template-columns:repeat(3,minmax(0,1fr))}.twstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.twgate{min-height:600px}.twarena{height:300px}.twmob{transform:scale(.8);transform-origin:50% 100%}.twmob.boss{transform:scale(.7)}.twhero{transform:scale(.8);transform-origin:50% 100%}
+  .twgo{width:100%}.twcard .ic{font-size:24px}.twcard .d{font-size:10.5px}.twmsl{grid-template-columns:1fr}.twhead h2{font-size:20px}}
 .bhbox{width:min(100%,560px)}.bhbox h2{color:#ffd27a;margin:0 0 8px}.bhl{margin:0;padding-left:22px;line-height:1.7}.bhl li{margin:4px 0}.bhl b{color:#ffd27a}.bhl .bqtag{font-size:12px;vertical-align:1px}
 .bhtip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,154,60,.1);border-left:4px solid #ffb35a;font-size:14px;line-height:1.7}.bhtip b{color:#ffd27a}
 .bossadm{margin:0 0 10px;align-items:center}.bossadm .chip{font-size:13px;padding:3px 10px}
@@ -907,7 +983,7 @@ body.eqopen{overflow:hidden}
 </header>
 
 <nav class="tabs" id="tabs" role="tablist">
-  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="prof">프로필·장비</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden>👹 보스전</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
+  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="prof">프로필·장비</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden>👹 보스전</button><button role="tab" data-tab="tower" id="tabTower" class="twtab" hidden>🗼 시험의 탑</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
 </nav>
 <main class="band" style="padding-top:12px">
 <section class="game" data-panel="forge">
@@ -974,12 +1050,13 @@ body.eqopen{overflow:hidden}
   </div>
 </section>
 <section class="card shelfcard rankcard" id="rankCard" data-panel="rank" hidden>
-  <div class="shelfhead"><h2>랭킹</h2><div class="chips"><button class="chip" data-rtab="best" aria-pressed="true">최고 무기</button><button class="chip" data-rtab="week" aria-pressed="false">이번 주 맞힌 문제</button></div></div>
+  <div class="shelfhead"><h2>랭킹</h2><div class="chips"><button class="chip" data-rtab="best" aria-pressed="true">최고 무기</button><button class="chip" data-rtab="week" aria-pressed="false">이번 주 맞힌 문제</button><button class="chip" data-rtab="tower" aria-pressed="false">🗼 탑 최고 층</button></div></div>
   <div class="chips rscope"><button class="chip" data-rsc="all" aria-pressed="true" id="rscA">우리 학교</button><button class="chip" data-rsc="grade" aria-pressed="false" id="rscG">우리 학년</button><button class="chip" data-rsc="class" aria-pressed="false" id="rscC">우리 반</button><select id="rkS" class="tin" style="width:auto;height:36px;max-width:12em" hidden aria-label="학교"></select><span id="rscPick" hidden><select id="rkG" class="tin" style="width:auto;height:36px"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select> <input id="rkC" type="number" min="1" max="20" value="1" class="tin" style="width:3.4em;height:36px" aria-label="반"> 반</span></div>
   <div id="rankBody"></div>
   <p class="note" id="rankMe"></p>
 </section>
 <section class="card shelfcard bosscard" id="bossCard" data-panel="boss"><div class="shelfhead bshead"><h2>👹 반 협동 주간 보스전</h2><button class="ghost bhbtn" id="bhOpen" type="button">❓ 보스전 하는 방법</button></div><div id="bossBody"></div></section>
+<section class="card shelfcard towercard" id="towerCard" data-panel="tower"><div id="towerBody"></div></section>
 <section class="card shelfcard" data-panel="forge" id="shelfCard">
   <div class="shelfhead"><h2>보관함 <span class="note" id="invCount" style="font-family:'Gowun Dodum';font-size:15px"></span></h2><button class="btn sm" id="keepNew">작업대 무기 보관하고 새로 시작</button></div>
   <div class="shelf" id="shelf"></div>
@@ -1085,7 +1162,7 @@ body.eqopen{overflow:hidden}
   </div>
   <div class="apane" data-ap="acct">
   <h3>계정 만들기·반 설정</h3>
-  <div class="bulkbar"><button class="btn sm" id="bkOpen" type="button">📋 학생 계정 한꺼번에 만들기</button><button class="ghost" id="bsHelp" type="button">❓ 기초학력 학생 돕는 법</button><b class="ck" id="clsCfgFor" hidden></b><label class="ck" id="clsSignupW" hidden><input type="checkbox" id="clsSignup" checked> 우리 반 학생이 스스로 가입할 수 있어요</label><label class="ck" id="clsTopW" hidden><input type="checkbox" id="clsTop" checked> 학교 1등 공지 보이기</label><label class="ck" id="clsBossW" hidden><input type="checkbox" id="clsBoss" checked> 👹 반 협동 보스전 켜기</label><span class="ck" id="clsBossInfo" hidden></span></div>
+  <div class="bulkbar"><button class="btn sm" id="bkOpen" type="button">📋 학생 계정 한꺼번에 만들기</button><button class="ghost" id="bsHelp" type="button">❓ 기초학력 학생 돕는 법</button><b class="ck" id="clsCfgFor" hidden></b><label class="ck" id="clsSignupW" hidden><input type="checkbox" id="clsSignup" checked> 우리 반 학생이 스스로 가입할 수 있어요</label><label class="ck" id="clsTopW" hidden><input type="checkbox" id="clsTop" checked> 학교 1등 공지 보이기</label><label class="ck" id="clsBossW" hidden><input type="checkbox" id="clsBoss" checked> 👹 반 협동 보스전 켜기</label> <label class="ck" id="clsTowerW" hidden><input type="checkbox" id="clsTower" checked> 🗼 시험의 탑 켜기</label><span class="ck" id="clsBossInfo" hidden></span></div>
   <label class="ck adminonly"><input type="checkbox" id="allowSignup" checked> 학생이 스스로 가입할 수 있어요 (모든 학교)</label>
   <label class="ck adminonly"><input type="checkbox" id="allowRank" checked> 학생에게 랭킹을 보여 줘요</label>
   <p class="note" style="margin:0 0 10px">학생이 가입하면 「👩‍🎓 학생 명단」에 바로 나타나요. 선생님이 직접 추가할 수도 있어요. 학생이 비밀번호를 잊으면 기록을 지우고 이름에 번호를 붙여 다시 가입하게 해 주세요.</p>
@@ -1319,7 +1396,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,jail:null,jfr:'',wr:{}};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{}};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1423,7 +1500,7 @@ async function flush(){
   const body=T?{...S,name:(tInfo&&tInfo.name)||'선생님',school:psch,last:new Date().toISOString()}:{...S,name:me.name,school:mySchool,last:new Date().toISOString(),sess:SESS};if(!T)seenLast=body.last;
   // merge 저장은 안쪽 칸을 지우지 못해서, 잠금(lk)을 풀거나 무기를 바꿔도 서버에 lk:true가 남았어요. 항상 true/false로 적어요.
   body.w={...S.w,lk:!!S.w.lk};
-  const rb=S.nick?{uid:pid,nick:S.nick,best:S.best,school:psch,grade:T?tpGC()[0]:(myGrade||0),cls:T?tpGC()[1]:(me.cls||0),wk,['wn_'+wk]:S.wk===wk?S.wn:0,p:pubProf(),...(T?{t:true}:{})}:null;
+  const rb=S.nick?{uid:pid,nick:S.nick,best:S.best,school:psch,grade:T?tpGC()[0]:(myGrade||0),cls:T?tpGC()[1]:(me.cls||0),wk,['wn_'+wk]:S.wk===wk?S.wn:0,...(T?{}:{tf:S.tw?S.tw.best:0}),p:pubProf(),...(T?{t:true}:{})}:null;
   if(!T){histNote();body.hist=hist}
   try{
     await withTimeout(FF.setDoc(FF.doc(fs,T?COL_TP:COL_ST,pid),body,{merge:true}),12000);denyRetry=0;
@@ -1532,7 +1609,7 @@ function fromRaw(raw){
   o.bgs=Array.isArray(o.bgs)?o.bgs.filter(x=>SHOP_BG.some(b=>b.id===x)):[];o.bg=o.bgs.includes(o.bg)?o.bg:'';
   o.hams=Array.isArray(o.hams)?o.hams.filter(x=>HAM.some(h=>h.id===x&&h.price>0)):[];o.ham=o.hams.includes(o.ham)?o.ham:'';o.ham2=typeof o.ham2==='string'&&o.hams.includes(o.ham2)&&o.ham2!==o.ham?o.ham2:'';
   o.nick=typeof o.nick==='string'?o.nick.slice(0,8):'';o.wk=typeof o.wk==='string'?o.wk:'';
-  if(!o.jail||typeof o.jail!=='object'||!o.jail.u)o.jail=null;if(!o.wr||typeof o.wr!=='object'||Array.isArray(o.wr))o.wr={};o.jfr=typeof o.jfr==='string'?o.jfr.slice(0,40):'';o.bq=o.bq===true;o.tipBoom=o.tipBoom===true;
+  if(!o.jail||typeof o.jail!=='object'||!o.jail.u)o.jail=null;if(!o.wr||typeof o.wr!=='object'||Array.isArray(o.wr))o.wr={};o.jfr=typeof o.jfr==='string'?o.jfr.slice(0,40):'';o.bq=o.bq===true;o.tw=twNorm(o.tw);o.tipBoom=o.tipBoom===true;
   if(typeof raw.jfree==='string'&&raw.jfree&&raw.jfree!==o.jfr){o.jail=null;o.jfr=raw.jfree;o.wr={}}
   for(const k of ['bt','btn','bslN'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
   for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
@@ -2261,6 +2338,7 @@ function setTab(t){
   closeEq();
   if(t==='rank'&&$('tabRank').hidden)t='forge';
   if(t==='boss'&&$('tabBoss').hidden)t='forge';
+  if(t==='tower'&&$('tabTower').hidden)t='forge';
   if(t==='admin'&&$('tabAdmin').hidden)t='forge';
   if(t==='tacct'&&$('tabTAcct').hidden)t='forge';
   tab=t;try{localStorage.setItem('forge-tab',t)}catch(e){}
@@ -2270,7 +2348,8 @@ function setTab(t){
   if(t==='shop'&&typeof pvWxStart==='function')pvWxStart();
   if(t==='admin'&&$('msgBox')&&(Object.values(tMsgs||{}).some(x=>+x.tu>0)||!$('sosBox').hidden||!$('apBox').hidden)){$('msgBox').open=true;admSub('msg')}
   if(t==='boss'&&typeof renderBoss==='function'){bossView='gate';renderBoss();bossHelpOnce()}
-  if(t!=='boss')document.body.classList.remove('dng');
+  if(t==='tower'&&typeof renderTower==='function'){twView='gate';renderTower()}
+  if(t!=='boss'&&t!=='tower')document.body.classList.remove('dng');
 }
 function fitAct(){
   const st=$('stage'),a=document.querySelector('.actrow');if(!st||!a||!st.offsetWidth)return;
@@ -2281,7 +2360,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -2799,7 +2878,7 @@ function subClassDoc(){
   bossKey='';if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;
   unsubLs=FF.onSnapshot(FF.doc(fs,COL_LS,clsDoc(mySchool,myGrade,me.cls)),d=>{lessonCfg=d.exists()?d.data():null},()=>{});
   unsubCls=FF.onSnapshot(FF.doc(fs,COL_SET,clsDoc(mySchool,myGrade,me.cls)),d=>{const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];myClassUnits=u.length?u:null;applyRange();topNewsOn=!(d.exists()&&d.data().topNews===false);if(d.exists())clsNotice(d.data().ntc);
-    {const dd=d.exists()?d.data():{},on=dd.boss!==false,n=+dd.n||0;if(on!==clsBossOn||n!==clsN||!bossKey){clsBossOn=on;clsN=n;subBoss()}}},()=>{});
+    {const dd=d.exists()?d.data():{},on=dd.boss!==false,n=+dd.n||0;{const tw=dd.tower!==false;if(tw!==clsTowerOn){clsTowerOn=tw;twTab()}}if(on!==clsBossOn||n!==clsN||!bossKey){clsBossOn=on;clsN=n;subBoss()}}},()=>{});
 }
 function enterStudent(id,data){
   test=false;beforeTest=null;
@@ -2843,7 +2922,7 @@ async function onAuth(u){
   if(signingUp||mode!=='fb')return;
   if(!u){
     me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();stopFb();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();$('tabTAcct').hidden=true;$('tacct').hidden=true;$('tabTAcct').querySelector('.reqdot')?.remove();if(tab==='admin'||tab==='tacct')setTab('forge');$('teacher').hidden=true;subRank();
-    if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;stopTop();stopBoss();stopMyMsg();$('tabBoss').hidden=true;bossKey='';tpId=null;if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;lsKey='';
+    if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;stopTop();stopBoss();stopMyMsg();$('tabBoss').hidden=true;$('tabTower').hidden=true;bossKey='';tpId=null;if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;lsKey='';
     if(unsubMe){unsubMe();unsubMe=null}myRange=null;myCare=false;myGrade=0;mySchool='main';$('grModal').hidden=true;$('ntModal').hidden=true;applyRange();$('urModal').hidden=true;
     S=fresh();render();renderWho();showGate(gateMsg);gateMsg='';return;
   }
@@ -4199,10 +4278,10 @@ function qrSVG(text,px=120){const m=makeQR(text);if(!m)return'';const n=m.length
 var clsCfg={},clsCfgId='',bkRows=[],bkDone=null,bkBusy=false;
 var cfgCls=null,cfgKey='';
 async function loadClsCfg(c=tClass){setTimeout(()=>{try{startTMsg()}catch(e){}},0);clsCfg={};clsCfgId='';cfgCls=c||null;cfgKey=c?`${c.school||'main'}|${c.grade}-${c.cls}`:'';
-  if(!c){['clsSignupW','clsTopW','clsBossW','clsBossInfo','clsCfgFor'].forEach(id=>$(id).hidden=true);return}
+  if(!c){['clsSignupW','clsTopW','clsBossW','clsTowerW','clsBossInfo','clsCfgFor'].forEach(id=>$(id).hidden=true);return}
   $('clsCfgFor').hidden=!isAdmin;$('clsCfgFor').textContent=`⚙️ ${schName(c.school||'main')} ${c.grade}학년 ${c.cls}반${adminHome&&(adminHome.school||'main')===(c.school||'main')&&+adminHome.grade===+c.grade&&+adminHome.cls===+c.cls?' (🏠 내 반)':''} 설정:`;clsCfgId=clsDoc(c.school||'main',c.grade,c.cls);
   try{const d=await FF.getDoc(FF.doc(fs,COL_SET,clsCfgId));clsCfg=d.exists()?d.data():{}}catch(e){}
-  $('clsSignupW').hidden=false;$('clsSignup').checked=clsCfg.signup!==false;$('clsTopW').hidden=false;$('clsTop').checked=clsCfg.topNews!==false;$('clsBossW').hidden=false;$('clsBoss').checked=clsCfg.boss!==false;tBossInfo();
+  $('clsSignupW').hidden=false;$('clsSignup').checked=clsCfg.signup!==false;$('clsTopW').hidden=false;$('clsTop').checked=clsCfg.topNews!==false;$('clsBossW').hidden=false;$('clsBoss').checked=clsCfg.boss!==false;$('clsTowerW').hidden=false;$('clsTower').checked=clsCfg.tower!==false;tBossInfo();
   if(isAdmin)return;
   if(!clsCfg.onb)showOnboard();else if(needTRange())showTRange()}
 async function saveClsCfg(o){if(!clsCfgId)return;Object.assign(clsCfg,o);try{await FF.setDoc(FF.doc(fs,COL_SET,clsCfgId),o,{merge:true})}catch(e){$('tMsg').textContent='저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}}
@@ -4239,6 +4318,7 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='bsHelp'){$('bsSteps').hidden=true;$('bsModal').hidden=false}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bsModal').hidden){$('bsModal').hidden=true}});
+document.addEventListener('change',e=>{if(e.target.id==='clsTower')saveClsCfg({tower:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 시험의 탑을 켰어요.':'우리 반 시험의 탑을 껐어요. 학생 화면에서 탭이 사라져요.'})});
 document.addEventListener('change',e=>{if(e.target.id==='clsBoss')saveClsCfg({boss:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 보스전을 켰어요. 학생 화면에 👹 보스전 탭이 생겨요.':'우리 반 보스전을 껐어요.';tBossInfo();if(bossWatch())subBoss()})});
 document.addEventListener('change',e=>{if(e.target.id==='clsTop')saveClsCfg({topNews:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 학생에게 학교 1등 공지가 보여요.':'우리 반 학생에게 학교 1등 공지를 숨겼어요.'})});
 document.addEventListener('change',e=>{if(e.target.id==='clsSignup')saveClsCfg({signup:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 학생이 스스로 가입할 수 있어요.':'우리 반은 학생 스스로 가입을 막았어요. 선생님이 만든 계정으로만 들어와요.'})});
@@ -5149,8 +5229,14 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.4.8';
+const APP_VER='1.5.0';
 const PATCH=[
+ {v:'1.5.0',d:'2026-12-04',items:[
+  ['🗼 새 던전 「시험의 탑」이 열렸어요! 문제 10개를 맞힐 때마다 입장권 1장 (하루 10장). 장착한 검이 30초 동안 몬스터 10마리를 베며 올라가요.'],
+  ['🪙 탑 메달로 공격력·공격 속도·이동 속도·치명타·시간 연장·관통을 올릴 수 있어요 (탑 안에서만 효과).'],
+  ['🎁 10층마다 처음 돌파하면 강화권·검 조각·골드를 받아요. 10층마다 강한 미니보스가 나와요!'],
+  ['🏆 랭킹에 「🗼 탑 최고 층」이 생겼어요.'],
+  ['🧑‍🏫 계정·설정에서 반마다 「🗼 시험의 탑 켜기」를 고를 수 있어요.',true]]},
  {v:'1.4.8',d:'2026-12-04',items:[
   ['🛠️ 보스를 공격했는데 체력과 순위가 안 바뀌면 서버에서 다시 읽어 와서 바로 보여 줘요. 그래도 안 되면 원인을 화면에 알려 줘요.']]},
  {v:'1.4.7',d:'2026-12-04',items:[
@@ -5359,7 +5445,7 @@ function btToday(){if(S.btd!==kstDay()){S.btd=kstDay();S.btn=0}return S.btn}
 function bossCanEarn(){return bossOn()&&!bossWatch()&&!S.jail&&btToday()<BT_DAY}
 function bossRef(){return FF.doc(fs,COL_BOSS,bossKey)}
 function subBoss(){
-  stopBoss();const on=bossOn();$('tabBoss').hidden=!on;if(!on){if(tab==='boss')setTab('forge');return}
+  stopBoss();twTab();const on=bossOn();$('tabBoss').hidden=!on;if(!on){if(tab==='boss')setTab('forge');return}
   const tc=bossWatch()?bossTCls():null;if(bossWatch()&&!tc){$('tabBoss').hidden=false;renderBoss();return}bossKey=(me?clsDoc(mySchool,myGrade,me.cls):tc?clsDoc(tc.school,tc.grade,tc.cls):'test')+'_'+bossWeek();bossSeen=null;
   if(!me&&!tc){bossLocal=bossLocal&&bossLocal.key===bossKey?bossLocal:{key:bossKey,v:{k:bossInfo().b.k,hp:bossHp(),dmg:0,by:{},last:'',lastN:'',killedAt:''}};bossDoc=bossLocal.v;renderBoss();return}
   if(tc){bossTOff=false;FF.getDoc(FF.doc(fs,COL_SET,clsDoc(tc.school,tc.grade,tc.cls))).then(d=>{bossTOff=d.exists()&&d.data().boss===false;renderBoss()}).catch(()=>{})}
@@ -5390,6 +5476,130 @@ function bossPreview(j){const f=bossInfo(),ci=f.i%4;if(j===ci){$('bpModal').hidd
   $('bpModal').hidden=false;setTimeout(()=>$('bpOk').focus(),0)}
 document.addEventListener('click',e=>{const w=e.target.closest('[data-bwk]');if(w){bossPreview(+w.dataset.bwk);return}if(e.target.id==='bpOk'||e.target.id==='bpModal')$('bpModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('bpModal')&&!$('bpModal').hidden)$('bpModal').hidden=true});
+/* ===================== 🗼 시험의 탑 =====================
+   문제 10개 맞히면 입장권 1장(하루 10장, 최대 20장). 탑에서는 문제 없이 장착한 검이 자동으로 달리며 30초 안에 몹 10마리를 베어요.
+   메달로 탑 전용 능력을 사고(탑 안에서만 효과), 10층마다 처음 돌파하면 본게임 보상(강화권·조각·골드)을 받아요. */
+const TW_MAX=100,TW_DAY=10,TW_HOLD=20;
+const TW_UP=[
+ {k:'atk',ic:'🗡️',nm:'공격력',d:'데미지 +10%',max:30,c0:5},
+ {k:'aps',ic:'⚡',nm:'공격 속도',d:'공격 +10% 빠르게',max:20,c0:5},
+ {k:'mv',ic:'👟',nm:'이동 속도',d:'이동 시간 −8%',max:10,c0:4},
+ {k:'crit',ic:'💥',nm:'치명타',d:'확률 +3%p (2배)',max:10,c0:6},
+ {k:'time',ic:'⏱️',nm:'시간 연장',d:'+2초',max:10,c0:8},
+ {k:'pierce',ic:'🔱',nm:'관통',d:'뒤 몹도 30% 피해',max:3,c0:30}];
+function twNorm(o){o=o&&typeof o==='object'?o:{};const n=k=>Math.max(0,Math.floor(+o[k]||0)),lv={},got={};
+  TW_UP.forEach(u=>lv[u.k]=Math.min(u.max,Math.max(0,Math.floor(+(o.lv&&o.lv[u.k])||0))));
+  if(o.got&&typeof o.got==='object')for(const k in o.got)if(/^\d{2,3}$/.test(k))got[k]=1;
+  return {f:Math.min(TW_MAX,Math.max(1,n('f')||1)),best:Math.min(TW_MAX,n('best')),med:n('med'),tk:Math.min(TW_HOLD,n('tk')),tkd:typeof o.tkd==='string'?o.tkd.slice(0,10):'',tkn:n('tkn'),tkc:Math.min(9,n('tkc')),lv,got}}
+const TW=()=>S.tw||(S.tw=twNorm(null));
+let clsTowerOn=true,twView='gate',twRun=false,twGoing=false;
+function towerOn(){return (mode==='fb'&&!!me&&!tpId&&!!myGrade&&!!me.cls&&clsTowerOn)||(test&&!me)}
+function twTab(){const on=towerOn(),b=$('tabTower');if(!b)return;b.hidden=!on;if(!on&&tab==='tower')setTab('forge')}
+function twToday(){const t=TW();if(t.tkd!==kstDay()){t.tkd=kstDay();t.tkn=0}return t.tkn}
+function twEarn(){if(!towerOn()||S.jail)return false;const t=TW();t.tkc++;if(t.tkc<10)return false;t.tkc=0;if(twToday()>=TW_DAY||t.tk>=TW_HOLD)return false;t.tk++;t.tkn++;return true}
+const twCost=u=>Math.round(u.c0*Math.pow(1.25,TW().lv[u.k]));
+function twStat(){const lv=TW().lv,L=S.w.L||0;return {dmg:(10+L/3)*(L>=100?1.2:1)*(1+.1*lv.atk),aps:1+.1*lv.aps,mvT:Math.pow(.92,lv.mv),crit:.03*lv.crit,time:30+2*lv.time,pierce:lv.pierce}}
+const twHp=(f,i)=>Math.round(20*Math.pow(1.06,f-1)*(f%10===0&&i===9?4:1));
+const twMed=(f,win)=>win?2+Math.floor(f/5):1;
+function twRw(f){const n=f/10;return {tk:2+n,fr:10+10*n,g:1000+1000*n,sp:f===50?'🏅 「탑 중턱」 배지':f===100?'👑 「탑 정복자」 칭호':''}}
+function twRwTxt(r){return `🎟️ 강화권 ${r.tk} · 🧩 조각 ${r.fr} · 💰 ${fmtN(r.g)}${r.sp?' · '+r.sp:''}`}
+const TW_MOBC=[['#69db7c','#2b8a3e'],['#b197fc','#5f3dc4'],['#dee2e6','#495057'],['#ffa94d','#d9480f'],['#ff6b6b','#a61e4d'],['#74c0fc','#1864ab'],['#ffd43b','#e67700'],['#f783ac','#a61e4d'],['#63e6be','#087f5b'],['#e599f7','#862e9c']];
+const TW_TH=[['forest',['forest0','forest2']],['cave',['cave0','cave1','cave2']],['crypt',['crypt0','crypt1','crypt2']],['lava',['lava0','lava1','lava2']],['ice',['ice0','ice1','ice2']]];
+function twMobImg(f,i){const band=Math.floor((f-1)/10),th=TW_TH[band%5][1],cyc=Math.floor(band/5),k=th[(i+band)%th.length];
+  return `<img class="mi" src="img/tower/mob/${k}.webp" alt=""${cyc?` style="filter:hue-rotate(${cyc*70}deg) saturate(1.2)"`:''}>`}
+function twMobSVG(f,i){const [c1,c2]=TW_MOBC[Math.floor((f-1)/10)%10],t=(Math.floor((f-1)/10)+i)%3;
+ if(t===0)return `<svg viewBox="0 0 16 16"><path d="M3 14h10v-1h1v-4h-1v-2h-1v-1h-1v-1h-6v1h-1v1h-1v2h-1v4h1z" fill="${c1}"/><path d="M3 14h10v-1h1v-2h-12v2h1z" fill="${c2}"/><rect x="5" y="8" width="2" height="2" fill="#111"/><rect x="9" y="8" width="2" height="2" fill="#111"/><rect x="5" y="8" width="1" height="1" fill="#fff"/><rect x="9" y="8" width="1" height="1" fill="#fff"/></svg>`;
+ if(t===1)return `<svg viewBox="0 0 16 16"><path d="M1 6h2v1h2v-1h1v-1h4v1h1v1h2v-1h2v3h-1v1h-2v1h-2v1h-4v-1h-2v-1h-2v-1h-1z" fill="${c2}"/><path d="M6 5h4v1h1v4h-6v-4h1z" fill="${c1}"/><rect x="6" y="7" width="1" height="1" fill="#ff0"/><rect x="9" y="7" width="1" height="1" fill="#ff0"/></svg>`;
+ return `<svg viewBox="0 0 16 16"><path d="M4 2h8v1h1v6h-1v1h-1v2h-6v-2h-1v-1h-1v-6h1z" fill="${c1}"/><path d="M4 9h8v1h-1v2h-6v-2h-1z" fill="${c2}"/><rect x="5" y="5" width="2" height="2" fill="#111"/><rect x="9" y="5" width="2" height="2" fill="#111"/><rect x="7" y="7" width="2" height="1" fill="#111"/><rect x="5" y="12" width="1" height="2" fill="${c2}"/><rect x="10" y="12" width="1" height="2" fill="${c2}"/></svg>`}
+function twPills(){const t=TW();twToday();return `<span class="twpill">🪙 탑 메달 <b>${fmtN(t.med)}</b></span><span class="twpill">🎟️ 입장권 <b>${t.tk}</b>/${TW_HOLD}</span><span class="twpill">🏆 최고 <b>${t.best}</b>층</span>`}
+function renderTower(){const box=$('towerBody');if(!box)return;const t=TW();twToday();
+  if(twView==='gate'){document.body.classList.remove('dng');
+    const nf=Math.min(TW_MAX,Math.ceil((t.best+1)/10)*10);
+    box.innerHTML=`<div class="twgate"><img src="img/tower/gate.webp" alt="밤하늘로 솟은 시험의 탑"><div class="twgin">
+      <h2>🗼 시험의 탑</h2><p>장착한 검이 몹 사이를 달리며 <b>30초 안에 10마리</b>를 베어요. 10층마다 강한 미니보스!</p>
+      <div class="twpills">${twPills()}</div>
+      <p class="twget">✏️ 문제 <b>10개</b> 맞힐 때마다 입장권 1장 · 오늘 <b>${t.tkn}</b>/${TW_DAY}장 받음 · 다음 입장권까지 정답 <b>${10-t.tkc}</b>개</p>
+      ${t.best>=TW_MAX?'<p class="twnext">👑 100층 정복!</p>':`<p class="twnext">🎁 다음 돌파 보상 · <b>${nf}층</b> · ${twRwTxt(twRw(nf))}</p>`}
+      <button class="btn twenter" id="twEnter" type="button">🚪 탑에 들어가기</button></div></div>`;return}
+  const f=t.f,boss=f%10===0;
+  box.innerHTML=`<div class="twdg">
+   <div class="twhead"><h2>🗼 시험의 탑 <small>${f}층${boss?' · 👹 미니보스 층':''}</small></h2><div class="twpills">${twPills()}</div><button class="ghost twexit" id="twExit" type="button">🚪 탑에서 나가기</button></div>
+   <div class="twarena${boss?' bossfl':''}" id="twArena"><div class="twbg" id="twBg"></div>
+     <div class="twhud"><div class="twtbar" id="twTbar"><i id="twTfill" style="width:100%"></i><span id="twTtxt">${twStat().time.toFixed(1)}초</span></div><div class="twkills" id="twKills">0 / 10</div></div>
+     <div class="twworld" id="twWorld"></div><div class="twmini" id="twMini"></div><div class="twcd" id="twCd"></div><div class="twres" id="twRes"><div id="twResIn"></div></div></div>
+   <div class="twctl"><div class="twfl"><button type="button" id="twPrev" aria-label="아래층" ${f<=1?'disabled':''}>◀</button><b>${f}층</b><button type="button" id="twNext" aria-label="위층" ${f>=Math.min(TW_MAX,t.best+1)?'disabled':''}>▶</button></div>
+     <button class="twgo" id="twGo" type="button" ${t.tk<1?'disabled':''}>⚔️ 도전! <small>입장권 1장</small></button>
+     <span class="twhint" id="twHint"></span></div>
+   <div class="twshop" id="twShop"></div>
+   <div class="twstats" id="twStats"></div>
+   <details class="twms"><summary>🎁 10층마다 돌파 보상 (처음 깰 때 한 번 · 본게임에서 사용)</summary><div class="twmsl">${[10,20,30,40,50,60,70,80,90,100].map(x=>`<div class="${t.got[x]?'done':''}"><b>${x}층</b>${twRwTxt(twRw(x))}${t.got[x]?' ✅':''}</div>`).join('')}</div></details>
+  </div>`;
+  twSetup();twPaint()}
+function twPaint(){const t=TW(),s=twStat(),f=t.f;
+  const sh=$('twShop');if(sh)sh.innerHTML=TW_UP.map(u=>{const lv=t.lv[u.k],mx=lv>=u.max,c=twCost(u),off=mx||t.med<c||twRun;return `<button class="twcard${mx?' mx':''}" type="button" data-twup="${u.k}" ${off?'aria-disabled="true"':''}><span class="ic">${u.ic}</span><span class="nm">${u.nm}</span><span class="lv">Lv.${lv}/${u.max}</span><span class="d">${u.d}</span><span class="pr">${mx?'최대':`🪙 ${fmtN(c)}`}</span></button>`}).join('');
+  const hp=[...Array(10)].reduce((a,_,i)=>a+twHp(f,i),0),move=10*s.mvT,est=s.dmg*(1+s.crit)*s.aps*Math.max(0,s.time-move);
+  const st=$('twStats');if(st)st.innerHTML=`<span>⚔️ 한 번 <b>${s.dmg.toFixed(1)}</b></span><span>⚡ 초당 <b>${s.aps.toFixed(1)}</b>번</span><span>👟 한 칸 <b>${s.mvT.toFixed(2)}</b>초</span><span>💥 치명타 <b>${Math.round(s.crit*100)}%</b></span><span>⏱️ <b>${s.time}</b>초</span><span>🔱 관통 <b>${s.pierce}</b>마리</span><span class="w">이 층 몹 체력 합계 <b>${fmtN(hp)}</b> · 내 예상 총 데미지 ≈ <b>${fmtN(est)}</b> ${est>=hp?'<em class="ok">해볼 만해요!</em>':'<em class="no">조금 부족해요. 능력을 올려 보세요</em>'}</span>`;
+  const g=$('twGo');if(g)g.disabled=t.tk<1||twRun;
+  const h=$('twHint');if(h){const nf=Math.min(TW_MAX,Math.ceil((t.best+1)/10)*10);h.innerHTML=t.tk<1?'🎟️ 입장권이 없어요. 문제를 풀면 받아요!':t.best>=TW_MAX?'👑 100층 정복!':`🎁 <b>${nf}층</b> 돌파 보상: ${twRwTxt(twRw(nf))}`}
+  const pills=document.querySelector('.twdg .twpills');if(pills)pills.innerHTML=twPills()}
+/* 전투 */
+let twMobs=[],twHero=null,twX=0,twTgt=0,twLeft=0,twCdA=0,twMvS=0,twAtS=0,twLast=0,twRaf=0,twPend=null,twCdIv=0,TWSLOT=150,TWSTART=110;
+function twSetup(){const ar=$('twArena');if(!ar)return;const aw=ar.clientWidth||800,t=TW(),f=t.f;TWSLOT=aw<600?115:aw<900?135:150;TWSTART=aw<600?135:110;
+  const w=$('twWorld');w.innerHTML='';twMobs=[];w.style.width=(TWSTART+TWSLOT*11+200)+'px';
+  for(let i=0;i<10;i++){const boss=f%10===0&&i===9,hp=twHp(f,i),el=document.createElement('div');el.className='twmob'+(boss?' boss':'');el.style.left=(TWSTART+TWSLOT*(i+1))+'px';
+    el.innerHTML=`<div class="hpb"><i style="width:100%"></i></div>${boss?`<img src="img/boss/${BOSSES[Math.floor(f/10-1)%4].k}.webp" alt="">`:twMobImg(f,i)}`;w.appendChild(el);twMobs.push({el,hp,max:hp})}
+  const L=S.w.L||0;twHero=document.createElement('div');twHero.className='twhero';twHero.innerHTML=`<svg class="twsw" viewBox="-24 -48 176 176" aria-hidden="true">${swordSVG(gOf(L),0,'tw',L,false)}</svg>`;w.appendChild(twHero);
+  twX=TWSTART;twTgt=0;twPlace();$('twMini').innerHTML=twMobs.map((m,i)=>`<i class="${f%10===0&&i===9?'b':''}"></i>`).join('');
+  const s=twStat();twLeft=s.time;$('twTtxt').textContent=twLeft.toFixed(1)+'초';$('twTfill').style.width='100%';$('twTbar').classList.remove('low');$('twKills').textContent='0 / 10'}
+function twPlace(){if(!twHero)return;twHero.style.left=(twX-60)+'px';const ar=$('twArena'),aw=ar?ar.clientWidth:800,cam=Math.max(0,twX-aw*(aw<600?.45:.3));
+  $('twWorld').style.transform=`translateX(${-cam}px)`;const bg=$('twBg');if(bg)bg.style.backgroundPositionX=(-cam*.5)+'px'}
+function twStart(){const t=TW();if(twRun||t.tk<1)return;t.tk--;save();twRun=true;twPaint();twExitLbl();let n=3;$('twCd').textContent=n;
+  twCdIv=setInterval(()=>{n--;if(n>0)$('twCd').textContent=n;else{clearInterval(twCdIv);$('twCd').textContent='GO!';setTimeout(()=>{const c=$('twCd');if(c)c.textContent=''},500);twGo2()}},700)}
+function twGo2(){const s=twStat();twLeft=s.time;twCdA=0;twPend=null;twMvS=0;twAtS=0;twLast=performance.now();twRaf=requestAnimationFrame(twTick)}
+function twHit(i,d,crit){const m=twMobs[i];if(!m||m.hp<=0)return;m.hp-=d;m.el.classList.remove('hit');void m.el.offsetWidth;m.el.classList.add('hit');
+  const p=document.createElement('div');p.className='twdmg'+(crit?' crit':'');p.textContent=(crit?'치명타 ':'')+fmtN(Math.round(d));p.style.left=(TWSTART+TWSLOT*(i+1)-20+Math.random()*20)+'px';$('twWorld').appendChild(p);setTimeout(()=>p.remove(),800);
+  m.el.querySelector('.hpb i').style.width=Math.max(0,m.hp/m.max*100)+'%';
+  if(m.hp<=0){m.el.classList.add('dead');const mi=$('twMini');if(mi&&mi.children[i])mi.children[i].classList.add('d')}}
+function twTick(now){if(!$('twArena')){twRun=false;return}const dt=Math.min(.05,(now-twLast)/1000);twLast=now;const s=twStat();twLeft-=dt;
+  while(twTgt<10&&twMobs[twTgt].hp<=0)twTgt++;$('twKills').textContent=`${twTgt} / 10`;
+  const tx=TWSTART+TWSLOT*(twTgt+1)-70;
+  if(twTgt<10){if(twX<tx-1){twX=Math.min(tx,twX+TWSLOT/s.mvT*dt);twMvS+=dt;twHero.classList.add('run');twHero.classList.remove('atk');twCdA=Math.min(twCdA,.05)}
+    else{twHero.classList.remove('run');twCdA-=dt;twAtS+=dt;
+      if(twPend){twPend.at-=dt;if(twPend.at<=0){const q=twPend;twPend=null;const fx=document.createElement('div');fx.className='twslash';fx.style.left=(TWSTART+TWSLOT*(twTgt+1))+'px';$('twWorld').appendChild(fx);setTimeout(()=>fx.remove(),260);
+        twHit(twTgt,q.d,q.cr);for(let k=1;k<=s.pierce;k++)if(twMobs[twTgt+k])twHit(twTgt+k,q.d*.3,false)}}
+      if(twCdA<=0&&!twPend){twCdA+=1/s.aps;const cr=Math.random()<s.crit,dur=Math.max(.2,.9/s.aps);twHero.style.setProperty('--as',dur+'s');twHero.classList.remove('atk');void twHero.offsetWidth;twHero.classList.add('atk');twPend={at:dur*.62,d:s.dmg*(cr?2:1),cr}}}}
+  twPlace();$('twTfill').style.width=Math.max(0,twLeft/s.time*100)+'%';$('twTtxt').textContent=Math.max(0,twLeft).toFixed(1)+'초';$('twTbar').classList.toggle('low',twLeft<8);
+  if(twTgt>=10||twLeft<=0){twEnd(twTgt>=10);return}twRaf=requestAnimationFrame(twTick)}
+function twEnd(win){twRun=false;twExitLbl();twHero.classList.remove('run','atk');const t=TW(),f=t.f,med=twMed(f,win);t.med+=med;let ms='';
+  if(win&&f>t.best)t.best=f;
+  if(win&&f%10===0&&!t.got[f]){t.got[f]=1;const r=twRw(f);S.tk+=r.tk;S.frag+=r.fr;S.fragTotal+=r.fr;S.gold+=r.g;
+    ms=`<div class="twrw big"><span class="twchest">🎁</span> ${f}층 돌파 보상! ${twRwTxt(r)}<small>강화권·조각·골드는 본게임에서 바로 쓸 수 있어요</small></div>`}
+  save();render();
+  const tot=twMvS+twAtS||1,tip=!win&&twMvS>twAtS*.6?'👟 이동에 시간을 많이 썼어요. 이동 속도를 올려 보세요!':!win?'🗡️ 공격력이나 ⚡ 공격 속도를 올려 보세요!':'';
+  $('twResIn').innerHTML=`<div class="tt${win?'':' f'}">${win?`🏆 ${f}층 클리어!`:'⏰ 시간 끝!'}</div><div>${win?`남은 시간 ${twLeft.toFixed(1)}초`:`10마리 중 ${twTgt}마리 잡았어요`}</div>
+   <div class="bars"><div><span class="m" style="width:${twMvS/tot*100}%"></span><span class="a" style="width:${twAtS/tot*100}%"></span></div>🔵 이동 ${twMvS.toFixed(1)}초 · 🟠 공격 ${twAtS.toFixed(1)}초</div>
+   <div class="twrws">${ms}<div class="twrw">🪙 탑 메달 +${med}</div></div>${tip?`<div class="twtip">${tip}</div>`:''}
+   <div class="btns">${win&&f<TW_MAX?'<button class="twgo" id="twResNext" type="button">다음 층 ▶</button>':''}<button class="twgo gray" id="twResOk" type="button">${win?'이 층 다시':'다시 도전'}</button></div>`;
+  $('twRes').classList.add('on');twPaint()}
+function twExitLbl(){const b=$('twExit');if(!b)return;b.textContent=twRun?'🏳️ 도전 그만두기':'🚪 탑에서 나가기';b.classList.toggle('quit',twRun)}
+function twAbort(){cancelAnimationFrame(twRaf);clearInterval(twCdIv);twRun=false;twExitLbl();twSetup();twPaint();const h=$('twHint');if(h)h.innerHTML='🏳️ 도전을 그만뒀어요. 입장권 1장은 사용됐어요.'}
+/* 입장 연출: 어두워지고 → 탑 문이 열리며 → 복도가 밝아져요 */
+function twGoFx(cb,out){if(twGoing)return;twGoing=true;const o=document.createElement('div');o.className='bossgo twgo-fx'+(out?' out':'');
+  o.innerHTML=out?'<div class="bgt"><small>탑을 나가는 중…</small></div>':`<div class="bgdoor"><i class="l"></i><i class="r"></i><div class="bgeye"><img src="img/tower/hall.webp" alt=""></div></div><div class="bgt"><b>🗼 시험의 탑</b><small>${TW().f}층으로 올라가는 중…</small></div>`;
+  document.body.appendChild(o);const mid=out?420:1500;
+  setTimeout(()=>{cb();window.scrollTo(0,0);o.classList.add('fade')},mid);setTimeout(()=>{o.remove();twGoing=false},mid+(out?420:700))}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.closest('#towerCard'))return;const t=TW();
+  if(b.id==='twEnter'){const go=()=>{twView='dg';document.body.classList.add('dng');renderTower()};if(RM)go();else twGoFx(go);return}
+  if(b.id==='twExit'){if(twRun){twAbort();return}const back=()=>{twView='gate';renderTower()};if(RM)back();else twGoFx(back,true);return}
+  if(twRun)return;
+  if(b.id==='twPrev'&&t.f>1){t.f--;renderTower()}
+  if(b.id==='twNext'&&t.f<Math.min(TW_MAX,t.best+1)){t.f++;renderTower()}
+  if(b.id==='twGo')twStart();
+  if(b.id==='twResOk'){$('twRes').classList.remove('on');twSetup();twPaint()}
+  if(b.id==='twResNext'){$('twRes').classList.remove('on');t.f=Math.min(TW_MAX,t.f+1);save();renderTower()}
+  if(b.dataset.twup){const u=TW_UP.find(x=>x.k===b.dataset.twup),c=twCost(u);
+    if(t.med>=c&&t.lv[u.k]<u.max){t.med-=c;t.lv[u.k]++;save();twPaint();const n=document.querySelector(`[data-twup="${u.k}"]`);n&&n.classList.add('buy')}
+    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}}});
 /* 보스 방 입장 연출: 화면이 어두워지고 → 문이 열리며 빨려 들어간 뒤 → 보스 방이 밝아져요 */
 let bossGoing=false;
 function bossGo(cb,out){bossGoing=true;const f=bossInfo(),b=f.b,o=document.createElement('div');o.className='bossgo'+(out?' out':'');
@@ -5423,7 +5633,7 @@ function bossRwCard(tw,st,f){const R=(fr,g)=>`<span class="rv"><span class="fr">
    ${tw?'':`<div id="bRwMe">${bossRwMe()}</div>`}${S.bsl===f.wk&&!tw?'<div class="rwme slay">🗡️ 이번 주 <b>보스 슬레이어</b>는 나!</div>':''}</aside>`}
 function bossSideList(){if($('bRwMe'))$('bRwMe').innerHTML=bossRwMe();const el=$('bRk');if(!el)return;const rk=bossRanks(bossState().by);if($('bRkN'))$('bRkN').textContent=rk.length;el.innerHTML=bossRkHTML(rk,rk.findIndex(x=>x.u===bossUid()))}
 /* 보스 방(전투) 안에서는 위쪽 제목·탭을 숨기고 던전 화면만 보여요 */
-function syncDng(){const on=tab==='boss'&&bossView==='battle'&&!!$('bArena');if(document.body.classList.contains('dng')!==on){document.body.classList.toggle('dng',on);if(on)window.scrollTo(0,0)}}
+function syncDng(){if(tab!=='boss')return;const on=tab==='boss'&&bossView==='battle'&&!!$('bArena');if(document.body.classList.contains('dng')!==on){document.body.classList.toggle('dng',on);if(on)window.scrollTo(0,0)}}
 function renderBoss(){renderBoss0();syncDng()}
 function renderBoss0(){
   renderBossDot();const box=$('bossBody');if(!box||!bossOn())return;
@@ -5614,24 +5824,25 @@ function subRank(){
   const col=FF.collection(fs,COL_RANK),f='wn_'+weekKey(),[g,c]=rkGC();
   let sc=rscope;if(sc!=='all'&&!g)sc='all';if(sc==='class'&&!c)sc='grade';
   let q;const sch=rkSch();
-  if(sc==='all'&&!sch)q=rtab==='best'?FF.query(col,FF.orderBy('best','desc'),FF.limit(10)):FF.query(col,FF.where(f,'>',0),FF.orderBy(f,'desc'),FF.limit(10));
+  if(sc==='all'&&!sch)q=rtab==='best'?FF.query(col,FF.orderBy('best','desc'),FF.limit(10)):rtab==='tower'?FF.query(col,FF.where('tf','>',0),FF.orderBy('tf','desc'),FF.limit(10)):FF.query(col,FF.where(f,'>',0),FF.orderBy(f,'desc'),FF.limit(10));
   else if(sc==='all'){q=FF.query(col,FF.where('school','==',sch));sc='school'}
   else{const w=[FF.where('grade','==',g)];if(sc==='class')w.push(FF.where('cls','==',c));if(sch)w.unshift(FF.where('school','==',sch));q=FF.query(col,...w)}
   unsubRank=FF.onSnapshot(q,snap=>{
     let rows=snap.docs.map(d=>({id:d.id,...d.data()}));
-    if(sc!=='all'){const v=r=>rtab==='best'?(+r.best||0):(+r[f]||0);rankAll=rows.filter(r=>rtab==='best'||v(r)>0).sort((a,b)=>v(b)-v(a));rows=rankAll.slice(0,10)}else rankAll=null;
+    if(sc!=='all'){const v=r=>rtab==='best'?(+r.best||0):rtab==='tower'?(+r.tf||0):(+r[f]||0);rankAll=rows.filter(r=>rtab==='best'||v(r)>0).sort((a,b)=>v(b)-v(a));rows=rankAll.slice(0,10)}else rankAll=null;
     rankRows=rows;renderRank();clearTimeout(myRankT);myRankT=setTimeout(myRank,400)},()=>{rankRows=null;renderRank()});
 }
 async function myRank(){
   const out=$('rankMe');
   if(!(me||tpId)||!S.nick){out.textContent=isTeacher?'별명을 정하면 선생님도 랭킹에 함께 올라가요.':'';return}
-  const wk=weekKey(),f='wn_'+wk,val=rtab==='best'?S.best:(S.wk===wk?S.wn:0);
+  const wk=weekKey(),f='wn_'+wk,val=rtab==='best'?S.best:rtab==='tower'?(S.tw?S.tw.best:0):(S.wk===wk?S.wn:0);
+  if(rtab==='tower'&&!val){out.textContent='🗼 시험의 탑에서 1층을 깨면 랭킹에 올라가요!';return}
   if(rtab==='week'&&!val){out.textContent='이번 주에 아직 맞힌 문제가 없어요. 문제를 맞히면 랭킹에 올라가요!';return}
   try{
     let r;
-    if(rankAll){r=rankAll.filter(x=>(rtab==='best'?(+x.best||0):(+x[f]||0))>val).length+1}
-    else{const c=await FF.getCountFromServer(FF.query(FF.collection(fs,COL_RANK),FF.where(rtab==='best'?'best':f,'>',val)));r=c.data().count+1}
-    out.textContent=rtab==='best'?`내 순위: ${r}등 · ${wname(S.best)}`:`내 순위: ${r}등 · 이번 주 ${val}문제`;
+    if(rankAll){r=rankAll.filter(x=>(rtab==='best'?(+x.best||0):rtab==='tower'?(+x.tf||0):(+x[f]||0))>val).length+1}
+    else{const c=await FF.getCountFromServer(FF.query(FF.collection(fs,COL_RANK),FF.where(rtab==='best'?'best':rtab==='tower'?'tf':f,'>',val)));r=c.data().count+1}
+    out.textContent=rtab==='best'?`내 순위: ${r}등 · ${wname(S.best)}`:rtab==='tower'?`내 순위: ${r}등 · 🗼 ${val}층`:`내 순위: ${r}등 · 이번 주 ${val}문제`;
   }catch(e){out.textContent=''}
 }
 function renderRank(){
@@ -5651,12 +5862,12 @@ function renderRank(){
   }
   const off=off0+tbar;
   if(rankRows===null){B.innerHTML=off+'<p class="note">랭킹을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';return}
-  if(!rankRows.length){B.innerHTML=off+`<p class="note">${rtab==='best'?'아직 랭킹에 오른 친구가 없어요.':'이번 주에 문제를 맞힌 친구가 아직 없어요. 첫 번째가 되어 보세요!'}</p>`;return}
-  const f='wn_'+weekKey(),val=r=>Math.max(0,Math.floor(+(rtab==='best'?r.best:r[f])||0));
+  if(!rankRows.length){B.innerHTML=off+`<p class="note">${rtab==='best'?'아직 랭킹에 오른 친구가 없어요.':rtab==='tower'?'아직 탑을 오른 친구가 없어요. 첫 번째가 되어 보세요!':'이번 주에 문제를 맞힌 친구가 아직 없어요. 첫 번째가 되어 보세요!'}</p>`;return}
+  const f='wn_'+weekKey(),val=r=>Math.max(0,Math.floor(+(rtab==='best'?r.best:rtab==='tower'?r.tf:r[f])||0));
   // 같은 기록이면 같은 등수
   const showGC=rscope==='grade';
   B.innerHTML=off+`<ol class="ranklist">${rankRows.map((r,i)=>{const b=Math.max(0,Math.floor(+r.best||0)),mine=!!playId()&&r.id===playId(),rk=rankRows.filter(x=>val(x)>val(r)).length+1;
-    return `<li class="${mine?'me':''} r${rk}"><span class="rk">${rk}</span><svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(b),b%STEP,'r'+i,b)}</svg><span class="nk"><button class="pcname" data-pc="${esc(r.id)}" title="프로필 보기">${r.t?'<span class="tbadge" title="선생님">🧑‍🏫</span>':''}${esc(r.nick||'?')}</button>${mine?' (나)':''}${showGC&&(+r.grade||r.t)?`<small class="rkgc">${r.t?'선생님':`${+r.grade}학년 ${+r.cls||'?'}반`}</small>`:''}</span><span class="val">${rtab==='best'?`${esc(gname(gOf(b)))} <b>+${b}</b>`:`<b>${Math.max(0,Math.floor(+r[f]||0))}</b>문제`}</span>${isAdmin||(tClass&&+r.grade===tClass.grade&&+r.cls===tClass.cls)?`<button class="linkbtn" data-rdel="${esc(r.id)}" title="랭킹에서 빼기">빼기</button>`:''}</li>`}).join('')}</ol>`
+    return `<li class="${mine?'me':''} r${rk}"><span class="rk">${rk}</span><svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(b),b%STEP,'r'+i,b)}</svg><span class="nk"><button class="pcname" data-pc="${esc(r.id)}" title="프로필 보기">${r.t?'<span class="tbadge" title="선생님">🧑‍🏫</span>':''}${esc(r.nick||'?')}</button>${mine?' (나)':''}${showGC&&(+r.grade||r.t)?`<small class="rkgc">${r.t?'선생님':`${+r.grade}학년 ${+r.cls||'?'}반`}</small>`:''}</span><span class="val">${rtab==='best'?`${esc(gname(gOf(b)))} <b>+${b}</b>`:rtab==='tower'?`🗼 <b>${Math.max(0,Math.floor(+r.tf||0))}</b>층`:`<b>${Math.max(0,Math.floor(+r[f]||0))}</b>문제`}</span>${isAdmin||(tClass&&+r.grade===tClass.grade&&+r.cls===tClass.cls)?`<button class="linkbtn" data-rdel="${esc(r.id)}" title="랭킹에서 빼기">빼기</button>`:''}</li>`}).join('')}</ol>`
     +(TP?'':me?(S.nickTk>0?'<button class="linkbtn" id="nickEdit">내 별명 바꾸기 (변경권 1장 사용)</button>':'<button class="linkbtn" id="nickShop">별명을 바꾸려면 변경권이 필요해요 (상점 → 기타)</button>'):'');
 }
 document.addEventListener('click',async e=>{
@@ -5746,7 +5957,7 @@ function answer(ok,given){
     const tier=c>=21?2:c>=11?1:0,okUnit=comboUnitOK(u);
     if(tier&&okUnit){g+=tier;notes.push(`${c}콤보: 강화권 +${tier}장 더`);tags.push(`강화권 +${tier} 더`)}
     if(c%5===0){g++;notes.push(`${c}연속 보너스!`);tags.push('보너스 +1')}
-    S.tk+=g;showCombo(c,tier,tags);
+    S.tk+=g;showCombo(c,tier,tags);if(twEarn())notes.push('🗼 탑 입장권 +1');
     fb.className='feedback ok';fb.textContent=`정답! 강화권 +${g}${notes.length?' · '+notes.join(' · '):''}`;
   }else if(S.combo>=3&&S.shield>0){S.shield--;fb.className='feedback bad';fb.innerHTML=`아쉬워요. 정답은 ${cur.ans} · <span style="color:#74c0fc">🛡️ 콤보 방패가 ${S.combo}콤보를 지켜줬어요 (남은 방패 ${S.shield}개)</span>`}
   else{if(S.combo)$('combo').classList.remove('show');S.combo=0;fb.className='feedback bad';fb.innerHTML=`아쉬워요. 정답은 ${cur.ans}`}
