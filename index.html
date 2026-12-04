@@ -978,6 +978,7 @@ body.dng{background:#050302}
 .schl button{font:inherit;font-size:17px;text-align:left;padding:10px 12px;min-height:44px;background:none;border:0;border-bottom:1px solid rgba(255,190,120,.15);color:#f3dcc0;cursor:pointer}
 .schl button:hover,.schl button:focus-visible{background:rgba(255,154,60,.18)}.schl button.add{color:#8ce99a;font-weight:700}
 .schsel{font-size:14px;min-height:22px}.schsel .ok{color:#8ce99a}.schsel .nw{color:#ffd27a}.schsel .mu{color:var(--mute)}
+.privlink{text-align:center;font-size:13.5px;color:var(--mute);margin:10px 0 0}.privlink a{color:#ffd27a}
 .bhbox{width:min(100%,560px)}.bhbox h2{color:#ffd27a;margin:0 0 8px}.bhl{margin:0;padding-left:22px;line-height:1.7}.bhl li{margin:4px 0}.bhl b{color:#ffd27a}.bhl .bqtag{font-size:12px;vertical-align:1px}
 .bhtip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,154,60,.1);border-left:4px solid #ffb35a;font-size:14px;line-height:1.7}.bhtip b{color:#ffd27a}
 .bossadm{margin:0 0 10px;align-items:center}.bossadm .chip{font-size:13px;padding:3px 10px}
@@ -1288,6 +1289,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
       <li>오답 → 정답을 보여 주고 연속 기록 초기화</li>
     </ul>
   </div>
+  <p class="privlink" style="grid-column:1/-1">소드매스 마스터 · 만든 사람 정태협 선생님 · <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></p>
 </section>
 </main>
 
@@ -3003,7 +3005,7 @@ function showGate(msg){
       <div class="actions"><button class="btn">들어가기</button>${cfg.signup!==false?'<button type="button" class="ghost" id="toJoin">처음 왔어요 · 가입하기</button>':''}</div>
     </form>
     <div class="actions" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><button class="ghost" id="teacherLogin">선생님 로그인 (구글)</button><button class="ghost" id="teacherReq">선생님 계정 요청하기</button><button class="ghost" id="tryLocal">로그인 없이 체험하기</button></div>`;
-  g.insertAdjacentHTML('beforeend','<div class="gmn"><button class="ghost mnbtn" id="mnOpen" type="button">📖 사용 설명서 보기 · 내려받기</button></div>');
+  g.insertAdjacentHTML('beforeend','<div class="gmn"><button class="ghost mnbtn" id="mnOpen" type="button">📖 사용 설명서 보기 · 내려받기</button></div><p class="privlink"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></p>');
   if(msg)$('liErr').textContent=msg;
   setTimeout(()=>$('liName')&&$('liName').focus(),0);
 }
@@ -5411,8 +5413,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.6.5';
+const APP_VER='1.6.6';
 const PATCH=[
+ {v:'1.6.6',d:'2026-12-05',items:[
+  ['📄 로그인 화면과 설명 탭 아래에 「개인정보 처리 안내」가 생겼어요. 어떤 정보를 왜 모으고 언제 지우는지 알려 줘요.']]},
  {v:'1.6.5',d:'2026-12-05',items:[
   ['🧹 보스전 진단 기록은 4주가 지나면 창조주가 접속할 때 자동으로 지워져요.','a']]},
  {v:'1.6.4',d:'2026-12-05',items:[
