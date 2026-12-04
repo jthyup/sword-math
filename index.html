@@ -783,6 +783,11 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
 .gmn{margin-top:12px;text-align:center}.mnchips{margin:0 0 8px}
 @media(max-width:600px){.mnbox h2{font-size:19px}.mnbox .note{font-size:12px}}
+.btbox{width:min(100%,600px);max-height:92vh;overflow:auto;text-align:left}.btbox h2{color:#ffd27a;margin:0 0 4px;text-align:center}.btbox .lead{text-align:center;margin:0 0 12px;color:#e9d6bf}
+.btbox h3{font-size:16px;margin:12px 0 6px;color:#a5d8ff}.btg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.btg div{display:flex;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid #4a3426;font-size:14px}.btg b{color:#74c0fc;white-space:nowrap}
+.bttip{margin:0;padding:10px 12px 10px 32px;border-radius:12px;background:linear-gradient(135deg,rgba(255,212,59,.14),rgba(255,138,61,.08));border:1.5px solid #b8860b;line-height:1.65;font-size:14.5px}.bttip li{margin:3px 0}.bttip b{color:#ffd27a}
+.btwarn{margin:8px 0 0;font-size:13.5px;color:#ffa8a8}.btbtns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}.tipbtn{min-height:28px;padding:0 10px;font-size:13px;margin-left:6px}
+@media(max-width:520px){.btg{grid-template-columns:1fr}}
 .bhbox{width:min(100%,560px)}.bhbox h2{color:#ffd27a;margin:0 0 8px}.bhl{margin:0;padding-left:22px;line-height:1.7}.bhl li{margin:4px 0}.bhl b{color:#ffd27a}.bhl .bqtag{font-size:12px;vertical-align:1px}
 .bhtip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,154,60,.1);border-left:4px solid #ffb35a;font-size:14px;line-height:1.7}.bhtip b{color:#ffd27a}
 .bossadm{margin:0 0 10px;align-items:center}.bossadm .chip{font-size:13px;padding:3px 10px}
@@ -1285,7 +1290,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,jail:null,jfr:'',wr:{}};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,jail:null,jfr:'',wr:{}};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1355,6 +1360,12 @@ function admDots(){const lsb=$('asubLs');if(!lsb)return;lsb.hidden=$('lsBox').hi
   const m=$('adMsg');m.textContent=al||'';m.classList.toggle('on',al>0);const r=$('adRos'),d=!$('dupBox').hidden;r.textContent=d?'!':'';r.classList.toggle('on',d)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-asub]');if(b)admSub(b.dataset.asub)});
 setInterval(admDots,1000);setTimeout(()=>admSub(aSub),0);
+/* 처음 검이 부서지면: 검 조각 쓰는 법 + 검 지키는 팁 */
+function btOpen(){$('btModal').hidden=false;const bx=document.querySelector('.btbox');if(bx)bx.scrollTop=0;setTimeout(()=>$('btOk').focus({preventScroll:true}),0)}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('[data-btip]')){btOpen();return}
+  if(t.id==='btOk'||t.id==='btModal')$('btModal').hidden=true;
+  if(t.id==='btShop'){$('btModal').hidden=true;shopTab='frag';setTab('shop');renderShop();setTimeout(()=>{const f=$('fragBox');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('btModal')&&!$('btModal').hidden)$('btModal').hidden=true});
 function flushNow(){if(rankPend){dirty=true;rankForce=true}if(dirty&&!test){clearTimeout(wTimer);flush()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow()});
 addEventListener('pagehide',flushNow);
@@ -1492,7 +1503,7 @@ function fromRaw(raw){
   o.bgs=Array.isArray(o.bgs)?o.bgs.filter(x=>SHOP_BG.some(b=>b.id===x)):[];o.bg=o.bgs.includes(o.bg)?o.bg:'';
   o.hams=Array.isArray(o.hams)?o.hams.filter(x=>HAM.some(h=>h.id===x&&h.price>0)):[];o.ham=o.hams.includes(o.ham)?o.ham:'';o.ham2=typeof o.ham2==='string'&&o.hams.includes(o.ham2)&&o.ham2!==o.ham?o.ham2:'';
   o.nick=typeof o.nick==='string'?o.nick.slice(0,8):'';o.wk=typeof o.wk==='string'?o.wk:'';
-  if(!o.jail||typeof o.jail!=='object'||!o.jail.u)o.jail=null;if(!o.wr||typeof o.wr!=='object'||Array.isArray(o.wr))o.wr={};o.jfr=typeof o.jfr==='string'?o.jfr.slice(0,40):'';o.bq=o.bq===true;
+  if(!o.jail||typeof o.jail!=='object'||!o.jail.u)o.jail=null;if(!o.wr||typeof o.wr!=='object'||Array.isArray(o.wr))o.wr={};o.jfr=typeof o.jfr==='string'?o.jfr.slice(0,40):'';o.bq=o.bq===true;o.tipBoom=o.tipBoom===true;
   if(typeof raw.jfree==='string'&&raw.jfree&&raw.jfree!==o.jfr){o.jail=null;o.jfr=raw.jfree;o.wr={}}
   for(const k of ['bt','btn','bslN'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
   for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
@@ -2586,7 +2597,7 @@ function renderShop(){
   {const lb=S.lastBroken,rp=lb?restorePrice(lb.L):0;
    const rest=lb?`<div class="fcard rest"><div><b>직전에 부서진 검 복구</b><span>${esc(wname(lb.L))} · 골드와 함께 이 검에서 받은 조각 ${lb.frag}개도 다시 내요</span></div><div class="fr"><span class="pr">${fmt(rp)} 골드</span>${S.gold<rp?`<button class="bt" disabled>${fmt(rp-S.gold)} 골드 부족</button>`:S.frag<lb.frag?'<button class="bt" disabled>조각이 모자라요</button>':'<button class="bt" data-restore="1">복구하기</button>'}</div></div>`
      :'<div class="fcard rest off"><div><b>직전에 부서진 검 복구</b><span>최근에 부서진 검이 없어요. 검이 부서지면 여기서 한 번 되살릴 수 있어요.</span></div></div>';
-   $('fragBox').innerHTML=`<div class="fhead">가진 검 조각 <b>${fmt(S.frag)}</b>개 <small>· 지금까지 모은 조각 ${fmt(S.fragTotal)}개</small></div>${rest}
+   $('fragBox').innerHTML=`<div class="fhead">가진 검 조각 <b>${fmt(S.frag)}</b>개 <small>· 지금까지 모은 조각 ${fmt(S.fragTotal)}개</small> <button class="ghost tipbtn" type="button" data-btip="1">💡 조각 팁</button></div>${rest}
    <h3 class="fsub">조각 교환</h3><div class="fgrid">${FRAG_SHOP.map(x=>{const ok=S.frag>=x.cost&&(!x.can||x.can(S));return `<div class="fcard"><div><b>${x.name}</b><span>조각 ${x.cost}개${x.have?` · ${x.have(S)}`:''}</span>${x.desc?`<small class="fdesc">${x.desc}</small>`:''}</div><button class="bt" data-fx="${x.id}" ${ok?'':'disabled'}>${S.frag<x.cost?'조각 부족':x.can&&!x.can(S)?'가득 찼어요':'바꾸기'}</button></div>`}).join('')}</div>
    <h3 class="fsub">업적</h3><div class="fgrid">${ACH.map(a=>{const done=a.has(S),pc=Math.min(100,Math.round(S.fragTotal/a.need*100));return `<div class="fcard ach${done?' done':''}"><div><b>${a.name}${done?' ✓':''}</b><span>조각 ${fmt(a.need)}개 모으기 → ${a.reward}</span><i class="pbar"><i style="width:${pc}%"></i></i></div>${a.id==='frag2'&&done?`<button class="bt ${S.soulOn?'':'use'}" data-soul="1">${S.soulOn?'혼불 끄기':'혼불 켜기'}</button>`:`<span class="pc">${done?'완료':Math.min(S.fragTotal,a.need)+' / '+a.need}</span>`}</div>`}).join('')}</div>`}
   const curH=curHam().id,sub=subHam(),nOwn=S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length;
@@ -5107,8 +5118,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.4.4';
+const APP_VER='1.4.5';
 const PATCH=[
+ {v:'1.4.5',d:'2026-12-04',items:[
+  ['💡 검이 처음 부서지면 검 조각으로 할 수 있는 것과 검을 지키는 고수의 팁을 알려 줘요. 상점 검 조각 칸의 「💡 조각 팁」으로 언제든 다시 볼 수 있어요.']]},
  {v:'1.4.4',d:'2026-12-04',items:[
   ['🗂️ 관리 탭을 학생 명단 · 계정·설정 · 출제 범위 · 우리 반 문제 · 메시지·알림 작은 탭으로 나눴어요. 알림이 오면 빨간 숫자로 알려 줘요.',true]]},
  {v:'1.4.3',d:'2026-12-04',items:[
@@ -5736,6 +5749,7 @@ $('hammer').addEventListener('click',async()=>{
   if(freeHit)$('fb').className='feedback ok',$('fb').textContent='축복! 이번 망치질은 강화권을 쓰지 않았어요.';
   render();save();
   if(boomFx){boomFx=false;await boomCollect(S.lastBroken?S.lastBroken.frag:0)}
+  if(!S.tipBoom&&!test&&S.lastBroken){S.tipBoom=true;save();setTimeout(btOpen,250)}
   else if(!RM)await wait(240);
   busy=false;render();
 });
@@ -5895,6 +5909,21 @@ async function startFirebase(){
 <div class="gate" id="mnModal" hidden><div class="gbox mnbox" role="dialog" aria-modal="true" aria-labelledby="mnT"><h2 id="mnT">📖 소드매스 마스터 사용 설명서</h2><div class="chips mnchips"><button class="chip" data-mn="student" aria-pressed="true" type="button">🧒 학생용</button><button class="chip" data-mn="teacher" aria-pressed="false" type="button">🧑‍🏫 선생님용</button></div>
   <div class="mnview" id="mnView"><img id="mnImg" alt="소드매스 마스터 학생 사용 설명서: 들어가기, 문제 풀기, 강화, 보관·합치기·판매, 반 협동 보스전, 탭 안내, 약속" loading="lazy"></div>
   <div class="actions"><span class="note">아래로 내려 보세요 · 휴대폰은 내려받은 뒤 사진첩에서 크게 볼 수 있어요</span><span style="display:flex;gap:8px"><a class="btn mndl" id="mnDl" href="img/manual/manual-student.jpg" download="소드매스마스터_학생설명서.jpg">⬇️ JPG 내려받기</a><button class="ghost" id="mnClose" type="button">닫기</button></span></div></div></div>
+<div class="gate" id="btModal" hidden><div class="gbox btbox" role="dialog" aria-modal="true" aria-labelledby="btT">
+  <h2 id="btT">💥 검이 부서졌어요… 하지만 괜찮아요!</h2>
+  <p class="lead">부서진 검은 <b style="color:#74c0fc">🧩 검 조각</b>이 돼요. 강화 단계만큼 조각을 받아요. (+30 검 → 조각 30개)</p>
+  <h3>🧩 검 조각으로 할 수 있는 것</h3>
+  <div class="btg"><div>🎟️ 강화권 1장<b>10개</b></div><div>💰 골드 300<b>10개</b></div><div>🛡️ 콤보 방패<b>20개</b></div><div>📜 강화 주문서 (+10%p)<b>30개</b></div><div>🧿 파괴 방지 부적<b>60개</b></div><div>⚔️ +10·+15·+20 검 사기<b>50·100·180개</b></div><div>♻️ 방금 부서진 검 되살리기<b>조각+골드</b></div><div>🏆 100·300개 모으면 업적 보상<b>모으기</b></div></div>
+  <h3>💡 고수의 팁: 검 하나는 꼭 지키기</h3>
+  <ol class="bttip">
+    <li><b>제일 높은 검</b>은 「작업대 무기 보관하고 새로 시작」으로 <b>보관함</b>에 넣어 둬요.</li>
+    <li>새 나무 검을 계속 강화해요. 부서져도 괜찮아요. <b>조각이 쌓여요!</b></li>
+    <li>조각 60개를 모아 <b>🧿 파괴 방지 부적</b>을 사요.</li>
+    <li><b>부적이 있을 때만</b> 아껴 둔 검을 꺼내서 강화해요. 부서질 뻔해도 부적이 막아 줘서 <b>1단계만</b> 내려가요.</li>
+  </ol>
+  <p class="btwarn">⚠️ +150 이상 검은 부적으로도 막을 수 없어요. 아주 높은 검은 더 신중하게!</p>
+  <div class="btbtns"><button class="ghost" id="btShop" type="button">🧩 검 조각 상점 보기</button><button class="btn" id="btOk" type="button">알겠어요!</button></div>
+</div></div>
 <div class="gate" id="bpModal" hidden><div class="gbox bpvbox" role="dialog" aria-modal="true" aria-labelledby="bpT"><div id="bpBody"></div><button class="btn" id="bpOk" type="button">닫기</button></div></div>
 <div class="gate" id="bhModal" hidden><div class="gbox bhbox" role="dialog" aria-modal="true" aria-labelledby="bhT"><h2 id="bhT">👹 보스전 하는 방법</h2>
   <ol class="bhl">
