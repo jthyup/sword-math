@@ -218,6 +218,18 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // 🩺 보스전 공격 기록 (진단용): 학생은 자기 기록만 만들고, 관리자·그 반 담임만 읽어요
+    match /sm_blog/{id} {
+      allow create: if signedIn() && request.resource.data.u == request.auth.uid
+        && id.size() < 80
+        && request.resource.data.keys().hasOnly(['u','n','cd','wk','ok','code','msg','d','v','t','ty','ua'])
+        && request.resource.data.cd is string && request.resource.data.cd.size() < 60
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 160
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 90;
+      allow read: if isTeacher() || (isStaff() && resource.data.cd == tClsStr());
+      allow delete: if isTeacher();
+    }
+
     // 학교 1등 공지(sm_top/학교): 그 학교 1등 한 명의 별명·최고 강화만 담아요.
     // 같은 학교 학생만 읽고, 자기 기록이 지금 1등보다 높을 때만 자기 이름으로 바꿀 수 있어요.
     match /sm_top/{sch} {

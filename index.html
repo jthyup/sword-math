@@ -972,6 +972,7 @@ body.dng{background:#050302}
 @media(max-width:900px){.twshop{grid-template-columns:repeat(3,minmax(0,1fr))}.twstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.twgate{min-height:600px}.twarena{height:320px}.twmob{transform:scale(.65);transform-origin:50% 100%}.twmob.boss{transform:none}.twhero{transform:scale(.65);transform-origin:50% 100%}
   .twgo{width:100%}.twcard .ic{font-size:24px}.twcard .d{font-size:10.5px}.twmsl{grid-template-columns:1fr}.twhead h2{font-size:20px}}
+.bdbox{font-family:"Gowun Dodum",sans-serif}.bdbox h3{margin:14px 0 6px}.bdtbl{max-height:46vh;overflow:auto}.bdtbl td small{display:block;color:var(--mute);font-size:11.5px;word-break:break-all}.bdtbl tr.no td{color:#ffa8a8}.bdtbl tr.ok td:nth-child(3){color:#8ce99a}.bdsum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.bdsum span{padding:4px 10px;background:rgba(224,49,49,.15);border:1px solid #c92a2a}
 .bhbox{width:min(100%,560px)}.bhbox h2{color:#ffd27a;margin:0 0 8px}.bhl{margin:0;padding-left:22px;line-height:1.7}.bhl li{margin:4px 0}.bhl b{color:#ffd27a}.bhl .bqtag{font-size:12px;vertical-align:1px}
 .bhtip{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,154,60,.1);border-left:4px solid #ffb35a;font-size:14px;line-height:1.7}.bhtip b{color:#ffd27a}
 .bossadm{margin:0 0 10px;align-items:center}.bossadm .chip{font-size:13px;padding:3px 10px}
@@ -5387,8 +5388,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.6.2';
+const APP_VER='1.6.3';
 const PATCH=[
+ {v:'1.6.3',d:'2026-12-05',items:[
+  ['🩺 보스전 공격 결과를 기록해요. 선생님 보스전 구경 화면의 「보스전 진단」에서 누가 언제 왜 막혔는지 표로 볼 수 있어요.',true]]},
  {v:'1.6.2',d:'2026-12-05',items:[
   ['👀 어두운 도트 버튼 위에 어두운 글자가 겹쳐 안 보이던 곳들을 밝은 글자로 고쳤어요.']]},
  {v:'1.6.1',d:'2026-12-05',items:[
@@ -5583,7 +5586,32 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bpc]
 /* ===== 반 협동 주간 보스전 =====
    보스 문서: sm_boss/{반 문서}_{주 키}  {k,hp,dmg,by:{uid:{n,d,c}},last,lastN,killedAt}
    한 주는 월요일 아침 8시에 시작해요. 잡으면 다음 주까지 쉬어요. */
-const COL_BOSS='sm_boss';
+const COL_BOSS='sm_boss',COL_BLOG='sm_blog';
+/* 🩺 보스전 진단: 공격할 때마다 결과를 남겨요 (실패는 다, 성공은 접속마다 처음 3번만) */
+let blogN=0,blogOK=0;
+function bossLogSave(ok,why,d){if(!me||test||mode!=='fb'||!bossKey)return;if(ok){if(blogOK>=3)return;blogOK++}else if(blogN>=30)return;blogN++;
+  const raw=(bossErr&&(bossErr.message||bossErr.code))||'',cd=bossKey.replace(/_w\d{8}$/,''),wk=(bossKey.match(/w\d{8}$/)||[''])[0];
+  const body={u:me.id,n:String(me.name||'').slice(0,20),cd,wk,ok:!!ok,code:String(ok?'':why||'err').slice(0,40),msg:String(ok?'':raw).slice(0,160),d:+d||0,
+    v:APP_VER,t:new Date().toISOString(),ty:[typeof me.cls,typeof myGrade,mySchool||'main'].join('/').slice(0,40),ua:String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,90)};
+  FF.setDoc(FF.doc(fs,COL_BLOG,me.id+'_'+Date.now()),body).catch(()=>{});bossErr=null}
+const BLOG_WHY={'permission-denied':'보안 규칙에 막힘','killed':'이미 처치된 보스','late':'서버 응답 9초 넘게 없음','unavailable':'인터넷 연결 끊김','deadline-exceeded':'서버 응답 시간 초과','aborted':'동시에 너무 많이 눌림 (충돌)','failed-precondition':'오프라인/조건 불일치','not-found':'보스 문서 없음','err':'알 수 없는 오류','resource-exhausted':'요청이 너무 많음'};
+async function bossDiag(){const c=bossTCls();if(!c)return;const cd=clsDoc(c.school,c.grade,c.cls),wk=weekKey();
+  $('bdModal').hidden=false;$('bdBody').innerHTML='<p class="note">기록을 불러오는 중…</p>';
+  let rows=[];try{const q=FF.query(FF.collection(fs,COL_BLOG),FF.where('cd','==',cd),FF.where('wk','==',wk));const sn=await FF.getDocs(q);rows=sn.docs.map(x=>x.data()).sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,150)}
+  catch(e){$('bdBody').innerHTML=`<p class="note">기록을 읽지 못했어요 (${esc(String(e&&e.code||e))}). Firestore 규칙을 새로 게시했는지 확인해 주세요.</p>`;return}
+  const sts=students.filter(x=>!x.mergedInto&&(x.school||'main')===(c.school||'main')&&+x.grade===+c.grade&&+x.cls===+c.cls);
+  const near=students.filter(x=>!x.mergedInto&&!sts.includes(x)&&String(x.cls).trim()===String(c.cls)&&String(x.grade).trim()===String(c.grade));
+  const keyOf=x=>{const sc=x.school||'main';return (sc==='main'?'':'s'+sc+'_')+'c'+String(x.grade)+'_'+String(x.cls)};
+  const fail=rows.filter(r=>!r.ok),okN=rows.length-fail.length,byWhy={};fail.forEach(r=>{const k=r.code||'err';byWhy[k]=(byWhy[k]||0)+1});
+  const tm=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`};
+  const dev=u=>/iPad|iPhone/.test(u)?'iPad/iPhone':/CrOS/.test(u)?'크롬북':/SamsungBrowser/.test(u)?'삼성 인터넷':/Android/.test(u)?(/Chrome/.test(u)?'안드로이드 크롬':'안드로이드'):/Windows/.test(u)?'윈도우':/Mac/.test(u)?'맥':'기타';
+  $('bdBody').innerHTML=`<p class="note">보스 문서: <code>${esc(cd)}_${esc(wk)}</code> · 이번 주 기록 ${rows.length}건 (성공 ${okN} · 실패 ${fail.length})</p>
+   ${fail.length?`<div class="bdsum">${Object.entries(byWhy).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span><b>${esc(BLOG_WHY[k]||k)}</b> ${n}번</span>`).join('')}</div>`:''}
+   <h3>⚔️ 최근 공격 기록</h3>${rows.length?`<div class="tbl bdtbl"><table><thead><tr><th>시간</th><th>학생</th><th>결과</th><th>원인</th><th>버전</th><th>기기</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.ok?'ok':'no'}"><td>${tm(r.t)}</td><td>${esc(r.n||'?')}</td><td>${r.ok?'✅ 들어감':'❌ 막힘'}</td><td>${r.ok?`-${fmtN(r.d)}`:`${esc(BLOG_WHY[r.code]||r.code||'')}${r.msg?`<small>${esc(r.msg)}</small>`:''}`}</td><td>${esc(r.v||'')}</td><td title="${esc(r.ua||'')}">${dev(r.ua||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">이번 주에 남은 공격 기록이 없어요. (v1.6.3 이후 공격부터 기록돼요)</p>'}
+   <h3>👩‍🎓 반 학생 기록 점검 (${sts.length}명)</h3><div class="tbl bdtbl"><table><thead><tr><th>학생</th><th>학교</th><th>학년</th><th>반</th><th>때리는 보스</th></tr></thead><tbody>${[...sts,...near].map(x=>{const k=keyOf(x),good=k===cd&&typeof x.grade==='number'&&typeof x.cls==='number';
+     return `<tr class="${good?'ok':'no'}"><td>${esc(x.name||'?')}</td><td>${esc(schName(x.school||'main'))}</td><td>${esc(String(x.grade))}${typeof x.grade!=='number'?' ⚠️글자':''}</td><td>${esc(String(x.cls))}${typeof x.cls!=='number'?' ⚠️글자':''}</td><td>${good?'✅ 같은 보스':`⚠️ <code>${esc(k)}</code>`}</td></tr>`}).join('')}</tbody></table></div>
+   <p class="note">⚠️가 있는 학생은 다른 보스를 때리고 있거나 보안 규칙에 막혀요. 학생 명단 → 수정에서 학교·학년·반을 다시 저장하면 고쳐져요.</p>`}
+document.addEventListener('click',e=>{if(e.target.id==='bDiag')bossDiag();if(e.target.id==='bdClose'||e.target.id==='bdModal')$('bdModal').hidden=true});
 const BOSSES=[
  {k:'tree',nm:'고대 숲의 수호목 엘더루트',sh:'고대 수호목',ic:'🌳'},
  {k:'lava',nm:'화산 골렘 카르곤',sh:'화산 골렘',ic:'🌋'},
@@ -5831,7 +5859,7 @@ function renderBoss0(){
       ${st.killed?`<div class="brest">🏆 ${bossDoc&&bossDoc.last?`<b>${esc(st.by[bossDoc.last]?.n||bossDoc.lastN||'')}</b>의 마지막 한 방으로 `:''}우리 반이 보스를 쓰러뜨렸어요!<br>다음 보스가 나올 때까지 쉬는 시간이에요. 보스 문제로 받은 공격권은 계속 모아둘 수 있어요.<span class="cd">${nx.ic} ${esc(nx.sh)}까지 ${bossCD()}</span></div>`
       :`<div class="bpills"><span class="bpill">보스 체력 <b>${fmtN(st.hp)}</b></span><span class="bpill">남은 체력 <b>${Math.ceil(st.left/st.hp*100)}%</b></span><span class="bpill">참여 <b>${rk.length}명</b></span>${tw?`<span class="bpill">🧑‍🏫 ${tc.grade}학년 ${tc.cls}반</span>`:`<span class="bpill">내 공격권 <b>${S.bt}</b>장</span>`}</div>
       ${tw&&bossTOff?'<p class="brest" style="border-color:#ff8787">⛔ 지금 이 반은 보스전이 꺼져 있어서 학생 화면에 보이지 않아요. 관리 탭 → 학생 관리의 「👹 반 협동 보스전 켜기」로 켤 수 있어요.</p>':''}
-      <button class="bbtn" id="bEnter" type="button">${tw?'👀 구경하기':'⚔️ 보스전 입장하기'}</button>
+      <button class="bbtn" id="bEnter" type="button">${tw?'👀 구경하기':'⚔️ 보스전 입장하기'}</button>${tw&&bossTCls()?'<button class="ghost" id="bDiag" type="button" style="margin-left:8px">🩺 보스전 진단</button>':''}
       <p class="bnote">${tw?'🧑‍🏫 선생님은 구경 모드예요. 학생들이 공격하면 체력과 순위가 실시간으로 바뀌어요.':`문제를 풀다 나오는 <b style="color:#ff8787">👹 보스 문제</b>를 맞히면 공격권을 받아요 (오늘 ${btToday()}/${BT_DAY}장). 공격력은 지금 작업대에 있는 검의 강화 단계로 정해져요.`}</p>`}
     </div></div>${side}</div>`;
     return;
@@ -5897,9 +5925,9 @@ async function bossAttack(){
   bossHit();arE.classList.remove('thud');void arE.offsetWidth;arE.classList.add('thud');bossBurst(cx,cy,crit?26:14);
   if(!hamSnd(S.ham||'iron'))hamSnd('iron');
   bossNum1(d,crit?'crit':'',ar.width<500?ar.width/2-100:cx-60,cy-70);
-  let late=false;await Promise.race([w,wait(9000).then(()=>{late=true})]);
+  let late=false;await Promise.race([w,wait(9000).then(()=>{late=true})]);bossLogSave(ok&&!late,late?'late':why,d);
   if(late){bossLog('⏳ 서버 응답이 늦어요…');const fb=$('fb');fb.className='feedback bad';fb.textContent='⏳ 공격이 서버에 늦게 닿고 있어요. 인터넷 연결을 확인하고 🔄 새로고침을 눌러 주세요.';bossBusy=false;bossPaintHp();w.then(()=>{if(ok)bossVerify(d)});return}
-  if(!ok){S.bt++;save();const m=why==='killed'||(bossDoc&&bossState().killed)?'이미 보스가 쓰러졌어요! 공격권을 돌려받았어요.':why==='permission-denied'?'⚠️ 공격이 막혔어요 (보안 규칙). 선생님께 알려 주세요. 공격권은 돌려받았어요.':`⚠️ 공격이 저장되지 않았어요 (${why}). 공격권은 돌려받았어요.`;
+  if(!ok){S.bt++;save();const m=why==='killed'||(bossDoc&&bossState().killed)?'이미 보스가 쓰러졌어요! 공격권을 돌려받았어요.':why==='permission-denied'?'⚠️ 공격이 막혔어요 (보안 규칙). 선생님께 알려 주세요. 공격권은 돌려받았어요.':`⚠️ 공격이 저장되지 않았어요 (${BLOG_WHY[why]||why}). 공격권은 돌려받았어요.`;
     bossLog(m);const fb=$('fb');fb.className='feedback bad';fb.textContent=m;try{console.warn('boss attack failed',why,bossErr)}catch(x){}bossBusy=false;bossPaintHp();return}
   bossLog(`${bossName()} ${crit?'치명타 ':''}-${fmtN(d)}`);
   if(!me){bossSideList()}else bossVerify(d);
@@ -6377,6 +6405,7 @@ async function startFirebase(){
   <div class="btbtns"><button class="ghost" id="btShop" type="button">🧩 검 조각 상점 보기</button><button class="btn" id="btOk" type="button">알겠어요!</button></div>
 </div></div>
 <div class="gate" id="twUnlock" hidden><div class="gbox twunbox" role="dialog" aria-modal="true" aria-labelledby="twUnT"><img src="img/tower/gate.webp" alt=""><h2 id="twUnT">🗼 시험의 탑이 열렸어요!</h2><p>검을 +30까지 강화했어요. 이제 장착한 검으로 탑을 오를 수 있어요.<br>10층마다 강화권·검 조각·골드 보상이 기다려요!</p><div class="btbtns"><button class="ghost" id="twUnLater" type="button">나중에</button><button class="btn" id="twUnGo" type="button">탑으로 가기</button></div></div></div>
+<div class="gate" id="bdModal" hidden><div class="gbox srbox bdbox" role="dialog" aria-modal="true" aria-labelledby="bdT"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="bdT">🩺 보스전 진단</h2><button class="ghost" id="bdClose" type="button">✕ 닫기</button></div><div id="bdBody"></div></div></div>
 <div class="gate" id="bpModal" hidden><div class="gbox bpvbox" role="dialog" aria-modal="true" aria-labelledby="bpT"><div id="bpBody"></div><button class="btn" id="bpOk" type="button">닫기</button></div></div>
 <div class="gate" id="bhModal" hidden><div class="gbox bhbox" role="dialog" aria-modal="true" aria-labelledby="bhT"><h2 id="bhT">👹 보스전 하는 방법</h2>
   <ol class="bhl">
