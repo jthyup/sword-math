@@ -1075,6 +1075,7 @@ body.eqopen{overflow:hidden}
 .sosbox{margin:6px 0 12px;padding:12px;border-radius:14px;border:1.5px solid #4dabf7;background:rgba(77,171,247,.06)}
 .bugbox{border-color:#e8590c;background:rgba(232,89,12,.07)}.bugbox h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bugall{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.bugall input{width:16px!important;height:16px!important;margin:0;flex:none}
 .bugbox .apit.done{opacity:.55}.bugtx{margin:4px 0;line-height:1.5;white-space:pre-wrap}.bugbox details{margin:2px 0 4px}.bugbox details div{margin:2px 0;word-break:break-all}
+#instModal{z-index:70}.instbox{max-width:380px;text-align:center}.instbox img{display:block;margin:0 auto 6px;border-radius:18px;image-rendering:auto}.instbox h2{margin:4px 0 8px}.instbox p{margin:0 0 12px}.instbox ol{text-align:left;margin:0 0 12px;padding-left:22px}.instbox .actions{justify-content:center}
 .bugmbox{max-width:480px}.bugmbox textarea{width:100%;margin:4px 0 0;resize:vertical}.bugcats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}.bugcats .chip{text-align:left}.sosbox h3{margin:0 0 8px;font-size:17px}
 .slayer{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;margin:-18px auto 6px;padding:7px 18px 7px 14px;border-radius:12px;background:linear-gradient(180deg,#e9c46a,#a8741a 55%,#6b4410);border:2px solid #fff3bf;box-shadow:0 4px 0 #3d2608,0 0 22px rgba(255,200,80,.55),inset 0 1px 0 rgba(255,255,255,.6);color:#2a1600}
 .slayer .sk{font-size:12px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:rgba(42,22,0,.85);color:#ffe8a3}
@@ -1658,8 +1659,19 @@ function fsGo(on){try{if(on){const f=fsEl.requestFullscreen||fsEl.webkitRequestF
 function fsSync(){const b=$('fsBtn');if(!b)return;b.hidden=!fsOk||fsApp;b.lastChild.textContent=fsOn()?' 창 모드':' 전체화면'}
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 document.addEventListener('click',e=>{if(!e.target.closest('#fsBtn'))return;const on=!fsOn();try{localStorage.setItem('sm-fs',on?'on':'off')}catch(_){}fsGo(on)});
-document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!fsOk||fsApp||fsOn()||e.target.closest('#fsBtn'))return;let o='on';try{o=localStorage.getItem('sm-fs')||'on'}catch(_){}if(o!=='off')fsGo(true)},true);
+document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!fsOk||fsApp||fsOn()||e.target.closest('#fsBtn,#instModal'))return;let o='on';try{o=localStorage.getItem('sm-fs')||'on'}catch(_){}if(o!=='off')fsGo(true)},true);
 fsSync();
+/* 앱 설치 안내: 처음 들어오면 「앱으로 설치할까요?」를 물어요. 「나중에」는 7일 동안 안 물어요 */
+let instEv=null;const instIos=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function instAsk(){if(fsApp)return;let t=0;try{t=+localStorage.getItem('sm-inst')||0}catch(_){}if(Date.now()<t)return;
+  if(!instEv&&!instIos)return;$('instIos').hidden=!!instEv;$('instGo').textContent=instEv?'설치하기':'알겠어요';$('instModal').hidden=false}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instAsk()});
+window.addEventListener('appinstalled',()=>{instEv=null;$('instModal').hidden=true;try{localStorage.setItem('sm-inst',String(Date.now()+3650*864e5))}catch(_){}});
+document.addEventListener('click',async e=>{const t=e.target;if(t.id==='instNo'||t.id==='instModal'){$('instModal').hidden=true;try{localStorage.setItem('sm-inst',String(Date.now()+7*864e5))}catch(_){}}
+  if(t.id==='instGo'){$('instModal').hidden=true;if(instEv){const ev=instEv;instEv=null;try{await ev.prompt();const r=await ev.userChoice;if(r&&r.outcome!=='accepted')localStorage.setItem('sm-inst',String(Date.now()+7*864e5))}catch(_){}}
+    else{try{localStorage.setItem('sm-inst',String(Date.now()+30*864e5))}catch(_){}}}});
+if(instIos)setTimeout(instAsk,1200);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(/[?&]r=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('r');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
 /* 관리 탭 안의 작은 탭 (한 화면에 하나씩) */
 let aSub='ros';try{aSub=localStorage.getItem('adm-sub')||'ros'}catch(e){}
@@ -5768,8 +5780,12 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.3';
+const APP_VER='1.7.4';
 const PATCH=[
+ {v:'1.7.4',d:'2026-12-05',items:[
+  ['📱 화면을 아래로 당겨도 새로고침되지 않아요. 새로고침은 맨 위 🔄 버튼으로 해요.'],
+  ['⛶ 태블릿에서 처음 터치하면 전체화면이 돼요. 맨 위 「창 모드」 버튼으로 끌 수 있어요.'],
+  ['🗡️ 처음 들어오면 「앱으로 설치할까요?」가 떠요. 설치하면 바탕화면 아이콘으로 전체화면 게임처럼 열려요.']]},
  {v:'1.7.3',d:'2026-12-05',items:[
   ['💡 해설 속 분수가 문제처럼 진짜 분수 모양으로 나와요.']]},
  {v:'1.7.2',d:'2026-12-05',items:[
@@ -6876,6 +6892,10 @@ async function startFirebase(){
   <textarea id="bugTx" class="tin" maxlength="100" rows="3" placeholder="예) 정답 12를 넣었는데 틀렸대요"></textarea>
   <p class="note" id="bugLeft" style="margin:4px 0"></p><p class="note" id="bugMsg" role="status" style="color:#ffa8a8;margin:0;min-height:1.2em"></p>
   <div class="actions"><button class="ghost" id="bugCancel" type="button">닫기</button><button class="btn" id="bugSend" type="button" disabled>보내기</button></div></div></div>
+<div class="gate" id="instModal" hidden><div class="gbox instbox" role="dialog" aria-modal="true" aria-labelledby="instT"><img src="img/logo-192.png" alt="" width="84" height="84"><h2 id="instT">앱으로 설치할까요?</h2>
+  <p id="instTx">바탕화면에 <b>소드매스</b> 아이콘이 생겨요. 누르면 주소창 없이 <b>전체화면 게임</b>으로 바로 열려요.</p>
+  <ol class="note" id="instIos" hidden><li>아래(또는 위)의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요</li></ol>
+  <div class="actions"><button class="ghost" id="instNo" type="button">나중에</button><button class="btn" id="instGo" type="button">설치하기</button></div></div></div>
 <div class="gate" id="bpModal" hidden><div class="gbox bpvbox" role="dialog" aria-modal="true" aria-labelledby="bpT"><div id="bpBody"></div><button class="btn" id="bpOk" type="button">닫기</button></div></div>
 <div class="gate" id="bhModal" hidden><div class="gbox bhbox" role="dialog" aria-modal="true" aria-labelledby="bhT"><h2 id="bhT">👹 보스전 하는 방법</h2>
   <ol class="bhl">
