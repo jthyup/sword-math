@@ -972,7 +972,7 @@ body.dng{background:#050302}
 @media(max-width:900px){.twshop{grid-template-columns:repeat(3,minmax(0,1fr))}.twstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.twgate{min-height:600px}.twarena{height:320px}.twmob{transform:scale(.65);transform-origin:50% 100%}.twmob.boss{transform:none}.twhero{transform:scale(.65);transform-origin:50% 100%}
   .twgo{width:100%}.twcard .ic{font-size:24px}.twcard .d{font-size:10.5px}.twmsl{grid-template-columns:1fr}.twhead h2{font-size:20px}}
-.bdbox{font-family:"Gowun Dodum",sans-serif}.bdbox h3{margin:14px 0 6px}.bdtbl{max-height:46vh;overflow:auto}.bdtbl td small{display:block;color:var(--mute);font-size:11.5px;word-break:break-all}.bdtbl tr.no td{color:#ffa8a8}.bdtbl tr.ok td:nth-child(3){color:#8ce99a}.bdsum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.bdsum span{padding:4px 10px;background:rgba(224,49,49,.15);border:1px solid #c92a2a}.bdmask{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer;margin:4px 0 8px}.bdmask input{width:18px!important;height:18px!important;min-width:0;flex:none;margin:0;padding:0}.bdtbl code{word-break:break-all}
+.bdbox{font-family:"Gowun Dodum",sans-serif}.bdbox h3{margin:14px 0 6px}.bdtbl{max-height:46vh;overflow:auto}.bdtbl td small{display:block;color:var(--mute);font-size:11.5px;word-break:break-all}.bdtbl tr.no td{color:#ffa8a8}.bdtbl tr.ok td:nth-child(3){color:#8ce99a}.bdsum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.bdsum span{padding:4px 10px;background:rgba(224,49,49,.15);border:1px solid #c92a2a}.bdtop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.bdtop .btn{width:auto;padding:8px 14px;font-size:15px}#bdRep{width:100%;font-size:12px;font-family:monospace;margin:4px 0}.bdmask{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer;margin:4px 0 8px}.bdmask input{width:18px!important;height:18px!important;min-width:0;flex:none;margin:0;padding:0}.bdtbl code{word-break:break-all}
 .schpick{position:relative}.schpick input{width:100%}
 .schl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;display:grid;max-height:280px;overflow:auto;border:12px solid transparent;border-image:url(img/ui/f_panel.png) 12 fill/12px stretch;box-shadow:0 10px 24px rgba(0,0,0,.6)}
 .schl button{font:inherit;font-size:17px;text-align:left;padding:10px 12px;min-height:44px;background:none;border:0;border-bottom:1px solid rgba(255,190,120,.15);color:#f3dcc0;cursor:pointer}
@@ -5415,8 +5415,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.6.8';
+const APP_VER='1.6.9';
 const PATCH=[
+ {v:'1.6.9',d:'2026-12-05',items:[
+  ['📋 보스전 진단에 「클로드용 리포트 복사」 버튼: 누르면 진단 내용이 글로 복사돼요(학생 이름은 빼고 「학생 N」으로만). 클로드 대화창에 붙여 넣으면 돼요.','a']]},
  {v:'1.6.8',d:'2026-12-05',items:[
   ['🩺 보스전 진단: 학생 이름을 가리고 볼 수 있어요(캡처용). 학교·학년·반이 저장된 모습 그대로(글자·빈칸) 보이고, 보안 규칙에 막히는 학생을 찾아 줘요. 기기 날짜가 틀린 학생과 다른 주 보스를 때린 기록도 보여요.',true],
   ['⏰ 기기의 날짜·시간이 틀리면 알려 줘요. 기기 설정에서 날짜·시간을 자동으로 맞춰 주세요.']]},
@@ -5669,17 +5671,29 @@ function bdRender(){if(!bdData)return;const {c,cd,wk,rows}=bdData,lab=new Map();
   const cand=students.filter(x=>{if(x.mergedInto)return false;if(bdAppKey(x)===cd||bdRuleKey(x)===cd)return true;
     if(+String(x.grade).trim()!==c.grade||+String(x.cls).trim()!==c.cls)return false;const sc=typeof x.school==='string'?x.school:'';return !sc||sc==='main'||!schools.some(s=>s.id===sc)}).sort((a,b)=>(+a.no||99)-(+b.no||99));
   const lastSkew={};rows.forEach(r=>{if(lastSkew[r.u]===undefined&&bdSkew(r)!==null)lastSkew[r.u]=bdSkew(r)});
+  /* 클로드용 리포트: 이름 가리기 체크와 상관없이 항상 '학생 N'으로만 적어요 */
+  const rl=new Map(),rw=id=>{if(!rl.has(id))rl.set(id,'학생 '+(rl.size+1));return rl.get(id)},rpS=[],untag=s=>String(s).replace(/<[^>]+>/g,'');
+  const rawP=v=>v===undefined?'(없음)':v===null?'null':v===''?'(빈칸)':typeof v==='string'?`"${v}"(글자)`:typeof v==='number'?String(v):typeof v;
   let bad=0;const stRows=cand.map(x=>{const ak=bdAppKey(x),rk=bdRuleKey(x),pr=[];
     if(!(+x.grade)||!(+x.cls))pr.push('학년·반이 비어서 보스 탭이 안 보여요');else if(ak!==cd)pr.push(`다른 보스를 때려요 <code>${esc(ak)}</code>`);
     if(rk!==ak)pr.push(rk===null?'값이 이상해서 보안 규칙에 막혀요':`보안 규칙은 <code>${esc(rk)}</code>로 봐서 막혀요`);
     if(x.blk)pr.push('막힌 계정이에요');const sk=lastSkew[x.id];if(sk!=null&&Math.abs(sk)>=10)pr.push('기기 시계가 틀려요');if(pr.length)bad++;
+    rpS.push(`- ${rw(x.id)}: 학교 ${typeof x.school==='string'&&x.school?x.school:rawP(x.school)} / 학년 ${rawP(x.grade)} / 반 ${rawP(x.cls)} / 게임 ${ak} / 규칙 ${rk===null?'오류':rk} / 시계 ${sk==null?'모름':skewTxt(sk,1)} → ${pr.length?pr.map(untag).join(', '):'문제없음'}`);
     const sv=x.school,sn=typeof sv==='string'&&sv?`${esc(schName(sv))} <small>${esc(sv)}</small>`:bdRaw(sv);
     return `<tr class="${pr.length?'no':'ok'}"><td>${who(x.id,x.name)}</td><td>${sn}</td><td>${bdRaw(x.grade)}</td><td>${bdRaw(x.cls)}</td><td>${skewTxt(sk===undefined?null:sk)}</td><td>${pr.length?pr.map(t=>'⚠️ '+t).join('<br>'):'✅ 문제없음'}</td></tr>`});
   const cur=rows.filter(r=>r.wk===wk),old=rows.filter(r=>r.wk!==wk),fail=cur.filter(r=>!r.ok),byWhy={};fail.forEach(r=>{const k=r.code||'err';byWhy[k]=(byWhy[k]||0)+1});
   const skN=new Set(rows.filter(r=>{const s=bdSkew(r);return s!=null&&Math.abs(s)>=10}).map(r=>r.u)).size;
+  const rpL=r=>{const sk=bdSkew(r);return `- ${tm(r.t)} ${rw(r.u)} ${r.ok?'성공 -'+r.d:'실패 '+(r.code||'err')+(r.msg?' "'+r.msg+'"':'')} / 보스주 ${r.wk||'?'}${r.wk!==wk?'(다름)':''} / 시계 ${sk==null?'모름':skewTxt(sk,1)} / v${r.v||'?'} / ${dev(r.ua||'')} / ${r.ty||''} / ${r.ua||''}`};
+  bdData.rep=[`[소드매스 보스전 진단 리포트]`,`앱 v${APP_VER} · 진단 ${new Date().toLocaleString('ko-KR')} · 진단한 기기 시계 ${clkSkew==null?'모름':skewTxt(Math.round(clkSkew/6e4),1)}`,
+    `반: ${schName(c.school)}(${c.school}) ${c.grade}학년 ${c.cls}반 · 보스 문서 ${cd}_${wk}`,
+    `이번 주 기록 ${cur.length}건 (성공 ${cur.length-fail.length} · 실패 ${fail.length})${fail.length?' · 실패 원인: '+Object.entries(byWhy).map(([k,n])=>`${k}(${BLOG_WHY[k]||k}) ${n}번`).join(', '):''}`,
+    `학생 기록 이상 ${bad}명 · 기기 시계 틀린 학생 ${skN}명 · 다른 주 기록 ${old.length}건`,
+    ``,`## 반 학생 기록 점검 (${cand.length}명)`,...rpS,``,`## 이번 주 공격 기록 (최근 ${Math.min(cur.length,60)}건)`,...(cur.length?cur.slice(0,60).map(rpL):['- 없음']),
+    ``,`## 다른 주 기록 (최근 ${Math.min(old.length,30)}건)`,...(old.length?old.slice(0,30).map(rpL):['- 없음'])].join('\n');
   const logT=L=>`<div class="tbl bdtbl"><table><thead><tr><th>기기 시각</th><th>학생</th><th>결과</th><th>원인</th><th>보스 주</th><th>기기 시계</th><th>버전</th><th>기기</th></tr></thead><tbody>${L.map(r=>{const sk=bdSkew(r),off=r.wk!==wk;
     return `<tr class="${r.ok&&!off&&!(sk!=null&&Math.abs(sk)>=10)?'ok':'no'}"><td>${tm(r.t)}</td><td>${who(r.u,r.n)}</td><td>${r.ok?'✅ 들어감':'❌ 막힘'}</td><td>${r.ok?`-${fmtN(r.d)}`:`${esc(BLOG_WHY[r.code]||r.code||'')}${r.msg?`<small>${esc(r.msg)}</small>`:''}`}</td><td>${esc(wkT(r.wk))}${off?' ⚠️':''}</td><td>${skewTxt(sk)}</td><td>${esc(r.v||'')}</td><td>${dev(r.ua||'')}</td></tr>`}).join('')}</tbody></table></div>`;
-  $('bdBody').innerHTML=`<label class="note bdmask"><input type="checkbox" id="bdMask"${bdMask?' checked':''}> 🙈 학생 이름 가리기 (캡처해서 보여 줄 때)</label>
+  $('bdBody').innerHTML=`<div class="bdtop"><label class="note bdmask"><input type="checkbox" id="bdMask"${bdMask?' checked':''}> 🙈 학생 이름 가리기 (캡처해서 보여 줄 때)</label><button class="btn" id="bdCopy" type="button">📋 클로드용 리포트 복사</button></div>
+   <p class="note" id="bdCopyMsg" hidden></p><textarea id="bdRep" readonly hidden rows="6"></textarea>
    <p class="note">${c.grade}학년 ${c.cls}반 · 보스 문서 <code>${esc(cd)}_${esc(wk)}</code> · 진단한 때 ${tm(Date.now())}${clkSkew!=null?` · 이 기기 시계 ${skewTxt(Math.round(clkSkew/6e4),1)}`:''}</p>
    <div class="bdsum"><span>이번 주 공격 기록 <b>${cur.length}</b>건 (성공 ${cur.length-fail.length} · 실패 ${fail.length})</span>${Object.entries(byWhy).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span>❌ <b>${esc(BLOG_WHY[k]||k)}</b> ${n}번</span>`).join('')}<span>학생 기록 이상 <b>${bad}</b>명</span><span>기기 시계 틀린 학생 <b>${skN}</b>명</span><span>다른 주 기록 <b>${old.length}</b>건</span></div>
    <h3>👩‍🎓 반 학생 기록 점검 (${cand.length}명)</h3>${cand.length?`<div class="tbl bdtbl"><table><thead><tr><th>학생</th><th>학교</th><th>학년</th><th>반</th><th>기기 시계</th><th>점검 결과</th></tr></thead><tbody>${stRows.join('')}</tbody></table></div>`:'<p class="note">이 반 학생이 없어요.</p>'}
@@ -5688,6 +5702,11 @@ function bdRender(){if(!bdData)return;const {c,cd,wk,rows}=bdData,lab=new Map();
    <h3>📅 다른 주 보스에 남은 기록</h3><p class="note">지난주 기록도 여기 나와요. 이번 주인데도 다른 주 보스를 때린 기록이 있으면, 그 기기의 날짜가 틀린 거예요. (기기 시계 칸은 v1.6.8부터 기록돼요)</p>${old.length?logT(old.slice(0,80)):'<p class="note">없어요.</p>'}`}
 document.addEventListener('click',e=>{if(e.target.id==='bDiag')bossDiag();if(e.target.id==='bdClose'||e.target.id==='bdModal')$('bdModal').hidden=true});
 document.addEventListener('change',e=>{if(e.target.id==='bdMask'){bdMask=e.target.checked;bdRender()}});
+/* 리포트 복사: 복사가 안 되는 기기면 글상자를 보여 줘서 직접 길게 눌러 복사하게 해요 */
+document.addEventListener('click',async e=>{if(e.target.id!=='bdCopy'||!bdData||!bdData.rep)return;const t=bdData.rep,m=$('bdCopyMsg'),ta=$('bdRep');let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(x){try{ta.hidden=false;ta.value=t;ta.select();ok=document.execCommand('copy')}catch(y){}}
+  m.hidden=false;if(ok){m.textContent='✅ 복사했어요! 클로드 대화창에 붙여넣기(Ctrl+V) 해 주세요. 학생 이름은 들어 있지 않아요.';ta.hidden=true}
+  else{ta.hidden=false;ta.value=t;ta.select();m.textContent='자동 복사가 안 돼요. 아래 글을 모두 선택해서 복사해 주세요.'}});
 const BOSSES=[
  {k:'tree',nm:'고대 숲의 수호목 엘더루트',sh:'고대 수호목',ic:'🌳'},
  {k:'lava',nm:'화산 골렘 카르곤',sh:'화산 골렘',ic:'🌋'},
