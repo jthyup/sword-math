@@ -2550,7 +2550,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>explain(q,a,my),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -5155,14 +5155,14 @@ function explain(q,ans,my,ex){
   let m;
   // 덧셈
   if(m=q.match(/^(\d+) \+ (\d+) = \?$/)){const a=+m[1],b=+m[2],r=a+b,y=exN(my),st=[];
-    let mis='';if(y&&(r-y)%10===0&&r-y>0&&String(r-y).replace(/0/g,'')==='1')mis='받아올림을 빠뜨렸어요! 자리 숫자의 합이 10을 넘으면 1을 윗자리로 올려요.';
+    let mis='';if(y&&(r-y)%10===0&&r-y>=10&&String(r-y).replace(/0/g,'')==='1')mis='받아올림을 빠뜨렸어요! 자리 숫자의 합이 10을 넘으면 1을 윗자리로 올려요.';
     const da=String(a).split('').reverse(),db=String(b).split('').reverse(),nm=['일','십','백','천','만'];let k=0;
     for(let i=0;i<Math.max(da.length,db.length);i++){const x=+(da[i]||0),z=+(db[i]||0),s=x+z+k;st.push(`${nm[i]}의 자리: ${x} + ${z}${k?' + 1(올림)':''} = ${s}${s>=10?` → ${s%10} 쓰고 <span class="exk">1 올림</span>`:''}`);k=s>=10?1:0}
     if(k)st.push(`남은 올림 1을 맨 앞에 써요`);st.push(`답: ${exB(r)}`);
     return out(mis,st,exCol(a,b,'+',r,exCarry(a,b)))}
   // 뺄셈
   if(m=q.match(/^(\d+) [−-] (\d+) = \?$/)){const a=+m[1],b=+m[2],r=a-b,y=exN(my),st=[];let mis='';
-    if(y&&y-r>0&&String(y-r).replace(/0/g,'')==='1')mis='받아내림을 빠뜨렸어요! 위의 숫자가 작으면 윗자리에서 10을 빌려 와요.';
+    if(y&&y-r>=10&&String(y-r).replace(/0/g,'')==='1')mis='받아내림을 빠뜨렸어요! 위의 숫자가 작으면 윗자리에서 10을 빌려 와요.';
     else if(y===a+b)mis='더하기를 했어요! 이 문제는 빼기(−)예요.';
     const da=String(a).split('').reverse(),db=String(b).split('').reverse(),nm=['일','십','백','천','만'];let k=0;
     for(let i=0;i<da.length;i++){let x=+da[i]-k,z=+(db[i]||0);if(i>=db.length&&!k)break;let bor=x<z;st.push(`${nm[i]}의 자리: ${bor?`${x} − ${z}는 못 빼서 <span class="exk">10을 빌려</span> ${x+10} − ${z} = ${x+10-z}`:`${x} − ${z} = ${x-z}`}${k?' (빌려준 1을 뺐어요)':''}`);k=bor?1:0}
@@ -5184,7 +5184,7 @@ function explain(q,ans,my,ex){
     if(mm&&+mm[2]>=b)mis=`나머지(${mm[2]})가 나누는 수(${b})보다 크면 안 돼요! 몫을 하나 더 키워요.`;else if(mm&&+mm[1]*b+ +mm[2]!==a)mis=`확인해 봐요: ${b} × ${mm[1]} + ${mm[2]} = ${b* +mm[1]+ +mm[2]} 이라서 ${a}가 아니에요.`;
     return out(mis,[`${b}단에서 ${a}를 넘지 않는 가장 큰 수: ${b} × ${qq} = ${b*qq}`,`나머지: ${a} − ${b*qq} = ${rr} (나누는 수 ${b}보다 작아요)`,`답: ${exB(`몫 ${qq} · 나머지 ${rr}`)}`,`확인: ${b} × ${qq} + ${rr} = ${a}`])}
   // 나눗셈
-  if(m=q.match(/^(\d+) ÷ (\d+) = \?$/)){const a=+m[1],b=+m[2],r=a/b,y=exN(my);let mis='';
+  if((m=q.match(/^(\d+) ÷ (\d+) = \?$/))&&Number.isInteger(+m[1]/+m[2])){const a=+m[1],b=+m[2],r=a/b,y=exN(my);let mis='';
     if(y&&y!==r&&y*b>a)mis=`${b} × ${y} = ${y*b} 이라서 ${a}보다 커요. 더 작은 수를 넣어 봐요.`;else if(y&&y!==r&&y*b<a)mis=`${b} × ${y} = ${y*b} 이라서 ${a}보다 작아요. 더 큰 수를 넣어 봐요.`;
     if(r<10)return out(mis,[`나눗셈은 <span class="exk">곱셈구구</span>로 거꾸로 생각해요`,`${b} × □ = ${a} → ${b}단: ${[...Array(r)].map((_,i)=>b*(i+1)).join(', ')}`,`${b} × ${exB(r)} = ${a} 이니까 ${a} ÷ ${b} = ${exB(r)}`]);
     const zr=(String(r).match(/0+$/)||[''])[0].length;if(zr&&a%10**zr===0)return out(mis,[`0을 빼고 먼저 나눠요: ${a/10**zr} ÷ ${b} = ${r/10**zr}`,`뺀 0 ${zr}개를 뒤에 붙여요 → ${exB(r)}`,`확인: ${b} × ${r} = ${a}`]);
@@ -5214,16 +5214,264 @@ function explain(q,ans,my,ex){
   if(m=q.match(/^전체를 똑같이 (\d+)부분으로 나눈 것 중의 (\d+)부분/))return out(my===`${m[1]}/${m[2]}`?'분자와 분모를 바꿨어요!':'',[`전체 부분 수가 <span class="exk">분모(아래)</span>: ${m[1]}`,`가리키는 부분 수가 분자(위): ${m[2]}`,`답: ${exB(m[2]+'/'+m[1])}`]);
   if(m=q.match(/^가분수로 나타내 보세요: (\d+) (\d+)\/(\d+)$/)){const w=+m[1],n=+m[2],d=+m[3];return out('',[`자연수 ${w} = ${w*d}/${d}`,`${w*d}/${d} + ${n}/${d} = ${exB((w*d+n)+'/'+d)}`])}
   if(m=q.match(/^대분수로 나타내 보세요: (\d+)\/(\d+)$/)){const n=+m[1],d=+m[2];return out('',[`${n} ÷ ${d} = ${Math.floor(n/d)} … ${n%d}`,`몫은 자연수, 나머지는 분자로: ${exB(Math.floor(n/d)+' '+(n%d)+'/'+d)}`])}
+  if(/^더 큰 수를 고르세요\.$/.test(q)&&/^\d+$/.test(ans)&&/^\d+$/.test(my)){const L=ans.length===my.length;let i=0;while(L&&ans[i]===my[i])i++;const P=['일','십','백','천'];
+    return out('',L?[`자리 수가 같으면 <span class="exk">높은 자리 숫자</span>부터 비교해요`,i?`${P[ans.length-1]}의 자리부터 ${P[ans.length-i]}의 자리까지는 같아요`:'',`${P[ans.length-1-i]}의 자리: ${ans[i]} > ${my[i]} → ${exB(ans)}`].filter(Boolean):[`자리 수가 많은 수가 더 커요`,`${ans} > ${my} → ${exB(ans)}`])}
   if(/^더 큰 (분)?수를 고르세요\.$/.test(q)&&!isNaN(Number(ans))&&!isNaN(Number(my)))return out('',[`소수는 <span class="exk">자연수 부분</span>을 먼저 비교하고, 같으면 소수 첫째 자리를 비교해요`,`${ans} > ${my}`]);
   if(/^더 큰 (분)?수를 고르세요\.$/.test(q)){const f=exFrac(ans);if(f){const o=exFrac(my);if(o&&o.d===f.d)return out('',[`분모가 같으면 <span class="exk">분자가 클수록</span> 큰 분수예요`,`${f.n}/${f.d} > ${o.n}/${o.d}`]);
-    if(o&&o.n===f.n)return out('분자가 같을 때는 분모가 작을수록 커요!',[`분자가 같으면 <span class="exk">분모가 작을수록</span> 한 조각이 커요`,`${f.n}/${f.d} > ${o.n}/${o.d}`]);return out('',[`정답: ${exB(ans)}`])}}
+    if(o&&o.n===f.n)return out('분자가 같을 때는 분모가 작을수록 커요!',[`분자가 같으면 <span class="exk">분모가 작을수록</span> 한 조각이 커요`,`${f.n}/${f.d} > ${o.n}/${o.d}`]);if(o){const L=lcm(f.d,o.d),a=(f.w*f.d+f.n)*L/f.d,b=(o.w*o.d+o.n)*L/o.d;return out('',[`분모가 다르면 <span class="exk">통분</span>해서 비교해요 (${jo(f.d,'과','와')} ${o.d}의 최소공배수 ${L})`,`${ans} = ${a}/${L}, ${my} = ${b}/${L}`,`${a} > ${b} 이니까 ${exB(ans)}`])}return out('',[`정답: ${exB(ans)}`])}}
   // 그림그래프
   if(/큰 그림 10명 · 작은 그림 1명/.test(q))return out('',[`큰 그림 1개 = <span class="exk">10명</span>, 작은 그림 1개 = 1명`,`큰 그림 수 × 10 + 작은 그림 수를 세요`,/더 많을까요/.test(q)?'두 반의 학생 수를 각각 구한 뒤 큰 수에서 작은 수를 빼요':'',`답: ${exB(ans)}`].filter(Boolean));
+  {const r=exQuick(q,ans,my,out);if(r)return r}
   // 용어 문제
   const term=ans.replace(/개$/,'');if(EX_TERM[ans])return out('',[`<b>${ans}</b>: ${EX_TERM[ans]}`].concat(EX_TERM[my]?[`(내가 고른 <b>${my}</b>: ${EX_TERM[my]})`]:[]));
   if(/직각이 몇 개/.test(q))return out('',[`직각은 ㄴ자처럼 반듯하게 꺾인 각이에요`,/직각삼각형/.test(q)?'직각삼각형은 한 각만 직각이에요 → 1개':'직사각형과 정사각형은 네 각이 모두 직각이에요 → 4개',`답: ${exB(ans)}`]);
-  return '';
+  return exMore(q,ans,my,out);
 }
+/* ===== 1·2·4·5·6학년 오답 해설 (v1.7.2) =====
+   문제 은행(고르는 문제)은 EXQ에 문제 문장 그대로 해설을 적어 두고, 나머지는 문제 문장을 읽어 풀이를 만들어요. */
+const EXQ={
+ '삼각형의 꼭짓점은 몇 개일까요?':['삼각형은 곧은 선(변) 3개로 둘러싸여 있어요','변과 변이 만나는 점(꼭짓점)도 3개예요'],
+ '사각형의 변은 몇 개일까요?':['사각형은 곧은 선(변) 4개로 둘러싸인 도형이에요'],
+ '원에는 꼭짓점이 몇 개 있을까요?':['원은 곧은 선 없이 둥글게 이어져 있어요','곧은 선이 만나는 점이 없으니 꼭짓점은 0개예요'],
+ '곧은 선 3개로 둘러싸인 도형은?':['변의 수가 이름이 돼요: 3개 삼각형, 4개 사각형, 5개 오각형','곧은 선 3개 → 삼각형'],
+ '곧은 선 4개로 둘러싸인 도형은?':['변의 수가 이름이 돼요: 3개 삼각형, 4개 사각형, 5개 오각형','곧은 선 4개 → 사각형'],
+ '오각형의 변은 몇 개일까요?':['"오"는 다섯이라는 뜻이에요','오각형은 변 5개, 꼭짓점 5개예요'],
+ '육각형의 꼭짓점은 몇 개일까요?':['"육"은 여섯이라는 뜻이에요','육각형은 변 6개, 꼭짓점 6개예요'],
+ '동그랗고 곧은 선이 없는 도형은?':['곧은 선이 없고 동그란 도형은 원이에요','삼각형·사각형·오각형은 모두 곧은 선으로 둘러싸여 있어요'],
+ '도형을 오른쪽으로 뒤집으면 어떻게 될까요?':['오른쪽(왼쪽)으로 뒤집으면 거울에 비친 것처럼 <b>왼쪽과 오른쪽</b>이 바뀌어요','위쪽과 아래쪽은 그대로예요'],
+ '도형을 위쪽으로 뒤집으면 어떻게 될까요?':['위쪽(아래쪽)으로 뒤집으면 <b>위쪽과 아래쪽</b>이 바뀌어요','왼쪽과 오른쪽은 그대로예요'],
+ '도형을 밀면 무엇이 바뀔까요?':['밀기는 도형을 그대로 옮기는 거예요','모양·크기·방향은 그대로이고 <b>위치</b>만 바뀌어요'],
+ '도형을 시계 방향으로 90°만큼 몇 번 돌리면 처음 모양이 될까요?':['한 바퀴는 360°예요','90° × 4 = 360° → 4번 돌리면 처음 모양이 돼요'],
+ '시계 방향으로 180° 돌린 것과 같은 것은?':['180°는 반 바퀴예요','반 바퀴는 어느 방향으로 돌려도 같은 모양이 돼요 → 시계 반대 방향으로 180°'],
+ '시계 방향으로 270° 돌린 것과 같은 것은?':['한 바퀴 360°에서 270°를 빼면 90°가 남아요','시계 방향으로 270° = 시계 반대 방향으로 90°'],
+ '도형을 오른쪽으로 두 번 뒤집으면?':['한 번 뒤집으면 왼쪽과 오른쪽이 바뀌어요','한 번 더 뒤집으면 다시 바뀌어서 처음 도형과 같아요'],
+ '세 변의 길이가 모두 같은 삼각형은?':['세 변이 모두 같으면 <b>정삼각형</b>이에요','정삼각형은 세 각도 모두 60°예요'],
+ '두 변의 길이가 같은 삼각형은?':['두 변의 길이가 같으면 <b>이등변삼각형</b>이에요','정삼각형도 두 변이 같으니 이등변삼각형에 들어가요'],
+ '세 각이 모두 예각인 삼각형은?':['예각은 90°보다 작은 각이에요','세 각이 모두 예각 → 예각삼각형'],
+ '한 각이 둔각인 삼각형은?':['둔각은 90°보다 크고 180°보다 작은 각이에요','한 각이 둔각 → 둔각삼각형'],
+ '정삼각형의 한 각의 크기는?':['삼각형의 세 각의 합은 180°예요','정삼각형은 세 각이 모두 같아요 → 180° ÷ 3 = 60°'],
+ '정삼각형은 이등변삼각형이라고 할 수 있을까요?':['이등변삼각형은 두 변의 길이가 같은 삼각형이에요','정삼각형은 세 변이 다 같으니 두 변도 같아요 → 이등변삼각형이라고 할 수 있어요'],
+ '서로 만나지 않는 두 직선을 무엇이라고 할까요?':['아무리 길게 늘여도 만나지 않는 두 직선은 서로 <b>평행</b>해요','기찻길 두 줄을 떠올려 봐요'],
+ '두 직선이 만나서 이루는 각이 직각일 때, 두 직선은 서로 무엇일까요?':['두 직선이 직각(90°)으로 만나면 서로 <b>수직</b>이에요'],
+ '평행한 변이 한 쌍이라도 있는 사각형은?':['평행한 변이 한 쌍이라도 있으면 <b>사다리꼴</b>이에요'],
+ '마주 보는 두 쌍의 변이 서로 평행한 사각형은?':['마주 보는 변이 두 쌍 모두 평행하면 <b>평행사변형</b>이에요'],
+ '네 변의 길이가 모두 같은 사각형은?':['네 변이 모두 같으면 <b>마름모</b>예요','정사각형도 네 변이 같아서 마름모에 들어가요'],
+ '평행사변형에서 마주 보는 두 각의 크기는?':['평행사변형은 마주 보는 변의 길이가 같고, <b>마주 보는 각의 크기도 같아요</b>','이웃한 두 각의 합은 180°예요'],
+ '정사각형은 마름모라고 할 수 있을까요?':['마름모는 네 변의 길이가 모두 같은 사각형이에요','정사각형도 네 변이 모두 같아요 → 마름모라고 할 수 있어요'],
+ '모양과 크기가 같아서 포개었을 때 완전히 겹치는 두 도형을 무엇이라고 할까요?':['모양과 크기가 같아서 완전히 겹치면 <b>합동</b>이에요'],
+ '한 직선을 따라 접었을 때 완전히 겹치는 도형은?':['한 직선(대칭축)을 따라 접어서 겹치면 <b>선대칭도형</b>이에요'],
+ '한 점을 중심으로 180° 돌렸을 때 처음 도형과 완전히 겹치는 도형은?':['한 점(대칭의 중심)을 중심으로 180° 돌려서 겹치면 <b>점대칭도형</b>이에요'],
+ '합동인 두 도형에서 대응변의 길이는?':['합동인 두 도형은 완전히 겹쳐요','그래서 겹치는 변(대응변)의 길이는 <b>서로 같아요</b>'],
+ '합동인 두 도형에서 대응각의 크기는?':['합동인 두 도형은 완전히 겹쳐요','그래서 겹치는 각(대응각)의 크기는 <b>서로 같아요</b>'],
+ '정사각형의 대칭축은 몇 개일까요?':['세로로 1개, 가로로 1개, 대각선으로 2개','모두 4개예요'],
+ '원의 대칭축은 몇 개일까요?':['원은 중심을 지나는 직선이면 어느 방향으로 접어도 겹쳐요','그래서 대칭축이 셀 수 없이 많아요'],
+ '직육면체의 면은 몇 개일까요?':['위·아래, 앞·뒤, 왼쪽·오른쪽 → 면 6개'],
+ '직육면체의 모서리는 몇 개일까요?':['위에 4개, 아래에 4개, 세로로 4개 → 모서리 12개'],
+ '직육면체의 꼭짓점은 몇 개일까요?':['위에 4개, 아래에 4개 → 꼭짓점 8개'],
+ '정육면체의 면은 어떤 모양일까요?':['정육면체는 모든 모서리의 길이가 같아요','그래서 면 6개가 모두 <b>정사각형</b>이에요'],
+ '직육면체에서 서로 마주 보는 두 면은 어떤 관계일까요?':['마주 보는 두 면은 아무리 늘여도 만나지 않아요 → <b>서로 평행</b>해요'],
+ '직육면체에서 한 면과 수직인 면은 몇 개일까요?':['한 면과 맞닿은 옆면들은 모두 그 면과 수직이에요','면 6개에서 자기 자신과 마주 보는 면을 빼면 6 − 2 = 4개'],
+ '쌓기나무로 만든 모양을 위에서 본 모양을 무엇이라고 할까요?':['위에서 내려다본 모양을 <b>평면도</b>(위에서 본 모양)라고 해요'],
+ '같은 개수의 쌓기나무로 만든 모양도 놓는 방법에 따라':['쌓기나무 개수가 같아도 놓는 자리가 다르면','<b>모양이 달라질 수 있어요</b>'],
+ '원기둥의 밑면은 어떤 모양이고 몇 개일까요?':['원기둥은 위와 아래에 똑같은 <b>원</b>이 있어요 → 밑면 2개'],
+ '원뿔의 밑면은 몇 개일까요?':['원뿔은 아래쪽에만 원이 있고 위는 뾰족해요 → 밑면 1개'],
+ '원뿔에서 뾰족한 점을 무엇이라고 할까요?':['원뿔의 뾰족한 점을 <b>원뿔의 꼭짓점</b>이라고 해요'],
+ '구는 어느 방향에서 보아도 어떤 모양일까요?':['구는 공처럼 모든 방향이 둥글어요 → 어디서 봐도 <b>원</b>'],
+ '원기둥의 전개도에서 옆면은 어떤 모양일까요?':['원기둥의 옆면을 펼치면 <b>직사각형</b>이 돼요','가로는 밑면의 둘레, 세로는 원기둥의 높이예요'],
+ '원뿔의 꼭짓점과 밑면인 원의 둘레의 한 점을 이은 선분은?':['원뿔의 꼭짓점과 밑면 둘레의 한 점을 이은 선분을 <b>모선</b>이라고 해요'],
+ '주사위를 굴렸을 때 7이 나올 가능성은?':['주사위에는 1부터 6까지만 있어요','7은 절대 나올 수 없어요 → 불가능하다'],
+ '동전을 던졌을 때 그림 면이 나올 가능성은?':['동전은 그림 면과 숫자 면, 2가지뿐이에요','둘 중 하나 → 반반이다'],
+ '내일 해가 동쪽에서 뜰 가능성은?':['해는 언제나 동쪽에서 떠요 → 확실하다']};
+const EXSH={'상자 모양':'평평한 면과 뾰족한 꼭짓점이 있어요. 쌓기는 좋지만 잘 굴러가지 않아요.',
+ '둥근기둥 모양':'위와 아래는 평평한 원이고 옆은 둥글어요. 세우면 쌓을 수 있고, 눕히면 한쪽으로 굴러가요.',
+ '공 모양':'모든 곳이 둥글어요. 어느 쪽으로나 잘 굴러가지만 쌓기는 어려워요.'};
+const EXGRP={과일:['사과','바나나','포도','딸기','귤','수박'],채소:['당근','오이','배추','양파','감자','호박'],동물:['강아지','고양이','토끼','사자','코끼리','기린']};
+/* 고르는 문제(문제 은행): 용어 해설보다 먼저 봐요 */
+function exQuick(q,ans,my,out){
+  if(EXQ[q])return out('',EXQ[q].concat(`답: ${exB(ans)}`));
+  if(EXSH[ans]&&/어떤 모양일까요\?$|모양은\?$/.test(q)){const th=(q.match(/^(.+?)[은는] 어떤 모양/)||[])[1];
+    return out('',[th?`${th} → ${exB(ans)}`:`답: ${exB(ans)}`,`<b>${ans}</b>: ${EXSH[ans]}`].concat(EXSH[my]?[`(내가 고른 <b>${my}</b>: ${EXSH[my]})`]:[]))}
+  let m;if(m=q.match(/^(.+?)[과와] (.+?) 중 (?:키가 |물을 )?더 (긴|큰|무거운|넓은|많이 담을 수 있는) (?:것|곳)은\?$/)){
+    const P={'긴':['더 길어요','길이는 한쪽 끝을 맞추고 다른 쪽 끝을 비교해요'],'큰':['키가 더 커요','키는 발끝을 맞추고 머리 끝을 비교해요'],'무거운':['더 무거워요','무게는 손으로 들어 보거나 저울에 올려 비교해요'],
+      '넓은':['더 넓어요','넓이는 겹쳐 보았을 때 남는 쪽이 더 넓어요'],'많이 담을 수 있는':['물을 더 많이 담을 수 있어요','담을 수 있는 양은 그릇이 클수록 많아요']}[m[3]];
+    return out('',[P[1],`${jo(ans,'이','가')} ${my&&my!==ans?jo(my,'보다','보다')+' ':''}${P[0]} → ${exB(ans)}`])}
+  return ''}
+const exFP=s=>{s=String(s).trim();let m;if(m=s.match(/^(\d+) (\d+)\/(\d+)$/))return {n:+m[1]*+m[3]+ +m[2],d:+m[3],w:+m[1]};if(m=s.match(/^(\d+)\/(\d+)$/))return {n:+m[1],d:+m[2],w:0};if(/^\d+$/.test(s))return {n:+s,d:1,w:0,i:true};return null};
+const exFS=(n,d)=>{const g=gcd(n,d)||1;n/=g;d/=g;if(d===1)return String(n);return n>d?`${Math.floor(n/d)} ${n%d}/${d}`:`${n}/${d}`};
+const exK=n=>Number(n).toLocaleString('ko-KR');
+const exDp=s=>(String(s).split('.')[1]||'').length;
+const exPl={1:'일',10:'십',100:'백',1000:'천',10000:'만',100000:'십만',1000000:'백만',10000000:'천만'};
+function exMore(q,ans,my,out){let m;const y=exN(my),A=exN(ans);
+  /* ---- 1학년 ---- */
+  if(/^동그라미는 모두 몇 개일까요\?/.test(q))return out(y&&Math.abs(y-A)===1?'하나를 빠뜨리거나 두 번 셌어요. 센 것에 표시하면서 세어 봐요.':'',['하나씩 손가락으로 짚으면서 세어요',`${[...Array(A)].map((_,i)=>i+1).join(', ')} → ${exB(A+'개')}`]);
+  if(m=q.match(/^(\d+)보다 1 (큰|작은) 수는\?$/)){const a=+m[1],big=m[2]==='큰',r=big?a+1:a-1;
+    return out(y===(big?a-1:a+1)?'1 큰 수와 1 작은 수를 바꿨어요.':'',[big?'1 큰 수는 수를 차례로 셀 때 바로 <b>다음</b> 수예요':'1 작은 수는 수를 차례로 셀 때 바로 <b>앞</b> 수예요',big?`${a} 다음 수 → ${exB(r)}`:`${a} 바로 앞의 수 → ${exB(r)}`])}
+  if(m=q.match(/^(\d+) 바로 다음 수는\?$/))return out('',['바로 다음 수는 1 큰 수예요',`${m[1]} 다음 → ${exB(+m[1]+1)}`]);
+  if(m=q.match(/^(\d+)와\(과\) (\d+)을\(를\) 모으면 몇이 될까요\?$/)){const a=+m[1],b=+m[2];return out('',['모으기는 두 수를 합치는 거예요',`${jo(a,'과','와')} ${jo(b,'을','를')} 모으면 ${a} + ${b} = ${exB(a+b)}`])}
+  if(m=q.match(/^(\d+)은\(는\) (\d+)와\(과\) 몇으로 가를 수 있을까요\?$/)){const t=+m[1],a=+m[2];
+    return out(y===t+a?'가르기는 나누는 거예요. 두 수를 더하면 안 돼요!':'',[`${jo(t,'을','를')} ${jo(a,'과','와')} □로 가르면 ${a} + □ = ${t}`,`□ = ${t} − ${a} = ${exB(t-a)}`])}
+  if(m=q.match(/^10개씩 묶음 (\d+)개와 낱개 (\d+)개는 얼마일까요\?/)){const t=+m[1],o=+m[2];
+    return out(y===o*10+t&&o!==t?'묶음과 낱개를 바꿨어요. 10개씩 묶음 수는 <b>십의 자리</b>에 써요.':'',[`10개씩 묶음 ${t}개 = ${t*10}`,`낱개 ${o}개 = ${o}`,`${t*10} + ${o} = ${exB(t*10+o)}`])}
+  if(m=q.match(/^(\d+)은\(는\) 10개씩 묶음 몇 개와 낱개 몇 개일까요\?$/)){const n=+m[1],t=Math.floor(n/10),o=n%10;
+    return out(my===`묶음 ${o}개, 낱개 ${t}개`?'묶음과 낱개를 바꿨어요.':'',[`십의 자리 숫자 ${t} → 10개씩 묶음 ${t}개`,`일의 자리 숫자 ${o} → 낱개 ${o}개`,`답: ${exB(ans)}`])}
+  if(m=q.match(/^(\d+)은\(는\) 짝수일까요, 홀수일까요\?$/)){const n=+m[1];return out('',['<b>일의 자리 숫자</b>만 보면 돼요','0, 2, 4, 6, 8 → 짝수 · 1, 3, 5, 7, 9 → 홀수',`${n}의 일의 자리 숫자는 ${n%10} → ${exB(ans)}`])}
+  if(m=q.match(/^(\d+)와\(과\) 더해서 10이 되는 수는\?$/)){const a=+m[1];return out('',[`${a} + □ = 10`,`□ = 10 − ${a} = ${exB(10-a)}`,'10이 되는 짝: 1과 9, 2와 8, 3과 7, 4와 6, 5와 5'])}
+  if(/^시계가 가리키는 시각은\?/.test(q)&&(m=ans.match(/^(\d+)시(?: (\d+)분)?$/))){const h=+m[1],mm=+(m[2]||0),o=my.match(/^(\d+)시(?: (\d+)분)?$/),oh=o?+o[1]:0,om=o?+(o[2]||0):0;let mis='';
+    if(o&&om===mm&&oh===h%12+1)mis='짧은바늘이 두 숫자 사이에 있을 때는 <b>지나온 숫자</b>(작은 숫자)를 읽어요.';else if(o&&oh===h&&om!==mm)mis=om===60-mm?'긴바늘 위치를 거꾸로 읽었어요. 12에서 시계 방향으로 세어요.':'긴바늘은 숫자 한 칸이 5분이에요. 5씩 뛰어 세어 봐요.';
+    return out(mis,['<b>짧은바늘</b>은 몇 시, <b>긴바늘</b>은 몇 분인지 알려 줘요',mm?`짧은바늘이 ${jo(h,'과','와')} ${h%12+1} 사이 → 지나온 숫자 ${h} → ${h}시`:`짧은바늘이 ${jo(h,'을','를')} 가리켜요 → ${h}시`,
+      mm?`긴바늘이 ${jo(mm/5,'을','를')} 가리켜요 → 한 칸에 5분이라 5 × ${mm/5} = ${mm}분`:'긴바늘이 12를 가리키면 정각(0분)이에요',`답: ${exB(ans)}`])}
+  if(/^1시간은 몇 분일까요\?$/.test(q))return out('',['긴바늘이 시계를 한 바퀴 도는 시간이 1시간이에요',`1시간 = ${exB('60분')}`]);
+  if(m=q.match(/^(\d+)시간은 몇 분일까요\?$/)){const h=+m[1];return out(y===h*100?'1시간은 100분이 아니라 60분이에요.':'',['1시간 = 60분',`${h}시간 = 60 × ${h} = ${exB(h*60+'분')}`])}
+  if(/^하루는 몇 시간일까요\?$/.test(q))return out('',['짧은바늘이 시계를 두 바퀴 돌면 하루예요','12시간 × 2 = '+exB('24시간')]);
+  if(/^일주일은 며칠일까요\?$/.test(q))return out('',['월, 화, 수, 목, 금, 토, 일','모두 '+exB('7일')]);
+  if(m=q.match(/^(\d+)시간 (\d+)분은 몇 분일까요\?$/)){const h=+m[1],x=+m[2];return out(y===h*100+x?'1시간을 100분으로 계산했어요. 1시간 = 60분이에요.':'',['1시간 = 60분',`${h}시간 = ${h*60}분`,`${h*60} + ${x} = ${exB(h*60+x+'분')}`])}
+  if(m=q.match(/^규칙에 맞게 다음에 올 모양은\? (.+) \?$/)){const t=m[1].split(' ');let p=1;while(p<t.length&&!t.every((x,i)=>x===t[i%p]))p++;
+    return out('',[`${t.slice(0,p).join(' ')} 이(가) 되풀이돼요`,`묶어 보면: ${Array.from({length:Math.ceil(t.length/p)},(_,i)=>t.slice(i*p,i*p+p).join(' ')).join(' | ')} | ?`,`다음에 올 모양 → ${exB(ans)}`])}
+  /* ---- 2학년 ---- */
+  if(m=q.match(/^\? \+ (\d+) = (\d+)$/)){const a=+m[1],c=+m[2];return out(y===a+c?'두 수를 더했어요! □ + 더한 수 = 전체 이면 □는 빼기로 구해요.':'',[`□ + ${a} = ${c} → □ = ${c} − ${a}`,`${c} − ${a} = ${exB(c-a)}`,`확인: ${c-a} + ${a} = ${c}`])}
+  if(m=q.match(/^((?:\d+이 \d+개, )*\d+이 \d+개)인 수는\?$/)){const P=[...m[1].matchAll(/(\d+)이 (\d+)개/g)].map(x=>[+x[1],+x[2]]),s=P.reduce((a,[u,c])=>a+u*c,0);
+    const us=P.map(x=>x[0]),miss=Object.keys(exPl).map(Number).filter(u=>u<Math.max(...us)&&u>=Math.min(...us)&&!us.includes(u));
+    return out(y&&String(y).length<String(s).length?'빈 자리에 0을 빠뜨렸어요.':'',[...P.map(([u,c])=>`${exK(u)}이 ${c}개 → ${exK(u*c)}`),...(miss.length?[`${miss.map(u=>exPl[u]).join('·')}의 자리는 없으니 <span class="exk">0</span>을 써요`]:[]),`모두 더하면 ${exB(exK(s))}`])}
+  if(m=q.match(/^(\d+)에서 숫자 (\d)은\(는\) 얼마를 나타낼까요\?$/)){const n=m[1],d=+m[2],pl=exPl[A/d]||'';
+    return out('',[`${n}: ${n.split('').map((c,i)=>`${exPl[10**(n.length-1-i)]}의 자리 ${c}`).join(' · ')}`,`숫자 ${jo(d,'은','는')} ${pl}의 자리 → ${exB(exK(A))}`])}
+  if(m=q.match(/^([\d,]+)에서 (천만|백만|십만|만)의 자리 숫자는\?$/)){const s=m[1].replace(/,/g,''),L=['천만','백만','십만','만','천','백','십','일'];
+    return out('',[`일의 자리부터 네 자리씩 끊어요: ${s.slice(0,-4)}만 ${s.slice(-4)}`,`${s.split('').map((c,i)=>`${L[8-s.length+i]} ${c}`).join(' · ')}`,`${m[2]}의 자리 숫자 → ${exB(ans)}`])}
+  if(m=q.match(/^(\d+)씩 뛰어 세었어요\. ((?:\d+, )+)\?$/)||q.match(/^(?:규칙에 맞게 (?:빈칸에 알맞은 수는|다음 수는)|곱셈표의 한 줄이에요\. 규칙에 맞게 다음 수는)\? ((?:\d+, )+)\?$/)){
+    const s=(m[2]||m[1]).split(', ').filter(Boolean).map(Number),L=s[s.length-1],d=s.map((x,i)=>i?x-s[i-1]:0).slice(1);
+    if(d.every(x=>x===d[0]))return out('',[`${s.join(' → ')}: <span class="exk">${d[0]}씩</span> 커져요`,`${L} + ${d[0]} = ${exB(L+d[0])}`]);
+    const k=s[1]/s[0];if(s.every((x,i)=>!i||x===s[i-1]*k))return out('',[`${s.join(' → ')}: 앞의 수에 <span class="exk">${k}을(를) 곱하면</span> 다음 수예요`,`${L} × ${k} = ${exB(L*k)}`])}
+  if(m=q.match(/^(.+) 중에서 (과일|채소|동물)[은는] 몇 개일까요\?$/)){const it=m[1].split(', '),g=EXGRP[m[2]]||[],mem=it.filter(x=>g.includes(x));
+    return out('',[`${m[2]}: ${mem.join(', ')}`,`→ ${exB(mem.length+'개')}`])}
+  if(m=q.match(/^다음 중 (과일|채소|동물)[이가] 아닌 것은\?$/)){const g=Object.keys(EXGRP).find(k=>EXGRP[k].includes(ans));
+    return out('',[`${jo(ans,'은','는')} ${jo(g||'다른 종류','이에요','예요')}`,`나머지는 모두 ${jo(m[1],'이에요','예요')} → ${exB(ans)}`])}
+  if(m=q.match(/^(\d+)씩 (\d+)묶음은 모두 몇 개일까요\?/)||q.match(/^(\d+)의 (\d+)배는 얼마일까요\?$/)||q.match(/곱셈식으로 나타내면 (\d+) × (\d+)예요\./)){const a=+m[1],b=+m[2];
+    return out(y===a+b?'더하기를 했어요. ○배는 ○번 더하는 거예요.':'',[`${a}${/배/.test(q)?`의 ${b}배`:/묶음/.test(q)?`씩 ${b}묶음`:` × ${b}`} = ${a}을(를) ${b}번 더하기`,`${Array(b).fill(a).join(' + ')} = ${exB(a*b)}`,`곱셈식: ${a} × ${b} = ${a*b}`])}
+  if(/^막대의 길이는 몇 cm일까요\?/.test(q))return out('',['막대의 왼쪽 끝과 오른쪽 끝이 닿은 눈금을 읽어요','큰 눈금 한 칸이 1 cm예요 → <b>끝 눈금 − 시작 눈금</b>',`답: ${exB(ans+' cm')}`]);
+  if(m=q.match(/^1 cm가 (\d+)번이면 몇 cm일까요\?$/))return out('',[`1 cm가 ${m[1]}번이면 ${m[1]} cm예요`,`답: ${exB(m[1]+' cm')}`]);
+  if(m=q.match(/^(\d+) cm는 몇 m 몇 cm일까요\?$/)){const t=+m[1],a=Math.floor(t/100),c=t%100;return out(my.startsWith(c+' m')?'m와 cm 자리를 바꿨어요.':'',['100 cm = 1 m',`${t} cm = ${a*100} cm + ${c} cm`,`= ${exB(ans)}`])}
+  if(m=q.match(/^(?:좋아하는 것을 조사한 표예요\. 합계는|표를 보고 막대그래프를 그렸어요\. 모두) 몇 명일까요\? \((.+) \/ (.+)\)$/)){const v=m[2].split(' ').filter(x=>x!=='?').map(Number),s=v.reduce((a,b)=>a+b,0);
+    return out('',[`모두 더해요: ${v.join(' + ')}`,`= ${exB(s+'명')}`])}
+  if(m=q.match(/^(\S+)을\(를\) 좋아하는 학생은 몇 명일까요\? \((.+) \/ (.+)\)$/)){const h=m[2].split(' '),v=m[3].split(' '),i=h.indexOf(m[1]);
+    return out('',[`표에서 ${m[1]} 아래 칸의 수를 읽어요`,`${m[1]} → ${exB((v[i]||ans)+'명')}`])}
+  if(m=q.match(/^가장 (많은|적은) 학생이 좋아하는 것은\?(?: \((.+) \/ (.+)\))?/)){const many=m[1]==='많은';
+    if(m[2]){const h=m[2].split(' '),v=m[3].split(' ');return out('',[`표의 수를 비교해요: ${h.map((x,i)=>`${x} ${v[i]}`).join(', ')}`,`가장 ${many?'큰':'작은'} 수 → ${exB(ans)}`])}
+    return out('',['막대그래프에서 <b>막대의 길이</b>가 학생 수예요',`가장 ${many?'긴':'짧은'} 막대를 찾아요 → ${exB(ans)}`])}
+  if(m=q.match(/^곱셈표에서 (\d+)단은 오른쪽으로 갈수록 몇씩 커질까요\?$/)){const d=+m[1];return out('',[`${d}단: ${[1,2,3,4,5].map(i=>d*i).join(', ')}, …`,`${d}씩 커져요 → ${exB(d)}`])}
+  /* ---- 4학년 ---- */
+  if(m=q.match(/^(\d+)억은 1만이 몇 개인 수일까요\?$/)){const k=+m[1];return out(y&&y!==A&&String(y).replace(/0+$/,'')===String(k).replace(/0+$/,'')?'0의 개수가 틀렸어요. 1억은 1만이 10000개예요.':'',['1억 = 1만이 <span class="exk">10000개</span>',`${k}억 = 1만이 ${k} × 10000 = ${exB(exK(k*10000))}개`])}
+  if(m=q.match(/^([\d,]+)에서 (1만|10만|1000만)씩 (\d+)번 뛰어 센 수는\?$/)){const a=+m[1].replace(/,/g,''),st={'1만':1e4,'10만':1e5,'1000만':1e7}[m[2]],k=+m[3];
+    return out('',[`${m[2]}씩 ${k}번 = ${m[2]} × ${k} = ${exK(st*k)}`,`${exK(a)} + ${exK(st*k)} = ${exB(exK(a+st*k))}`,`(${exPl[st]}의 자리 숫자가 ${k}만큼 커져요)`])}
+  if(m=q.match(/^삼각형의 두 각이 (\d+)°, (\d+)°일 때 나머지 한 각은 몇 °\?$/)){const a=+m[1],b=+m[2];return out(y===360-a-b?'360°에서 뺐어요. 삼각형의 세 각의 합은 180°예요.':'',['삼각형의 세 각의 합은 <b>180°</b>',`180° − ${a}° − ${b}° = ${exB(180-a-b+'°')}`])}
+  if(m=q.match(/^사각형의 세 각이 (\d+)°, (\d+)°, (\d+)°일 때 나머지 한 각은 몇 °\?$/)){const a=+m[1],b=+m[2],c=+m[3];return out('',['사각형의 네 각의 합은 <b>360°</b>',`360° − ${a}° − ${b}° − ${c}° = ${exB(360-a-b-c+'°')}`])}
+  if(m=q.match(/^(\d+)° ([+−]) (\d+)° = \?°$/)){const a=+m[1],b=+m[3],r=m[2]==='+'?a+b:a-b;return out('',['각도도 자연수처럼 더하고 빼요',`${a} ${m[2]} ${b} = ${r} → ${exB(r+'°')}`])}
+  if(m=q.match(/^(\d+)°는 어떤 각일까요\?$/))return out('',['예각: 0°보다 크고 90°보다 작은 각','직각: 90°','둔각: 90°보다 크고 180°보다 작은 각',`${m[1]}° → ${exB(ans)}`]);
+  if(m=q.match(/^등호\(=\)가 성립하도록 □에 알맞은 수는\? (\d+) \+ (\d+) = (\d+) \+ □$/)){const a=+m[1],b=+m[2],c=+m[3],s=a+b;
+    return out(y===s?'왼쪽 계산 결과를 그대로 썼어요. 등호(=) 양쪽의 값이 같아야 해요.':'',[`왼쪽: ${a} + ${b} = ${s}`,`오른쪽도 ${jo(s,'이','가')} 되어야 해요: ${c} + □ = ${s}`,`□ = ${s} − ${c} = ${exB(s-c)}`])}
+  if(m=q.match(/^한 변이 (\d+) cm인 (정삼각형|마름모|정사각형|정오각형|정육각형)의 (?:세 변|네 변|모든 변)의 길이의 합/)){const s=+m[1],n={'정삼각형':3,'마름모':4,'정사각형':4,'정오각형':5,'정육각형':6}[m[2]];
+    return out(y&&y!==s*n&&y%s===0?`${m[2]}의 변은 ${n}개예요.`:'',[`${jo(m[2],'은','는')} 변 ${n}개의 길이가 모두 같아요`,`${s} × ${n} = ${exB(s*n+' cm')}`])}
+  if(m=q.match(/^이등변삼각형에서 길이가 같은 두 변 사이의 각이 (\d+)°예요\. 나머지 두 각은 각각 몇 °\?$/)){const t=+m[1];
+    return out(y===180-t?'두 각을 합친 크기예요. 2로 나눠야 해요.':'',['삼각형의 세 각의 합은 180°',`나머지 두 각의 합: 180° − ${t}° = ${180-t}°`,`이등변삼각형은 나머지 두 각의 크기가 같아요: ${180-t}° ÷ 2 = ${exB((180-t)/2+'°')}`])}
+  if(m=q.match(/^평행사변형에서 한 각이 (\d+)°일 때, 이웃한 각은 몇 °\?$/)){const a=+m[1];return out(y===a?'마주 보는 각은 같지만, 이웃한 두 각은 합이 180°예요.':'',['평행사변형에서 <b>이웃한 두 각의 합은 180°</b>',`180° − ${a}° = ${exB(180-a+'°')}`])}
+  if(m=q.match(/^(\S+)부터 (\S+)까지 기온은 몇 °C 올랐을까요\? \((.+) \/ (.+)\)$/)){const v=m[4].split(' ').map(x=>parseFloat(x)),a=v[0],b=v[v.length-1];
+    return out('',[`${m[1]} ${a}°C → ${m[2]} ${b}°C`,`${b} − ${a} = ${exB(b-a+'°C')}`])}
+  if(m=q.match(/^꺾은선그래프로 나타내면 선이 가장 많이 기울어진 때는\? \((.+) \/ (.+)\)$/)){const T=m[1].split(' '),v=m[2].split(' ').map(x=>parseFloat(x)),d=v.slice(1).map((x,i)=>x-v[i]);
+    return out('','이웃한 시각끼리 기온이 변한 양을 구해요 (변한 양이 클수록 선이 많이 기울어요)'.split('|').concat(d.map((x,i)=>`${T[i]}~${T[i+1]}: ${x>=0?'+':''}${x}°C`),[`가장 크게 변한 때 → ${exB(ans)}`]))}
+  if(m=q.match(/^(사|오|육)각형에 그을 수 있는 대각선은 모두 몇 개\?$/)){const n={사:4,오:5,육:6}[m[1]];
+    return out('',[`한 꼭짓점에서 이웃하지 않은 꼭짓점으로 ${n-3}개씩 그을 수 있어요`,`${n} × ${n-3} = ${n*(n-3)} → 같은 선을 두 번 셌으니 ÷ 2`,`${n*(n-3)} ÷ 2 = ${exB(n*(n-3)/2)}`])}
+  if(m=q.match(/^변이 (\d+)개인 다각형의 이름은\?$/))return out('','변의 수로 이름을 붙여요: 5개 오각형, 6개 육각형, 7개 칠각형, 8개 팔각형'.split('|').concat(`변 ${m[1]}개 → ${exB(ans)}`));
+  /* ---- 분수 ---- */
+  if(m=q.match(/^(\d+ \d+\/\d+|\d+\/\d+|\d+) ([+−×÷]) (\d+ \d+\/\d+|\d+\/\d+|\d+) = \?$/)){if(m[1].includes('/')||m[3].includes('/')){
+    const P=exFP(m[1]),Q=exFP(m[3]),op=m[2],M=exFP(my);
+    if(op==='+'||op==='−'){const sg=op==='+'?1:-1;
+      if(P.d===Q.d){const d=P.d,R=P.n+sg*Q.n,mixed=P.w||Q.w;let mis='';if(op==='+'&&M&&M.d===2*d)mis='분모끼리도 더했어요! 분모가 같으면 <b>분모는 그대로</b> 써요.';
+        return out(mis,[...(mixed?[`대분수를 가분수로 바꿔요: ${m[1]} = ${P.n}/${d}, ${m[3]} = ${Q.n}/${d}`]:[]),`분모가 같으면 분모(${d})는 그대로, <span class="exk">분자끼리</span> 계산해요`,`${P.n} ${op} ${Q.n} = ${R} → ${R}/${d}`,`답: ${exB(exFS(R,d))}`])}
+      const L=lcm(P.d,Q.d),a=P.n*L/P.d,b=Q.n*L/Q.d,R=a+sg*b;
+      return out(M&&M.d===P.d+Q.d?'분모끼리, 분자끼리 그냥 계산하면 안 돼요. 먼저 <b>통분</b>해요.':'',[`분모가 다르면 먼저 <b>통분</b>해요: ${jo(P.d,'과','와')} ${Q.d}의 최소공배수 ${L}`,`${m[1]} = ${a}/${L}, ${m[3]} = ${b}/${L}`,`${a}/${L} ${op} ${b}/${L} = ${R}/${L}`,`답: ${exB(exFS(R,L))}${exFS(R,L)!==`${R}/${L}`?' (약분했어요)':''}`])}
+    if(op==='×'){if(Q.i){const k=Q.n;return out(M&&M.d===P.d*k?'분모에도 곱했어요. 자연수는 <b>분자에만</b> 곱해요.':'',['분수 × 자연수는 <b>분자에 자연수를 곱해요</b>',`${P.n} × ${k} = ${P.n*k} → ${P.n*k}/${P.d}`,`답: ${exB(exFS(P.n*k,P.d))}`])}
+      const nn=P.n*Q.n,dd=P.d*Q.d;return out('',['분수 × 분수는 <b>분자는 분자끼리, 분모는 분모끼리</b> 곱해요',`분자: ${P.n} × ${Q.n} = ${nn}, 분모: ${P.d} × ${Q.d} = ${dd}`,`${exFS(nn,dd)===`${nn}/${dd}`?'답':`${nn}/${dd} =`} ${exB(exFS(nn,dd))}`])}
+    if(op==='÷'){if(Q.i){const k=Q.n;return out(M&&M.n===P.n*k&&M.d===P.d?'분자에 곱했어요. 나누는 수는 분모에 곱해요.':'',['분수 ÷ 자연수는 <b>× 1/자연수</b>로 바꿔요',`${m[1]} × 1/${k} = ${P.n}/${P.d*k}`,`답: ${exB(exFS(P.n,P.d*k))}`])}
+      const nn=P.n*Q.d,dd=P.d*Q.n,mult=M&&M.n*P.d*Q.d===P.n*Q.n*M.d;
+      return out(mult?'뒤집지 않고 그냥 곱했어요. 나누는 분수를 뒤집어서 곱해요.':'',[`나누는 분수를 뒤집어서 곱해요: ÷ ${Q.n}/${Q.d} → × ${Q.d}/${Q.n}`,`${m[1]} × ${Q.d}/${Q.n} = ${nn}/${dd}`,`답: ${exB(exFS(nn,dd))}`])}}}
+  if(m=q.match(/^(\d+) ÷ (\d+)의 몫을 분수로 나타내면\?$/)){const a=+m[1],b=+m[2];return out(my===`${b}/${a}`?'분자와 분모를 바꿨어요.':'',['(자연수) ÷ (자연수)의 몫 = <b>나누어지는 수</b>/나누는 수',`${a} ÷ ${b} = ${exB(`${a}/${b}`)}`])}
+  if(m=q.match(/^기약분수로 나타내 보세요: (\d+)\/(\d+)$/)){const n=+m[1],d=+m[2],g=gcd(n,d),M=exFP(my);
+    return out(M&&M.n*d===M.d*n&&gcd(M.n,M.d)>1?'아직 더 약분할 수 있어요. 최대공약수로 나누면 한 번에 끝나요.':'',[`${jo(n,'과','와')} ${d}의 최대공약수: ${g}`,`분자와 분모를 ${g}(으)로 나눠요: ${n} ÷ ${g} = ${n/g}, ${d} ÷ ${g} = ${d/g}`,`답: ${exB(`${n/g}/${d/g}`)}`])}
+  /* ---- 소수 ---- */
+  if(m=q.match(/^(\d+\.?\d*) ([+−]) (\d+\.?\d*) = \?$/)){if(/\./.test(m[1]+m[3])){const dp=Math.max(exDp(m[1]),exDp(m[3])),f=10**dp,a=Math.round(+m[1]*f),b=Math.round(+m[3]*f),r=m[2]==='+'?a+b:a-b;
+    const mis=y&&y!==A&&(Math.abs(y*10-A)<1e-9||Math.abs(y-A*10)<1e-9)?'소수점의 위치를 맞추지 않았어요. 소수점끼리 줄을 맞춰 써요.':'';
+    return out(mis,['소수점끼리 줄을 맞춰 세로로 써요',`0.${'0'.repeat(dp-1)}1이 몇 개인지로 생각하면: ${a} ${m[2]} ${b} = ${r}`,`→ ${exB(ans)}`],exCol((+m[1]).toFixed(dp),(+m[3]).toFixed(dp),m[2]==='+'?'+':'−',(r/f).toFixed(dp),''))}}
+  if(m=q.match(/^(\d+\.?\d*) × (\d+\.?\d*) = \?$/)){if(/\./.test(m[1]+m[2])){const [x,z]=[m[1],m[2]];
+    if(/^10+$/.test(z)){const k=z.length-1;return out('',[`× ${z}이면 소수점이 <b>오른쪽으로 ${k}칸</b> 옮겨가요`,`${x} → ${exB(ans)}`])}
+    const da=exDp(x),db=exDp(z),ia=Math.round(+x*10**da),ib=Math.round(+z*10**db);
+    return out(y&&y!==A&&(Math.abs(y*10-A)<1e-6||Math.abs(y-A*10)<1e-6)?'소수점 위치가 틀렸어요. 두 수의 소수점 아래 자릿수를 더해 봐요.':'',[`소수점을 떼고 자연수처럼 곱해요: ${ia} × ${ib} = ${ia*ib}`,`소수점 아래 자릿수: ${da}${db?` + ${db}`:''} = ${da+db}자리`,`${ia*ib}에서 소수점을 왼쪽으로 ${da+db}칸 → ${exB(ans)}`])}}
+  if(m=q.match(/^(\d+) ÷ (\d+) = \?$/)){const a=+m[1],k=+m[2],w=Math.floor(a/k),rr=a-w*k;
+    return out(y===w?'나머지를 버렸어요. 나누어떨어지지 않으면 0을 내려 소수로 계속 나눠요.':'',[`${a} ÷ ${k} = ${w} … 나머지 ${rr}`,`나머지가 있으면 ${a}를 ${a}.0으로 보고 <b>0을 내려서</b> 계속 나눠요`,`몫에 소수점을 찍고 계속 → ${exB(ans)}`,`확인: ${ans} × ${k} = ${a}`])}
+  if(m=q.match(/^(\d+\.\d+) ÷ (\d+) = \?$/)){const x=m[1],k=+m[2],da=exDp(x),ia=Math.round(+x*10**da);
+    return out('',['자연수의 나눗셈처럼 계산하고, 몫의 소수점은 <b>나누어지는 수의 소수점 위치</b>에 맞춰 찍어요',`${ia} ÷ ${k} = ${ia/k}`,`소수점 아래 ${da}자리 → ${exB(ans)}`,`확인: ${ans} × ${k} = ${x}`])}
+  if(m=q.match(/^(\d+\.?\d*) ÷ (\d+\.\d+) = \?$/)){const x=m[1],z=m[2],k=exDp(z),f=10**k,X=dec(+x*f),Z=dec(+z*f);
+    return out('',[`나누는 수가 자연수가 되도록 두 수의 소수점을 <b>똑같이 ${k}칸</b> 오른쪽으로 옮겨요`,`${x} ÷ ${z} → ${X} ÷ ${Z}`,`${X} ÷ ${Z} = ${exB(ans)}`])}
+  /* ---- 5학년 ---- */
+  if(m=q.match(/^(\d+) \+ (\d+) × (\d+) = \?$/)){const a=+m[1],b=+m[2],c=+m[3];return out(y===(a+b)*c?'앞에서부터 차례로 계산했어요. <b>곱셈을 먼저</b> 해요!':'',['×, ÷는 +, −보다 <b>먼저</b> 계산해요',`${b} × ${c} = ${b*c}`,`${a} + ${b*c} = ${exB(a+b*c)}`])}
+  if(m=q.match(/^(\d+) − (\d+) ÷ (\d+) = \?$/)){const a=+m[1],d=+m[2],b=+m[3];return out(y===(a-d)/b?'앞에서부터 차례로 계산했어요. <b>나눗셈을 먼저</b> 해요!':'',['×, ÷는 +, −보다 <b>먼저</b> 계산해요',`${d} ÷ ${b} = ${d/b}`,`${a} − ${d/b} = ${exB(a-d/b)}`])}
+  if(m=q.match(/^\((\d+) \+ (\d+)\) × (\d+) = \?$/)){const a=+m[1],b=+m[2],c=+m[3];return out(y===a+b*c?'괄호 안을 먼저 계산해야 해요.':'',['( ) 안을 <b>가장 먼저</b> 계산해요',`${a} + ${b} = ${a+b}`,`${a+b} × ${c} = ${exB((a+b)*c)}`])}
+  if(m=q.match(/^(\d+) \+ \((\d+) \+ (\d+)\) ÷ (\d+) × 2 = \?$/)){const d=+m[1],s=+m[2]+ +m[3],c=+m[4],qq=s/c;
+    return out('',['순서: ( ) → ×, ÷ (앞에서부터) → +',`${m[2]} + ${m[3]} = ${s}`,`${s} ÷ ${c} = ${qq}`,`${qq} × 2 = ${qq*2}`,`${d} + ${qq*2} = ${exB(d+qq*2)}`])}
+  if(m=q.match(/^(\d+)의 약수는 모두 몇 개\?$/)){const n=+m[1],dv=[...Array(n)].map((_,i)=>i+1).filter(i=>n%i===0),pr=dv.filter(x=>x*x<=n).map(x=>`${x} × ${n/x}`);
+    return out('',[`곱해서 ${jo(n,'이','가')} 되는 두 수를 찾아요: ${pr.join(', ')}`,`약수: ${dv.join(', ')}`,`→ ${exB(dv.length+'개')}`])}
+  if(m=q.match(/^(\d+)와 (\d+)의 최대공약수는\?$/)){const a=+m[1],b=+m[2],g=gcd(a,b),dv=n=>[...Array(n)].map((_,i)=>i+1).filter(i=>n%i===0),c=dv(a).filter(x=>b%x===0);
+    return out(y===lcm(a,b)?'최소공배수를 구했어요. 최대공약수는 두 수를 모두 나누는 <b>가장 큰 수</b>예요.':'',[`${a}의 약수: ${dv(a).join(', ')}`,`${b}의 약수: ${dv(b).join(', ')}`,`공약수: ${c.join(', ')} → 가장 큰 수 ${exB(g)}`])}
+  if(m=q.match(/^(\d+)와 (\d+)의 최소공배수는\?$/)){const a=+m[1],b=+m[2],L=lcm(a,b),ml=n=>[...Array(Math.min(8,L/n+1))].map((_,i)=>n*(i+1));
+    return out(y===gcd(a,b)?'최대공약수를 구했어요. 최소공배수는 두 수의 배수 중 <b>가장 작은 공통 수</b>예요.':y===a*b&&a*b!==L?'두 수를 곱하면 공배수이긴 하지만 가장 작은 공배수는 아니에요.':'',[`${a}의 배수: ${ml(a).join(', ')}, …`,`${b}의 배수: ${ml(b).join(', ')}, …`,`처음으로 같은 수 → ${exB(L)}`])}
+  if(m=q.match(/^(\d+)의 배수 중에서 (\d+)번째로 작은 수는\?$/)){const k=+m[1],n=+m[2];return out('',[`${k}의 배수: ${[...Array(n)].map((_,i)=>k*(i+1)).join(', ')}`,`${n}번째 → ${k} × ${n} = ${exB(k*n)}`])}
+  if(m=q.match(/대응 관계를 보고, □가 (\d+)일 때 △는\? \(□ ([\d ]+) \/ △ ([\d ]+)\)$/)){const x=+m[1],xs=m[2].split(' ').map(Number),ys=m[3].split(' ').map(Number),pl=ys[0]-xs[0],add=xs.every((v,i)=>ys[i]-v===pl);
+    const k=ys[0]/xs[0];return out('',[`표에서 짝을 봐요: ${xs.map((v,i)=>`${v}→${ys[i]}`).join(', ')}`,add?`△는 □보다 항상 ${pl} 커요 → △ = □ + ${pl}`:`△는 □의 ${k}배예요 → △ = □ × ${k}`,`□가 ${x}이면 △ = ${x} ${add?'+ '+pl:'× '+k} = ${exB(ans)}`])}
+  if(m=q.match(/^가로 (\d+) cm, 세로 (\d+) cm인 직사각형의 (넓이|둘레)/)){const a=+m[1],b=+m[2];
+    if(m[3]==='넓이')return out(y===2*(a+b)?'둘레를 구했어요. 넓이는 가로 × 세로예요.':'',['직사각형의 넓이 = 가로 × 세로',`${a} × ${b} = ${exB(a*b+' cm²')}`]);
+    return out(y===a*b?'넓이를 구했어요. 둘레는 네 변의 길이의 합이에요.':y===a+b?'× 2를 빠뜨렸어요. 가로와 세로가 2개씩 있어요.':'',['직사각형의 둘레 = (가로 + 세로) × 2',`(${a} + ${b}) × 2 = ${exB(2*(a+b)+' cm')}`])}
+  if(m=q.match(/^밑변 (\d+) cm, 높이 (\d+) cm인 (평행사변형|삼각형)의 넓이/)){const a=+m[1],h=+m[2];
+    if(m[3]==='평행사변형')return out('',['평행사변형의 넓이 = 밑변 × 높이',`${a} × ${h} = ${exB(a*h+' cm²')}`]);
+    return out(y===a*h?'÷ 2를 빠뜨렸어요. 삼각형은 평행사변형의 반이에요.':'',['삼각형의 넓이 = 밑변 × 높이 ÷ 2',`${a} × ${h} ÷ 2 = ${exB(a*h/2+' cm²')}`])}
+  if(m=q.match(/^윗변 (\d+) cm, 아랫변 (\d+) cm, 높이 (\d+) cm인 사다리꼴의 넓이/)){const c=+m[1],a=+m[2],h=+m[3];
+    return out(y===(a+c)*h?'÷ 2를 빠뜨렸어요.':'',['사다리꼴의 넓이 = (윗변 + 아랫변) × 높이 ÷ 2',`(${c} + ${a}) × ${h} ÷ 2 = ${exB((a+c)*h/2+' cm²')}`])}
+  if(m=q.match(/^(\d+)을\(를\) (반올림|올림|버림)하여 백의 자리까지 나타내면\?$/)){const n=+m[1],t=Math.floor(n/10)%10,lo=n%100;
+    if(m[2]==='반올림')return out(y&&y!==A?'십의 자리 숫자가 5 이상인지 확인해요.':'',['백의 자리 <b>바로 아래</b>(십의 자리) 숫자를 봐요',`십의 자리 숫자 ${t} → ${t>=5?'5 이상이라 올려요':'5보다 작아서 버려요'}`,`답: ${exB(ans)}`]);
+    if(m[2]==='올림')return out('',[`백의 자리 아래 수(${lo})가 0이 아니면 백의 자리를 1 올리고 아래는 0으로 해요`,`답: ${exB(ans)}`]);
+    return out('',['백의 자리 아래 수를 모두 0으로 버려요',`답: ${exB(ans)}`])}
+  if(m=q.match(/^(\d+) 이상 (\d+) 미만인 자연수는 모두 몇 개\?$/)){const a=+m[1],b=+m[2];
+    return out(y===b-a+1?'"미만"은 그 수를 넣지 않아요.':'',['이상: 그 수를 <b>포함</b>해요 · 미만: 그 수를 <b>포함하지 않아요</b>',`${[...Array(b-a)].map((_,i)=>a+i).join(', ')}`,`→ ${exB(b-a+'개')}`])}
+  if(m=q.match(/대응변 ㅁㅂ은 몇 cm\?$/)){const s=q.match(/변 ㄱㄴ이 (\d+) cm, 변 ㄴㄷ이 (\d+) cm/);
+    return out(s&&y===+s[1]?'변 ㄱㄴ과 짝인 변은 ㄹㅁ이에요. 순서대로 짝지어 봐요.':'',['합동인 두 도형에서 <b>대응변의 길이는 같아요</b>','순서대로 짝지어요: ㄱ↔ㄹ, ㄴ↔ㅁ, ㄷ↔ㅂ',`변 ㅁㅂ ↔ 변 ㄴㄷ → ${exB(ans+' cm')}`])}
+  if(m=q.match(/^한 모서리가 (\d+) cm인 정육면체의 (모든 모서리의 길이의 합|부피)/)){const k=+m[1];
+    if(m[2]==='부피')return out(y===k*3?'× 3을 했어요. 같은 수를 세 번 곱해요.':y===k*k?'두 번만 곱했어요. 세 번 곱해요.':'',['정육면체의 부피 = 한 모서리 × 한 모서리 × 한 모서리',`${k} × ${k} × ${k} = ${exB(k**3+' cm³')}`]);
+    return out(y&&y!==12*k&&y%k===0?'정육면체의 모서리는 12개예요.':'',['정육면체는 모서리 12개의 길이가 모두 같아요',`${k} × 12 = ${exB(12*k+' cm')}`])}
+  if(m=q.match(/^([\d, ]+)의 평균은\?$/)){const v=m[1].split(', ').map(Number),s=v.reduce((a,b)=>a+b,0);
+    return out('',['평균 = 자료를 모두 더한 값 ÷ 자료의 수',`${v.join(' + ')} = ${s}`,`${s} ÷ ${v.length} = ${exB(s/v.length)}`])}
+  /* ---- 6학년 ---- */
+  if(m=q.match(/^(삼|사|오|육|칠|팔)각(기둥|뿔)의 (면|모서리|꼭짓점)은\(는\) 모두 몇 개\?$/)){const n={삼:3,사:4,오:5,육:6,칠:7,팔:8}[m[1]],pr=m[2]==='기둥',w=m[3];
+    const F=pr?{면:[`밑면 2개 + 옆면 ${n}개`,n+2],모서리:[`위 ${n}개 + 아래 ${n}개 + 옆 ${n}개`,3*n],꼭짓점:[`위 ${n}개 + 아래 ${n}개`,2*n]}:{면:[`밑면 1개 + 옆면 ${n}개`,n+1],모서리:[`밑면 ${n}개 + 옆 ${n}개`,2*n],꼭짓점:[`밑면 ${n}개 + 꼭대기 1개`,n+1]};
+    return out('',[`${m[1]}각${m[2]}의 밑면은 ${m[1]}각형이에요`,`${w}: ${F[w][0]}`,`= ${exB(F[w][1]+'개')}`])}
+  if(m=q.match(/^(\d+) : (\d+)의 비율을 (소수로 나타내면|백분율로 나타내면 몇 %)\?$/)){const a=+m[1],b=+m[2],v=dec(a/b);
+    if(m[3].startsWith('소수'))return out(Math.abs(y-b/a)<1e-9?'앞과 뒤를 바꿔 나눴어요. 기준량은 : 뒤의 수예요.':'',['비율 = 비교하는 양 ÷ 기준량 (: 앞 ÷ : 뒤)',`${a} ÷ ${b} = ${exB(v)}`]);
+    return out(String(y)===v?'× 100을 빠뜨렸어요.':'',[`비율 = ${a} ÷ ${b} = ${v}`,`백분율 = 비율 × 100 = ${exB(ans+'%')}`])}
+  if(m=q.match(/^(\d+)원짜리 물건을 (\d+)% 할인하면 얼마일까요\?$/)){const s=+m[1],p=+m[2],c=s*p/100;
+    return out(y===c?'할인 금액을 구했어요. 원래 값에서 빼야 해요.':'',[`할인 금액: ${s} × ${p}/100 = ${c}원`,`${s} − ${c} = ${exB(s-c+'원')}`])}
+  if(m=q.match(/^띠그래프에서 (\S+)은\(는\) 몇 %일까요\? \((.+) \/ (.+)\)$/)){const v=m[3].split(' ').filter(x=>x!=='?').map(x=>parseFloat(x));
+    return out('',['띠그래프 전체는 <b>100%</b>예요',`100 − ${v.join(' − ')} = ${exB(ans+'%')}`])}
+  if(m=q.match(/^조사한 학생이 (\d+)명일 때 (\S+)을\(를\) 좋아하는 학생은 몇 명\? \((.+) \/ (.+)\)$/)){const t=+m[1],h=m[3].split(' '),p=parseFloat(m[4].split(' ')[h.indexOf(m[2])]);
+    return out('',[`${jo(m[2],'은','는')} ${p}%`,`${t} × ${p}/100 = ${exB(ans+'명')}`])}
+  if(m=q.match(/^가로 (\d+) cm, 세로 (\d+) cm, 높이 (\d+) cm인 직육면체의 (부피|겉넓이)/)){const a=+m[1],b=+m[2],c=+m[3],s=a*b+b*c+c*a;
+    if(m[4]==='부피')return out('',['직육면체의 부피 = 가로 × 세로 × 높이',`${a} × ${b} × ${c} = ${exB(a*b*c+' cm³')}`]);
+    return out(y===a*b*c?'부피를 구했어요. 겉넓이는 여섯 면의 넓이의 합이에요.':y===s?'× 2를 빠뜨렸어요. 마주 보는 면이 2개씩 있어요.':'',['겉넓이 = (서로 다른 세 면의 넓이의 합) × 2',`${a}×${b} + ${b}×${c} + ${c}×${a} = ${s}`,`${s} × 2 = ${exB(2*s+' cm²')}`])}
+  if(m=q.match(/^쌓기나무를 1층에 (\d+)개, 2층에 (\d+)개, 3층에 (\d+)개 쌓았어요\./))return out('',['층마다 쌓은 개수를 모두 더해요',`${m[1]} + ${m[2]} + ${m[3]} = ${exB(A+'개')}`]);
+  if(m=q.match(/^비례식에서 □에 알맞은 수는\? (\d+) : (\d+) = (\d+) : □$/)){const a=+m[1],b=+m[2],c=+m[3],k=c/a;
+    return out('',[`앞의 항: ${a} × ${k} = ${c}`,'비의 성질: 뒤의 항에도 <b>같은 수</b>를 곱해요',`${b} × ${k} = ${exB(b*k)}`,`(외항의 곱 = 내항의 곱: ${a} × □ = ${b} × ${c})`])}
+  if(m=q.match(/^(\d+)개를 (\d+) : (\d+)로 나누면 앞의 몫은 몇 개\?$/)){const T=+m[1],a=+m[2],b=+m[3];
+    return out(y===T*b/(a+b)&&a!==b?'뒤의 몫을 구했어요.':'',[`전체를 ${a} + ${b} = ${a+b}묶음으로 생각해요`,`앞의 몫 = ${T} × ${a}/${a+b} = ${exB(T*a/(a+b)+'개')}`])}
+  if(m=q.match(/^반지름이 (\d+) cm인 원의 넓이는/)){const rr=+m[1];return out(String(y)===dec(rr*2*3.14)?'원주(둘레)를 구했어요. 넓이는 반지름 × 반지름 × 원주율이에요.':'',['원의 넓이 = 반지름 × 반지름 × 원주율',`${rr} × ${rr} × 3.14 = ${exB(ans+' cm²')}`])}
+  if(m=q.match(/^지름이 (\d+) cm인 원의 원주는/))return out('',['원주 = 지름 × 원주율',`${m[1]} × 3.14 = ${exB(ans+' cm')}`]);
+  if(m=q.match(/^원주가 ([\d.]+) cm인 원의 지름은/))return out(y===A/2?'반지름을 구했어요. 원주 ÷ 원주율은 지름이에요.':'',['지름 = 원주 ÷ 원주율',`${m[1]} ÷ 3.14 = ${exB(ans+' cm')}`]);
+  if(m=q.match(/^원기둥의 밑면의 반지름이 (\d+) cm일 때, 전개도에서 옆면의 가로는/)){const rr=+m[1];
+    return out(String(y)===dec(rr*3.14)?'반지름에 곱했어요. 원주는 지름(반지름 × 2) × 원주율이에요.':'',['옆면의 가로 = 밑면의 둘레(원주)',`원주 = 지름 × 3.14 = ${rr*2} × 3.14 = ${exB(ans+' cm')}`])}
+  return ''}
 function exCircle(){return `<svg class="exsvg" width="86" height="86" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="38" fill="none" stroke="#c4a58a" stroke-width="2"/><line x1="7" y1="45" x2="83" y2="45" stroke="#74c0fc" stroke-width="3"/><line x1="45" y1="45" x2="83" y2="45" stroke="#8ce99a" stroke-width="5"/><circle cx="45" cy="45" r="3" fill="#fff"/><text x="12" y="38" fill="#74c0fc" font-size="10">지름</text><text x="54" y="60" fill="#8ce99a" font-size="10">반지름</text></svg>`}
 
 let lastEx='';
