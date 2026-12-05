@@ -8,8 +8,10 @@
 - 선생님이 **"예시"**라고 하면: 먼저 브랜치에서 만들어 **스크린샷/체험 페이지로 보여 주고**, "적용" 승인을 받은 뒤 main에 반영.
 - 반영할 때마다: `APP_VER` 올리고 `PATCH` 맨 위에 항목 추가.
   - 항목은 `['내용']` = 모두에게, `['내용',true]` = 교사·관리자만, `['내용','a']` = 창조주만 보임.
-- 커밋 끝에 Co-Authored-By 줄, 푸시는 `git -c push.negotiate=true push -q origin HEAD:main`.
-- **firestore.rules를 바꾸면** 파일을 선생님께 보내고 "Firebase 콘솔 → Firestore → 규칙에 붙여 넣고 게시"를 꼭 안내. `tools/fbmock.js`의 흉내 규칙도 같이 고치기.
+- GitHub 푸시는 이 컴퓨터에 로그인돼 있음(Git Credential Manager). 커밋 끝에 Co-Authored-By 줄, 푸시는 `git -c push.negotiate=true push -q origin HEAD:main`.
+- **firestore.rules를 바꾸면** `tools/fbmock.js`의 흉내 규칙도 같이 고치고 시험한 뒤, **선생님께 게시해도 되는지 꼭 묻고** Firebase CLI로 게시(2026-12-05 설정, 선생님 구글 로그인됨).
+  - 선생님 터미널 탭(run_in_terminal)에서 실행해야 함(클로드 셸은 샌드박스라 로그인이 안 보임). PowerShell이 .ps1을 막으니 `& 'C:\Users\Admin\AppData\Roaming\npm\firebase.cmd'`로 부르기.
+  - 먼저 `... deploy --only firestore:rules --dry-run`(문법 검사), 승인 후 `--dry-run` 빼고 게시. CLI가 안 되면 예전처럼 파일을 보내고 콘솔에 붙여 넣게 안내.
 - 반영 전에 `python tools/smoke.py`로 시험(+ 바꾼 기능 전용 시험). 학생 실제 데이터는 볼 수 없음.
 - 학생은 화면 위 🔄 새로고침 버튼(=Ctrl+Shift+R)으로 새 버전을 받음.
 
