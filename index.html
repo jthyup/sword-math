@@ -537,6 +537,11 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .eqit:hover{border-color:#6b5247}.eqit img{height:74px}.eqit b{font-size:13px}.eqit small{font-size:11px;color:var(--mute)}
 .eqit.main{border-color:#f59f00}.eqit.sub{border-color:#4dabf7}.eqit.sel{box-shadow:0 0 0 3px #fff3}
 .eqtg{position:absolute;top:5px;left:5px;font-style:normal;font-size:11px;padding:0 6px;border-radius:6px;color:#fff}.eqtg.m{background:#e8590c}.eqtg.s{background:#1c7ed6}
+.hlv{display:inline-block;margin-left:3px;padding:0 5px;border-radius:6px;background:#e8590c;color:#fff;font-size:.78em;line-height:1.5;vertical-align:1px}
+.hamup{margin-top:12px;background:#2b1d12;border:1.5px solid #c96b1e;border-radius:12px;padding:10px 14px;font-size:14px}.hamup.max{border-color:#ffd43b}
+.hamup .hu1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hamup .hst{color:#ffd43b;letter-spacing:2px;font-size:16px}.hamup .hmx{color:#ffd43b}
+.hamup .hu2{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:8px 0}.hamup .hu2>div{background:rgba(0,0,0,.25);border-radius:8px;padding:6px 10px;line-height:1.45}.hamup .hu2 small{display:block;color:var(--mute);font-size:12px}.hamup .hu2 .nx{color:#ffe8a3;border:1px solid #c96b1e}.hamup .arr{color:#c96b1e}
+.hamup .hu3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hamup .hu3 .lack{color:#ff8787}.hamup .hu3 .btn{width:auto;padding:8px 18px}
 .eqpop{margin-top:12px;background:#2a1c15;border:1px solid #6b5247;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}.eqpop img{height:44px}.eqpop small{color:var(--mute)}
 .eqpop .bt{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:8px 14px;color:#fff;background:linear-gradient(180deg,#ff9a3c,#e2571b);cursor:pointer}.eqpop .bt.b{background:#1c7ed6}.eqpop .bt:disabled{background:#3a2e29;color:#9c8678;cursor:default}
 @media (max-width:760px){.eqtop{grid-template-columns:1fr}.eqslot{width:calc(50% - 7px);max-width:180px}.eqbox{height:150px}.eqbox img{height:132px}.eqgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.eqit img{height:60px}.eqpanel{padding:12px}}
@@ -1510,8 +1515,23 @@ const HAM=[
   {id:'sky',   name:'천상의 망치',   price:52000, up:3.5, spark:'#fff3c4', eff:'축복', desc:'10% 확률로 강화권을 쓰지 않음', free:.1},
   {id:'void',  name:'공허 망치',     price:72000, up:4,   spark:'#c77dff', eff:'공허의 보호막', desc:'파괴 확률 40% 감소', boomCut:.4},
   {id:'dragon',name:'용군주의 망치', price:100000, up:5,   spark:'#7ee8ff', eff:'용의 일격', desc:'성공할 때 5% 확률로 +2강', double:.05}];
-const curHam=()=>HAM.find(h=>h.id===S.ham)||HAM[0];
-const subHam=()=>{const h=HAM.find(x=>x.id===S.ham2);return h&&h.eff&&!h.noSub&&h.id!==S.ham&&S.hams.includes(h.id)?h:null};
+/* 🔨 망치 강화(v1.7.1): 망치마다 +1~+5. 실패 없음. 골드(망치 값의 10%×단계), +4·+5는 검 조각도 써요.
+   단계마다 효과가 조금씩 세져요. 최대 단계는 HAM_MAX로 나중에 풀어요. */
+const HAM_MAX=5,HAM_LVB={up:.1,boomCut:.01,sellBonus:.015,pity:.1,free:.005,double:.003,fragMul:.05};
+const hamLvOf=id=>Math.max(0,Math.min(HAM_MAX,Math.floor(+((S.hamLv||{})[id])||0)));
+const hamUpCost=(h,n)=>{const i=HAM.findIndex(x=>x.id===h.id),base=Math.max(h.price,1000);return {g:Math.round(base*.1*n),f:n>=5?10+i*4:n>=4?5+i*2:0}};
+function hamDesc(o){const pc=v=>Math.round(v*1000)/10;
+  if(o.ruin)return `파괴 확률 3배 (+10부터 최소 3%) · 부서지면 조각 ${o.fragMul}배 · 부적 작동 안 함`;
+  if(o.boomCut)return `파괴 확률 ${pc(o.boomCut)}% 감소`;if(o.sellBonus)return `무기 판매 골드 +${pc(o.sellBonus)}%`;
+  if(o.pity)return `실패할 때 쌓이는 보정 +${PITY_STEP}%p → +${o.pity}%p`;if(o.free)return `${pc(o.free)}% 확률로 강화권을 쓰지 않음`;
+  if(o.double)return `성공할 때 ${pc(o.double)}% 확률로 +2강`;return o.desc}
+function hamAt(h,lv){const o={...h,lv},rd=v=>Math.round(v*1000)/1000;if(!lv)return o;
+  for(const k in HAM_LVB){if(k==='up'){if(!h.ruin)o.up=rd((h.up||0)+lv*HAM_LVB.up)}else if(h[k])o[k]=rd(h[k]+lv*HAM_LVB[k])}
+  if(h.eff)o.desc=hamDesc(o);return o}
+const hamL=h=>hamAt(h,hamLvOf(h.id));
+const hamTag=h=>{const l=hamLvOf(h.id);return l?` <span class="hlv">+${l}</span>`:''};
+const curHam=()=>hamL(HAM.find(h=>h.id===S.ham)||HAM[0]);
+const subHam=()=>{const h=HAM.find(x=>x.id===S.ham2);return h&&h.eff&&!h.noSub&&h.id!==S.ham&&S.hams.includes(h.id)?hamL(h):null};
 const colBonus=()=>Math.round(S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length*2)/10;
 const hEff=k=>{const a=curHam()[k]||0,s=subHam();return a+(s&&s[k]?s[k]/2:0)};
 const FRAG_SHOP=[
@@ -1566,7 +1586,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{}};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{}};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1790,7 +1810,7 @@ function oddsOf(l,fails){
   const b=baseRate(l);let up=b.up,keep=b.keep,boom=b.boom;
   const real=typeof S!=='undefined',h=real?curHam():HAM[0],sh=real?subHam():null;
   if(h.ruin&&up<100){const nb=r1(Math.min(keep+boom,Math.max(boom*3,l>=10?3:0)));keep=r1(keep-(nb-boom));boom=nb}
-  else{const cut=1-(1-(h.boomCut||0))*(1-((sh&&sh.boomCut)||0)/2);if(cut&&boom){const c=boom*cut;boom-=c;keep+=c}}
+  else{const cut=Math.min(.6,1-(1-(h.boomCut||0))*(1-((sh&&sh.boomCut)||0)/2));if(cut&&boom){const c=boom*cut;boom-=c;keep+=c}}
   const step=Math.max(h.pity||PITY_STEP,sh&&sh.pity?PITY_STEP+(sh.pity-PITY_STEP)/2:0);
   const bonus=Math.min(PITY_MAX,fails*step);
   const sc=real&&S.scroll>0&&b.up<100?10:0,cb=real?colBonus():0;
@@ -2530,7 +2550,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -2779,10 +2799,19 @@ function pvLoop(){const cv=$('pvWxCv'),box=$('shopPv'),k=pvKind();if(!k||!cv||RM
   const cx=cv.getContext('2d');cx.clearRect(0,0,W,H);let n=WXRATE[k]*(W/600);while(n>0){if(Math.random()<n&&pvP.length<220)pvP.push(WXM[k](W,H));n--}
   pvP=pvP.filter(p=>wxStep(cx,p,W,H));requestAnimationFrame(pvLoop)}
 let eqSel=null;
+/* 고른 망치의 강화 칸: 지금 → 다음 단계 효과, 비용, 강화 버튼 */
+function hamUpBox(h){const lv=hamLvOf(h.id),base=HAM.find(x=>x.id===h.id),st='★'.repeat(lv)+'☆'.repeat(HAM_MAX-lv);
+  const eff=o=>[o.up?`강화 확률 +${o.up}%p`:'',o.eff?o.desc:''].filter(Boolean).join(' · ')||'특수 효과 없음';
+  if(lv>=HAM_MAX)return `<div class="hamup max"><div class="hu1"><b>🔨 망치 강화</b><span class="hst">${st}</span><b class="hmx">최대 단계!</b></div><div class="note">${esc(eff(h))}</div><div class="note">다음 업데이트에서 더 높은 단계가 열려요.</div></div>`;
+  const nx=hamAt(base,lv+1),c=hamUpCost(base,lv+1),okG=S.gold>=c.g,okF=S.frag>=c.f;
+  return `<div class="hamup"><div class="hu1"><b>🔨 망치 강화</b><span class="hst">${st}</span><span class="note">+${lv} → +${lv+1}</span></div>
+   <div class="hu2"><div><small>지금</small>${esc(eff(h))}</div><div class="arr">▶</div><div class="nx"><small>+${lv+1}</small>${esc(eff(nx))}</div></div>
+   <div class="hu3"><span class="${okG?'':'lack'}">💰 ${fmtN(c.g)} 골드</span>${c.f?`<span class="${okF?'':'lack'}">🧩 조각 ${c.f}개</span>`:''}<span class="note">실패 없이 100% 성공</span><span style="flex:1"></span>
+   <button class="btn" type="button" data-hamup="${h.id}"${okG&&okF?'':' disabled'}>강화하기</button></div></div>`}
 function renderEquip(){const el=$('eqBody');if(!el)return;
-  const m=curHam(),s=subHam(),own=HAM.filter(h=>!h.price||S.hams.includes(h.id)),cb=colBonus(),nOwn=own.length-1;
+  const m=curHam(),s=subHam(),own=HAM.filter(h=>!h.price||S.hams.includes(h.id)).map(hamL),cb=colBonus(),nOwn=own.length-1;
   const pct=v=>Math.round(v*1000)/10;
-  const cut=m.ruin?0:1-(1-(m.boomCut||0))*(1-((s&&s.boomCut)||0)/2);
+  const cut=m.ruin?0:Math.min(.6,1-(1-(m.boomCut||0))*(1-((s&&s.boomCut)||0)/2));
   const step=Math.max(m.pity||PITY_STEP,s&&s.pity?PITY_STEP+(s.pity-PITY_STEP)/2:0);
   const ef=h=>h.eff?`${h.eff} · ${h.desc}`:'특수 효과 없음';
   const half=h=>h.boomCut?`파괴 ${pct(h.boomCut/2)}% 감소`:h.sellBonus?`판매 골드 +${pct(h.sellBonus/2)}%`:h.pity?`실패 보정 +${PITY_STEP+(h.pity-PITY_STEP)/2}%p`:h.free?`${pct(h.free/2)}% 확률로 강화권 안 씀`:h.double?`성공 시 ${pct(h.double/2)}% 확률로 +2강`:'';
@@ -2797,12 +2826,13 @@ function renderEquip(){const el=$('eqBody');if(!el)return;
   const sel=eqSel&&own.find(h=>h.id===eqSel);
   const canSub=h=>h.eff&&!h.noSub&&h.id!==m.id;
   el.innerHTML=`<div class="eqtop"><div class="eqpanel"><h3>장착 중인 망치</h3><div class="eqslots">
-    <div class="eqslot m"><div class="eqbox"><span class="eqlbl">주 망치</span><img src="img/hm-${m.id}.webp" alt=""></div><b>${m.name}</b><small>${m.up?`강화 +${m.up}%p · `:''}${ef(m)}</small></div>
-    <div class="eqslot ${s?'s':'l'}"><div class="eqbox">${s?`<span class="eqlbl">보조</span><img src="img/hm-${s.id}.webp" alt="">`:'<span class="eqlbl">보조</span>＋'}</div><b>${s?s.name:'비어 있어요'}</b><small>${s?`${s.eff} 절반 · ${half(s)}`:'특수 효과가 있는 망치를 끼울 수 있어요'}</small>${s?'<button class="linkbtn" data-eqsub="">빼기</button>':''}</div>
+    <div class="eqslot m"><div class="eqbox"><span class="eqlbl">주 망치</span><img src="img/hm-${m.id}.webp" alt=""></div><b>${m.name}${hamTag(m)}</b><small>${m.up?`강화 +${m.up}%p · `:''}${ef(m)}</small></div>
+    <div class="eqslot ${s?'s':'l'}"><div class="eqbox">${s?`<span class="eqlbl">보조</span><img src="img/hm-${s.id}.webp" alt="">`:'<span class="eqlbl">보조</span>＋'}</div><b>${s?s.name+hamTag(s):'비어 있어요'}</b><small>${s?`${s.eff} 절반 · ${half(s)}`:'특수 효과가 있는 망치를 끼울 수 있어요'}</small>${s?'<button class="linkbtn" data-eqsub="">빼기</button>':''}</div>
   </div><p class="note" style="text-align:center;margin:10px 0 0">아래 가방에서 망치를 누르면 끼울 칸을 고를 수 있어요</p></div>
   <div class="eqpanel eqsum"><h3>지금 내 능력치</h3>${rows.map(([a,b,c])=>`<div class="${c||''}"><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>
   <div class="eqpanel" style="margin-top:14px"><h3>망치 가방 <small>${nOwn} / ${HAM.length-1} · <button class="linkbtn" data-tab="shop" data-gostab="ham">상점에서 더 사기</button></small></h3>
-  <div class="eqgrid">${own.map(h=>`<button class="eqit${h.id===m.id?' main':''}${s&&h.id===s.id?' sub':''}${sel&&sel.id===h.id?' sel':''}" data-eqsel="${h.id}">${h.id===m.id?'<em class="eqtg m">주</em>':''}${s&&h.id===s.id?'<em class="eqtg s">보조</em>':''}<img src="img/hm-${h.id}.webp" alt=""><b>${h.name}</b><small>${h.up?`+${h.up}%p`:h.price?'+0%p':'기본'}${h.eff?' · '+h.eff:''}</small></button>`).join('')}</div>
+  <div class="eqgrid">${own.map(h=>`<button class="eqit${h.id===m.id?' main':''}${s&&h.id===s.id?' sub':''}${sel&&sel.id===h.id?' sel':''}" data-eqsel="${h.id}">${h.id===m.id?'<em class="eqtg m">주</em>':''}${s&&h.id===s.id?'<em class="eqtg s">보조</em>':''}<img src="img/hm-${h.id}.webp" alt=""><b>${h.name}${hamTag(h)}</b><small>${h.up?`+${h.up}%p`:h.price?'+0%p':'기본'}${h.eff?' · '+h.eff:''}</small></button>`).join('')}</div>
+  ${sel?hamUpBox(sel):''}
   ${sel?`<div class="eqpop"><img src="img/hm-${sel.id}.webp" alt=""><span><b>${sel.name}</b> · ${ef(sel)}<br><small>${sel.id===m.id?'지금 주 망치예요':s&&sel.id===s.id?'지금 보조 망치예요':'어디에 끼울까요?'}</small></span><span style="flex:1"></span>
     <button class="bt" data-eqmain="${sel.id}" ${sel.id===m.id?'disabled':''}>주 망치로</button>
     <button class="bt b" data-eqsub="${canSub(sel)?sel.id:'x'}" ${canSub(sel)&&!(s&&s.id===sel.id)?'':'disabled'} title="${sel.noSub?'파멸의 망치는 보조 칸에 못 껴요':!sel.eff?'특수 효과가 없어서 보조로는 효과가 없어요':''}">보조로</button></div>`:''}
@@ -2810,6 +2840,10 @@ function renderEquip(){const el=$('eqBody');if(!el)return;
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-eqsel]');if(a){eqSel=eqSel===a.dataset.eqsel?null:a.dataset.eqsel;renderEquip();return}
+  const hu=e.target.closest('[data-hamup]');if(hu){const id=hu.dataset.hamup,h=HAM.find(x=>x.id===id);if(!h||(h.price&&!S.hams.includes(id))||busy)return;
+    const lv=hamLvOf(id);if(lv>=HAM_MAX)return;const c=hamUpCost(h,lv+1);if(S.gold<c.g||S.frag<c.f)return;
+    S.gold-=c.g;S.frag-=c.f;S.hamLv={...(S.hamLv||{}),[id]:lv+1};eqSel=id;render();save();if(!hamSnd(id))hamSnd('iron');
+    const m2=$('eqMsg');if(m2)m2.textContent=`🔨 ${h.name}이(가) +${lv+1}이 됐어요!${lv+1>=HAM_MAX?' 최대 단계예요!':''}`;return}
   const mm=e.target.closest('[data-eqmain]');if(mm){const id=mm.dataset.eqmain,h=HAM.find(x=>x.id===id);if(!h||(h.price&&!S.hams.includes(id))||busy)return;S.ham=id==='wood'?'':id;if(S.ham2===S.ham)S.ham2='';eqSel=null;render();save();$('eqMsg').textContent=`'${h.name}'을(를) 주 망치로 들었어요.`;return}
   const sb=e.target.closest('[data-eqsub]');if(sb){const id=sb.dataset.eqsub,h=HAM.find(x=>x.id===id);if(id==='x')return;if(id&&(!h||!h.eff||h.noSub||!S.hams.includes(id)||id===S.ham))return;S.ham2=id;eqSel=null;render();save();$('eqMsg').textContent=id?`'${h.name}'을(를) 보조 칸에 끼웠어요. ${h.eff} 효과가 절반만큼 더해져요.`:'보조 망치를 뺐어요.';return}
   const gs=e.target.closest('[data-gostab]');if(gs){shopTab=gs.dataset.gostab;renderShop()}
@@ -5470,8 +5504,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.0';
+const APP_VER='1.7.1';
 const PATCH=[
+ {v:'1.7.1',d:'2026-12-05',items:[
+  ['🔨 망치 강화! 장비 탭 망치 가방에서 망치를 누르면 +5까지 강화할 수 있어요. 실패 없이 100% 성공하고, 골드를 써요(+4·+5는 검 조각도). 단계마다 강화 확률과 그 망치만의 효과가 조금씩 세져요.'],
+  ['🔨 파괴 확률 감소는 주 망치와 보조 망치를 합쳐 최대 60%까지예요.']]},
  {v:'1.7.0',d:'2026-12-05',items:[
   ['🐞 화면 위 「버그 신고」 버튼이 생겼어요. 이상한 점이 있으면 어디서 생겼는지 고르고 보내 주세요. 방금 푼 문제가 함께 가서 선생님이 바로 확인할 수 있어요. (하루 3번까지)'],
   ['🐞 버그 신고는 관리 탭 「메시지·알림」 맨 위에 모여요. ✅ 해결, 💬 답장, 📋 클로드용 복사(이름 뺌). 해결한 신고는 4주 뒤 지워져요. 새 보안 규칙(sm_bug)을 꼭 게시해 주세요.','a']]},
@@ -6380,7 +6417,7 @@ $('hammer').addEventListener('click',async()=>{
     if(RM){sw.classList.add('broken');setTimeout(()=>sw.classList.remove('broken'),1200)}else{await boomCrack();boomFx=true;fragHold=was}
     w.L=0;flash(`파괴! +${was} → 나무 검 +0`,'#ff8787');
     const fg=Math.floor(was*(hm.fragMul||1));S.frag+=fg;S.fragTotal+=fg;S.lastBroken={L:was,frag:fg};const got=checkAch();
-    $('fb').className='feedback';$('fb').textContent=`검 조각 ${fg}개를 얻었어요${hm.fragMul?' (파멸의 망치 1.5배)':''}. 상점 '검 조각·복구'에서 바꾸거나 이 검을 되살릴 수 있어요.`+(got.length?` 🏆 업적 달성: ${got.map(a=>a.name).join(', ')}!`:'')}
+    $('fb').className='feedback';$('fb').textContent=`검 조각 ${fg}개를 얻었어요${hm.fragMul?` (파멸의 망치 ${hm.fragMul}배)`:''}. 상점 '검 조각·복구'에서 바꾸거나 이 검을 되살릴 수 있어요.`+(got.length?` 🏆 업적 달성: ${got.map(a=>a.name).join(', ')}!`:'')}
   if(freeHit)$('fb').className='feedback ok',$('fb').textContent='축복! 이번 망치질은 강화권을 쓰지 않았어요.';
   render();save();
   if(boomFx){boomFx=false;await boomCollect(S.lastBroken?S.lastBroken.frag:0)}
