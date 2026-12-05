@@ -16,7 +16,7 @@
 ## 구조
 - `index.html` 하나에 전부(HTML+CSS+JS, 약 6,500줄). 배포: GitHub Pages `https://jthyup.github.io/sword-math/`
 - Firebase v10 (Firestore + 인증). 스크립트는 module이라 시험용 훅은 `window.__smTest`.
-- 컬렉션: sm_students(학생 기록, 저장은 `def` 키만), sm_settings(반 설정 문서 `c{학년}_{반}` 또는 `s{학교}_c{학년}_{반}` → `clsDoc()`), sm_rank, sm_top, sm_tplay, sm_teachers, sm_schools, sm_feedback, sm_lessons, sm_boss, sm_appeal, sm_msg, sm_sos, **sm_blog**(보스 공격 진단 기록, 4주 뒤 자동 삭제).
+- 컬렉션: sm_students(학생 기록, 저장은 `def` 키만), sm_settings(반 설정 문서 `c{학년}_{반}` 또는 `s{학교}_c{학년}_{반}` → `clsDoc()`), sm_rank, sm_top, sm_tplay, sm_teachers, sm_schools, sm_feedback, sm_lessons, sm_boss, sm_appeal, sm_msg, sm_sos, **sm_blog**(보스 공격 진단 기록, 4주 뒤 자동 삭제), **sm_bug**(학생 버그 신고, 창조주만 읽음, 해결한 것은 4주 뒤 자동 삭제).
 - 전체 설정 문서 `sm_settings/class`: signup, ranking, **tower**(시험의 탑 공개 여부, 기본 false).
 - 이미지 `img/`, 글꼴 `fonts/`(던파 연단된 칼날체 blade.woff, 넥슨 워헤이븐 warhaven-r/b.woff — 한글 2,350자로 줄인 것), 효과음 `snd/`, 개인정보 안내 `privacy.html`.
 - UI 도트 부품 `img/ui/`: `f_*`=대장간 색(그을린 쇠+숯불 주황), `panel_*/button_red_*/slot/progress_*`=탑 보라 돌판. 원본 팩(control panel UI)은 **재배포 금지 라이선스**라 원본 zip/aseprite는 저장소에 올리지 않기. 아이콘 `ic2_/ic_/ic4_*.png`(18/27/36px)는 직접 그린 9×9 도트.
@@ -38,6 +38,7 @@
 - **UI**: 대장간 도트 스킨(v1.6.0). 글꼴 제목·본문 워헤이븐, 버튼·숫자 칼날체. 관리·교사 화면은 읽기 쉬운 고운돋움 유지.
 - **랭킹**: 학생은 10등까지, 교사·관리자는 전부. 「✏️ 수정」을 눌러야 「빼기」가 보임. 전체·학년별은 별명 밑에 학년·반.
 - **관리 탭**: 작은 탭 5개(학생 명단·계정·설정·출제 범위·우리 반 문제·메시지·알림).
+- **🐞 버그 신고**(v1.7.0): 학생 화면 버튼 → 분류 6개+100자, 하루 3번(기기 저장)·1분 간격. 최근 문제 3개·화면 오류·마지막 보스 공격·기기·기기 시계 자동 첨부. 관리 탭 「메시지·알림」 맨 위 목록(해결/답장/클로드용 복사). **창조주만** 받기로 함 — 담임에게도 보이게 하는 건 신고가 쌓여 보고 결정.
 - **개인정보**: `privacy.html`(시행 2026-12-05, 지난 학년도 기록은 다음 해 3월 첫 주 삭제 약속). 로그인 화면·설명 탭에 링크.
 
 ## 보류 중인 일 (선생님이 하자고 할 때)
