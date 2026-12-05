@@ -1064,7 +1064,10 @@ body.eqopen{overflow:hidden}
 .jailfx.in{background:radial-gradient(circle,#3a3f48,rgba(10,12,16,.92) 70%)}.jailfx.out{background:radial-gradient(circle,rgba(255,212,59,.3),rgba(10,8,5,.9) 70%)}
 .jailfx .big{font-size:84px;animation:jdrop .5s cubic-bezier(.2,1.4,.4,1)}.jailfx .et{font-size:30px;font-weight:900}.jailfx p{color:#ced4da;font-size:16px}
 @keyframes jfx{from{opacity:0}}@keyframes jdrop{from{transform:translateY(-60px) scale(.6)}}
-.sosbox{margin:6px 0 12px;padding:12px;border-radius:14px;border:1.5px solid #4dabf7;background:rgba(77,171,247,.06)}.sosbox h3{margin:0 0 8px;font-size:17px}
+.sosbox{margin:6px 0 12px;padding:12px;border-radius:14px;border:1.5px solid #4dabf7;background:rgba(77,171,247,.06)}
+.bugbox{border-color:#e8590c;background:rgba(232,89,12,.07)}.bugbox h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bugall{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.bugall input{width:16px!important;height:16px!important;margin:0;flex:none}
+.bugbox .apit.done{opacity:.55}.bugtx{margin:4px 0;line-height:1.5;white-space:pre-wrap}.bugbox details{margin:2px 0 4px}.bugbox details div{margin:2px 0;word-break:break-all}
+.bugmbox{max-width:480px}.bugmbox textarea{width:100%;margin:4px 0 0;resize:vertical}.bugcats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}.bugcats .chip{text-align:left}.sosbox h3{margin:0 0 8px;font-size:17px}
 .slayer{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;margin:-18px auto 6px;padding:7px 18px 7px 14px;border-radius:12px;background:linear-gradient(180deg,#e9c46a,#a8741a 55%,#6b4410);border:2px solid #fff3bf;box-shadow:0 4px 0 #3d2608,0 0 22px rgba(255,200,80,.55),inset 0 1px 0 rgba(255,255,255,.6);color:#2a1600}
 .slayer .sk{font-size:12px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:rgba(42,22,0,.85);color:#ffe8a3}
 .slayer b{font-size:22px;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.5)}.slayer .me{font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;background:#e03131;color:#fff}
@@ -1350,6 +1353,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   <div class="card lsbox" id="lsBox" hidden></div>
   </div>
   <div class="apane" data-ap="msg">
+    <div id="bugBox" class="sosbox bugbox" hidden></div>
     <div id="sosBox" class="sosbox" hidden></div>
     <div id="apBox" hidden></div>
     <details class="msgbox" id="msgBox" open><summary>💬 메시지 <span id="msgSumDot"></span><small class="note" id="msgFor"></small></summary>
@@ -1628,7 +1632,7 @@ let aSub='ros';try{aSub=localStorage.getItem('adm-sub')||'ros'}catch(e){}
 function admSub(t){const lsb=$('asubLs');if(!lsb)return;if(t==='ls'&&lsb.hidden)t='ros';aSub=t;try{localStorage.setItem('adm-sub',t)}catch(e){}
   document.querySelectorAll('[data-asub]').forEach(b=>b.setAttribute('aria-selected',b.dataset.asub===t));document.querySelectorAll('[data-ap]').forEach(p=>p.classList.toggle('on',p.dataset.ap===t))}
 function admDots(){const lsb=$('asubLs');if(!lsb)return;lsb.hidden=$('lsBox').hidden;if(aSub==='ls'&&lsb.hidden)admSub('ros');
-  const un=+(($('msgSumDot').textContent||'0').replace(/\D/g,''))||0,al=un+($('sosBox').hidden?0:$('sosBox').querySelectorAll('.apit').length)+($('apBox').hidden?0:$('apBox').querySelectorAll('.apit').length||1);
+  const un=+(($('msgSumDot').textContent||'0').replace(/\D/g,''))||0,al=un+($('bugBox').hidden?0:$('bugBox').querySelectorAll('.apit.new').length)+($('sosBox').hidden?0:$('sosBox').querySelectorAll('.apit').length)+($('apBox').hidden?0:$('apBox').querySelectorAll('.apit').length||1);
   const m=$('adMsg');m.textContent=al||'';m.classList.toggle('on',al>0);const r=$('adRos'),d=!$('dupBox').hidden;r.textContent=d?'!':'';r.classList.toggle('on',d)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-asub]');if(b)admSub(b.dataset.asub)});
 setInterval(admDots,1000);setTimeout(()=>admSub(aSub),0);
@@ -2952,7 +2956,7 @@ function renderWho(){
   const w=$('who'),tb=canTest()&&!test?'<button class="ghost testbtn" id="testOn">테스트 모드</button>':'';
   const mnb='<button class="ghost mnbtn" id="mnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_book.png)" aria-hidden="true"></i> 설명서</button>';
   const chb=mode==='fb'&&me&&myMsg?`<button class="ghost mbtn" id="chatOpen" type="button">💬 선생님${myMsg.su>0?`<span class="reqdot">${myMsg.su}</span>`:''}</button>`:'';
-  if(mode==='fb'&&me)w.innerHTML=mnb+chb+`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
+  if(mode==='fb'&&me)w.innerHTML=mnb+chb+'<button class="ghost mbtn bugbtn" id="bugOpen" type="button" title="이상한 점을 선생님께 알려요">🐞 버그 신고</button>'+`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
   else if(mode==='fb'&&isTeacher)w.innerHTML=mnb+`<span><b>${isAdmin?'👑 창조주':'선생님'}</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
   else if(mode==='local')w.innerHTML=mnb+`<span>체험 모드 · 기록은 이 기기에만 저장돼요</span>${tb}${fbReady?'<button class="ghost" id="toLogin">로그인하기</button>':''}`;
   else w.innerHTML=test?'<span>선생님 테스트 중</span>':tb;
@@ -4721,7 +4725,7 @@ document.addEventListener('click',async e=>{
   try{await FF.setDoc(FF.doc(fs,COL_SET,rgTarget),{units:[]},{merge:true});$('rMsg').textContent='이 반 범위를 지웠어요. 이제 기본 범위를 따라요.';loadRangeTarget()}catch(x){$('rMsg').textContent='지우지 못했어요.'}
 });
 function startRoster(){
-  stopRoster();startAp();startTMsg();startSos();
+  stopRoster();startAp();startTMsg();startSos();startBug();
   const q=isAdmin?FF.collection(fs,COL_ST):FF.query(FF.collection(fs,COL_ST),FF.where('school','==',tClass.school),FF.where('grade','==',tClass.grade),FF.where('cls','==',tClass.cls));
   unsubRoster=FF.onSnapshot(q,snap=>{const all=snap.docs.map(d=>({id:d.id,...d.data()}));students=all.filter(s=>!s.mergedInto);renderRoster();autoMerge();fillTargets();if(isAdmin)migrateMain()},
     ()=>{$('tMsg').textContent='학생 기록을 불러오지 못했어요. Firestore 보안 규칙을 넣었는지 확인해 주세요.'});
@@ -4807,7 +4811,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-schs
   if(!n){$('tMsg').textContent='학교 이름을 써 주세요.';return}
   if(schools.some(x=>x.id!==id&&x.name===n)){$('tMsg').textContent='같은 이름의 학교가 이미 있어요.';return}
   try{await FF.setDoc(FF.doc(fs,COL_SCH,id),{name:n},{merge:true});$('tMsg').textContent=`학교 이름을 '${n}'(으)로 저장했어요.`}catch(x){$('tMsg').textContent='저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}});
-function stopRoster(){if(unsubRoster){unsubRoster();unsubRoster=null}students=[];if(unsubAp){unsubAp();unsubAp=null}appeals=[];if(unsubTMsg){unsubTMsg();unsubTMsg=null}tMsgs={};if(unsubSos){unsubSos();unsubSos=null}sosList=[]}
+function stopRoster(){if(unsubRoster){unsubRoster();unsubRoster=null}students=[];if(unsubAp){unsubAp();unsubAp=null}appeals=[];if(unsubTMsg){unsubTMsg();unsubTMsg=null}tMsgs={};if(unsubSos){unsubSos();unsubSos=null}sosList=[];if(unsubBug){unsubBug();unsubBug=null}bugList=[]}
 /* 기록 점검: 앞뒤가 안 맞는 기록 찾기 (개발자 도구로 고친 흔적) */
 function audit(s){
   const st=fromRaw(s),why=[];
@@ -5242,6 +5246,57 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   else if(t.dataset.qh!==undefined){qSel=+t.dataset.qh;renderQNav();if(qSel<0)focusAns()}});
 
 /* ===== 반 공지 + 담임↔학생 1:1 메시지 ===== */
+/* ===== 🐞 버그 신고 =====
+   학생이 「🐞 버그 신고」로 보내면 sm_bug/{uid}_{시각}에 저장되고, 창조주가 관리 탭 「메시지·알림」에서 봐요.
+   방금 푼 문제 3개, 최근 화면 오류, 마지막 보스 공격 결과, 기기·버전·기기 시계가 자동으로 같이 가요. 학생당 하루 3번, 1분 간격. */
+const COL_BUG='sm_bug',BUG_DAY=3,BUG_CATS=[['q','🔢 문제·정답이 이상해요'],['forge','🔨 강화·골드·상점'],['boss','👹 보스전'],['tower','🗼 시험의 탑'],['screen','🖥️ 화면이 이상해요'],['etc','❓ 기타']];
+let bugErrs=[],bugBoss='',bugCat='',bugList=[],unsubBug=null,bugAll=false,bugLastT=0;
+const bugPush=s=>{try{bugErrs.push(String(s).slice(0,120));if(bugErrs.length>5)bugErrs.shift()}catch(x){}};
+addEventListener('error',e=>bugPush((e.message||'오류')+(e.lineno?' @'+e.lineno:'')));
+addEventListener('unhandledrejection',e=>{const r=e.reason;bugPush('비동기: '+(r&&(r.code||r.message)||r))});
+const devOf=u=>/iPad|iPhone/.test(u)?'iPad/iPhone':/CrOS/.test(u)?'크롬북':/SamsungBrowser/.test(u)?'삼성 인터넷':/Android/.test(u)?(/Chrome/.test(u)?'안드로이드 크롬':'안드로이드'):/Windows/.test(u)?'윈도우':/Mac/.test(u)?'맥':'기타';
+const bugCatN=k=>(BUG_CATS.find(x=>x[0]===k)||[k,k])[1];
+function bugCnt(){const k='sm-bug:'+(me?me.id:'')+':'+kstDay();let n=0;try{n=+localStorage.getItem(k)||0}catch(e){}return {k,n}}
+function renderBugCats(){$('bugCats').innerHTML=BUG_CATS.map(([k,t])=>`<button class="chip" type="button" data-bugcat="${k}" aria-pressed="${bugCat===k}">${t}</button>`).join('');$('bugSend').disabled=!bugCat}
+function openBug(){if(!me)return;bugCat='';$('bugTx').value='';$('bugMsg').textContent='';renderBugCats();const {n}=bugCnt();
+  $('bugLeft').textContent=n>=BUG_DAY?'오늘은 3번 다 보냈어요. 내일 다시 보낼 수 있어요.':`오늘 ${BUG_DAY-n}번 더 보낼 수 있어요.`;$('bugModal').hidden=false}
+async function sendBug(){if(!me||!bugCat)return;const c=bugCnt(),m=$('bugMsg');
+  if(test){m.textContent='테스트 모드에서는 보내지지 않아요.';return}
+  if(c.n>=BUG_DAY){m.textContent='오늘은 3번 다 보냈어요. 내일 다시 보내 주세요.';return}
+  if(Date.now()-bugLastT<60e3){m.textContent='방금 보냈어요. 1분 뒤에 다시 보낼 수 있어요.';return}
+  const q=qHist.map(h=>({q:String(h.qh||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,80),ans:String(h.ans??'').slice(0,30),my:String(h.my??'').slice(0,30),ok:!!h.ok,boss:!!h.boss}));
+  const body={u:me.id,n:String(me.name||'').slice(0,20),sc:mySchool||'main',g:+myGrade||0,c:+me.cls||0,no:+me.no||0,cat:bugCat,tx:String($('bugTx').value||'').trim().slice(0,100),
+    tab:String(tab||'').slice(0,20),v:APP_VER,t:new Date().toISOString(),sk:clkSkew==null?null:Math.round(clkSkew/6e4),ua:String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,120),q,err:bugErrs.slice(-5),bl:String(bugBoss).slice(0,80),st:'new'};
+  $('bugSend').disabled=true;m.textContent='보내는 중…';
+  try{await FF.setDoc(FF.doc(fs,COL_BUG,me.id+'_'+Date.now()),body);bugLastT=Date.now();try{localStorage.setItem(c.k,String(c.n+1))}catch(e){}
+    $('bugModal').hidden=true;const fb=$('fb');fb.className='feedback good';fb.textContent='🐞 선생님께 보냈어요! 알려 줘서 고마워요.'}
+  catch(e){m.textContent='보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';$('bugSend').disabled=false}}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('#bugOpen'))openBug();if(t.id==='bugCancel'||t.id==='bugModal')$('bugModal').hidden=true;if(t.id==='bugSend')sendBug();
+  const c=t.closest('[data-bugcat]');if(c){bugCat=c.dataset.bugcat;renderBugCats()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bugModal').hidden)$('bugModal').hidden=true});
+/* 창조주: 신고 목록 */
+function startBug(){if(unsubBug){unsubBug();unsubBug=null}bugList=[];if(!isAdmin||mode!=='fb'){renderBug();return}
+  unsubBug=FF.onSnapshot(FF.collection(fs,COL_BUG),snap=>{bugList=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.t).localeCompare(String(a.t)));renderBug()},()=>{bugList=[];renderBug()})}
+function bugRep(b){const sk=b.sk==null?'모름':skewTxt(b.sk,1);return [`[소드매스 버그 신고]`,`분류: ${bugCatN(b.cat)} · 보낸 때 ${b.t||'?'} · 앱 v${b.v||'?'} · 보던 탭 ${b.tab||'?'}`,
+  `반: ${schName(b.sc||'main')}(${b.sc||'main'}) ${+b.g||'?'}학년 ${+b.c||'?'}반 학생 (이름 뺌)`,`학생이 쓴 내용: ${b.tx||'(없음)'}`,`기기: ${devOf(b.ua||'')} · 기기 시계 ${sk}`,`UA: ${b.ua||''}`,
+  `최근 문제:`,...((b.q||[]).length?b.q.map(x=>`- ${x.boss?'[보스] ':''}${x.q} / 정답 ${x.ans} / 학생 답 ${x.my} / ${x.ok?'맞음':'틀림'}`):['- 없음']),
+  `화면 오류:`,...((b.err||[]).length?b.err.map(x=>'- '+x):['- 없음']),`마지막 보스 공격: ${b.bl||'없음'}`].join('\n')}
+function renderBug(){const box=$('bugBox');if(!box)return;const nw=bugList.filter(b=>b.st!=='done'),t=$('tabAdmin');let dot=t&&t.querySelector('.bugdot');
+  if(t){if(nw.length){if(!dot){dot=document.createElement('span');dot.className='reqdot bugdot';t.appendChild(dot)}dot.textContent=nw.length;dot.title=`버그 신고 ${nw.length}개`}else if(dot)dot.remove()}
+  box.hidden=!bugList.length;if(!bugList.length){box.innerHTML='';try{admDots()}catch(e){}return}
+  const L=bugAll?bugList:nw;
+  box.innerHTML=`<h3>🐞 버그 신고 ${nw.length?`<span class="reqdot">${nw.length}</span>`:''}<label class="note bugall"><input type="checkbox" id="bugAllCk"${bugAll?' checked':''}> 해결한 것도 보기 (${bugList.length-nw.length})</label></h3>`+
+   (L.length?L.slice(0,40).map(b=>{const done=b.st==='done';return `<div class="apit${done?' done':' new'}"><div class="h"><span><b style="color:#ffd27a">${esc(b.n||'')}</b> ${schools.some(x=>x.id===b.sc)?esc(schName(b.sc))+' ':''}${+b.g||'?'}-${+b.c||'?'}-${+b.no||'?'} · ${esc(bugCatN(b.cat))}</span><span>${hhmm(b.t)}${done?' · ✅ 해결':''}</span></div>
+    <div class="bugtx">${b.tx?esc(b.tx):'<span class="note">(쓴 내용 없음)</span>'}</div>
+    <details class="note"><summary>자동으로 담긴 정보</summary><div>v${esc(b.v||'?')} · ${esc(devOf(b.ua||''))} · 기기 시계 ${skewTxt(b.sk==null?null:b.sk)} · 보던 탭 ${esc(b.tab||'?')}</div>
+     ${(b.q||[]).map(x=>`<div>${x.ok?'✅':'❌'} ${x.boss?'[보스] ':''}${esc(x.q)} · 정답 <b>${esc(x.ans)}</b> · 학생 답 <b>${esc(x.my)}</b></div>`).join('')}
+     ${(b.err||[]).length?`<div>⚠️ 화면 오류: ${(b.err||[]).map(esc).join(' · ')}</div>`:''}${b.bl?`<div>👹 ${esc(b.bl)}</div>`:''}</details>
+    <div class="apbar"><button class="ghost" type="button" data-bugst="${esc(b.id)}" data-v="${done?'new':'done'}">${done?'↩ 다시 열기':'✅ 해결'}</button><button class="ghost" type="button" data-chat="${esc(b.u)}" style="border-color:#c27c0e;color:#ffe8a3">💬 답장</button><button class="ghost" type="button" data-bugcopy="${esc(b.id)}">📋 클로드용 복사</button></div></div>`}).join(''):'<p class="note">새 신고가 없어요.</p>');
+  try{admDots()}catch(e){}}
+document.addEventListener('change',e=>{if(e.target.id==='bugAllCk'){bugAll=e.target.checked;renderBug()}});
+document.addEventListener('click',async e=>{const s=e.target.closest('[data-bugst]');if(s&&isAdmin){try{await FF.updateDoc(FF.doc(fs,COL_BUG,s.dataset.bugst),{st:s.dataset.v})}catch(x){$('tMsg').textContent='바꾸지 못했어요. 새 보안 규칙을 게시했는지 확인해 주세요.'}return}
+  const c=e.target.closest('[data-bugcopy]');if(c&&isAdmin){const b=bugList.find(x=>x.id===c.dataset.bugcopy);if(!b)return;const t=bugRep(b);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(x){}
+    if(ok){c.textContent='✅ 복사했어요';setTimeout(()=>{c.textContent='📋 클로드용 복사'},2000)}else showNotice('직접 복사해 주세요',`<textarea readonly rows="10" style="width:100%">${esc(t)}</textarea>`)}});
 const COL_MSG='sm_msg';var myMsg=null,unsubMyMsg=null,unsubTMsg=null,tMsgs={},chatSel=null,ntcTimer=0;
 const hhmm=x=>{const d=new Date(x);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 function clsNotice(n){if(!n||!n.t||!n.at||!me)return;if(Date.now()-new Date(n.at).getTime()>864e5)return;const k='sm-ntc:'+me.id;let seen='';try{seen=localStorage.getItem(k)||''}catch(e){}if(seen===n.at)return;try{localStorage.setItem(k,n.at)}catch(e){}
@@ -5415,8 +5470,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.6.9';
+const APP_VER='1.7.0';
 const PATCH=[
+ {v:'1.7.0',d:'2026-12-05',items:[
+  ['🐞 화면 위 「버그 신고」 버튼이 생겼어요. 이상한 점이 있으면 어디서 생겼는지 고르고 보내 주세요. 방금 푼 문제가 함께 가서 선생님이 바로 확인할 수 있어요. (하루 3번까지)'],
+  ['🐞 버그 신고는 관리 탭 「메시지·알림」 맨 위에 모여요. ✅ 해결, 💬 답장, 📋 클로드용 복사(이름 뺌). 해결한 신고는 4주 뒤 지워져요. 새 보안 규칙(sm_bug)을 꼭 게시해 주세요.','a']]},
  {v:'1.6.9',d:'2026-12-05',items:[
   ['📋 보스전 진단에 「클로드용 리포트 복사」 버튼: 누르면 진단 내용이 글로 복사돼요(학생 이름은 빼고 「학생 N」으로만). 클로드 대화창에 붙여 넣으면 돼요.','a']]},
  {v:'1.6.8',d:'2026-12-05',items:[
@@ -5629,7 +5687,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bpc]
 const COL_BOSS='sm_boss',COL_BLOG='sm_blog';
 /* 🩺 보스전 진단: 공격할 때마다 결과를 남겨요 (실패는 다, 성공은 접속마다 처음 3번만) */
 let blogN=0,blogOK=0;
-function bossLogSave(ok,why,d){if(!me||test||mode!=='fb'||!bossKey)return;if(ok){if(blogOK>=3)return;blogOK++}else if(blogN>=30)return;blogN++;
+function bossLogSave(ok,why,d){bugBoss=`${new Date().toLocaleTimeString('ko-KR')} ${ok?'공격 성공':'공격 실패 '+(why||'err')} (${bossKey||'?'})`;if(!me||test||mode!=='fb'||!bossKey)return;if(ok){if(blogOK>=3)return;blogOK++}else if(blogN>=30)return;blogN++;
   const raw=(bossErr&&(bossErr.message||bossErr.code))||'',cd=bossKey.replace(/_w\d{8}$/,''),wk=(bossKey.match(/w\d{8}$/)||[''])[0];
   const body={u:me.id,n:String(me.name||'').slice(0,20),cd,wk,ok:!!ok,code:String(ok?'':why||'err').slice(0,40),msg:String(ok?'':raw).slice(0,160),d:+d||0,
     v:APP_VER,t:new Date().toISOString(),ty:[typeof me.cls,typeof myGrade,mySchool||'main',clkSkew==null?'':'k'+Math.round(clkSkew/6e4)].join('/').slice(0,60),ua:String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,90)};
@@ -5637,7 +5695,9 @@ function bossLogSave(ok,why,d){if(!me||test||mode!=='fb'||!bossKey)return;if(ok)
 const BLOG_WHY={'permission-denied':'보안 규칙에 막힘','killed':'이미 처치된 보스','late':'서버 응답 9초 넘게 없음','unavailable':'인터넷 연결 끊김','deadline-exceeded':'서버 응답 시간 초과','aborted':'동시에 너무 많이 눌림 (충돌)','failed-precondition':'오프라인/조건 불일치','not-found':'보스 문서 없음','err':'알 수 없는 오류','resource-exhausted':'요청이 너무 많음'};
 /* 진단 기록은 4주가 지나면 관리자가 접속할 때 지워요 (하루 한 번) */
 async function blogClean(){if(!isAdmin||mode!=='fb')return;try{const k='sm-blogclean',d=kstDay();if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}catch(e){}
-  try{const old=new Date(Date.now()-28*864e5).toISOString(),sn=await FF.getDocs(FF.query(FF.collection(fs,COL_BLOG),FF.where('t','<',old),FF.limit(300)));for(const x of sn.docs){try{await FF.deleteDoc(x.ref)}catch(e){}}}catch(e){}}
+  try{const old=new Date(Date.now()-28*864e5).toISOString(),sn=await FF.getDocs(FF.query(FF.collection(fs,COL_BLOG),FF.where('t','<',old),FF.limit(300)));for(const x of sn.docs){try{await FF.deleteDoc(x.ref)}catch(e){}}}catch(e){}
+  /* 해결한 버그 신고도 4주가 지나면 지워요 */
+  try{const old=new Date(Date.now()-28*864e5).toISOString(),sn=await FF.getDocs(FF.query(FF.collection(fs,COL_BUG),FF.where('t','<',old),FF.limit(300)));for(const x of sn.docs){if(x.data().st==='done'){try{await FF.deleteDoc(x.ref)}catch(e){}}}}catch(e){}}
 /* 기기 시계 점검: 게임 서버(GitHub Pages)가 알려 주는 시각과 이 기기 시계의 차이(ms). 이번 주 보스는 기기 시계로 고르기 때문이에요 */
 let clkSkew=null,clkWarned=false;
 async function clockCheck(){try{const t0=Date.now(),r=await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),h=r.headers.get('date'),sv=h?Date.parse(h):NaN;if(isNaN(sv))return;clkSkew=Math.round((t0+Date.now())/2)-sv;clkWarn()}catch(e){}}
@@ -6502,6 +6562,13 @@ async function startFirebase(){
 </div></div>
 <div class="gate" id="twUnlock" hidden><div class="gbox twunbox" role="dialog" aria-modal="true" aria-labelledby="twUnT"><img src="img/tower/gate.webp" alt=""><h2 id="twUnT">🗼 시험의 탑이 열렸어요!</h2><p>검을 +30까지 강화했어요. 이제 장착한 검으로 탑을 오를 수 있어요.<br>10층마다 강화권·검 조각·골드 보상이 기다려요!</p><div class="btbtns"><button class="ghost" id="twUnLater" type="button">나중에</button><button class="btn" id="twUnGo" type="button">탑으로 가기</button></div></div></div>
 <div class="gate" id="bdModal" hidden><div class="gbox srbox bdbox" role="dialog" aria-modal="true" aria-labelledby="bdT"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="bdT">🩺 보스전 진단</h2><button class="ghost" id="bdClose" type="button">✕ 닫기</button></div><div id="bdBody"></div></div></div>
+<div class="gate" id="bugModal" hidden><div class="gbox bugmbox" role="dialog" aria-modal="true" aria-labelledby="bugT"><h2 id="bugT">🐞 버그 신고</h2>
+  <p class="note" style="margin:0 0 10px">이상한 점이 있으면 선생님께 알려 주세요. 방금 푼 문제와 기기 정보가 함께 가요.</p>
+  <b>어디서 생겼나요?</b><div class="chips bugcats" id="bugCats" role="group" aria-label="어디서 생겼나요"></div>
+  <label for="bugTx"><b>무슨 일이 있었나요?</b> <small class="note">(안 써도 돼요)</small></label>
+  <textarea id="bugTx" class="tin" maxlength="100" rows="3" placeholder="예) 정답 12를 넣었는데 틀렸대요"></textarea>
+  <p class="note" id="bugLeft" style="margin:4px 0"></p><p class="note" id="bugMsg" role="status" style="color:#ffa8a8;margin:0;min-height:1.2em"></p>
+  <div class="actions"><button class="ghost" id="bugCancel" type="button">닫기</button><button class="btn" id="bugSend" type="button" disabled>보내기</button></div></div></div>
 <div class="gate" id="bpModal" hidden><div class="gbox bpvbox" role="dialog" aria-modal="true" aria-labelledby="bpT"><div id="bpBody"></div><button class="btn" id="bpOk" type="button">닫기</button></div></div>
 <div class="gate" id="bhModal" hidden><div class="gbox bhbox" role="dialog" aria-modal="true" aria-labelledby="bhT"><h2 id="bhT">👹 보스전 하는 방법</h2>
   <ol class="bhl">

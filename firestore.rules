@@ -230,6 +230,23 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // 🐞 버그 신고(sm_bug/{학생 uid}_{시각}): 학생은 자기 이름으로 새 신고만 만들고, 창조주만 읽고 해결 표시·삭제해요
+    match /sm_bug/{id} {
+      allow create: if signedIn() && request.resource.data.u == request.auth.uid
+        && id.matches(request.auth.uid + '_[0-9]+')
+        && exists(/databases/$(database)/documents/sm_students/$(request.auth.uid)) && notBlk()
+        && request.resource.data.keys().hasOnly(['u','n','sc','g','c','no','cat','tx','tab','v','t','sk','ua','q','err','bl','st'])
+        && request.resource.data.st == 'new'
+        && request.resource.data.cat in ['q','forge','boss','tower','screen','etc']
+        && request.resource.data.tx is string && request.resource.data.tx.size() <= 100
+        && request.resource.data.n is string && request.resource.data.n.size() <= 20
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 120
+        && request.resource.data.bl is string && request.resource.data.bl.size() <= 80
+        && request.resource.data.q is list && request.resource.data.q.size() <= 3
+        && request.resource.data.err is list && request.resource.data.err.size() <= 5;
+      allow read, update, delete: if isTeacher();
+    }
+
     // 학교 1등 공지(sm_top/학교): 그 학교 1등 한 명의 별명·최고 강화만 담아요.
     // 같은 학교 학생만 읽고, 자기 기록이 지금 1등보다 높을 때만 자기 이름으로 바꿀 수 있어요.
     match /sm_top/{sch} {
