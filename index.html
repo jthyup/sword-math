@@ -972,7 +972,7 @@ body.dng{background:#050302}
 @media(max-width:900px){.twshop{grid-template-columns:repeat(3,minmax(0,1fr))}.twstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.twgate{min-height:600px}.twarena{height:320px}.twmob{transform:scale(.65);transform-origin:50% 100%}.twmob.boss{transform:none}.twhero{transform:scale(.65);transform-origin:50% 100%}
   .twgo{width:100%}.twcard .ic{font-size:24px}.twcard .d{font-size:10.5px}.twmsl{grid-template-columns:1fr}.twhead h2{font-size:20px}}
-.bdbox{font-family:"Gowun Dodum",sans-serif}.bdbox h3{margin:14px 0 6px}.bdtbl{max-height:46vh;overflow:auto}.bdtbl td small{display:block;color:var(--mute);font-size:11.5px;word-break:break-all}.bdtbl tr.no td{color:#ffa8a8}.bdtbl tr.ok td:nth-child(3){color:#8ce99a}.bdsum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.bdsum span{padding:4px 10px;background:rgba(224,49,49,.15);border:1px solid #c92a2a}
+.bdbox{font-family:"Gowun Dodum",sans-serif}.bdbox h3{margin:14px 0 6px}.bdtbl{max-height:46vh;overflow:auto}.bdtbl td small{display:block;color:var(--mute);font-size:11.5px;word-break:break-all}.bdtbl tr.no td{color:#ffa8a8}.bdtbl tr.ok td:nth-child(3){color:#8ce99a}.bdsum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.bdsum span{padding:4px 10px;background:rgba(224,49,49,.15);border:1px solid #c92a2a}.bdmask{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer;margin:4px 0 8px}.bdmask input{width:18px!important;height:18px!important;min-width:0;flex:none;margin:0;padding:0}.bdtbl code{word-break:break-all}
 .schpick{position:relative}.schpick input{width:100%}
 .schl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;display:grid;max-height:280px;overflow:auto;border:12px solid transparent;border-image:url(img/ui/f_panel.png) 12 fill/12px stretch;box-shadow:0 10px 24px rgba(0,0,0,.6)}
 .schl button{font:inherit;font-size:17px;text-align:left;padding:10px 12px;min-height:44px;background:none;border:0;border-bottom:1px solid rgba(255,190,120,.15);color:#f3dcc0;cursor:pointer}
@@ -5415,8 +5415,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.6.7';
+const APP_VER='1.6.8';
 const PATCH=[
+ {v:'1.6.8',d:'2026-12-05',items:[
+  ['🩺 보스전 진단: 학생 이름을 가리고 볼 수 있어요(캡처용). 학교·학년·반이 저장된 모습 그대로(글자·빈칸) 보이고, 보안 규칙에 막히는 학생을 찾아 줘요. 기기 날짜가 틀린 학생과 다른 주 보스를 때린 기록도 보여요.',true],
+  ['⏰ 기기의 날짜·시간이 틀리면 알려 줘요. 기기 설정에서 날짜·시간을 자동으로 맞춰 주세요.']]},
  {v:'1.6.7',d:'2026-12-05',items:[
   ['🏆 선생님 랭킹: 10등까지가 아니라 모든 학생이 보여요. 「빼기」는 「✏️ 수정」을 눌렀을 때만 나와요. 전체·학년별 랭킹에는 별명 밑에 학년·반이 보여요.',true]]},
  {v:'1.6.6',d:'2026-12-05',items:[
@@ -5627,29 +5630,64 @@ let blogN=0,blogOK=0;
 function bossLogSave(ok,why,d){if(!me||test||mode!=='fb'||!bossKey)return;if(ok){if(blogOK>=3)return;blogOK++}else if(blogN>=30)return;blogN++;
   const raw=(bossErr&&(bossErr.message||bossErr.code))||'',cd=bossKey.replace(/_w\d{8}$/,''),wk=(bossKey.match(/w\d{8}$/)||[''])[0];
   const body={u:me.id,n:String(me.name||'').slice(0,20),cd,wk,ok:!!ok,code:String(ok?'':why||'err').slice(0,40),msg:String(ok?'':raw).slice(0,160),d:+d||0,
-    v:APP_VER,t:new Date().toISOString(),ty:[typeof me.cls,typeof myGrade,mySchool||'main'].join('/').slice(0,40),ua:String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,90)};
+    v:APP_VER,t:new Date().toISOString(),ty:[typeof me.cls,typeof myGrade,mySchool||'main',clkSkew==null?'':'k'+Math.round(clkSkew/6e4)].join('/').slice(0,60),ua:String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,90)};
   FF.setDoc(FF.doc(fs,COL_BLOG,me.id+'_'+Date.now()),body).catch(()=>{});bossErr=null}
 const BLOG_WHY={'permission-denied':'보안 규칙에 막힘','killed':'이미 처치된 보스','late':'서버 응답 9초 넘게 없음','unavailable':'인터넷 연결 끊김','deadline-exceeded':'서버 응답 시간 초과','aborted':'동시에 너무 많이 눌림 (충돌)','failed-precondition':'오프라인/조건 불일치','not-found':'보스 문서 없음','err':'알 수 없는 오류','resource-exhausted':'요청이 너무 많음'};
 /* 진단 기록은 4주가 지나면 관리자가 접속할 때 지워요 (하루 한 번) */
 async function blogClean(){if(!isAdmin||mode!=='fb')return;try{const k='sm-blogclean',d=kstDay();if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}catch(e){}
   try{const old=new Date(Date.now()-28*864e5).toISOString(),sn=await FF.getDocs(FF.query(FF.collection(fs,COL_BLOG),FF.where('t','<',old),FF.limit(300)));for(const x of sn.docs){try{await FF.deleteDoc(x.ref)}catch(e){}}}catch(e){}}
-async function bossDiag(){const c=bossTCls();if(!c)return;const cd=clsDoc(c.school,c.grade,c.cls),wk=weekKey();
+/* 기기 시계 점검: 게임 서버(GitHub Pages)가 알려 주는 시각과 이 기기 시계의 차이(ms). 이번 주 보스는 기기 시계로 고르기 때문이에요 */
+let clkSkew=null,clkWarned=false;
+async function clockCheck(){try{const t0=Date.now(),r=await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),h=r.headers.get('date'),sv=h?Date.parse(h):NaN;if(isNaN(sv))return;clkSkew=Math.round((t0+Date.now())/2)-sv;clkWarn()}catch(e){}}
+function clkWarn(){if(clkWarned||!me||clkSkew==null||Math.abs(clkSkew)<30*6e4)return;clkWarned=true;
+  const fb=$('fb');fb.className='feedback bad';fb.textContent=`⏰ 이 기기의 날짜·시간이 ${skewTxt(Math.round(clkSkew/6e4),1)}. 보스전이 반 친구들과 달라질 수 있어요. 기기 설정에서 날짜·시간을 '자동'으로 맞춰 주세요.`}
+setTimeout(clockCheck,2500);
+function skewTxt(m,plain){if(m==null)return plain?'':'<span class="note">모름</span>';const a=Math.abs(m);if(a<10)return plain?'맞아요':'✅ 맞음';
+  const t=a>=1440?Math.round(a/1440)+'일':a>=60?Math.round(a/60)+'시간':a+'분';return plain?`${t} ${m>0?'빨라요':'느려요'}`:`⚠️ ${t} ${m>0?'빠름':'느림'}`}
+/* 🩺 진단 화면: 학생 이름은 기본으로 가려요(캡처해서 보여 줘도 개인정보가 안 나가게) */
+let bdData=null,bdMask=true;
+async function bossDiag(){const c=bossTCls();if(!c)return;const cd=clsDoc(c.school,c.grade,c.cls),wk=bossWeek();
   $('bdModal').hidden=false;$('bdBody').innerHTML='<p class="note">기록을 불러오는 중…</p>';
-  let rows=[];try{const q=FF.query(FF.collection(fs,COL_BLOG),FF.where('cd','==',cd),FF.where('wk','==',wk));const sn=await FF.getDocs(q);rows=sn.docs.map(x=>x.data()).sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,150)}
+  let rows=[];try{const sn=await FF.getDocs(FF.query(FF.collection(fs,COL_BLOG),FF.where('cd','==',cd),FF.limit(500)));rows=sn.docs.map(x=>x.data()).sort((a,b)=>String(b.t).localeCompare(String(a.t)))}
   catch(e){$('bdBody').innerHTML=`<p class="note">기록을 읽지 못했어요 (${esc(String(e&&e.code||e))}). Firestore 규칙을 새로 게시했는지 확인해 주세요.</p>`;return}
-  const sts=students.filter(x=>!x.mergedInto&&(x.school||'main')===(c.school||'main')&&+x.grade===+c.grade&&+x.cls===+c.cls);
-  const near=students.filter(x=>!x.mergedInto&&!sts.includes(x)&&String(x.cls).trim()===String(c.cls)&&String(x.grade).trim()===String(c.grade));
-  const keyOf=x=>{const sc=x.school||'main';return (sc==='main'?'':'s'+sc+'_')+'c'+String(x.grade)+'_'+String(x.cls)};
-  const fail=rows.filter(r=>!r.ok),okN=rows.length-fail.length,byWhy={};fail.forEach(r=>{const k=r.code||'err';byWhy[k]=(byWhy[k]||0)+1});
-  const tm=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`};
+  bdData={c,cd,wk,rows};bdRender()}
+/* 값이 저장된 모습 그대로: 글자인지 숫자인지, 빈칸인지 */
+const bdRaw=v=>v===undefined?'(없음)':v===null?'null ⚠️':v===''?'(빈칸) ⚠️':typeof v==='string'?`"${esc(v)}" ⚠️글자`:typeof v==='number'?String(v):esc(typeof v)+' ⚠️';
+/* 게임 화면이 보는 보스 문서 이름 */
+const bdAppKey=x=>clsDoc(typeof x.school==='string'&&x.school?x.school:'main',+x.grade||0,+x.cls||0);
+/* 보안 규칙(firestore.rules의 stuClsStr)이 보는 보스 문서 이름: 저장된 값을 손대지 않고 그대로 붙여요 */
+function bdRuleKey(x){const sc=x.school===undefined?'main':x.school,s=v=>v===undefined?'0':typeof v==='number'&&Number.isInteger(v)?String(v):typeof v==='string'?v:null,g=s(x.grade),cl=s(x.cls);
+  if(typeof sc!=='string'||g===null||cl===null)return null;return (sc==='main'?'':'s'+sc+'_')+'c'+g+'_'+cl}
+const bdSkew=r=>{const m=String(r.ty||'').match(/\/k(-?\d+)$/);return m?+m[1]:null};
+function bdRender(){if(!bdData)return;const {c,cd,wk,rows}=bdData,lab=new Map();let li=0;
+  const who=(id,n)=>{if(!bdMask)return esc(n||'?');if(!lab.has(id))lab.set(id,'학생 '+(++li));return lab.get(id)};
+  const yr=new Date().getFullYear(),p2=n=>String(n).padStart(2,'0');
+  const tm=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getFullYear()!==yr?d.getFullYear()+'.':''}${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+  const wkT=w=>w&&w.length===9?`${+w.slice(5,7)}/${+w.slice(7,9)} 주`:'?';
   const dev=u=>/iPad|iPhone/.test(u)?'iPad/iPhone':/CrOS/.test(u)?'크롬북':/SamsungBrowser/.test(u)?'삼성 인터넷':/Android/.test(u)?(/Chrome/.test(u)?'안드로이드 크롬':'안드로이드'):/Windows/.test(u)?'윈도우':/Mac/.test(u)?'맥':'기타';
-  $('bdBody').innerHTML=`<p class="note">보스 문서: <code>${esc(cd)}_${esc(wk)}</code> · 이번 주 기록 ${rows.length}건 (성공 ${okN} · 실패 ${fail.length})</p>
-   ${fail.length?`<div class="bdsum">${Object.entries(byWhy).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span><b>${esc(BLOG_WHY[k]||k)}</b> ${n}번</span>`).join('')}</div>`:''}
-   <h3>⚔️ 최근 공격 기록</h3>${rows.length?`<div class="tbl bdtbl"><table><thead><tr><th>시간</th><th>학생</th><th>결과</th><th>원인</th><th>버전</th><th>기기</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.ok?'ok':'no'}"><td>${tm(r.t)}</td><td>${esc(r.n||'?')}</td><td>${r.ok?'✅ 들어감':'❌ 막힘'}</td><td>${r.ok?`-${fmtN(r.d)}`:`${esc(BLOG_WHY[r.code]||r.code||'')}${r.msg?`<small>${esc(r.msg)}</small>`:''}`}</td><td>${esc(r.v||'')}</td><td title="${esc(r.ua||'')}">${dev(r.ua||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">이번 주에 남은 공격 기록이 없어요. (v1.6.3 이후 공격부터 기록돼요)</p>'}
-   <h3>👩‍🎓 반 학생 기록 점검 (${sts.length}명)</h3><div class="tbl bdtbl"><table><thead><tr><th>학생</th><th>학교</th><th>학년</th><th>반</th><th>때리는 보스</th></tr></thead><tbody>${[...sts,...near].map(x=>{const k=keyOf(x),good=k===cd&&typeof x.grade==='number'&&typeof x.cls==='number';
-     return `<tr class="${good?'ok':'no'}"><td>${esc(x.name||'?')}</td><td>${esc(schName(x.school||'main'))}</td><td>${esc(String(x.grade))}${typeof x.grade!=='number'?' ⚠️글자':''}</td><td>${esc(String(x.cls))}${typeof x.cls!=='number'?' ⚠️글자':''}</td><td>${good?'✅ 같은 보스':`⚠️ <code>${esc(k)}</code>`}</td></tr>`}).join('')}</tbody></table></div>
-   <p class="note">⚠️가 있는 학생은 다른 보스를 때리고 있거나 보안 규칙에 막혀요. 학생 명단 → 수정에서 학교·학년·반을 다시 저장하면 고쳐져요.</p>`}
+  /* 반 학생: 이 반 보스를 보는 학생 + 학년·반 숫자는 같은데 학교가 비었거나 처음 학교·모르는 학교인 학생 */
+  const cand=students.filter(x=>{if(x.mergedInto)return false;if(bdAppKey(x)===cd||bdRuleKey(x)===cd)return true;
+    if(+String(x.grade).trim()!==c.grade||+String(x.cls).trim()!==c.cls)return false;const sc=typeof x.school==='string'?x.school:'';return !sc||sc==='main'||!schools.some(s=>s.id===sc)}).sort((a,b)=>(+a.no||99)-(+b.no||99));
+  const lastSkew={};rows.forEach(r=>{if(lastSkew[r.u]===undefined&&bdSkew(r)!==null)lastSkew[r.u]=bdSkew(r)});
+  let bad=0;const stRows=cand.map(x=>{const ak=bdAppKey(x),rk=bdRuleKey(x),pr=[];
+    if(!(+x.grade)||!(+x.cls))pr.push('학년·반이 비어서 보스 탭이 안 보여요');else if(ak!==cd)pr.push(`다른 보스를 때려요 <code>${esc(ak)}</code>`);
+    if(rk!==ak)pr.push(rk===null?'값이 이상해서 보안 규칙에 막혀요':`보안 규칙은 <code>${esc(rk)}</code>로 봐서 막혀요`);
+    if(x.blk)pr.push('막힌 계정이에요');const sk=lastSkew[x.id];if(sk!=null&&Math.abs(sk)>=10)pr.push('기기 시계가 틀려요');if(pr.length)bad++;
+    const sv=x.school,sn=typeof sv==='string'&&sv?`${esc(schName(sv))} <small>${esc(sv)}</small>`:bdRaw(sv);
+    return `<tr class="${pr.length?'no':'ok'}"><td>${who(x.id,x.name)}</td><td>${sn}</td><td>${bdRaw(x.grade)}</td><td>${bdRaw(x.cls)}</td><td>${skewTxt(sk===undefined?null:sk)}</td><td>${pr.length?pr.map(t=>'⚠️ '+t).join('<br>'):'✅ 문제없음'}</td></tr>`});
+  const cur=rows.filter(r=>r.wk===wk),old=rows.filter(r=>r.wk!==wk),fail=cur.filter(r=>!r.ok),byWhy={};fail.forEach(r=>{const k=r.code||'err';byWhy[k]=(byWhy[k]||0)+1});
+  const skN=new Set(rows.filter(r=>{const s=bdSkew(r);return s!=null&&Math.abs(s)>=10}).map(r=>r.u)).size;
+  const logT=L=>`<div class="tbl bdtbl"><table><thead><tr><th>기기 시각</th><th>학생</th><th>결과</th><th>원인</th><th>보스 주</th><th>기기 시계</th><th>버전</th><th>기기</th></tr></thead><tbody>${L.map(r=>{const sk=bdSkew(r),off=r.wk!==wk;
+    return `<tr class="${r.ok&&!off&&!(sk!=null&&Math.abs(sk)>=10)?'ok':'no'}"><td>${tm(r.t)}</td><td>${who(r.u,r.n)}</td><td>${r.ok?'✅ 들어감':'❌ 막힘'}</td><td>${r.ok?`-${fmtN(r.d)}`:`${esc(BLOG_WHY[r.code]||r.code||'')}${r.msg?`<small>${esc(r.msg)}</small>`:''}`}</td><td>${esc(wkT(r.wk))}${off?' ⚠️':''}</td><td>${skewTxt(sk)}</td><td>${esc(r.v||'')}</td><td>${dev(r.ua||'')}</td></tr>`}).join('')}</tbody></table></div>`;
+  $('bdBody').innerHTML=`<label class="note bdmask"><input type="checkbox" id="bdMask"${bdMask?' checked':''}> 🙈 학생 이름 가리기 (캡처해서 보여 줄 때)</label>
+   <p class="note">${c.grade}학년 ${c.cls}반 · 보스 문서 <code>${esc(cd)}_${esc(wk)}</code> · 진단한 때 ${tm(Date.now())}${clkSkew!=null?` · 이 기기 시계 ${skewTxt(Math.round(clkSkew/6e4),1)}`:''}</p>
+   <div class="bdsum"><span>이번 주 공격 기록 <b>${cur.length}</b>건 (성공 ${cur.length-fail.length} · 실패 ${fail.length})</span>${Object.entries(byWhy).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span>❌ <b>${esc(BLOG_WHY[k]||k)}</b> ${n}번</span>`).join('')}<span>학생 기록 이상 <b>${bad}</b>명</span><span>기기 시계 틀린 학생 <b>${skN}</b>명</span><span>다른 주 기록 <b>${old.length}</b>건</span></div>
+   <h3>👩‍🎓 반 학생 기록 점검 (${cand.length}명)</h3>${cand.length?`<div class="tbl bdtbl"><table><thead><tr><th>학생</th><th>학교</th><th>학년</th><th>반</th><th>기기 시계</th><th>점검 결과</th></tr></thead><tbody>${stRows.join('')}</tbody></table></div>`:'<p class="note">이 반 학생이 없어요.</p>'}
+   <p class="note">학교·학년·반은 저장된 모습 그대로 보여요. 숫자가 아니라 "글자"이거나 빈칸이면 보안 규칙에 막힐 수 있어요. 학생 명단 → 수정에서 학교·학년·반을 다시 저장하면 고쳐져요.</p>
+   <h3>⚔️ 이번 주 공격 기록</h3>${cur.length?logT(cur.slice(0,150)):'<p class="note">이번 주에 남은 공격 기록이 없어요.</p>'}
+   <h3>📅 다른 주 보스에 남은 기록</h3><p class="note">지난주 기록도 여기 나와요. 이번 주인데도 다른 주 보스를 때린 기록이 있으면, 그 기기의 날짜가 틀린 거예요. (기기 시계 칸은 v1.6.8부터 기록돼요)</p>${old.length?logT(old.slice(0,80)):'<p class="note">없어요.</p>'}`}
 document.addEventListener('click',e=>{if(e.target.id==='bDiag')bossDiag();if(e.target.id==='bdClose'||e.target.id==='bdModal')$('bdModal').hidden=true});
+document.addEventListener('change',e=>{if(e.target.id==='bdMask'){bdMask=e.target.checked;bdRender()}});
 const BOSSES=[
  {k:'tree',nm:'고대 숲의 수호목 엘더루트',sh:'고대 수호목',ic:'🌳'},
  {k:'lava',nm:'화산 골렘 카르곤',sh:'화산 골렘',ic:'🌋'},
@@ -5688,7 +5726,7 @@ function subBoss(){
   if(tc){bossTOff=false;FF.getDoc(FF.doc(fs,COL_SET,clsDoc(tc.school,tc.grade,tc.cls))).then(d=>{bossTOff=d.exists()&&d.data().boss===false;renderBoss()}).catch(()=>{})}
   bossPrevChk=false;unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;bossClaim();bossFinish();if(!bossPrevChk){bossPrevChk=true;bossClaimPrev()}
     if(tab==='boss'&&bossView==='battle'&&$('bArena')){bossPaintHp();bossSideList();renderBossDot();if(bossState().killed&&!bossBusy)bossKilledFx()}else renderBoss()},()=>{});
-  renderBoss();
+  renderBoss();clkWarn();
 }
 function stopBoss(){if(unsubBoss){unsubBoss();unsubBoss=null}bossDoc=null;bossSeen=null}
 /* 다른 친구가 때리면 숫자를 띄워요 */
