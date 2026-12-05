@@ -26,13 +26,17 @@ with sync_playwright() as p:
         h = pg.evaluate("([q,a,m])=>__smTest.exq(q,a,m)", [q, a, my])
         if key.startswith('__'): check(f'{q} → 엉뚱한 실수 안내 없음', h and '받아내림' not in h)
         else: check(f'{q[:30]} → "{key}"', key in (h or ''))
+    h = pg.evaluate("__smTest.exq('2 3/7 + 1 5/7 = ?','4 1/7','3 8/14')")
+    check('해설 속 분수가 진짜 분수 모양이에요', 'class="fr"' in h and '/7' not in h.replace('</','<'))
+    h = pg.evaluate("__smTest.exq('8.23 − 5.6 = ?','2.63','3.63')")
+    check('소수 해설은 그대로예요', 'class="fr"' not in h)
     # 단원별 해설이 모두 나오는지 (3학년 제외 전 단원 20번씩)
     miss = pg.evaluate("""()=>{const bad=[];for(const u of __smTest.units()){for(let i=0;i<20;i++){const r=__smTest.ex(u.id);if(!r[3]){bad.push(u.id+': '+r[0]);break}}}return bad}""")
     check('모든 단원에서 해설이 나와요', not miss)
     if miss: print(miss[:10])
     # 화면 캡처: 실제 해설 칸에 넣어 보기
     for i, (q, a, my, _) in enumerate([CASES[0], CASES[4], CASES[5], CASES[7]]):
-        pg.evaluate("""([q,a,m])=>{const b=document.getElementById('exBox');b.innerHTML=`<div class="exq">방금 문제: <b>${q.replace(/123456789101112$/,'')}</b> · 정답 <b class="exok">${a}</b> · 내 답 <s>${m}</s></div>`+__smTest.exq(q,a,m);b.hidden=false;b.scrollIntoView()}""", [q, a, my])
+        pg.evaluate("""([q,a,m])=>{const b=document.getElementById('exBox');b.innerHTML=__smTest.exfr(`<div class="exq">방금 문제: <b>${q.replace(/123456789101112$/,'')}</b> · 정답 <b class="exok">${a}</b> · 내 답 <s>${m}</s></div>`+__smTest.exq(q,a,m));b.hidden=false;b.scrollIntoView()}""", [q, a, my])
         pg.wait_for_timeout(200); pg.locator('#exBox').screenshot(path=os.path.join(SHOT, f'explain_{i+1}.png'))
     check('화면 오류 없음', not pg.errs)
     if pg.errs: print(pg.errs)
