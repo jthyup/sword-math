@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>소드매스 마스터</title>
 <link rel="icon" href="img/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/logo-180.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0807"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="소드매스">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -389,7 +390,9 @@ ul{margin:0;padding-left:1.2em}li{margin:4px 0}
 .asubs .ad{position:absolute;top:3px;right:5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#fa5252;color:#fff;font-size:11px;font-style:normal;line-height:18px;display:none;box-shadow:0 0 0 2px #1a110b}.asubs .ad.on{display:block}
 .apane{display:none;padding-top:6px;animation:apin .18s ease}.apane.on{display:block}@keyframes apin{from{opacity:0;transform:translateY(4px)}}
 .apane>h3:first-child{margin-top:8px}
-.hrbtn{border-color:#3a6a8a;color:#a5d8ff}.hrbtn.spin{opacity:.7;pointer-events:none}
+.hrbtn{border-color:#3a6a8a;color:#a5d8ff}.fsbtn{border-color:#5a7a3a;color:#c0eb75}.fsbtn[hidden]{display:none}
+/* 화면을 아래로 당겨도 새로고침되지 않게 */
+html,body{overscroll-behavior-y:none}.hrbtn.spin{opacity:.7;pointer-events:none}
 .bmark svg{width:clamp(52px,7vw,72px);height:auto;display:block;filter:drop-shadow(0 0 12px rgba(255,140,40,.45))}
 header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-serif;letter-spacing:.8em;-webkit-text-fill-color:#ffd27a;color:#ffd27a;margin-top:2px}
 .lg-title{margin:0;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(44px,6vw,72px);line-height:1;background:linear-gradient(180deg,#fff3c4 0%,#ffb347 45%,#e8590c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,140,40,.55)) drop-shadow(0 4px 0 rgba(0,0,0,.6))}
@@ -1149,7 +1152,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
 <header class="band wrap">
-  <div class="brand"><span class="bmark"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="HBL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e3"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#8f9aa8"/></linearGradient><linearGradient id="HGD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#e8590c"/></linearGradient><radialGradient id="HGL"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><g id="HSW"><rect x="56" y="18" width="8" height="62" rx="2" fill="url(#HBL)"/><path d="M56 18 L60 10 L64 18Z" fill="#fff"/><rect x="44" y="78" width="32" height="7" rx="3" fill="url(#HGD)"/><rect x="57" y="85" width="6" height="16" rx="2" fill="#8a5a3b"/><circle cx="60" cy="104" r="4" fill="url(#HGD)"/></g></defs><path d="M60 6 L104 20 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V20 Z" fill="#2a1710" stroke="url(#HGD)" stroke-width="5"/><circle cx="60" cy="58" r="40" fill="url(#HGL)"/><use href="#HSW" transform="rotate(45 60 60)"/><use href="#HSW" transform="rotate(-45 60 60)"/></svg><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
+  <div class="brand"><span class="bmark"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="HBL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e3"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#8f9aa8"/></linearGradient><linearGradient id="HGD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#e8590c"/></linearGradient><radialGradient id="HGL"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><g id="HSW"><rect x="56" y="18" width="8" height="62" rx="2" fill="url(#HBL)"/><path d="M56 18 L60 10 L64 18Z" fill="#fff"/><rect x="44" y="78" width="32" height="7" rx="3" fill="url(#HGD)"/><rect x="57" y="85" width="6" height="16" rx="2" fill="#8a5a3b"/><circle cx="60" cy="104" r="4" fill="url(#HGD)"/></g></defs><path d="M60 6 L104 20 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V20 Z" fill="#2a1710" stroke="url(#HGD)" stroke-width="5"/><circle cx="60" cy="58" r="40" fill="url(#HGL)"/><use href="#HSW" transform="rotate(45 60 60)"/><use href="#HSW" transform="rotate(-45 60 60)"/></svg><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
   <div class="stats"><span>푼 문제 <b id="sSolved">0</b></span><span>정답률 <b id="sAcc">0%</b></span><span>연속 정답 <b id="sCombo">0</b></span><span>최고 무기 <b id="sBest">나무 검</b></span><span>파괴 <b id="sBoom">0</b>번</span></div>
 </header>
@@ -1646,6 +1649,17 @@ async function hardReload(){const b=$('hardRe');if(b){b.classList.add('spin');b.
   try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
   const u=new URL(location.href);u.searchParams.set('r',Date.now().toString(36));location.replace(u.toString())}
 document.addEventListener('click',e=>{if(e.target.closest('#hardRe'))hardReload()});
+/* 전체화면: 태블릿·폰은 첫 터치 때 저절로 켜져요. 「창 모드」를 누르면 이 기기에서는 저절로 켜지지 않아요 */
+const fsEl=document.documentElement,fsOk=!!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen);
+const fsApp=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function fsGo(on){try{if(on){const f=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen,r=f.call(fsEl,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}
+  else{const x=document.exitFullscreen||document.webkitExitFullscreen,r=x.call(document);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+function fsSync(){const b=$('fsBtn');if(!b)return;b.hidden=!fsOk||fsApp;b.lastChild.textContent=fsOn()?' 창 모드':' 전체화면'}
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+document.addEventListener('click',e=>{if(!e.target.closest('#fsBtn'))return;const on=!fsOn();try{localStorage.setItem('sm-fs',on?'on':'off')}catch(_){}fsGo(on)});
+document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!fsOk||fsApp||fsOn()||e.target.closest('#fsBtn'))return;let o='on';try{o=localStorage.getItem('sm-fs')||'on'}catch(_){}if(o!=='off')fsGo(true)},true);
+fsSync();
 if(/[?&]r=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('r');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
 /* 관리 탭 안의 작은 탭 (한 화면에 하나씩) */
 let aSub='ros';try{aSub=localStorage.getItem('adm-sub')||'ros'}catch(e){}
