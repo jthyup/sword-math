@@ -4,10 +4,10 @@ U = serve(8852); ok = True
 SHOT = os.environ.get('TEMP', HERE)
 def check(name, cond):
     global ok; ok &= bool(cond); print(('✅ ' if cond else '❌ ') + name)
-def tap_logical(pg, x, y):
-    b = pg.evaluate("(()=>{const r=document.getElementById('roomCv').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
-    R = pg.evaluate("window.__smTest.room()")
-    pg.mouse.click(b[0] + x / R['W'] * b[2], b[1] + y / R['H'] * b[3])
+def drag(pg, dx, dy, ms):
+    b = pg.evaluate("(()=>{const r=document.getElementById('roomCv').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.7]})()")
+    pg.mouse.move(b[0], b[1]); pg.mouse.down(); pg.mouse.move(b[0] + dx / 2, b[1] + dy / 2); pg.mouse.move(b[0] + dx, b[1] + dy)
+    pg.wait_for_timeout(ms); vis = pg.is_visible('#roomJoy'); pg.mouse.up(); return vis
 with sync_playwright() as p:
     b = browser(p)
     for name, vp in (('pc', {'width': 1280, 'height': 900}), ('tab', {'width': 820, 'height': 1180})):
@@ -23,11 +23,18 @@ with sync_playwright() as p:
         check(f'[{name}] 처음엔 「강화하기」가 안 보여요', pg.is_hidden('#roomGo'))
         pg.locator('#stage').screenshot(path=os.path.join(SHOT, f'room_{name}_1.png'))
         R = pg.evaluate("window.__smTest.room()")
-        tap_logical(pg, R['A']['x'] - 18, R['A']['y'] + 2); pg.wait_for_timeout(300)
-        mid = pg.evaluate("window.__smTest.room()")['me']
-        check(f'[{name}] 바닥을 누르면 걸어가요', abs(mid['x'] - R['me']['x']) > 1)
-        pg.locator('#stage').screenshot(path=os.path.join(SHOT, f'room_{name}_walk.png'))
-        pg.wait_for_timeout(2500)
+        check(f'[{name}] 맵이 화면보다 가로로 넓어요', R['WW'] >= R['W'] * 2.5)
+        joy = drag(pg, 80, 0, 900); R2 = pg.evaluate("window.__smTest.room()")
+        check(f'[{name}] 누른 채 오른쪽으로 끌면 오른쪽으로 걸어가요(조이스틱 보임)', joy and R2['me']['x'] > R['me']['x'] + 10)
+        check(f'[{name}] 놓으면 멈추고 조이스틱이 사라져요', pg.is_hidden('#roomJoy'))
+        drag(pg, 80, 0, 2500); R3 = pg.evaluate("window.__smTest.room()")
+        check(f'[{name}] 계속 가면 화면이 따라 오른쪽으로 넘어가요', R3['camX'] > R2['camX'])
+        pg.screenshot(path=os.path.join(SHOT, f'room_{name}_scroll.png'))
+        drag(pg, -80, 0, 1200); R4 = pg.evaluate("window.__smTest.room()")
+        check(f'[{name}] 왼쪽으로 끌면 왼쪽으로 와요', R4['me']['x'] < R3['me']['x'] - 10)
+        x0 = R4['me']['x']; pg.keyboard.down('ArrowLeft'); pg.wait_for_timeout(500); pg.keyboard.up('ArrowLeft')
+        check(f'[{name}] 컴퓨터는 방향키로도 걸어요', pg.evaluate("window.__smTest.room()")['me']['x'] < x0 - 5)
+        pg.evaluate("__smTest.warp('anvil')"); pg.wait_for_timeout(300)
         check(f'[{name}] 모루 앞에 가면 「강화하기」가 떠요', pg.is_visible('#roomGo'))
         pg.locator('#stage').screenshot(path=os.path.join(SHOT, f'room_{name}_2.png'))
         pg.click('#roomGo', force=True); pg.wait_for_timeout(400)
@@ -54,7 +61,7 @@ with sync_playwright() as p:
         check(f'[{name}] 내 대표 검·망치가 벽에 걸려 있어요', R['sw'] and R['hm'])
         for sid, word in (('shop', '상점'), ('sword', '대표 검'), ('ham', '망치'), ('rank', '랭킹')):
             sp = [s for s in R['spots'] if s['id'] == sid][0]
-            tap_logical(pg, sp['x'], sp['y']); pg.wait_for_timeout(3200)
+            pg.evaluate(f"__smTest.warp('{sid}')"); pg.wait_for_timeout(400)
             check(f'[{name}] {word} 앞에 가면 「{word}」 버튼이 떠요', pg.is_visible('#roomGo') and word in pg.inner_text('#roomGo'))
             if sid == 'shop': pg.locator('#stage').screenshot(path=os.path.join(SHOT, f'room_{name}_shop.png'))
             if sid == 'rank': pg.locator('#stage').screenshot(path=os.path.join(SHOT, f'room_{name}_rank.png'))

@@ -667,6 +667,10 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 @keyframes roomPulse{50%{transform:translateY(-5px)}}
 .roombk{position:absolute;z-index:8;left:14px;bottom:14px;font-size:15px;padding:7px 12px;border-radius:10px;border:2px solid #6b3a1a;background:rgba(20,10,6,.8);color:#ffe2b0;cursor:pointer}
 .roombk[hidden]{display:none}
+.roomjoy{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid rgba(255,210,122,.55);background:rgba(10,6,4,.35);pointer-events:none;z-index:1}
+.roomjoy[hidden]{display:none}
+.roomjoy i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe2b0,#ff9a3c 60%,#a8380a);box-shadow:0 0 14px rgba(255,150,60,.7)}
+.room{touch-action:none}
 .gamebtn{display:none}body:not(.roomMode) .gamebtn{display:inline-block;padding:8px 14px;border-radius:10px;border:2px solid #ff9a3c;background:#3a1c0c;color:#ffd27a;font-weight:700;cursor:pointer}
 /* 게임 화면(방 모드): 강화 탭이 화면 전체를 덮어요. 맨 위 상태창, 문제는 팝업 */
 .ghud,.qfab,.qtop,.qdim{display:none}
@@ -1211,7 +1215,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   <div class="ghud" id="gHud"><button id="roomMenu" type="button">☰ 메뉴</button><span class="hs gd">🪙 <b id="hGold">0</b></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><span class="sp"></span><button id="hSnd" type="button">🔇</button></div>
   <div class="stage" id="stage">
     <button class="qfab" id="qFab" type="button">✏️ 문제 풀기<small>맞히면 강화권!</small></button>
-    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간 방: 바닥을 누르면 그쪽으로 걸어가요"></canvas><div class="roomhint" id="roomHint">바닥을 눌러 모루까지 걸어가 보세요</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
+    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <button class="roombk" id="roomBack" type="button" hidden>◀ 대장간</button>
     <div class="lvl" id="lvl">+0</div>
     <div class="actrow"><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
@@ -2639,7 +2643,8 @@ if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>
 {
 const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),backB=$('roomBack'),hint=$('roomHint');
 const bg=document.createElement('canvas'),bx=bg.getContext('2d');
-let W=0,H=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},me=null,tgt=null,face=1,walkT=0,last=0,raf=0,moved=false,embers=[],spots=[],cur=null;
+let W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},me=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
+const keys={};const joyEl=$('roomJoy'),knob=joyEl&&joyEl.firstElementChild;
 let swImg=null,hmImg=null,dispKey='';
 const hsh=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
 const r=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -2664,9 +2669,10 @@ function layout(){
   const w=room.clientWidth,h=room.clientHeight;if(!w||!h)return false;
   S2=Math.max(2,Math.round(w/250));const nW=Math.ceil(w/S2),nH=Math.ceil(h/S2);
   if(nW===W&&nH===H)return true;
-  W=nW;H=nH;cv.width=bg.width=W;cv.height=bg.height=H;wallH=Math.round(Math.min(H*.42,W*.28+30));
-  F={x:W>>1,y:wallH};A={x:F.x,y:Math.round(wallH+Math.min((H-wallH)*.5,52))};
-  L_.sw=F.x-35;L_.hm=F.x+35;L_.door=Math.max(10,Math.round((L_.sw-11)/2));L_.board=W-L_.door;
+  W=nW;H=nH;WW=Math.max(Math.round(W*2.6),560);cv.width=W;cv.height=bg.height=H;bg.width=WW;wallH=Math.round(Math.min(H*.42,W*.28+30));
+  F={x:WW>>1,y:wallH};A={x:F.x,y:Math.round(wallH+Math.min((H-wallH)*.5,52))};
+  L_.sw=F.x-35;L_.hm=F.x+35;L_.door=Math.round(WW*.06);L_.board=WW-L_.door;L_.rack=Math.round(WW*.18);L_.win=[Math.round(WW*.31),Math.round(WW*.69)];L_.tool=Math.round(WW*.82);
+  L_.torch=[Math.round(WW*.12),Math.round(WW*.245),Math.round(WW*.375),Math.round(WW*.625),Math.round(WW*.755),Math.round(WW*.88)];
   const fy=wallH+9;
   spots=[
     {id:'anvil',x:A.x,y:A.y+2,rx:24,ry:15,top:A.y-24,label:'⚒ 강화하기',go:()=>{room.hidden=true;backB.hidden=false}},
@@ -2674,19 +2680,39 @@ function layout(){
     {id:'sword',x:L_.sw,y:fy,rx:11,ry:9,top:wallH-42,label:'🗡 대표 검 바꾸기',go:()=>setTab('prof')},
     {id:'ham',x:L_.hm,y:fy,rx:11,ry:9,top:wallH-42,label:'🔨 망치 바꾸기',go:()=>setTab('equip')},
     {id:'rank',x:L_.board,y:fy,rx:13,ry:9,top:wallH-36,label:'🏆 랭킹',go:()=>{if($('tabRank').hidden){hint.textContent='랭킹은 선생님이 열어 주시면 볼 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('rank')}}];
-  if(!me)me={x:Math.round(W*.3),y:Math.min(H-10,A.y+26)};
-  me.x=Math.min(Math.max(me.x,6),W-6);me.y=Math.min(Math.max(me.y,wallH+8),H-3);tgt=null;cur=null;goB.hidden=true;
+  if(!me)me={x:A.x-40,y:Math.min(H-10,A.y+26)};
+  me.x=Math.min(Math.max(me.x,8),WW-8);me.y=Math.min(Math.max(me.y,wallH+8),H-3);cur=null;goB.hidden=true;
   drawBg();return true}
 function frame(c,cx,top,w,h){r(c,cx-w/2-1,top-1,w+2,h+2,'#0b0807');r(c,cx-w/2,top,w,h,'#7a4a24');r(c,cx-w/2,top,w,1,'#a8682f');r(c,cx-w/2+2,top+2,w-4,h-4,'#1a0f0a');r(c,cx-w/2+2,top+2,w-4,1,'#0b0807')}
 function drawBg(){
-  const c=bx;r(c,0,0,W,H,'#1c0f09');
+  const c=bx,W=WW;r(c,0,0,W,H,'#1c0f09');
   for(let y=4,row=0;y<wallH-3;y+=6,row++)for(let x=-(row%2)*6;x<W;x+=12){const v=hsh(x,row);r(c,x+1,y+1,11,5,v<.3?'#4a281a':v<.75?'#3e2116':'#34190f');if(v>.85)r(c,x+2,y+1,4,1,'#5a3322')}
   r(c,0,0,W,4,'#3a2414');r(c,0,4,W,1,'#1a0d07');for(let x=6;x<W;x+=24)r(c,x,0,2,4,'#24150c');
+  // 기둥(방을 칸칸이 나눠 보이게)
+  [WW*.215,WW*.785].forEach(px=>{px=Math.round(px);r(c,px-4,4,8,wallH-7,'#2a1a10');r(c,px-3,4,6,wallH-7,'#5a3418');r(c,px-3,4,1,wallH-7,'#8a5226');r(c,px+2,4,1,wallH-7,'#3a2010')});
   r(c,0,wallH-3,W,3,'#2c2420');r(c,0,wallH-3,W,1,'#4a3c34');
   for(let y=wallH,th=5,row=0;y<H;y+=th,th++,row++){r(c,0,y,W,th,'#2b2320');r(c,0,y,W,1,'#1b1512');r(c,0,y+1,W,1,'#3a302a');
     const tw=14+row*2;for(let x=(row%2)*(tw>>1);x<W;x+=tw)r(c,x,y,1,th,'#1b1512')}
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot((x-F.x)/1.5,(y-F.y+8)*(y<F.y?1.2:.9));
-    const a=d<22?.24:d<34?.15:d<48?.09:d<64?((x+y)%2?.05:0):d<78?((x+y)%4?0:.05):0;if(a){c.fillStyle=`rgba(255,120,40,${a})`;c.fillRect(x,y,1,1)}}
+  // 빛: 화로(크게) + 횃불(작게)
+  const lights=[[F.x,F.y-8,1,1.5]].concat(L_.torch.map(x=>[x,wallH-26,.45,1]));
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0;for(const [lx,ly,k,sx] of lights){const d=Math.hypot((x-lx)/sx,(y-ly)*(y<ly?1.2:.9))/k;
+    const b=d<22?.24:d<34?.15:d<48?.09:d<64?((x+y)%2?.05:0):d<78?((x+y)%4?0:.05):0;if(b>a)a=b}
+    if(a){c.fillStyle=`rgba(255,120,40,${a})`;c.fillRect(x,y,1,1)}}
+  // 창문(밤하늘)
+  L_.win.forEach(wx=>{const t=Math.round(wallH*.22),h=Math.round(wallH*.42);r(c,wx-13,t-1,26,h+2,'#0b0807');r(c,wx-12,t,24,h,'#5a3418');r(c,wx-10,t+2,20,h-4,'#14203a');
+    for(let i=0;i<7;i++)r(c,wx-9+Math.floor(hsh(wx,i)*18),t+3+Math.floor(hsh(i,wx)*(h-8)),1,1,'#e8eef4');r(c,wx+3,t+4,4,4,'#fff3c4');r(c,wx+4,t+4,3,1,'#14203a');
+    r(c,wx-1,t+2,2,h-4,'#5a3418');r(c,wx-10,t+Math.round(h/2)-1,20,2,'#5a3418');r(c,wx-14,t+h,28,2,'#7a4a24')});
+  // 검 걸이(상점 쪽)
+  {const rx=L_.rack-14,ry=Math.round(wallH*.3);r(c,rx-2,ry,30,3,'#5a3418');r(c,rx-2,ry,30,1,'#8a5226');
+   [0,9,18].forEach((dx,i)=>{const bx2=rx+dx+2,top=ry+3;r(c,bx2,top,3,1,'#ffc95a');r(c,bx2+1,top+1,1,2,'#6b3a1a');r(c,bx2+1,top+3,2,16-i*2,'#c3ccd6');r(c,bx2+1,top+3,1,16-i*2,'#eef3f8');r(c,bx2+1,top+19-i*2,1,1,'#7d8794')})}
+  // 망치·집게 걸이 + 나무통(랭킹 쪽)
+  {const tx=L_.tool-8,ty=Math.round(wallH*.32);r(c,tx-4,ty,26,2,'#5a3418');
+   r(c,tx,ty+2,1,14,'#b8743a');r(c,tx-3,ty+2,7,4,'#9aa6b4');r(c,tx-3,ty+2,7,1,'#e3e9ef');
+   r(c,tx+10,ty+2,1,16,'#3e444e');r(c,tx+13,ty+2,1,16,'#3e444e');r(c,tx+11,ty+17,2,1,'#3e444e');
+   const kx=L_.tool+4,ky=wallH+12;r(c,kx-8,ky-14,16,15,'#0b0807');r(c,kx-7,ky-13,14,13,'#7a4a24');for(let x=-7;x<7;x+=3)r(c,kx+x,ky-13,1,13,'#5a3418');
+   r(c,kx-7,ky-10,14,1,'#3e444e');r(c,kx-7,ky-4,14,1,'#3e444e');r(c,kx-6,ky-13,12,2,'#2a5a8a');r(c,kx-4,ky-13,3,1,'#6aa6da')}
+  // 횃불 받침
+  L_.torch.forEach(x=>{r(c,x-1,wallH-24,3,9,'#0b0807');r(c,x,wallH-23,1,8,'#6b3e1e');r(c,x-2,wallH-25,5,2,'#3e444e')});
   // 화로
   const ft=wallH-36;for(let y=3;y<ft;y++){const k=(y-3)/Math.max(1,ft-3),hw=Math.round(8+k*12);r(c,F.x-hw,y,hw*2,1,'#4a3a32');r(c,F.x-hw,y,1,1,'#2a201c');r(c,F.x+hw-1,y,1,1,'#2a201c');r(c,F.x-hw+1,y,2,1,'#6a5850')}
   for(let x=-16;x<=16;x+=6)r(c,F.x+x,ft-3,1,1,'#8a7a70');
@@ -2734,34 +2760,55 @@ function fire(c,t){
   for(let i=-12;i<=12;i++){const hgt=9+4*Math.sin(t*7+i*1.3)+3*Math.sin(t*11+i*.7)-Math.abs(i)*.35;
     for(let k=0;k<hgt;k++){const y=bot-k;if(y<oy)break;const f=k/hgt;r(c,F.x+i,y,1,1,f<.3?'#fff6d6':f<.55?'#ffd27a':f<.8?'#ff9a3c':'#e8590c')}}
   for(let i=-12;i<=12;i+=2){const v=(Math.sin(t*5+i)+1)/2;r(c,F.x+i,bot,2,1,v>.6?'#ffd27a':'#e8590c');r(c,F.x+i+1,bot+1,1,1,'#a8380a')}
-  c.fillStyle=`rgba(255,140,50,${.04+.025*Math.sin(t*9)+.02*Math.sin(t*23)})`;c.fillRect(0,0,W,H);
+  L_.torch.forEach((x,i)=>{for(let k=0;k<5;k++){const w=k<2?3:k<4?2:1,f=Math.sin(t*12+i*2+k)>.3;r(ctx,x-1+(k>3&&f?1:0),wallH-26-k,w,1,k<1?'#fff6d6':k<3?'#ffd27a':'#ff9a3c')}});
 }
+function light(c,t){c.fillStyle=`rgba(255,140,50,${.04+.025*Math.sin(t*9)+.02*Math.sin(t*23)})`;c.fillRect(0,0,W,H)}
+// 화면 끝에 「더 있어요」 화살표
+function edges(c,t){const b=Math.sin(t*4)>0?1:0,my=Math.round(wallH+(H-wallH)*.45);
+  const ch=(x,dir)=>{for(let k=0;k<4;k++){r(c,x+dir*k,my-k,2,1,'#ffd27a');r(c,x+dir*k,my+k,2,1,'#ffd27a')}};
+  if(camX>2)ch(4+b,1);if(camX<WW-W-2)ch(W-6-b,-1)}
 function sparks(c,dt){
   if(embers.length<16&&Math.random()<dt*9)embers.push({x:F.x+(Math.random()-.5)*20,y:wallH-8,vx:(Math.random()-.5)*8,vy:-10-Math.random()*14,l:1+Math.random()*1.5});
   embers=embers.filter(e=>(e.l-=dt)>0);for(const e of embers){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx+=(Math.random()-.5)*20*dt;r(c,e.x,e.y,1,1,e.l>.8?'#ffe08a':'#ff8a2a')}
 }
 function hero(c){
-  const fr=tgt?1+((walkT/5|0)%4):0,sp=SPR[face<0?1:0][fr],bob=tgt&&(fr===2||fr===4)?-1:0;
+  const fr=walking?1+((walkT/5|0)%4):0,sp=SPR[face<0?1:0][fr],bob=walking&&(fr===2||fr===4)?-1:0;
   r(c,me.x-6,me.y-1,12,2,'rgba(0,0,0,.4)');c.drawImage(sp,Math.round(me.x-8),Math.round(me.y-sp.height+1+bob));
 }
 function pick(){let best=null,bd=1;for(const s of spots){const d=Math.hypot((me.x-s.x)/s.rx,(me.y-s.y)/s.ry);if(d<bd){bd=d;best=s}}return best}
 function step(now){
   raf=0;if(room.hidden||!room.offsetParent||!layout())return;
   const t=now/1000,dt=Math.min(.05,last?t-last:0);last=t;loadDisp();
-  if(tgt){const dx=tgt.x-me.x,dy=tgt.y-me.y,d=Math.hypot(dx,dy),v=280/S2*dt;walkT+=Math.min(v,d);if(Math.abs(dx)>.5)face=dx>0?1:-1;
-    if(d<=v){me.x=tgt.x;me.y=tgt.y;tgt=null}else{me.x+=dx/d*v;me.y+=dy/d*v}}
-  const sp=pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max(sp.x*S2,bw),room.clientWidth-bw)+'px'}}
-  ctx.drawImage(bg,0,0);fire(ctx,t);disp(ctx,t);
+  // 누른 채 끈 방향(또는 방향키)으로 걸어요. 많이 끌수록 빨라요(최대 화면 300px/초)
+  let mx=0,my=0,pw=0;
+  if(joy){const L=Math.hypot(joy.dx,joy.dy);if(L>8){mx=joy.dx/L;my=joy.dy/L;pw=Math.min(1,(L-8)/40)}}
+  else{mx=(keys.r?1:0)-(keys.l?1:0);my=(keys.d?1:0)-(keys.u?1:0);const L=Math.hypot(mx,my);if(L){mx/=L;my/=L;pw=1}}
+  walking=pw>0;
+  if(walking){const v=300/S2*pw*dt,nx=Math.min(Math.max(me.x+mx*v,8),WW-8),ny=Math.min(Math.max(me.y+my*v*.75,wallH+8),H-3);
+    const inAnvil=(x,y)=>Math.abs(x-A.x)<15&&y>A.y-5&&y<A.y+3;
+    if(!inAnvil(nx,me.y))me.x=nx;if(!inAnvil(me.x,ny))me.y=ny;walkT+=v;if(Math.abs(mx)>.2)face=mx>0?1:-1}
+  const tc=Math.round(Math.min(Math.max(me.x-W/2,0),WW-W));camX+=Math.round((tc-camX)*Math.min(1,dt*10))||(tc-camX);
+  const sp=pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px'}}
+  if(cur){const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}
+  ctx.drawImage(bg,camX,0,W,H,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);disp(ctx,t);
   if(me.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
-  sparks(ctx,dt);raf=requestAnimationFrame(step)}
+  sparks(ctx,dt);ctx.restore();light(ctx,t);edges(ctx,t);raf=requestAnimationFrame(step)}
 function start(){if(!raf){last=0;raf=requestAnimationFrame(step)}}
+// 누른 자리에 조이스틱이 생기고, 끄는 쪽으로 걸어가요
 room.addEventListener('pointerdown',e=>{
-  if(e.target===goB)return;layout();const b=cv.getBoundingClientRect();
-  let x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;
-  if(Math.abs(x-A.x)<16&&y>A.y-24&&y<A.y+3)x=A.x+(me.x<A.x?-19:19),y=A.y+2; // 모루를 누르면 모루 옆으로
-  else if(y<wallH+8){const s=spots.filter(s=>s.id!=='anvil').sort((a,b2)=>Math.abs(a.x-x)-Math.abs(b2.x-x))[0];if(s&&Math.abs(s.x-x)<14)x=s.x} // 벽의 물건을 누르면 그 앞으로
-  tgt={x:Math.min(Math.max(x,6),W-6),y:Math.min(Math.max(y,wallH+8),H-3)};
+  if(e.target===goB||joy)return;layout();const b=room.getBoundingClientRect();
+  joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};try{room.setPointerCapture(e.pointerId)}catch(_){}
+  if(joyEl){joyEl.style.left=(e.clientX-b.left)+'px';joyEl.style.top=(e.clientY-b.top)+'px';knob.style.transform='';joyEl.hidden=false}
   if(!moved){moved=true;hint.classList.add('off')}start()});
+room.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const L=Math.hypot(dx,dy);if(L>48){dx*=48/L;dy*=48/L}
+  joy.dx=dx;joy.dy=dy;if(knob)knob.style.transform=`translate(${dx}px,${dy}px)`});
+const joyEnd=e=>{if(!joy||e.pointerId!==joy.id)return;joy=null;if(joyEl)joyEl.hidden=true};
+room.addEventListener('pointerup',joyEnd);room.addEventListener('pointercancel',joyEnd);room.addEventListener('lostpointercapture',joyEnd);
+// 컴퓨터: 방향키·WASD
+const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d',A:'l',D:'r',W:'u',S:'d'};
+document.addEventListener('keydown',e=>{const k=KM[e.key];if(!k||room.hidden||!room.offsetParent||document.body.classList.contains('qOpen')||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;keys[k]=1;e.preventDefault();if(!moved){moved=true;hint.classList.add('off')}start()});
+document.addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 /* 강화 탭 = 게임 화면. 「☰ 메뉴」를 누르면 원래 화면, 강화 탭을 직접 누르거나 「🎮 게임 화면」을 누르면 다시 게임 화면 */
 let roomOff=false;try{roomOff=localStorage.getItem('sm-room')==='off'}catch(e){}
 const roomSet=()=>{const on=!roomOff&&tab==='forge';document.body.classList.toggle('roomMode',on);if(on)start()};
@@ -2781,10 +2828,11 @@ $('roomMenu').addEventListener('pointerdown',e=>e.stopPropagation());
 $('tabGame').addEventListener('click',()=>{roomOff=false;setTab('forge')});
 roomSet();
 goB.addEventListener('click',()=>{const s=spots.find(s=>s.id===goB.dataset.spot);if(s)s.go()});
-backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;tgt=null;me.x=A.x-20;me.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
+backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;joy=null;me.x=A.x-20;me.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(room);
 new ResizeObserver(()=>{if(layout())start()}).observe(room);
-if(window.__smTest)window.__smTest.room=()=>({W,H,S:S2,A:{...A},me:{...me},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg});
+if(window.__smTest){window.__smTest.room=()=>({W,H,WW,camX,S:S2,A:{...A},me:{...me},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg});
+  window.__smTest.warp=id=>{const s=spots.find(s=>s.id===id);if(s){me.x=s.x+(id==='anvil'?-19:0);me.y=s.y;camX=Math.round(Math.min(Math.max(me.x-W/2,0),WW-W))}}}
 }
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
