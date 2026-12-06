@@ -48,7 +48,12 @@ with sync_playwright() as p:
         check(f'[{name}] 「☰ 메뉴」를 누르면 원래 화면(탭)이 나와요', pg.is_visible('#tabs') and pg.is_visible('#tabGame'))
         pg.click('#tabGame'); pg.wait_for_timeout(400)
         check(f'[{name}] 「🎮 게임 화면」으로 다시 들어가요', pg.evaluate("document.body.classList.contains('roomMode')") and pg.is_visible('#room'))
-        pg.click('#roomMenu'); pg.wait_for_timeout(200); pg.click('[data-tab=rank]') if pg.is_visible('[data-tab=rank]') else None
+        pg.click('#roomMenu'); pg.wait_for_timeout(200)
+        other = pg.evaluate("[...document.querySelectorAll('#tabs [data-tab]')].filter(b=>!b.hidden&&!['forge','prof','equip','shop'].includes(b.dataset.tab)).map(b=>b.dataset.tab)[0]||''")
+        if other: pg.click(f'#tabs [data-tab={other}]'); pg.wait_for_timeout(300)
+        check(f'[{name}] 다른 탭({other})은 원래 화면이에요', not pg.evaluate("document.body.classList.contains('roomMode')"))
+        pg.click('#tabs [data-tab=forge]'); pg.wait_for_timeout(400)
+        check(f'[{name}] 「강화·보관함」 탭을 누르면 다시 게임 화면', pg.evaluate("document.body.classList.contains('roomMode')") and pg.is_visible('#room'))
         check(f'[{name}] 화면 오류 없음', not pg.errs)
         if pg.errs: print(pg.errs)
 print('\n모두 통과!' if ok else '\n실패한 항목이 있어요.')
