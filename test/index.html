@@ -2886,7 +2886,7 @@ function anvil(c,t){
   if(!anvImg){const hot=['#e8eef4','#fff6d6','#ffd27a','#ff9a3c','#e8590c'];for(let i=0;i<18;i++){r(c,x-12+i,y-20,1,1,hot[Math.min(4,i/4|0)]);r(c,x-12+i,y-21,1,1,i<6?'#c3ccd6':'#fff6d6')}
     r(c,x-13,y-20,1,1,'#e8eef4');r(c,x+6,y-23,2,5,'#ffc95a');r(c,x+8,y-21,4,1,'#6b3a1a');r(c,x+12,y-21,1,1,'#ffc95a')}
   c.restore();
-  if(anvImg){c.save();c.translate(x+2,y-34);c.rotate(Math.PI/2);c.imageSmoothingEnabled=true;c.drawImage(anvImg,-22,-22,44,44);c.restore();
+  if(anvImg){c.save();c.translate(x+6,y-33);c.rotate(Math.PI/2);c.imageSmoothingEnabled=true;c.drawImage(anvImg,-22,-22,44,44);c.restore();
     c.fillStyle=`rgba(255,190,90,${.08+.08*gl})`;c.fillRect(x-20,y-38,40,6)}
 }
 function fire(c,t){
@@ -6286,7 +6286,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.7-test27';
+const APP_VER='1.7.7-test28';
 const PATCH=[
  {v:'1.7.7',d:'2026-12-07',items:[
   ['🏆 강화권·골드·조각·부적·방패 같은 아이콘이 새 도트 그림으로 바뀌었어요.']]},
