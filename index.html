@@ -314,6 +314,17 @@ body.testing .codexnote{display:inline}
 .shelfhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .shelfhead h2{margin:0}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.wbench{display:flex;align-items:center;gap:22px;margin:16px 0 4px;padding:14px 20px 12px;border:2px solid #5a3418;border-radius:12px;background:radial-gradient(ellipse at 120px 70%,rgba(255,130,50,.22),transparent 60%),#1a0f0a;position:relative;flex-wrap:wrap}
+.wbtag{position:absolute;top:-12px;left:16px;padding:2px 12px;border-radius:8px;background:#7a4a24;border:2px solid #0b0807;color:#ffe2a8;font:15px "DNF Blade","Black Han Sans",sans-serif;box-shadow:0 2px 0 #000}
+.wbst{position:relative;width:180px;height:150px;flex:none}
+#wbAnv{position:absolute;left:0;bottom:0;width:180px;height:120px;image-rendering:pixelated}
+.wbsw{position:absolute;z-index:1;left:30px;top:-27px;width:128px;height:128px;transform:rotate(90deg);filter:drop-shadow(0 0 8px rgba(255,170,80,.55))}
+.wbsw svg{width:100%;height:100%;display:block}.wbsw.pop{animation:wbpop .5s ease-out}
+@keyframes wbpop{0%{opacity:0;transform:rotate(90deg) translateX(-30px) scale(.6)}100%{opacity:1;transform:rotate(90deg)}}
+.wbinfo{display:flex;flex-direction:column;gap:4px;min-width:0}.wbinfo b{font:26px "DNF Blade","Black Han Sans",sans-serif;color:#ffd27a}.wbinfo small{color:#c9b8a6}
+.wbbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.wbbtns button:disabled{opacity:.45;cursor:default}
+.slot.landed{animation:slland .55s ease-out}@keyframes slland{0%{box-shadow:0 0 0 0 rgba(255,210,90,.9);transform:scale(1.12)}100%{box-shadow:0 0 0 14px rgba(255,210,90,0);transform:scale(1)}}
+.hs.gd.bump{animation:gdbump .5s ease-out}@keyframes gdbump{0%{transform:scale(1.25);filter:brightness(1.6)}100%{transform:scale(1)}}
 .slot{font:inherit;position:relative;background:#1d1511;color:#f3e7d8;border:2px solid transparent;border-radius:12px;padding:6px 2px 6px;text-align:center;font-size:12px;cursor:pointer;min-height:118px;line-height:1.25}
 .slot svg{height:72px;width:auto;display:block;margin:0 auto 2px}
 .slot b{display:block;font-family:"Black Han Sans";font-weight:400;font-size:16px;color:var(--ember2)}
@@ -1362,6 +1373,9 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 <section class="card shelfcard" data-panel="forge" id="shelfCard">
   <div class="shelfhead"><h2>보관함 <span class="note" id="invCount" style="font-family:'Gowun Dodum';font-size:15px"></span></h2><button class="btn sm" id="keepNew">작업대 무기 보관하고 새로 시작</button></div>
   <div class="shelf" id="shelf"></div>
+  <div class="wbench" id="wbench"><div class="wbtag">현재 작업대</div>
+    <div class="wbst"><div class="wbsw" id="wbSw"></div><canvas id="wbAnv" width="36" height="24" aria-hidden="true"></canvas></div>
+    <div class="wbinfo"><b id="wbName"></b><small id="wbSub"></small><div class="wbbtns"><button class="btn sm" id="wbKeep" type="button">📦 보관하기</button><button class="ghost" id="wbSell" type="button">팔기</button></div></div></div>
   <div class="actions" id="invActions"></div>
   <p class="note" id="invMsg"></p>
 </section>
@@ -2982,7 +2996,7 @@ function gameUI(){const g=$('gate'),on=!uiOff&&!!g&&g.hidden&&(!!me||isTeacher||
     if(on){$('gmWho').appendChild(who);if(st)$('gmStats').appendChild(st)}else{const h=document.querySelector('header.band');h.appendChild(who);if(st)h.appendChild(st)}gmMoved=on}}
 /* 상태창: 골드·조각·강화권·최고 무기 */
 const hSet=(id,v)=>{const el=$(id);if(el&&el.textContent!==v)el.textContent=v};
-setInterval(()=>{gameUI();if(!document.body.classList.contains('gameUI'))return;try{hSet('hGold',S.gold.toLocaleString('ko-KR'));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊');const ad=$('tabAdmin').hidden;if($('hAdm').hidden!==ad)$('hAdm').hidden=ad;$('hAdm').classList.toggle('on',!ad&&tab==='admin');const ta=$('tabTAcct').hidden;if($('hTac').hidden!==ta)$('hTac').hidden=ta;$('hTac').classList.toggle('on',!ta&&tab==='tacct');const sv=!canStuView();if($('hStu').hidden!==sv)$('hStu').hidden=sv;if(sv&&stuView)stuViewSet(false)}catch(e){}},300);
+setInterval(()=>{gameUI();if(!document.body.classList.contains('gameUI'))return;try{if(Date.now()>goldLock)hSet('hGold',S.gold.toLocaleString('ko-KR'));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊');const ad=$('tabAdmin').hidden;if($('hAdm').hidden!==ad)$('hAdm').hidden=ad;$('hAdm').classList.toggle('on',!ad&&tab==='admin');const ta=$('tabTAcct').hidden;if($('hTac').hidden!==ta)$('hTac').hidden=ta;$('hTac').classList.toggle('on',!ta&&tab==='tacct');const sv=!canStuView();if($('hStu').hidden!==sv)$('hStu').hidden=sv;if(sv&&stuView)stuViewSet(false)}catch(e){}},300);
 $('hSnd').addEventListener('click',()=>$('sndBtn').click());$('hRe').addEventListener('click',()=>$('hardRe').click());$('hAdm').addEventListener('click',()=>setTab('admin'));$('hTac').addEventListener('click',()=>setTab('tacct'));$('hStu').addEventListener('click',()=>stuViewSet(!stuView));
 /* 문제 팝업 */
 function qShow(on){document.body.classList.toggle('qOpen',on);if(on)setTimeout(()=>{const a=$('ans');if(a&&a.offsetParent&&!matchMedia('(pointer: coarse)').matches)a.focus()},50)}
@@ -3010,7 +3024,7 @@ function showCombo(c,tier,tags){
 }
 function sellFly(src,amount){
   return new Promise(done=>{
-    const coin=document.querySelector('.goldbar .coin');
+    const hg=document.querySelector('#gHud .hs.gd'),coin=hg&&hg.getBoundingClientRect().width?hg:document.querySelector('.goldbar .coin');
     if(RM||!src||!coin||!src.getBoundingClientRect().width){done();return}
     const r=src.getBoundingClientRect(),c=coin.getBoundingClientRect();
     const fly=src.cloneNode(true);fly.removeAttribute('id');
@@ -3417,7 +3431,7 @@ function render(){if(typeof twTab==='function'&&me)try{twTab()}catch(e){}
 function renderShelf(){
   const inv=S.inv,L=S.w.L;sel=sel.filter(i=>i<inv.length);
   const pairOf=i=>!inv[i].lk&&inv[i].L>=1&&((inv[i].L===L&&!S.w.lk)||inv.some((x,j)=>j!==i&&!x.lk&&x.L===inv[i].L));
-  $('invCount').textContent=`${inv.length} / ${INV_MAX}칸`;
+  $('invCount').textContent=`${inv.length} / ${INV_MAX}칸`;wbRender();
   $('shelf').innerHTML=Array.from({length:INV_MAX},(_,i)=>{const x=inv[i];
     if(!x)return '<div class="slot empty">빈 칸</div>';
     return `<button class="slot" data-slot="${i}" aria-pressed="${sel.includes(i)}">${pairOf(i)?'<span class="tag">짝</span>':''}${x.lk?'<span class="lk" title="잠김">🔒</span>':''}<svg viewBox="0 0 128 128">${swordSVG(gOf(x.L),x.L%STEP,'s'+i,x.L)}</svg><b>+${x.L}</b>${esc(gname(gOf(x.L)))}</button>`}).join('');
@@ -3436,6 +3450,38 @@ function renderShelf(){
     M.textContent='파괴가 걱정되면 작업대 무기를 보관하고 새로 시작하세요. 같은 단계 무기 두 자루를 합치면 다음 단계로 100% 강화돼요.';
   }
 }
+/* 현재 작업대(보관함 밑): 모루 위에 지금 강화 중인 검. 보관하면 빈 칸으로, 팔면 골드로 날아가요 */
+let wbKey='',wbSellArm=false,goldLock=0;
+function wbAnvil(){const cv=$('wbAnv');if(!cv||cv.dataset.ok)return;cv.dataset.ok=1;const c=cv.getContext('2d'),x=19,y=21,r=(c,a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(a,b,w,h)};
+  r(c,x-12,y-1,24,3,'rgba(0,0,0,.35)');
+  r(c,x-8,y-9,16,9,'#0b0807');r(c,x-7,y-8,14,8,'#6b3e1e');r(c,x-7,y-8,14,1,'#a8682f');r(c,x-3,y-6,1,5,'#4a2a12');r(c,x+3,y-5,1,4,'#4a2a12');
+  r(c,x-6,y-14,12,6,'#0b0807');r(c,x-5,y-13,10,5,'#3e444e');r(c,x-5,y-13,2,5,'#7d8794');
+  r(c,x-14,y-19,28,6,'#0b0807');r(c,x-17,y-18,4,3,'#0b0807');r(c,x-13,y-18,26,4,'#7d8794');r(c,x-16,y-17,3,1,'#7d8794');r(c,x-13,y-18,26,1,'#c3ccd6');r(c,x-13,y-15,26,1,'#3e444e')}
+function wbRender(){const L=S.w.L,sw=$('wbSw');if(!sw)return;wbAnvil();
+  const k=L+'|'+(S.w.lk?1:0);if(k!==wbKey){wbKey=k;sw.innerHTML=`<svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(L),L%STEP,'wb',L)}</svg>`}
+  $('wbName').textContent=`+${L} ${gname(gOf(L))}`;
+  $('wbSub').textContent=L<1?'새 나무 검이에요. 조금 강화한 뒤 보관하거나 팔 수 있어요.':S.w.lk?'잠긴 검이에요. 팔 수 없어요.':S.inv.length>=INV_MAX?'보관함이 가득 찼어요. 팔거나 합쳐서 자리를 만들어요.':'보관하면 새 나무 검으로 다시 시작해요.';
+  const kb=$('wbKeep'),sb=$('wbSell');kb.disabled=busy||L<1||S.inv.length>=INV_MAX;sb.disabled=busy||L<1||!!S.w.lk;
+  sb.textContent=L<1?'팔기':wbSellArm?'정말 팔까요? 한 번 더':`팔기 (골드 +${sellGold(L).toLocaleString('ko-KR')})`}
+/* 작업대 검을 빈 칸으로 날려 보내기 */
+function keepFly(){return new Promise(done=>{const w=$('wbSw'),dst=document.querySelector('#shelf .slot.empty');
+  if(RM||!w||!dst||!w.getBoundingClientRect().width){done();return}
+  const a=w.getBoundingClientRect(),d=dst.getBoundingClientRect(),z=128,fly=w.cloneNode(true);fly.removeAttribute('id');
+  const ax=a.left+a.width/2,ay=a.top+a.height/2,dx=d.left+d.width/2-ax,dy=d.top+d.height/2-ay,k=Math.min(d.width,d.height)*.8/z;
+  Object.assign(fly.style,{position:'fixed',left:(ax-z/2)+'px',top:(ay-z/2)+'px',zIndex:50,pointerEvents:'none',margin:0,transform:'rotate(90deg)'});
+  document.body.appendChild(fly);w.style.visibility='hidden';
+  fly.animate([{transform:'translate(0,0) rotate(90deg) scale(1)'},{transform:`translate(${dx*.45}px,${Math.min(dy,0)*.5-90}px) rotate(20deg) scale(.85)`,offset:.45},{transform:`translate(${dx}px,${dy}px) rotate(0deg) scale(${k})`}],
+    {duration:900,easing:'cubic-bezier(.4,0,.5,1)',fill:'forwards'}).onfinish=()=>{fly.remove();w.style.visibility='';done()}})}
+async function wbKeepGo(){const M=$('invMsg');
+  if(S.w.L===0){M.textContent='아직 강화하지 않은 새 나무 검이에요. 조금 강화한 뒤 보관해 보세요.';return}
+  if(S.inv.length>=INV_MAX){M.textContent='보관함이 가득 찼어요. 무기를 합치거나 팔아서 자리를 만들어 주세요.';return}
+  if(busy)return;busy=true;wbRender();const i=S.inv.length,nm=wname(S.w.L);await keepFly();
+  S.inv.push({...S.w});S.w={L:0};S.fails=0;sel=[];busy=false;render();save();
+  const sl=document.querySelector(`[data-slot="${i}"]`);if(sl)replay(sl,'landed');replay($('wbSw'),'pop');
+  M.textContent=`${nm}을(를) 보관함 ${i+1}번 칸에 넣었어요. 새 나무 검으로 시작!`}
+function goldCount(from,to){const el=$('hGold');if(!el||RM||!el.getBoundingClientRect().width)return;goldLock=Date.now()+900;const t0=performance.now();
+  const hs=el.closest('.hs');if(hs)replay(hs,'bump');
+  const step=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(from+(to-from)*(1-(1-k)**3)).toLocaleString('ko-KR');if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 const canTest=()=>isTeacher&&canManage;
 function renderWho(){
   const w=$('who'),tb=canTest()&&!test?'<button class="ghost testbtn" id="testOn">테스트 모드</button>':'';
@@ -7185,7 +7231,7 @@ $('sellNow').addEventListener('click',()=>{
   if(!sellArm){sellArm=true;clearTimeout(sellArmT);sellArmT=setTimeout(()=>{sellArm=false;render()},3000);render();return}
   sellArm=false;clearTimeout(sellArmT);const got=sellGold(L),nm=wname(L);
   busy=true;render();
-  sellFly($('sword'),got).then(()=>{S.gold+=got;S.w={L:0};S.fails=0;sel=[];busy=false;render();save();
+  const g0=S.gold;sellFly($('sword'),got).then(()=>{S.gold+=got;S.w={L:0};S.fails=0;sel=[];busy=false;render();save();goldCount(g0,S.gold);
     const sw=$('sword');replay(sw,'reveal');setTimeout(()=>sw.classList.remove('reveal'),760);
     $('invMsg').textContent=`${nm}을(를) 팔아서 ${got.toLocaleString('ko-KR')}골드를 받았어요. 새 나무 검으로 시작해요.`});
 });
@@ -7196,9 +7242,14 @@ $('keepNew').addEventListener('click',()=>{
   const M=$('invMsg');
   if(S.w.L===0){M.textContent='아직 강화하지 않은 새 나무 검이에요. 조금 강화한 뒤 보관해 보세요.';return}
   if(S.inv.length>=INV_MAX){M.textContent='보관함이 가득 찼어요. 무기를 합치거나 팔아서 자리를 만들어 주세요.';return}
-  if(busy)return;
-  morph(()=>{S.inv.push({...S.w});S.w={L:0};S.fails=0;sel=[]},false,'새 나무 검으로 시작!');
+  wbKeepGo();
 });
+$('wbKeep').addEventListener('click',wbKeepGo);
+$('wbSell').addEventListener('click',()=>{const L=S.w.L;if(busy||L<1||S.w.lk)return;
+  if(!wbSellArm){wbSellArm=true;setTimeout(()=>{wbSellArm=false;wbRender()},3000);wbRender();return}
+  wbSellArm=false;const got=sellGold(L),nm=wname(L),g0=S.gold;busy=true;wbRender();
+  sellFly($('wbSw').querySelector('svg'),got).then(()=>{S.gold+=got;S.w={L:0};S.fails=0;sel=[];busy=false;render();save();goldCount(g0,S.gold);replay($('wbSw'),'pop');
+    $('invMsg').textContent=`${nm}을(를) 팔아서 ${got.toLocaleString('ko-KR')}골드를 받았어요. 새 나무 검으로 시작해요.`})});
 document.addEventListener('click',e=>{
   const sl=e.target.closest('[data-slot]'),mw=e.target.closest('[data-mw]');
   if(busy&&(sl||mw||['swapW','sellW','mergeW'].includes(e.target.id)))return;
@@ -7262,7 +7313,7 @@ document.addEventListener('click',e=>{
   if(id==='sellW'&&sel.length===1){const b=e.target;if(S.inv[sel[0]]&&S.inv[sel[0]].lk)return;
     if(!b.dataset.ok){b.dataset.ok=1;b.textContent='정말 팔까요? 한 번 더 누르기';return}
     const i=sel[0],x=S.inv[i],got=sellGold(x.L),slot=document.querySelector(`[data-slot="${i}"] svg`);busy=true;
-    sellFly(slot,got).then(()=>{S.inv.splice(i,1);S.gold+=got;sel=[];busy=false;render();save();
+    const g0=S.gold;sellFly(slot,got).then(()=>{S.inv.splice(i,1);S.gold+=got;sel=[];busy=false;render();save();goldCount(g0,S.gold);
       $('invMsg').textContent=`${wname(x.L)}을(를) 팔아서 ${got.toLocaleString('ko-KR')}골드를 받았어요.`})}
   if(id==='mergeW'&&sel.length===2){
     const [i,j]=sel,a=S.inv[i],b=S.inv[j];if(!canMerge(a,b))return;
