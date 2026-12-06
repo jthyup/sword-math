@@ -667,6 +667,13 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 @keyframes roomPulse{50%{transform:translateY(-5px)}}
 .roombk{position:absolute;z-index:8;right:14px;top:14px;font-size:15px;padding:7px 12px;border-radius:10px;border:2px solid #6b3a1a;background:rgba(20,10,6,.8);color:#ffe2b0;cursor:pointer}
 .roombk[hidden]{display:none}
+.rottip{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,5,3,.92)}
+.rottip[hidden]{display:none}
+.rtbox{display:flex;flex-direction:column;align-items:center;gap:10px;color:#ffe2b0;text-align:center;padding:24px}
+.rtbox b{font-size:26px;color:#fff}.rtbox span{font-size:16px;opacity:.85}
+.rtic{font-size:90px;line-height:1;color:#ff9a3c;animation:rtSpin 2.4s ease-in-out infinite}
+@keyframes rtSpin{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+.rtbox button{margin-top:10px}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.msg.show{opacity:1}}
 /* 반 협동 주간 보스전 */
@@ -1666,13 +1673,20 @@ document.addEventListener('click',e=>{if(e.target.closest('#hardRe'))hardReload(
 const fsEl=document.documentElement,fsOk=!!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen);
 const fsApp=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-function fsGo(on){try{if(on){const f=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen,r=f.call(fsEl,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}
-  else{const x=document.exitFullscreen||document.webkitExitFullscreen,r=x.call(document);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+function fsGo(on){try{if(on){const f=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen,r=f.call(fsEl,{navigationUI:'hide'});if(r&&r.then)r.then(rotLock,()=>{});else rotLock()}
+  else{try{screen.orientation.unlock()}catch(_){}const x=document.exitFullscreen||document.webkitExitFullscreen,r=x.call(document);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+/* 가로 화면: 전체화면이 켜지면 가로로 고정(안드로이드). 아이패드처럼 고정이 안 되는 태블릿은 세로일 때 「가로로 돌려 주세요」 */
+function rotLock(){try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}catch(_){}}
+const rotTab=()=>matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)>=600;
+function rotSync(){const m=$('rotTip');if(!m)return;let o='';try{o=localStorage.getItem('sm-rot')||''}catch(_){}m.hidden=!(rotTab()&&o!=='off'&&matchMedia('(orientation: portrait)').matches)}
+matchMedia('(orientation: portrait)').addEventListener('change',rotSync);
+document.addEventListener('click',e=>{if(e.target.id!=='rotNo')return;try{localStorage.setItem('sm-rot','off')}catch(_){}rotSync()});
+if(fsApp)rotLock();
 function fsSync(){const b=$('fsBtn');if(!b)return;b.hidden=!fsOk||fsApp;b.lastChild.textContent=fsOn()?' 창 모드':' 전체화면'}
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 document.addEventListener('click',e=>{if(!e.target.closest('#fsBtn'))return;const on=!fsOn();try{localStorage.setItem('sm-fs',on?'on':'off')}catch(_){}fsGo(on)});
 document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!fsOk||fsApp||fsOn()||e.target.closest('#fsBtn,#instModal'))return;let o='on';try{o=localStorage.getItem('sm-fs')||'on'}catch(_){}if(o!=='off')fsGo(true)},true);
-fsSync();
+fsSync();rotSync();document.addEventListener('DOMContentLoaded',rotSync);
 /* 앱 설치 안내: 처음 들어오면 「앱으로 설치할까요?」를 물어요. 「나중에」는 7일 동안 안 물어요 */
 let instEv=null;const instIos=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function instAsk(){if(fsApp)return;let t=0;try{t=+localStorage.getItem('sm-inst')||0}catch(_){}if(Date.now()<t)return;
@@ -7037,6 +7051,7 @@ async function startFirebase(){
   <textarea id="bugTx" class="tin" maxlength="100" rows="3" placeholder="예) 정답 12를 넣었는데 틀렸대요"></textarea>
   <p class="note" id="bugLeft" style="margin:4px 0"></p><p class="note" id="bugMsg" role="status" style="color:#ffa8a8;margin:0;min-height:1.2em"></p>
   <div class="actions"><button class="ghost" id="bugCancel" type="button">닫기</button><button class="btn" id="bugSend" type="button" disabled>보내기</button></div></div></div>
+<div class="rottip" id="rotTip" hidden><div class="rtbox"><div class="rtic" aria-hidden="true">⟳</div><b>태블릿을 가로로 돌려 주세요</b><span>가로로 하면 대장간이 넓게 보여요</span><button class="ghost" id="rotNo" type="button">세로로 할게요</button></div></div>
 <div class="gate" id="instModal" hidden><div class="gbox instbox" role="dialog" aria-modal="true" aria-labelledby="instT"><img src="img/logo-192.png" alt="" width="84" height="84"><h2 id="instT">앱으로 설치할까요?</h2>
   <p id="instTx">바탕화면에 <b>소드매스</b> 아이콘이 생겨요. 누르면 주소창 없이 <b>전체화면 게임</b>으로 바로 열려요.</p>
   <ol class="note" id="instIos" hidden><li>아래(또는 위)의 <b>공유 버튼</b>(네모에 위쪽 화살표)을 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요</li></ol>
