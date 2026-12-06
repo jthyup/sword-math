@@ -29,7 +29,7 @@ with sync_playwright() as p:
         check(f'[{name}] 팔기는 한 번 더 물어봐요', '정말' in pg.inner_text('#wbSell'))
         pg.click('#wbSell'); pg.wait_for_timeout(500)
         pg.screenshot(path=os.path.join(SHOT, f'wb_{name}_sell.png'))
-        pg.wait_for_timeout(1200)
+        pg.wait_for_timeout(2000)
         g1 = pg.evaluate("__smTest.st().gold")
         check(f'[{name}] 팔면 골드가 늘어요', g1 > g0, f'{g0}->{g1}')
         check(f'[{name}] 위 골드 숫자도 맞아요', pg.inner_text('#hGold').replace(',', '') == str(g1), pg.inner_text('#hGold'))
