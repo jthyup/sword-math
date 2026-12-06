@@ -675,10 +675,15 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 /* 게임 화면(방 모드): 강화 탭이 화면 전체를 덮어요. 맨 위 상태창, 문제는 팝업 */
 .ghud,.qfab,.qtop,.qdim{display:none}
 body.roomMode{overflow:hidden}
-body.roomMode section.game:not(.tabhide){position:fixed;inset:0;z-index:15;max-width:none;margin:0;gap:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:#0b0807}
+body.roomMode section.game:not(.tabhide){position:fixed;inset:var(--hudH) 0 0 0;z-index:15;max-width:none;margin:0;gap:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#0b0807}
 body.roomMode section.game:not(.tabhide) .stage{border-radius:0;min-height:0;height:100%}
-body.roomMode section.game:not(.tabhide) .ghud{display:flex}
-.ghud{align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(#2a160c,#140a06);border-bottom:4px solid #3a2414;box-shadow:0 3px 0 #0b0807;z-index:3;flex-wrap:wrap}
+:root{--hudH:58px}
+body.gameUI{padding-top:var(--hudH)}
+body.gameUI header.band,body.gameUI #tabs{display:none!important}
+body.gameUI .ghud{display:flex}
+body.gameUI:not(.roomMode) section.game{display:none!important}
+.ghud{position:fixed;left:0;right:0;top:0;height:var(--hudH);box-sizing:border-box;z-index:16;align-items:center;gap:8px;padding:0 12px;background:linear-gradient(#2a160c,#140a06);border-bottom:4px solid #3a2414;box-shadow:0 3px 0 #0b0807;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#hHome{display:none}body.gameUI:not(.roomMode) #hHome{display:inline-block;border-color:#ff9a3c;color:#ffd27a}
 .ghud .hs{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9px;background:#0f0805;border:2px solid #4a2a14;color:#ffe2b0;font-size:15px;white-space:nowrap}
 .ghud .hs b{font-family:"DNF Blade",inherit;font-size:19px;color:#ffd27a;letter-spacing:.5px}
 .ghud .hs.tk b{color:#ffb347}.ghud .hs.fg b{color:#9fd3ff}.ghud .hs.bs b{color:#fff}
@@ -697,8 +702,24 @@ body.roomMode section.game:not(.tabhide) .rangebar,body.roomMode section.game:no
 body.roomMode section.game:not(.tabhide) .qtop{display:flex;align-items:center;justify-content:space-between;color:#ffd27a;font-family:"DNF Blade",inherit;font-size:18px;padding:0 4px}
 .qtb{display:flex;gap:6px}#qBug{background:#3a1010;border-color:#8a2a1a;color:#ffc2b0}
 .qtop button{font-size:15px;padding:6px 12px;border-radius:9px;border:2px solid #6b3a1a;background:#2a1408;color:#ffe2b0;cursor:pointer;font-family:inherit}
-@media (max-width:700px){.ghud{gap:5px;padding:6px 8px}.ghud .hs{padding:4px 8px;font-size:13px}.ghud .hs b{font-size:16px}.ghud .hs i{display:none}.qfab{font-size:18px;padding:11px 16px}}
+@media (max-width:700px){.ghud{gap:5px;padding:0 8px}.ghud .hs{padding:4px 8px;font-size:13px}.ghud .hs b{font-size:16px}.ghud .hs i{display:none}.qfab{font-size:18px;padding:11px 16px}}
 @media (max-aspect-ratio:1/1){body.roomMode section.game:not(.tabhide) .side{top:auto;bottom:0;translate:-50% 0;border-radius:16px 16px 0 0;max-height:70vh;width:100vw}}
+.gmenu{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(5,3,2,.72);padding:12px}
+.gmenu[hidden]{display:none}
+.gmbox{width:min(720px,100%);max-height:94vh;overflow:auto;background:#1a0e08;border:4px solid #6b3a1a;border-radius:16px;box-shadow:0 0 0 4px #0b0807,0 24px 60px rgba(0,0,0,.8);padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.gmhd{display:flex;align-items:center;justify-content:space-between}
+.gmhd b{font-family:"DNF Blade",inherit;font-size:24px;color:#ffd27a}
+.gmhd button{font-size:17px;padding:8px 16px;border-radius:10px;border:2px solid #ff9a3c;background:#3a1c0c;color:#ffd27a;font-weight:700;cursor:pointer}
+.gmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.gmgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:12px;border:3px solid #4a2a14;background:linear-gradient(#2e1a0e,#1a0e08);color:#ffe2b0;font-size:16px;font-weight:700;cursor:pointer}
+.gmgrid button:hover{border-color:#ff9a3c}
+.gmgrid button span{font-size:30px;line-height:1}
+.gmgrid button.cur{border-color:#ff9a3c;box-shadow:0 0 12px rgba(255,150,60,.45)}
+.gmsub{display:flex;flex-wrap:wrap;gap:8px}
+.gmsub button{font-size:15px;padding:8px 12px;border-radius:9px;border:2px solid #6b3a1a;background:#2a1408;color:#ffe2b0;cursor:pointer}
+.gmstats .stats{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:flex-start;color:#e8d5bf;font-size:14px;margin:0}
+.gmwho{border-top:2px solid #3a2414;padding-top:10px}
+.gmwho .who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;margin:0}
 .rottip{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,5,3,.92)}
 .rottip[hidden]{display:none}
 .rtbox{display:flex;flex-direction:column;align-items:center;gap:10px;color:#ffe2b0;text-align:center;padding:24px}
@@ -1201,6 +1222,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </head>
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
+<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰ 메뉴</button><button id="hHome" type="button">🏠 대장간</button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
 <header class="band wrap">
   <div class="brand"><span class="bmark"><img src="img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
@@ -1212,8 +1234,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </nav>
 <main class="band" style="padding-top:12px">
 <section class="game" data-panel="forge">
-  <div class="ghud" id="gHud"><button id="roomMenu" type="button">☰ 메뉴</button><span class="hs gd">🪙 <b id="hGold">0</b></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><span class="sp"></span><button id="hSnd" type="button">🔇</button></div>
-  <div class="stage" id="stage">
+    <div class="stage" id="stage">
     <button class="qfab" id="qFab" type="button">✏️ 문제 풀기<small>맞히면 강화권!</small></button>
     <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <button class="roombk" id="roomBack" type="button" hidden>◀ 대장간</button>
@@ -2643,7 +2664,7 @@ if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>
 {
 const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),backB=$('roomBack'),hint=$('roomHint');
 const bg=document.createElement('canvas'),bx=bg.getContext('2d');
-let W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},me=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
+let W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},pc=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
 const keys={};const joyEl=$('roomJoy'),knob=joyEl&&joyEl.firstElementChild;
 let swImg=null,hmImg=null,dispKey='';
 const hsh=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
@@ -2671,17 +2692,18 @@ function layout(){
   if(nW===W&&nH===H)return true;
   W=nW;H=nH;WW=Math.max(Math.round(W*2.6),560);cv.width=W;cv.height=bg.height=H;bg.width=WW;wallH=Math.round(Math.min(H*.42,W*.28+30));
   F={x:WW>>1,y:wallH};A={x:F.x,y:Math.round(wallH+Math.min((H-wallH)*.5,52))};
-  L_.sw=F.x-35;L_.hm=F.x+35;L_.door=Math.round(WW*.06);L_.board=WW-L_.door;L_.rack=Math.round(WW*.18);L_.win=[Math.round(WW*.31),Math.round(WW*.69)];L_.tool=Math.round(WW*.82);
-  L_.torch=[Math.round(WW*.12),Math.round(WW*.245),Math.round(WW*.375),Math.round(WW*.625),Math.round(WW*.755),Math.round(WW*.88)];
+  L_.sw=F.x-35;L_.hm=F.x+35;L_.door=Math.round(WW*.05);L_.board=Math.round(WW*.85);L_.portal=Math.round(WW*.95);L_.rack=Math.round(WW*.16);L_.win=[Math.round(WW*.30),Math.round(WW*.67)];L_.tool=Math.round(WW*.765);
+  L_.torch=[Math.round(WW*.105),Math.round(WW*.235),Math.round(WW*.375),Math.round(WW*.625),Math.round(WW*.72),Math.round(WW*.81)];
   const fy=wallH+9;
   spots=[
     {id:'anvil',x:A.x,y:A.y+2,rx:24,ry:15,top:A.y-24,label:'⚒ 강화하기',go:()=>{room.hidden=true;backB.hidden=false}},
     {id:'shop',x:L_.door,y:fy,rx:13,ry:9,top:wallH-34,label:'🪙 상점',go:()=>setTab('shop')},
     {id:'sword',x:L_.sw,y:fy,rx:11,ry:9,top:wallH-42,label:'🗡 대표 검 바꾸기',go:()=>setTab('prof')},
     {id:'ham',x:L_.hm,y:fy,rx:11,ry:9,top:wallH-42,label:'🔨 망치 바꾸기',go:()=>setTab('equip')},
+    {id:'boss',x:L_.portal,y:fy,rx:14,ry:10,top:wallH-52,label:'👹 보스전',go:()=>{if($('tabBoss').hidden){hint.textContent='보스전은 선생님이 열어 주시면 갈 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('boss')}},
     {id:'rank',x:L_.board,y:fy,rx:13,ry:9,top:wallH-36,label:'🏆 랭킹',go:()=>{if($('tabRank').hidden){hint.textContent='랭킹은 선생님이 열어 주시면 볼 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('rank')}}];
-  if(!me)me={x:A.x-40,y:Math.min(H-10,A.y+26)};
-  me.x=Math.min(Math.max(me.x,8),WW-8);me.y=Math.min(Math.max(me.y,wallH+8),H-3);cur=null;goB.hidden=true;
+  if(!pc)pc={x:A.x-40,y:Math.min(H-10,A.y+26)};
+  pc.x=Math.min(Math.max(pc.x,8),WW-8);pc.y=Math.min(Math.max(pc.y,wallH+8),H-3);cur=null;goB.hidden=true;
   drawBg();return true}
 function frame(c,cx,top,w,h){r(c,cx-w/2-1,top-1,w+2,h+2,'#0b0807');r(c,cx-w/2,top,w,h,'#7a4a24');r(c,cx-w/2,top,w,1,'#a8682f');r(c,cx-w/2+2,top+2,w-4,h-4,'#1a0f0a');r(c,cx-w/2+2,top+2,w-4,1,'#0b0807')}
 function drawBg(){
@@ -2689,7 +2711,7 @@ function drawBg(){
   for(let y=4,row=0;y<wallH-3;y+=6,row++)for(let x=-(row%2)*6;x<W;x+=12){const v=hsh(x,row);r(c,x+1,y+1,11,5,v<.3?'#4a281a':v<.75?'#3e2116':'#34190f');if(v>.85)r(c,x+2,y+1,4,1,'#5a3322')}
   r(c,0,0,W,4,'#3a2414');r(c,0,4,W,1,'#1a0d07');for(let x=6;x<W;x+=24)r(c,x,0,2,4,'#24150c');
   // 기둥(방을 칸칸이 나눠 보이게)
-  [WW*.215,WW*.785].forEach(px=>{px=Math.round(px);r(c,px-4,4,8,wallH-7,'#2a1a10');r(c,px-3,4,6,wallH-7,'#5a3418');r(c,px-3,4,1,wallH-7,'#8a5226');r(c,px+2,4,1,wallH-7,'#3a2010')});
+  [WW*.2,WW*.9].forEach(px=>{px=Math.round(px);r(c,px-4,4,8,wallH-7,'#2a1a10');r(c,px-3,4,6,wallH-7,'#5a3418');r(c,px-3,4,1,wallH-7,'#8a5226');r(c,px+2,4,1,wallH-7,'#3a2010')});
   r(c,0,wallH-3,W,3,'#2c2420');r(c,0,wallH-3,W,1,'#4a3c34');
   for(let y=wallH,th=5,row=0;y<H;y+=th,th++,row++){r(c,0,y,W,th,'#2b2320');r(c,0,y,W,1,'#1b1512');r(c,0,y+1,W,1,'#3a302a');
     const tw=14+row*2;for(let x=(row%2)*(tw>>1);x<W;x+=tw)r(c,x,y,1,th,'#1b1512')}
@@ -2711,6 +2733,10 @@ function drawBg(){
    r(c,tx+10,ty+2,1,16,'#3e444e');r(c,tx+13,ty+2,1,16,'#3e444e');r(c,tx+11,ty+17,2,1,'#3e444e');
    const kx=L_.tool+4,ky=wallH+12;r(c,kx-8,ky-14,16,15,'#0b0807');r(c,kx-7,ky-13,14,13,'#7a4a24');for(let x=-7;x<7;x+=3)r(c,kx+x,ky-13,1,13,'#5a3418');
    r(c,kx-7,ky-10,14,1,'#3e444e');r(c,kx-7,ky-4,14,1,'#3e444e');r(c,kx-6,ky-13,12,2,'#2a5a8a');r(c,kx-4,ky-13,3,1,'#6aa6da')}
+  // 보스전 포탈: 돌 아치 + 보랏빛
+  {const px=L_.portal,top=wallH-44;for(let y=top;y<wallH+1;y++){const k=(y-top)/(wallH-top),hw=y<top+8?Math.round(10+Math.sqrt(Math.max(0,1-((top+8-y)/8)**2))*6):16;r(c,px-hw,y,hw*2,1,'#0b0807');r(c,px-hw+1,y,hw*2-2,1,(y+Math.floor(k*3))%5?'#4a4450':'#5e5868')}
+   for(let y=-30;y<30;y++)for(let x=-40;x<40;x++){const d=Math.hypot(x/1.4,y);if(d<34&&(x+y)%2===0){c.fillStyle=`rgba(150,70,255,${d<16?.18:d<26?.1:.05})`;c.fillRect(px+x,wallH+y,1,1)}}
+   r(c,px-6,top-6,12,5,'#0b0807');r(c,px-5,top-5,10,3,'#7a2ab0');r(c,px-1,top-5,2,3,'#ff5a5a')}
   // 횃불 받침
   L_.torch.forEach(x=>{r(c,x-1,wallH-24,3,9,'#0b0807');r(c,x,wallH-23,1,8,'#6b3e1e');r(c,x-2,wallH-25,5,2,'#3e444e')});
   // 화로
@@ -2762,20 +2788,25 @@ function fire(c,t){
   for(let i=-12;i<=12;i+=2){const v=(Math.sin(t*5+i)+1)/2;r(c,F.x+i,bot,2,1,v>.6?'#ffd27a':'#e8590c');r(c,F.x+i+1,bot+1,1,1,'#a8380a')}
   L_.torch.forEach((x,i)=>{for(let k=0;k<5;k++){const w=k<2?3:k<4?2:1,f=Math.sin(t*12+i*2+k)>.3;r(ctx,x-1+(k>3&&f?1:0),wallH-26-k,w,1,k<1?'#fff6d6':k<3?'#ffd27a':'#ff9a3c')}});
 }
+function portal(c,t){const px=L_.portal,cy=wallH-19,rx=12,ry=19;
+  const PAL=['#1a0630','#3a0f6a','#6a24c0','#a060ff','#e0c0ff'];
+  for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const q=(x/rx)**2+(y/ry)**2;if(q>1)continue;const a=Math.atan2(y/ry,x/rx),d=Math.sqrt(q);
+    const v=(Math.sin(a*3+d*9-t*4)+1)/2*.7+(1-d)*.6;r(c,px+x,cy+y,1,1,PAL[Math.min(4,Math.floor(v*4.2))])}
+  if(Math.random()<.5)embers.push({x:px+(Math.random()-.5)*20,y:wallH-4,vx:(Math.random()-.5)*6,vy:-8-Math.random()*10,l:.8+Math.random(),p:1})}
 function light(c,t){c.fillStyle=`rgba(255,140,50,${.04+.025*Math.sin(t*9)+.02*Math.sin(t*23)})`;c.fillRect(0,0,W,H)}
 // 화면 끝에 「더 있어요」 화살표
 function edges(c,t){const b=Math.sin(t*4)>0?1:0,my=Math.round(wallH+(H-wallH)*.45);
   const ch=(x,dir)=>{for(let k=0;k<4;k++){r(c,x+dir*k,my-k,2,1,'#ffd27a');r(c,x+dir*k,my+k,2,1,'#ffd27a')}};
   if(camX>2)ch(4+b,1);if(camX<WW-W-2)ch(W-6-b,-1)}
 function sparks(c,dt){
-  if(embers.length<16&&Math.random()<dt*9)embers.push({x:F.x+(Math.random()-.5)*20,y:wallH-8,vx:(Math.random()-.5)*8,vy:-10-Math.random()*14,l:1+Math.random()*1.5});
-  embers=embers.filter(e=>(e.l-=dt)>0);for(const e of embers){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx+=(Math.random()-.5)*20*dt;r(c,e.x,e.y,1,1,e.l>.8?'#ffe08a':'#ff8a2a')}
+  if(embers.length<40&&Math.random()<dt*9)embers.push({x:F.x+(Math.random()-.5)*20,y:wallH-8,vx:(Math.random()-.5)*8,vy:-10-Math.random()*14,l:1+Math.random()*1.5});
+  embers=embers.filter(e=>(e.l-=dt)>0);for(const e of embers){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx+=(Math.random()-.5)*20*dt;r(c,e.x,e.y,1,1,e.p?(e.l>.6?'#e0c0ff':'#a060ff'):(e.l>.8?'#ffe08a':'#ff8a2a'))}
 }
 function hero(c){
   const fr=walking?1+((walkT/5|0)%4):0,sp=SPR[face<0?1:0][fr],bob=walking&&(fr===2||fr===4)?-1:0;
-  r(c,me.x-6,me.y-1,12,2,'rgba(0,0,0,.4)');c.drawImage(sp,Math.round(me.x-8),Math.round(me.y-sp.height+1+bob));
+  r(c,pc.x-6,pc.y-1,12,2,'rgba(0,0,0,.4)');c.drawImage(sp,Math.round(pc.x-8),Math.round(pc.y-sp.height+1+bob));
 }
-function pick(){let best=null,bd=1;for(const s of spots){const d=Math.hypot((me.x-s.x)/s.rx,(me.y-s.y)/s.ry);if(d<bd){bd=d;best=s}}return best}
+function pick(){let best=null,bd=1;for(const s of spots){const d=Math.hypot((pc.x-s.x)/s.rx,(pc.y-s.y)/s.ry);if(d<bd){bd=d;best=s}}return best}
 function step(now){
   raf=0;if(room.hidden||!room.offsetParent||!layout())return;
   const t=now/1000,dt=Math.min(.05,last?t-last:0);last=t;loadDisp();
@@ -2784,14 +2815,14 @@ function step(now){
   if(joy){const L=Math.hypot(joy.dx,joy.dy);if(L>8){mx=joy.dx/L;my=joy.dy/L;pw=Math.min(1,(L-8)/40)}}
   else{mx=(keys.r?1:0)-(keys.l?1:0);my=(keys.d?1:0)-(keys.u?1:0);const L=Math.hypot(mx,my);if(L){mx/=L;my/=L;pw=1}}
   walking=pw>0;
-  if(walking){const v=300/S2*pw*dt,nx=Math.min(Math.max(me.x+mx*v,8),WW-8),ny=Math.min(Math.max(me.y+my*v*.75,wallH+8),H-3);
+  if(walking){const v=300/S2*pw*dt,nx=Math.min(Math.max(pc.x+mx*v,8),WW-8),ny=Math.min(Math.max(pc.y+my*v*.75,wallH+8),H-3);
     const inAnvil=(x,y)=>Math.abs(x-A.x)<15&&y>A.y-5&&y<A.y+3;
-    if(!inAnvil(nx,me.y))me.x=nx;if(!inAnvil(me.x,ny))me.y=ny;walkT+=v;if(Math.abs(mx)>.2)face=mx>0?1:-1}
-  const tc=Math.round(Math.min(Math.max(me.x-W/2,0),WW-W));camX+=Math.round((tc-camX)*Math.min(1,dt*10))||(tc-camX);
+    if(!inAnvil(nx,pc.y))pc.x=nx;if(!inAnvil(pc.x,ny))pc.y=ny;walkT+=v;if(Math.abs(mx)>.2)face=mx>0?1:-1}
+  const tc=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));camX+=Math.round((tc-camX)*Math.min(1,dt*10))||(tc-camX);
   const sp=pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px'}}
   if(cur){const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}
-  ctx.drawImage(bg,camX,0,W,H,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);disp(ctx,t);
-  if(me.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
+  ctx.drawImage(bg,camX,0,W,H,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);disp(ctx,t);
+  if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
   sparks(ctx,dt);ctx.restore();light(ctx,t);edges(ctx,t);raf=requestAnimationFrame(step)}
 function start(){if(!raf){last=0;raf=requestAnimationFrame(step)}}
 // 누른 자리에 조이스틱이 생기고, 끄는 쪽으로 걸어가요
@@ -2814,10 +2845,36 @@ let roomOff=false;try{roomOff=localStorage.getItem('sm-room')==='off'}catch(e){}
 const roomSet=()=>{const on=!roomOff&&tab==='forge';document.body.classList.toggle('roomMode',on);if(on)start()};
 {const st0=setTab;setTab=function(t){st0(t);if(!['equip','prof','shop'].includes(t))roomSet()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab="forge"]');if(b&&b.closest('#tabs')){roomOff=false;roomSet()}});
-$('roomMenu').addEventListener('click',e=>{e.stopPropagation();roomOff=true;qShow(false);roomSet()});
+$('roomMenu').addEventListener('click',e=>{e.stopPropagation();qShow(false);gmOpen()});
+$('hHome').addEventListener('click',()=>{roomOff=false;setTab('forge')});
+/* 메뉴 창: 탭·머리말 버튼을 한곳에 모았어요 */
+const GM_IC={prof:'👤',rank:'🏆',boss:'👹',tower:'🗼',shop:'🪙',codex:'📖',help:'❓',admin:'🧑‍🏫',tacct:'🔑'};
+function gmOpen(){
+  const inRoom=document.body.classList.contains('roomMode');
+  const it=[['room','🏠','대장간'],['shelf','📦','보관함']];
+  document.querySelectorAll('#tabs [data-tab]').forEach(b=>{const k=b.dataset.tab;if(k==='forge'||b.hidden)return;it.push([k,GM_IC[k]||'•',b.textContent.replace(/[🗼🧑‍🏫🔑]/gu,'').trim()]);if(k==='prof')it.push(['equip','🔨','망치 가방'])});
+  $('gmGrid').innerHTML=it.map(([k,ic,t])=>`<button type="button" data-gm="${k}" class="${(k==='room'&&inRoom)||(k===tab&&!inRoom&&k!=='forge')?'cur':''}"><span aria-hidden="true">${ic}</span>${esc(t)}</button>`).join('');
+  const snd=$('sndBtn').textContent.includes('꺼짐');
+  $('gmSub').innerHTML=`<button type="button" data-gm="range">🎯 문제 범위</button><button type="button" data-gm="snd">${snd?'🔇 소리 켜기':'🔊 소리 끄기'}</button>`+($('fsBtn').hidden?'':`<button type="button" data-gm="fs">⛶ ${fsOn()?'창 모드':'전체화면'}</button>`)+`<button type="button" data-gm="pn">📜 패치노트</button><button type="button" data-gm="re">🔄 새로고침</button>`;
+  $('gMenu').hidden=false}
+const gmClose=()=>{$('gMenu').hidden=true};
+document.addEventListener('click',e=>{if(e.target.id==='gmClose'||e.target.id==='gMenu'){gmClose();return}const b=e.target.closest('#gMenu [data-gm]');if(!b)return;const k=b.dataset.gm;
+  if(k==='snd'){$('sndBtn').click();gmOpen();return}if(k==='fs'){$('fsBtn').click();gmClose();return}
+  gmClose();
+  if(k==='room'){roomOff=false;setTab('forge')}
+  else if(k==='shelf'){roomOff=true;setTab('forge');setTimeout(()=>{const c=$('shelfCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+  else if(k==='range')$('openRange').click();else if(k==='pn')$('pnOpen').click();else if(k==='re')$('hardRe').click();
+  else setTab(k)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gMenu').hidden)gmClose()});
+/* 로그인하면 게임 화면 모양: 위 상태창 고정, 로고·제목·탭 숨김, 머리말 버튼과 기록은 메뉴 안으로 */
+let gmMoved=false;
+let uiOff=false;try{uiOff=localStorage.getItem('sm-room')==='off'}catch(e){}
+function gameUI(){const on=!!me&&!uiOff;document.body.classList.toggle('gameUI',on);
+  if(on!==gmMoved){const who=$('who'),st=document.querySelector('header .stats, .gmstats .stats');
+    if(on){$('gmWho').appendChild(who);if(st)$('gmStats').appendChild(st)}else{const h=document.querySelector('header.band');h.appendChild(who);if(st)h.appendChild(st)}gmMoved=on}}
 /* 상태창: 골드·조각·강화권·최고 무기 */
 const hSet=(id,v)=>{const el=$(id);if(el&&el.textContent!==v)el.textContent=v};
-setInterval(()=>{if(!document.body.classList.contains('roomMode'))return;try{hSet('hGold',S.gold.toLocaleString('ko-KR'));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊')}catch(e){}},300);
+setInterval(()=>{gameUI();if(!document.body.classList.contains('gameUI'))return;try{hSet('hGold',S.gold.toLocaleString('ko-KR'));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊')}catch(e){}},300);
 $('hSnd').addEventListener('click',()=>$('sndBtn').click());
 /* 문제 팝업 */
 function qShow(on){document.body.classList.toggle('qOpen',on);if(on)setTimeout(()=>{const a=$('ans');if(a&&a.offsetParent&&!matchMedia('(pointer: coarse)').matches)a.focus()},50)}
@@ -2828,11 +2885,11 @@ $('roomMenu').addEventListener('pointerdown',e=>e.stopPropagation());
 $('tabGame').addEventListener('click',()=>{roomOff=false;setTab('forge')});
 roomSet();
 goB.addEventListener('click',()=>{const s=spots.find(s=>s.id===goB.dataset.spot);if(s)s.go()});
-backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;joy=null;me.x=A.x-20;me.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
+backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;joy=null;pc.x=A.x-20;pc.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(room);
 new ResizeObserver(()=>{if(layout())start()}).observe(room);
-if(window.__smTest){window.__smTest.room=()=>({W,H,WW,camX,S:S2,A:{...A},me:{...me},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg});
-  window.__smTest.warp=id=>{const s=spots.find(s=>s.id===id);if(s){me.x=s.x+(id==='anvil'?-19:0);me.y=s.y;camX=Math.round(Math.min(Math.max(me.x-W/2,0),WW-W))}}}
+if(window.__smTest){window.__smTest.room=()=>({W,H,WW,camX,S:S2,A:{...A},me:{...pc},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg});
+  window.__smTest.warp=id=>{const s=spots.find(s=>s.id===id);if(s){pc.x=s.x+(id==='anvil'?-19:0);pc.y=s.y;camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W))}}}
 }
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
@@ -7153,6 +7210,7 @@ async function startFirebase(){
   <textarea id="bugTx" class="tin" maxlength="100" rows="3" placeholder="예) 정답 12를 넣었는데 틀렸대요"></textarea>
   <p class="note" id="bugLeft" style="margin:4px 0"></p><p class="note" id="bugMsg" role="status" style="color:#ffa8a8;margin:0;min-height:1.2em"></p>
   <div class="actions"><button class="ghost" id="bugCancel" type="button">닫기</button><button class="btn" id="bugSend" type="button" disabled>보내기</button></div></div></div>
+<div class="gmenu" id="gMenu" hidden><div class="gmbox" role="dialog" aria-label="메뉴"><div class="gmhd"><b>☰ 메뉴</b><button id="gmClose" type="button">✕ 닫기</button></div><div class="gmgrid" id="gmGrid"></div><div class="gmsub" id="gmSub"></div><div class="gmstats" id="gmStats"></div><div class="gmwho" id="gmWho"></div></div></div>
 <div class="rottip" id="rotTip" hidden><div class="rtbox"><div class="rtic" aria-hidden="true">⟳</div><b>태블릿을 가로로 돌려 주세요</b><span>가로로 하면 대장간이 넓게 보여요</span><button class="ghost" id="rotNo" type="button">세로로 할게요</button></div></div>
 <div class="gate" id="instModal" hidden><div class="gbox instbox" role="dialog" aria-modal="true" aria-labelledby="instT"><img src="img/logo-192.png" alt="" width="84" height="84"><h2 id="instT">앱으로 설치할까요?</h2>
   <p id="instTx">바탕화면에 <b>소드매스</b> 아이콘이 생겨요. 누르면 주소창 없이 <b>전체화면 게임</b>으로 바로 열려요.</p>
