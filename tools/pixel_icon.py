@@ -128,7 +128,9 @@ def forge(x, y):
     br = (gy // 3) % 2
     if gy % 3 == 0 or (gx + br * 2) % 5 == 0: return '#1e0f09'
     return '#3e1f13' if ((gx + br * 2) // 5 + gy // 3) % 3 else '#4a2617'
+NOBG = os.environ.get('NOBG') == '1'  # 게임 화면 맨 위 로고용: 배경 없이 그림만
 def bg(x, y):
+    if NOBG: return '#000' if G[y][x] else None
     if FORGE and not MASK:
         r = 5.5 * M / 32
         qx = min(max(x + .5, r), M - r); qy = min(max(y + .5, r), M - r)
@@ -159,6 +161,6 @@ if MASK:  # 휴대폰이 동그랗게 잘라도 안 잘리게 바깥 여백
 with sync_playwright() as p:
     br = browser(p); pg = br.new_page()
     js = """([cells,n,t])=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');const k=n/t;for(const [a,b,col] of cells){x.fillStyle=col;x.fillRect(Math.round(a*k),Math.round(b*k),Math.round((a+1)*k)-Math.round(a*k),Math.round((b+1)*k)-Math.round(b*k))}return c.toDataURL('image/png')}"""
-    for n in (512, 192, 180, 64, 48, 32):
+    for n in [int(v) for v in os.environ.get('SIZES', '512,192,180,64,48,32').split(',')]:
         dd = pg.evaluate(js, [cells, n, T]); open(os.path.join(OUT, f'{NAME}-{n}.png'), 'wb').write(base64.b64decode(dd.split(',')[1]))
 print('ok')
