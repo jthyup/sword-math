@@ -33,6 +33,14 @@ with sync_playwright() as p:
         pg.click('#roomBack'); pg.wait_for_timeout(400)
         check(f'[{name}] 「◀ 대장간」으로 방에 돌아와요', pg.is_visible('#room') and pg.is_hidden('#roomBack'))
         check(f'[{name}] 문제 카드는 그대로 보여요', pg.is_visible('#q'))
+        R = pg.evaluate("window.__smTest.room()")
+        check(f'[{name}] 내 대표 검·망치가 벽에 걸려 있어요', R['sw'] and R['hm'])
+        for sid, word in (('shop', '상점'), ('sword', '대표 검'), ('ham', '망치'), ('rank', '랭킹')):
+            sp = [s for s in R['spots'] if s['id'] == sid][0]
+            tap_logical(pg, sp['x'], sp['y']); pg.wait_for_timeout(3200)
+            check(f'[{name}] {word} 앞에 가면 「{word}」 버튼이 떠요', pg.is_visible('#roomGo') and word in pg.inner_text('#roomGo'))
+            if sid == 'shop': pg.locator('#stage').screenshot(path=os.path.join(SHOT, f'room_{name}_shop.png'))
+            if sid == 'rank': pg.locator('#stage').screenshot(path=os.path.join(SHOT, f'room_{name}_rank.png'))
         if name == 'pc': pg.screenshot(path=os.path.join(SHOT, 'room_pc_full.png'))
         check(f'[{name}] 화면 오류 없음', not pg.errs)
         if pg.errs: print(pg.errs)
