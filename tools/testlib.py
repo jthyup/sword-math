@@ -12,7 +12,8 @@ def serve(port=8840):
     return f'http://127.0.0.1:{port}/index.html'
 # 가짜 Firebase + 처음 뜨는 안내창(튜토리얼·패치노트 등) 자동으로 닫기
 MOCK = open(os.path.join(HERE, 'fbmock.js'), encoding='utf-8').read() + \
-  "\nsetInterval(()=>{try{for(const id of ['obModal','trModal','bsModal','pnModal']){const m=document.getElementById(id);if(m&&!m.hidden)m.hidden=true}}catch(e){}},200);"
+  "\nsetInterval(()=>{try{for(const id of ['obModal','trModal','bsModal','pnModal']){const m=document.getElementById(id);if(m&&!m.hidden)m.hidden=true}}catch(e){}},200);" + \
+  "\ntry{if(!window.__roomOn)localStorage.setItem('sm-room','off')}catch(e){}"
 def browser(p):
     exe = os.environ.get('CHROME')  # 설치된 크롬을 쓰려면 CHROME 환경변수에 경로
     return p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()

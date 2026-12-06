@@ -665,8 +665,22 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 .roomgo{position:absolute;translate:-50% -100%;z-index:2;font-family:"DNF Blade",inherit;font-size:20px;padding:10px 18px;border-radius:12px;border:3px solid #2a1206;background:linear-gradient(#ffb347,#e8590c);color:#fff;text-shadow:0 2px 0 #7a2e0a;box-shadow:0 4px 0 #7a2e0a,0 0 22px rgba(255,150,60,.7);cursor:pointer;animation:roomPulse 1s ease-in-out infinite;white-space:nowrap}
 .roomgo[hidden]{display:none}
 @keyframes roomPulse{50%{transform:translateY(-5px)}}
-.roombk{position:absolute;z-index:8;right:14px;top:14px;font-size:15px;padding:7px 12px;border-radius:10px;border:2px solid #6b3a1a;background:rgba(20,10,6,.8);color:#ffe2b0;cursor:pointer}
+.roombk{position:absolute;z-index:8;left:14px;bottom:14px;font-size:15px;padding:7px 12px;border-radius:10px;border:2px solid #6b3a1a;background:rgba(20,10,6,.8);color:#ffe2b0;cursor:pointer}
 .roombk[hidden]{display:none}
+.roomhud{position:absolute;left:12px;top:12px;z-index:2;display:flex;gap:8px;align-items:center}
+.roomhud>*{font-size:16px;padding:7px 12px;border-radius:10px;border:2px solid #6b3a1a;background:rgba(20,10,6,.82);color:#ffe2b0}
+#roomMenu{cursor:pointer;font-weight:700}
+.room .roomhud{display:none}body.roomMode .room .roomhud{display:flex}
+.gamebtn{display:none}body:not(.roomMode) .gamebtn{display:inline-block;padding:8px 14px;border-radius:10px;border:2px solid #ff9a3c;background:#3a1c0c;color:#ffd27a;font-weight:700;cursor:pointer}
+/* 게임 화면(방 모드): 강화 탭이 화면 전체를 덮어요. 왼쪽 = 대장간, 오른쪽 = 문제 */
+body.roomMode{overflow:hidden}
+body.roomMode section.game:not(.tabhide){position:fixed;inset:0;z-index:15;max-width:none;margin:0;gap:0;grid-template-columns:minmax(0,1fr) min(420px,38vw);grid-template-rows:minmax(0,1fr);background:#0b0807}
+body.roomMode section.game:not(.tabhide) .stage{border-radius:0;min-height:0;height:100%}
+body.roomMode section.game:not(.tabhide) .side{height:100%;overflow:auto;padding:12px;gap:12px;background:linear-gradient(#1c100a,#0b0807);border-left:4px solid #3a2414;justify-content:center}
+body.roomMode section.game:not(.tabhide) .rangebar{display:none}
+@media (max-aspect-ratio:1/1){body.roomMode section.game:not(.tabhide){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ body.roomMode section.game:not(.tabhide) .side{height:auto;max-height:55vh;border-left:0;border-top:4px solid #3a2414;justify-content:flex-start}
+ body.roomMode section.game:not(.tabhide) .goldbar{display:none}}
 .rottip{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,5,3,.92)}
 .rottip[hidden]{display:none}
 .rtbox{display:flex;flex-direction:column;align-items:center;gap:10px;color:#ffe2b0;text-align:center;padding:24px}
@@ -1176,12 +1190,12 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </header>
 
 <nav class="tabs" id="tabs" role="tablist">
-  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="prof">프로필·장비</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden><i class="pi" style="--i:url(img/ui/ic2_demon.png)" aria-hidden="true"></i> 보스전</button><button role="tab" data-tab="tower" id="tabTower" class="twtab" hidden>🗼 시험의 탑</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
+  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="prof">프로필·장비</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden><i class="pi" style="--i:url(img/ui/ic2_demon.png)" aria-hidden="true"></i> 보스전</button><button role="tab" data-tab="tower" id="tabTower" class="twtab" hidden>🗼 시험의 탑</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="gamebtn" id="tabGame" type="button">🎮 게임 화면</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
 </nav>
 <main class="band" style="padding-top:12px">
 <section class="game" data-panel="forge">
   <div class="stage" id="stage">
-    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간 방: 바닥을 누르면 그쪽으로 걸어가요"></canvas><div class="roomhint" id="roomHint">바닥을 눌러 모루까지 걸어가 보세요</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
+    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간 방: 바닥을 누르면 그쪽으로 걸어가요"></canvas><div class="roomhud"><button id="roomMenu" type="button">☰ 메뉴</button><span id="roomTk">🎫 강화권 0장</span></div><div class="roomhint" id="roomHint">바닥을 눌러 모루까지 걸어가 보세요</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <button class="roombk" id="roomBack" type="button" hidden>◀ 대장간</button>
     <div class="lvl" id="lvl">+0</div>
     <div class="actrow"><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
@@ -2711,7 +2725,7 @@ function hero(c){
 function pick(){let best=null,bd=1;for(const s of spots){const d=Math.hypot((me.x-s.x)/s.rx,(me.y-s.y)/s.ry);if(d<bd){bd=d;best=s}}return best}
 function step(now){
   raf=0;if(room.hidden||!room.offsetParent||!layout())return;
-  const t=now/1000,dt=Math.min(.05,last?t-last:0);last=t;loadDisp();
+  const t=now/1000,dt=Math.min(.05,last?t-last:0);last=t;loadDisp();try{const k=`🎫 강화권 ${S.tk}장`;if($('roomTk').textContent!==k)$('roomTk').textContent=k}catch(e){}
   if(tgt){const dx=tgt.x-me.x,dy=tgt.y-me.y,d=Math.hypot(dx,dy),v=140/S2*dt;walkT+=dt;if(Math.abs(dx)>.5)face=dx>0?1:-1;
     if(d<=v){me.x=tgt.x;me.y=tgt.y;tgt=null}else{me.x+=dx/d*v;me.y+=dy/d*v}}
   const sp=pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max(sp.x*S2,bw),room.clientWidth-bw)+'px'}}
@@ -2726,6 +2740,11 @@ room.addEventListener('pointerdown',e=>{
   else if(y<wallH+8){const s=spots.filter(s=>s.id!=='anvil').sort((a,b2)=>Math.abs(a.x-x)-Math.abs(b2.x-x))[0];if(s&&Math.abs(s.x-x)<14)x=s.x} // 벽의 물건을 누르면 그 앞으로
   tgt={x:Math.min(Math.max(x,6),W-6),y:Math.min(Math.max(y,wallH+8),H-3)};
   if(!moved){moved=true;hint.classList.add('off')}start()});
+try{if(localStorage.getItem('sm-room')!=='off')document.body.classList.add('roomMode')}catch(e){document.body.classList.add('roomMode')}
+{const st0=setTab;setTab=function(t){st0(t);if(!['forge','equip','prof','shop'].includes(t))document.body.classList.remove('roomMode')}}
+$('roomMenu').addEventListener('click',e=>{e.stopPropagation();document.body.classList.remove('roomMode')});
+$('roomMenu').addEventListener('pointerdown',e=>e.stopPropagation());
+$('tabGame').addEventListener('click',()=>{setTab('forge');document.body.classList.add('roomMode');start()});
 goB.addEventListener('click',()=>{const s=spots.find(s=>s.id===goB.dataset.spot);if(s)s.go()});
 backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;tgt=null;me.x=A.x-20;me.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(room);
