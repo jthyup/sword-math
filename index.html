@@ -904,6 +904,7 @@ a.btn.mndl{text-decoration:none;display:inline-flex;align-items:center}
 .gmn{margin-top:12px;text-align:center}.mnchips{margin:0 0 8px}
 @media(max-width:600px){.mnbox h2{font-size:19px}.mnbox .note{font-size:12px}}
 .btbox{width:min(100%,600px);max-height:92vh;overflow:auto;text-align:left}.btbox h2{color:#ffd27a;margin:0 0 4px;text-align:center}.btbox .lead{text-align:center;margin:0 0 12px;color:#e9d6bf}
+.gi{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.32em;margin-right:.25em;object-fit:contain}.btg div{justify-content:flex-start!important;align-items:center}.btg div b{margin-left:auto}
 .btbox h3{font-size:16px;margin:12px 0 6px;color:#a5d8ff}.btg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.btg div{display:flex;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid #4a3426;font-size:14px}.btg b{color:#74c0fc;white-space:nowrap}
 .bttip{margin:0;padding:10px 12px 10px 32px;border-radius:12px;background:linear-gradient(135deg,rgba(255,212,59,.14),rgba(255,138,61,.08));border:1.5px solid #b8860b;line-height:1.65;font-size:14.5px}.bttip li{margin:3px 0}.bttip b{color:#ffd27a}
 .btwarn{margin:8px 0 0;font-size:13.5px;color:#ffa8a8}.btbtns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}.tipbtn{min-height:28px;padding:0 10px;font-size:13px;margin-left:6px}
@@ -2720,6 +2721,8 @@ const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),back
 const bg=document.createElement('canvas'),bx=bg.getContext('2d');
 const RW=680,RH=200,Q=3;let sizeKey='',W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},pc=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
 const keys={};const joyEl=$('roomJoy'),knob=joyEl&&joyEl.firstElementChild;
+/* 바닥 돌판(제미나이 그림 → tools/raw_assets.py floor, 200칸 이어 붙이는 타일) */
+const floorImg=new Image();floorImg.onload=()=>{if(WW)drawBg()};floorImg.src='img/floor.png';
 let swImg=null,hmImg=null,hmHand=null,anvImg=null,dispKey='',rackKey='',rackCv=null;
 const hsh=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
 const r=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -2745,7 +2748,7 @@ function layout(){
   /* 방은 칸 단위로 고정(가로 RW×세로 RH칸). 화면 높이에 맞춰 확대하고 가로는 스크롤 → 어느 기기든 가구 자리·걷는 속도가 같아요 */
   const k=w+'x'+h;if(k===sizeKey)return true;sizeKey=k;
   S2=Math.max(h/RH,w/RW);W=Math.min(RW,Math.ceil(w/S2));H=RH;WW=RW;
-  cv.width=W*Q;cv.height=H*Q;bg.height=H;bg.width=WW;cv.style.width=W*S2+'px';cv.style.height=H*S2+'px';wallH=84;
+  cv.width=W*Q;cv.height=H*Q;bg.height=H*Q;bg.width=WW*Q;cv.style.width=W*S2+'px';cv.style.height=H*S2+'px';wallH=84;
   F={x:WW>>1,y:wallH};A={x:F.x,y:Math.round(wallH+Math.min((H-wallH)*.5,52))};
   L_.sw=F.x-35;L_.hm=F.x+35;L_.door=F.x-190;L_.board=Math.round(WW*.85);L_.portal=Math.round(WW*.95);L_.rack=Math.round(WW*.075);L_.win=[F.x-150,F.x+150];L_.tool=Math.round(WW*.765);
   L_.torch=[Math.round(WW*.125),F.x-125,F.x+125,Math.round(WW*.81)];rackKey='';rackCv=null;
@@ -2764,14 +2767,19 @@ function layout(){
   drawBg();return true}
 function frame(c,cx,top,w,h){r(c,cx-w/2-1,top-1,w+2,h+2,'#0b0807');r(c,cx-w/2,top,w,h,'#7a4a24');r(c,cx-w/2,top,w,1,'#a8682f');r(c,cx-w/2+2,top+2,w-4,h-4,'#1a0f0a');r(c,cx-w/2+2,top+2,w-4,1,'#0b0807')}
 function drawBg(){
-  const c=bx,W=WW;r(c,0,0,W,H,'#1c0f09');
+  const c=bx,W=WW;c.setTransform(Q,0,0,Q,0,0);c.imageSmoothingEnabled=false;r(c,0,0,W,H,'#1c0f09');
   for(let y=4,row=0;y<wallH-3;y+=6,row++)for(let x=-(row%2)*6;x<W;x+=12){const v=hsh(x,row);r(c,x+1,y+1,11,5,v<.3?'#4a281a':v<.75?'#3e2116':'#34190f');if(v>.85)r(c,x+2,y+1,4,1,'#5a3322')}
   r(c,0,0,W,4,'#3a2414');r(c,0,4,W,1,'#1a0d07');for(let x=6;x<W;x+=24)r(c,x,0,2,4,'#24150c');
   // 기둥(방을 칸칸이 나눠 보이게)
   [WW*.165,WW*.9].forEach(px=>{px=Math.round(px);r(c,px-4,4,8,wallH-7,'#2a1a10');r(c,px-3,4,6,wallH-7,'#5a3418');r(c,px-3,4,1,wallH-7,'#8a5226');r(c,px+2,4,1,wallH-7,'#3a2010')});
   r(c,0,wallH-3,W,3,'#2c2420');r(c,0,wallH-3,W,1,'#4a3c34');
-  for(let y=wallH,th=5,row=0;y<H;y+=th,th++,row++){r(c,0,y,W,th,'#2b2320');r(c,0,y,W,1,'#1b1512');r(c,0,y+1,W,1,'#3a302a');
+  if(floorImg.complete&&floorImg.naturalWidth){
+    /* 돌판 타일: 그림 1칸 = 방 0.5칸(타일 하나 100칸). 벽 쪽은 어둡게 해서 깊이감 */
+    const pt=c.createPattern(floorImg,'repeat');pt.setTransform(new DOMMatrix([.5,0,0,.5,0,wallH]));c.fillStyle=pt;c.fillRect(0,wallH,W,H-wallH);
+    const gd=c.createLinearGradient(0,wallH,0,H);gd.addColorStop(0,'rgba(12,6,3,.62)');gd.addColorStop(.35,'rgba(12,6,3,.25)');gd.addColorStop(1,'rgba(12,6,3,.08)');c.fillStyle=gd;c.fillRect(0,wallH,W,H-wallH);
+  }else for(let y=wallH,th=5,row=0;y<H;y+=th,th++,row++){r(c,0,y,W,th,'#2b2320');r(c,0,y,W,1,'#1b1512');r(c,0,y+1,W,1,'#3a302a');
     const tw=14+row*2;for(let x=(row%2)*(tw>>1);x<W;x+=tw)r(c,x,y,1,th,'#1b1512')}
+  r(c,0,wallH,W,2,'rgba(0,0,0,.45)');
   // 빛: 화로(크게) + 횃불(작게)
   const lights=[[F.x,F.y-8,1,1.5]].concat(L_.torch.map(x=>[x,wallH-26,.45,1]));
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0;for(const [lx,ly,k,sx] of lights){const d=Math.hypot((x-lx)/sx,(y-ly)*(y<ly?1.2:.9))/k;
@@ -2921,7 +2929,7 @@ function step(now){
   if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
     else{goB.style.translate='';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(bg,camX,0,W,H,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
+  ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
   if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
   sparks(ctx,dt);ctx.restore();light(ctx,t);edges(ctx,t);raf=requestAnimationFrame(step)}
 function start(){if(!raf){last=0;raf=requestAnimationFrame(step)}}
@@ -7330,19 +7338,19 @@ async function startFirebase(){
   <div class="mnview" id="mnView"><img id="mnImg" alt="소드매스 마스터 학생 사용 설명서: 들어가기, 문제 풀기, 강화, 보관·합치기·판매, 반 협동 보스전, 탭 안내, 약속" loading="lazy"></div>
   <div class="actions"><span class="note">아래로 내려 보세요 · 휴대폰은 내려받은 뒤 사진첩에서 크게 볼 수 있어요</span><span style="display:flex;gap:8px"><a class="btn mndl" id="mnDl" href="img/manual/manual-student.jpg" download="소드매스마스터_학생설명서.jpg">⬇️ JPG 내려받기</a><button class="ghost" id="mnClose" type="button">닫기</button></span></div></div></div>
 <div class="gate" id="btModal" hidden><div class="gbox btbox" role="dialog" aria-modal="true" aria-labelledby="btT">
-  <h2 id="btT">💥 검이 부서졌어요… 하지만 괜찮아요!</h2>
-  <p class="lead">부서진 검은 <b style="color:#74c0fc">🧩 검 조각</b>이 돼요. 강화 단계만큼 조각을 받아요. (+30 검 → 조각 30개)</p>
-  <h3>🧩 검 조각으로 할 수 있는 것</h3>
-  <div class="btg"><div>🎟️ 강화권 1장<b>10개</b></div><div>💰 골드 300<b>10개</b></div><div>🛡️ 콤보 방패<b>20개</b></div><div>📜 강화 주문서 (+10%p)<b>30개</b></div><div>🧿 파괴 방지 부적<b>60개</b></div><div>⚔️ +10·+15·+20 검 사기<b>50·100·180개</b></div><div>♻️ 방금 부서진 검 되살리기<b>조각+골드</b></div><div>🏆 100·300개 모으면 업적 보상<b>모으기</b></div></div>
-  <h3>💡 고수의 팁: 검 하나는 꼭 지키기</h3>
+  <h2 id="btT"><img class="gi" src="img/ui/gi_boom.png" alt="">검이 부서졌어요… 하지만 괜찮아요!</h2>
+  <p class="lead">부서진 검은 <b style="color:#74c0fc"><img class="gi" src="img/ui/gi_frag.png" alt="">검 조각</b>이 돼요. 강화 단계만큼 조각을 받아요. (+30 검 → 조각 30개)</p>
+  <h3><img class="gi" src="img/ui/gi_frag.png" alt="">검 조각으로 할 수 있는 것</h3>
+  <div class="btg"><div><img class="gi" src="img/ui/gi_ticket.png" alt="">강화권 1장<b>10개</b></div><div><img class="gi" src="img/ui/gi_gold.png" alt="">골드 300<b>10개</b></div><div><img class="gi" src="img/ui/gi_shield.png" alt="">콤보 방패<b>20개</b></div><div><img class="gi" src="img/ui/gi_scroll.png" alt="">강화 주문서 (+10%p)<b>30개</b></div><div><img class="gi" src="img/ui/gi_ward.png" alt="">파괴 방지 부적<b>60개</b></div><div><img class="gi" src="img/ui/gi_swords.png" alt="">+10·+15·+20 검 사기<b>50·100·180개</b></div><div><img class="gi" src="img/ui/gi_revive.png" alt="">방금 부서진 검 되살리기<b>조각+골드</b></div><div><img class="gi" src="img/ui/gi_trophy.png" alt="">100·300개 모으면 업적 보상<b>모으기</b></div></div>
+  <h3><img class="gi" src="img/ui/gi_tip.png" alt="">고수의 팁: 검 하나는 꼭 지키기</h3>
   <ol class="bttip">
     <li><b>제일 높은 검</b>은 「작업대 무기 보관하고 새로 시작」으로 <b>보관함</b>에 넣어 둬요.</li>
     <li>새 나무 검을 계속 강화해요. 부서져도 괜찮아요. <b>조각이 쌓여요!</b></li>
-    <li>조각 60개를 모아 <b>🧿 파괴 방지 부적</b>을 사요.</li>
+    <li>조각 60개를 모아 <b><img class="gi" src="img/ui/gi_ward.png" alt="">파괴 방지 부적</b>을 사요.</li>
     <li><b>부적이 있을 때만</b> 아껴 둔 검을 꺼내서 강화해요. 부서질 뻔해도 부적이 막아 줘서 <b>1단계만</b> 내려가요.</li>
   </ol>
-  <p class="btwarn">⚠️ +150 이상 검은 부적으로도 막을 수 없어요. 아주 높은 검은 더 신중하게!</p>
-  <div class="btbtns"><button class="ghost" id="btShop" type="button">🧩 검 조각 상점 보기</button><button class="btn" id="btOk" type="button">알겠어요!</button></div>
+  <p class="btwarn"><img class="gi" src="img/ui/gi_warn.png" alt="">+150 이상 검은 부적으로도 막을 수 없어요. 아주 높은 검은 더 신중하게!</p>
+  <div class="btbtns"><button class="ghost" id="btShop" type="button"><img class="gi" src="img/ui/gi_frag.png" alt="">검 조각 상점 보기</button><button class="btn" id="btOk" type="button">알겠어요!</button></div>
 </div></div>
 <div class="gate" id="twUnlock" hidden><div class="gbox twunbox" role="dialog" aria-modal="true" aria-labelledby="twUnT"><img src="img/tower/gate.webp" alt=""><h2 id="twUnT">🗼 시험의 탑이 열렸어요!</h2><p>검을 +30까지 강화했어요. 이제 장착한 검으로 탑을 오를 수 있어요.<br>10층마다 강화권·검 조각·골드 보상이 기다려요!</p><div class="btbtns"><button class="ghost" id="twUnLater" type="button">나중에</button><button class="btn" id="twUnGo" type="button">탑으로 가기</button></div></div></div>
 <div class="gate" id="bdModal" hidden><div class="gbox srbox bdbox" role="dialog" aria-modal="true" aria-labelledby="bdT"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="bdT">🩺 보스전 진단</h2><button class="ghost" id="bdClose" type="button">✕ 닫기</button></div><div id="bdBody"></div></div></div>
