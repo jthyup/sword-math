@@ -2,8 +2,8 @@
 from testlib import *
 U = serve(8852); ok = True
 SHOT = os.environ.get('TEMP', HERE)
-def check(name, cond):
-    global ok; ok &= bool(cond); print(('✅ ' if cond else '❌ ') + name)
+def check(name, cond, info=''):
+    global ok; ok &= bool(cond); print(('✅ ' if cond else '❌ ') + name + ('' if cond or not info else ' → ' + info))
 def drag(pg, dx, dy, ms):
     b = pg.evaluate("(()=>{const r=document.getElementById('roomCv').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.7]})()")
     pg.mouse.move(b[0], b[1]); pg.mouse.down(); pg.mouse.move(b[0] + dx / 2, b[1] + dy / 2); pg.mouse.move(b[0] + dx, b[1] + dy)
@@ -95,7 +95,7 @@ with sync_playwright() as p:
         pg.evaluate("__smTest.warp('boss')"); pg.wait_for_timeout(400)
         check(f'[{name}] 보스전 포탈 앞에 가면 「보스전」 버튼이 떠요', pg.is_visible('#roomGo') and '보스전' in pg.inner_text('#roomGo'))
         pg.screenshot(path=os.path.join(SHOT, f'room_{name}_portal.png'))
-        check(f'[{name}] 학생 계정에는 「학생 관리」 버튼이 없어요', pg.is_hidden('#hAdm'))
+        check(f'[{name}] 학생 계정에는 「학생 관리」 버튼이 없어요', pg.is_hidden('#hAdm') and pg.is_hidden('#hTac'))
         check(f'[{name}] 화면 오류 없음', not pg.errs)
         if pg.errs: print(pg.errs)
     # 교사(관리자) 계정: 상태창의 「학생 관리」로 관리 탭
@@ -106,4 +106,10 @@ with sync_playwright() as p:
     pg.click('#hAdm'); pg.wait_for_timeout(600)
     check('[교사] 누르면 학생 관리(관리 탭)가 열려요', pg.is_visible('[data-asub="ros"]'))
     pg.screenshot(path=os.path.join(SHOT, 'room_teacher.png'), clip={'x': 0, 'y': 0, 'width': 1280, 'height': 300})
+    check('[창조주] 「교사 관리」 버튼도 보여요', pg.is_visible('#hTac'))
+    pg.click('#hTac'); pg.wait_for_timeout(600)
+    check('[창조주] 누르면 교사 계정 관리가 열려요', pg.is_visible('#tacct') and pg.is_visible('#schBox'))
+    st = pg.evaluate("(()=>{const e=document.querySelector('#ahS');if(!e)return null;const c=getComputedStyle(e);return [c.borderImageSource,c.borderTopWidth,c.borderRadius]})()")
+    check('[창조주] 관리 화면 고르기 칸은 도트 틀 없이 얇은 테두리', bool(st) and st[0]=='none' and st[1] in ('1px','1.5px'), str(st))
+    pg.screenshot(path=os.path.join(SHOT, 'room_tacct.png'), full_page=True)
 print('\n모두 통과!' if ok else '\n실패한 항목이 있어요.')
