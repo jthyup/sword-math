@@ -674,7 +674,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 .gamebtn{display:none}body:not(.roomMode) .gamebtn{display:inline-block;padding:8px 14px;border-radius:10px;border:2px solid #ff9a3c;background:#3a1c0c;color:#ffd27a;font-weight:700;cursor:pointer}
 /* 게임 화면(방 모드): 강화 탭이 화면 전체를 덮어요. 왼쪽 = 대장간, 오른쪽 = 문제 */
 body.roomMode{overflow:hidden}
-body.roomMode section.game:not(.tabhide){position:fixed;inset:0;z-index:15;max-width:none;margin:0;gap:0;grid-template-columns:minmax(0,1fr) min(420px,38vw);grid-template-rows:minmax(0,1fr);background:#0b0807}
+body.roomMode section.game:not(.tabhide){position:fixed;inset:0;z-index:15;max-width:none;margin:0;gap:0;grid-template-columns:minmax(0,1fr) min(470px,42vw);grid-template-rows:minmax(0,1fr);background:#0b0807}
 body.roomMode section.game:not(.tabhide) .stage{border-radius:0;min-height:0;height:100%}
 body.roomMode section.game:not(.tabhide) .side{height:100%;overflow:auto;padding:12px;gap:12px;background:linear-gradient(#1c100a,#0b0807);border-left:4px solid #3a2414;justify-content:center}
 body.roomMode section.game:not(.tabhide) .rangebar{display:none}
@@ -2740,11 +2740,15 @@ room.addEventListener('pointerdown',e=>{
   else if(y<wallH+8){const s=spots.filter(s=>s.id!=='anvil').sort((a,b2)=>Math.abs(a.x-x)-Math.abs(b2.x-x))[0];if(s&&Math.abs(s.x-x)<14)x=s.x} // 벽의 물건을 누르면 그 앞으로
   tgt={x:Math.min(Math.max(x,6),W-6),y:Math.min(Math.max(y,wallH+8),H-3)};
   if(!moved){moved=true;hint.classList.add('off')}start()});
-try{if(localStorage.getItem('sm-room')!=='off')document.body.classList.add('roomMode')}catch(e){document.body.classList.add('roomMode')}
-{const st0=setTab;setTab=function(t){st0(t);if(!['forge','equip','prof','shop'].includes(t))document.body.classList.remove('roomMode')}}
-$('roomMenu').addEventListener('click',e=>{e.stopPropagation();document.body.classList.remove('roomMode')});
+/* 강화 탭 = 게임 화면. 「☰ 메뉴」를 누르면 원래 화면, 강화 탭을 직접 누르거나 「🎮 게임 화면」을 누르면 다시 게임 화면 */
+let roomOff=false;try{roomOff=localStorage.getItem('sm-room')==='off'}catch(e){}
+const roomSet=()=>{const on=!roomOff&&tab==='forge';document.body.classList.toggle('roomMode',on);if(on)start()};
+{const st0=setTab;setTab=function(t){st0(t);if(!['equip','prof','shop'].includes(t))roomSet()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab="forge"]');if(b&&b.closest('#tabs')){roomOff=false;roomSet()}});
+$('roomMenu').addEventListener('click',e=>{e.stopPropagation();roomOff=true;roomSet()});
 $('roomMenu').addEventListener('pointerdown',e=>e.stopPropagation());
-$('tabGame').addEventListener('click',()=>{setTab('forge');document.body.classList.add('roomMode');start()});
+$('tabGame').addEventListener('click',()=>{roomOff=false;setTab('forge')});
+roomSet();
 goB.addEventListener('click',()=>{const s=spots.find(s=>s.id===goB.dataset.spot);if(s)s.go()});
 backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;tgt=null;me.x=A.x-20;me.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(room);
@@ -5954,7 +5958,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.6-test2';
+const APP_VER='1.7.6-test3';
 const PATCH=[
  {v:'1.7.6',d:'2026-12-06',items:[
   ['🔨 게임 맨 위와 로그인 화면의 로고도 새 도트 그림(모루·달군 검·망치)으로 바뀌었어요.']]},
