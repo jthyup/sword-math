@@ -50,7 +50,7 @@
     if(col==='sm_blog'){if(isT())return true;if(op==='create')return !!u&&data.u===u.uid;return false}
     if(col==='sm_bug'){if(isT())return true;if(op!=='create'||!u)return false;const me=st.docs['sm_students/'+u.uid];
       return !!me&&!me.blk&&data.u===u.uid&&new RegExp('^'+u.uid+'_[0-9]+$').test(id)&&data.st==='new'&&['q','forge','boss','tower','screen','etc'].includes(data.cat)
-        &&Object.keys(data).every(k=>['u','n','sc','g','c','no','cat','tx','tab','v','t','sk','ua','q','err','bl','st'].includes(k))
+        &&Object.keys(data).every(k=>['u','n','sc','g','c','no','cat','tx','tab','v','t','sk','ua','q','err','bl','st','lg'].includes(k))&&(data.lg===undefined||(Array.isArray(data.lg)&&data.lg.length<=20))
         &&String(data.tx).length<=100&&String(data.n).length<=20&&String(data.ua).length<=120&&String(data.bl).length<=80&&Array.isArray(data.q)&&data.q.length<=3&&Array.isArray(data.err)&&data.err.length<=5}
     if(col==='sm_boss'){if(isT())return true;const sid=d=>{const sc=d.school||'main';return (sc==='main'?'':`s${sc}_`)+`c${d.grade}_${d.cls}`};
       const s=staff();if(s){return op==='read'&&id.startsWith(sid(s)+'_w')}
