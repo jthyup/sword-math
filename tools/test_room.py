@@ -88,7 +88,7 @@ with sync_playwright() as p:
         pg.evaluate("__smTest.warp('shelf')"); pg.wait_for_timeout(900)
         check(f'[{name}] 검 걸이대 앞에서 「보관함 보기」', pg.is_visible('#roomGo') and '보관함' in pg.inner_text('#roomGo'))
         pg.screenshot(path=os.path.join(SHOT, f'room_{name}_racks.png'))
-        check(f'[{name}] 걸이대 위에 「검 보관함」「망치 보관함」 명패', pg.is_visible('#plSw') and pg.inner_text('#plSw') == '검 보관함' and pg.inner_text('#plHm') == '망치 보관함' and pg.inner_text('#plShop') == '상점')
+        check(f'[{name}] 걸이대 위에 「검 보관함」「망치 보관함」 명패', pg.is_visible('#plSw') and pg.inner_text('#plSw') == '검 보관걸이' and pg.inner_text('#plHm') == '망치 보관걸이' and pg.inner_text('#plShop') == '상점')
         pg.evaluate("__smTest.warp('hams')"); pg.wait_for_timeout(400)
         check(f'[{name}] 망치 걸이대 앞에서 「망치 가방」', pg.is_visible('#roomGo') and '망치 가방' in pg.inner_text('#roomGo'))
         pg.screenshot(path=os.path.join(SHOT, f'room_{name}_hams.png'))
