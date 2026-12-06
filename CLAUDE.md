@@ -14,6 +14,7 @@
   - 먼저 `... deploy --only firestore:rules --dry-run`(문법 검사), 승인 후 `--dry-run` 빼고 게시. CLI가 안 되면 예전처럼 파일을 보내고 콘솔에 붙여 넣게 안내.
 - 반영 전에 `python tools/smoke.py`로 시험(+ 바꾼 기능 전용 시험). 학생 실제 데이터는 볼 수 없음.
 - 학생은 화면 위 🔄 새로고침 버튼(=Ctrl+Shift+R)으로 새 버전을 받음.
+- **시험판 주소**(2026-12-06): 적용 전에 진짜 기기로 보고 싶으면 main의 `test/index.html`에 브랜치 판을 올림(→ `https://jthyup.github.io/sword-math/test/`). 그림·글꼴·소리 경로는 `../img/` 식으로 바꾸고 `APP_VER`에 `-test`. 진짜 데이터베이스를 같이 씀. 적용하면 `test/` 지우기.
 
 ## 구조
 - `index.html` 하나에 전부(HTML+CSS+JS, 약 6,500줄). 배포: GitHub Pages `https://jthyup.github.io/sword-math/`
