@@ -659,7 +659,7 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 @media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}.stage{min-height:500px}}
 .room{position:absolute;inset:0;z-index:8;background:#120a07;cursor:pointer;touch-action:manipulation;border-radius:inherit;overflow:hidden}
 .room[hidden]{display:none}
-.room canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.room canvas{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;image-rendering:pixelated;display:block}
 .roomhint{position:absolute;left:50%;bottom:14px;translate:-50% 0;padding:7px 14px;border-radius:10px;background:rgba(10,6,4,.72);border:2px solid #6b3a1a;color:#ffe2b0;font-size:15px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
 .roomhint.off{opacity:0}
 .roomgo{position:absolute;translate:-50% -100%;z-index:2;font-family:"DNF Blade",inherit;font-size:20px;padding:10px 18px;border-radius:12px;border:3px solid #2a1206;background:linear-gradient(#ffb347,#e8590c);color:#fff;text-shadow:0 2px 0 #7a2e0a;box-shadow:0 4px 0 #7a2e0a,0 0 22px rgba(255,150,60,.7);cursor:pointer;animation:roomPulse 1s ease-in-out infinite;white-space:nowrap}
@@ -2676,7 +2676,7 @@ if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>
 {
 const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),backB=$('roomBack'),hint=$('roomHint');
 const bg=document.createElement('canvas'),bx=bg.getContext('2d');
-let W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},pc=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
+const RW=680,RH=200;let sizeKey='',W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},pc=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
 const keys={};const joyEl=$('roomJoy'),knob=joyEl&&joyEl.firstElementChild;
 let swImg=null,hmImg=null,dispKey='',rackKey='',rackCv=null;
 const hsh=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
@@ -2700,9 +2700,10 @@ const SPR=[0,1].map(f=>LEGS.map(l=>sprite(l,f)));
 const L_={};
 function layout(){
   const w=room.clientWidth,h=room.clientHeight;if(!w||!h)return false;
-  S2=Math.max(2,Math.round(Math.min(w/250,h/200)));const nW=Math.ceil(w/S2),nH=Math.ceil(h/S2);
-  if(nW===W&&nH===H)return true;
-  W=nW;H=nH;WW=Math.max(Math.round(W*2.6),680);cv.width=W;cv.height=bg.height=H;bg.width=WW;wallH=Math.round(Math.min(H*.42,W*.28+30));
+  /* 방은 칸 단위로 고정(가로 RW×세로 RH칸). 화면 높이에 맞춰 확대하고 가로는 스크롤 → 어느 기기든 가구 자리·걷는 속도가 같아요 */
+  const k=w+'x'+h;if(k===sizeKey)return true;sizeKey=k;
+  S2=Math.max(h/RH,w/RW);W=Math.min(RW,Math.ceil(w/S2));H=RH;WW=RW;
+  cv.width=W;cv.height=bg.height=H;bg.width=WW;cv.style.width=W*S2+'px';cv.style.height=H*S2+'px';wallH=84;
   F={x:WW>>1,y:wallH};A={x:F.x,y:Math.round(wallH+Math.min((H-wallH)*.5,52))};
   L_.sw=F.x-35;L_.hm=F.x+35;L_.door=Math.round(WW*.05);L_.board=Math.round(WW*.85);L_.portal=Math.round(WW*.95);L_.rack=Math.round(WW*.16);L_.win=[F.x-150,F.x+150];L_.tool=Math.round(WW*.765);
   L_.torch=[Math.round(WW*.105),F.x-125,F.x+125,Math.round(WW*.81)];rackKey='';rackCv=null;
@@ -2842,15 +2843,16 @@ function hero(c){
 function plate(el,wx){const sx=(wx-camX)*S2,top=Math.max(5,wallH-66);if(sx<-200||sx>room.clientWidth+200){el.style.display='none';return}el.style.display='';
   el.style.left=sx+'px';el.style.top=top*S2+'px';el.style.height=Math.round(8.5*S2)+'px';el.style.padding=`0 ${Math.round(2.5*S2)}px`;el.style.fontSize=Math.round(4.6*S2)+'px'}
 function pick(){let best=null,bd=1;for(const s of spots){const d=Math.hypot((pc.x-s.x)/s.rx,(pc.y-s.y)/s.ry);if(d<bd){bd=d;best=s}}return best}
+const SPD=85;
 function step(now){
   raf=0;if(room.hidden||!room.offsetParent||!layout())return;
   const t=now/1000,dt=Math.min(.05,last?t-last:0);last=t;loadDisp();loadRacks();
-  // 누른 채 끈 방향(또는 방향키)으로 걸어요. 많이 끌수록 빨라요(최대 화면 300px/초)
+  // 누른 채 끈 방향(또는 방향키)으로 걸어요. 많이 끌수록 빨라요(최대 SPD칸/초, 기기와 상관없이 같아요)
   let mx=0,my=0,pw=0;
   if(joy){const L=Math.hypot(joy.dx,joy.dy);if(L>8){mx=joy.dx/L;my=joy.dy/L;pw=Math.min(1,(L-8)/40)}}
   else{mx=(keys.r?1:0)-(keys.l?1:0);my=(keys.d?1:0)-(keys.u?1:0);const L=Math.hypot(mx,my);if(L){mx/=L;my/=L;pw=1}}
   walking=pw>0;
-  if(walking){const v=300/S2*pw*dt,nx=Math.min(Math.max(pc.x+mx*v,8),WW-8),ny=Math.min(Math.max(pc.y+my*v*.75,wallH+8),H-3);
+  if(walking){const v=SPD*pw*dt,nx=Math.min(Math.max(pc.x+mx*v,8),WW-8),ny=Math.min(Math.max(pc.y+my*v*.75,wallH+8),H-3);
     const inAnvil=(x,y)=>Math.abs(x-A.x)<15&&y>A.y-5&&y<A.y+3;
     if(!inAnvil(nx,pc.y))pc.x=nx;if(!inAnvil(pc.x,ny))pc.y=ny;walkT+=v;if(Math.abs(mx)>.2)face=mx>0?1:-1}
   const tc=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));camX+=Math.round((tc-camX)*Math.min(1,dt*10))||(tc-camX);
