@@ -2688,7 +2688,7 @@ const SPR=[0,1].map(f=>LEGS.map(l=>sprite(l,f)));
 const L_={};
 function layout(){
   const w=room.clientWidth,h=room.clientHeight;if(!w||!h)return false;
-  S2=Math.max(2,Math.round(w/250));const nW=Math.ceil(w/S2),nH=Math.ceil(h/S2);
+  S2=Math.max(2,Math.round(Math.min(w/250,h/200)));const nW=Math.ceil(w/S2),nH=Math.ceil(h/S2);
   if(nW===W&&nH===H)return true;
   W=nW;H=nH;WW=Math.max(Math.round(W*2.6),560);cv.width=W;cv.height=bg.height=H;bg.width=WW;wallH=Math.round(Math.min(H*.42,W*.28+30));
   F={x:WW>>1,y:wallH};A={x:F.x,y:Math.round(wallH+Math.min((H-wallH)*.5,52))};
@@ -2869,7 +2869,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gMenu').hidden)
 /* 로그인하면 게임 화면 모양: 위 상태창 고정, 로고·제목·탭 숨김, 머리말 버튼과 기록은 메뉴 안으로 */
 let gmMoved=false;
 let uiOff=false;try{uiOff=localStorage.getItem('sm-room')==='off'}catch(e){}
-function gameUI(){const on=!!me&&!uiOff;document.body.classList.toggle('gameUI',on);
+function gameUI(){const g=$('gate'),on=!uiOff&&!!g&&g.hidden&&(!!me||isTeacher||isAdmin||mode==='local');document.body.classList.toggle('gameUI',on);
   if(on!==gmMoved){const who=$('who'),st=document.querySelector('header .stats, .gmstats .stats');
     if(on){$('gmWho').appendChild(who);if(st)$('gmStats').appendChild(st)}else{const h=document.querySelector('header.band');h.appendChild(who);if(st)h.appendChild(st)}gmMoved=on}}
 /* 상태창: 골드·조각·강화권·최고 무기 */
