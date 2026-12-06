@@ -1,6 +1,8 @@
 # 제미나이 그림(img/raw/) → 게임용 도트 그림
 #   python tools/raw_assets.py floor   → img/floor.png (이어 붙이는 바닥, 원래 도트 크기)
 #   python tools/raw_assets.py icons   → img/ui/gi_*.png (아이콘 12개, 배경 투명)
+#   python tools/raw_assets.py icons2  → img/ui/gi_*.png (메뉴 아이콘 16개, icon2.png 4×4)
+#   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
 import numpy as np
 from PIL import Image
@@ -53,19 +55,22 @@ def floor():
 NAMES = ['frag', 'ticket', 'gold', 'shield', 'scroll', 'ward', 'swords', 'revive', 'trophy', 'tip', 'warn', 'boom']
 
 
-def icons():
-    im = Image.open(os.path.join(RAW, 'icon.png')).convert('RGB')
+NAMES2 = ['home', 'chest', 'prof', 'hammer', 'boss', 'book', 'help', 'teach', 'key', 'target', 'snd', 'mute', 'fs', 'refresh', 'crown', 'letter']
+
+
+def icons(src='icon.png', cols=4, rows=3, names=NAMES):
+    im = Image.open(os.path.join(RAW, src)).convert('RGB')
     a = np.asarray(im).astype(int)
     H, W = a.shape[:2]
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     bgm = (r > g + 50) & (b > g + 50)          # 자홍 배경 + 방패 빛 번짐
     bgm[int(H * .9):, int(W * .9):] = True       # 제미나이 별 표시
     fg = ~bgm
-    cw, ch = W / 4, H / 3
-    px = float(np.median([grid_size(a[int(j*ch):int((j+1)*ch)].astype(np.uint8), 1) for j in range(3)]))  # 모든 아이콘 같은 칸 크기
+    cw, ch = W / cols, H / rows
+    px = float(np.median([grid_size(a[int(j*ch):int((j+1)*ch)].astype(np.uint8), 1) for j in range(rows)]))  # 모든 아이콘 같은 칸 크기
     os.makedirs(os.path.join(ROOT, 'img', 'ui'), exist_ok=True)
-    for i, name in enumerate(NAMES):
-        x0, y0 = int((i % 4) * cw), int((i // 4) * ch)
+    for i, name in enumerate(names):
+        x0, y0 = int((i % cols) * cw), int((i // cols) * ch)
         m = fg[y0:int(y0 + ch), x0:int(x0 + cw)]
         ys, xs = np.nonzero(m)
         t, btm, l, rt = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
@@ -85,5 +90,27 @@ def icons():
         print(name, '칸', round(px, 1), '→', S, 'px')
 
 
+def anvil():
+    im = Image.open(os.path.join(RAW, 'anvil.png')).convert('RGB')
+    a = np.asarray(im).astype(int)
+    H, W = a.shape[:2]
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    bgm = (r > g + 50) & (b > g + 50)
+    bgm[int(H * .8):, int(W * .88):] = True      # 제미나이 별 표시
+    fg = ~bgm
+    ys, xs = np.nonzero(fg)
+    t, btm, l, rt = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    crop, cm = a[t:btm, l:rt], fg[t:btm, l:rt]
+    px = (grid_size(crop.astype(np.uint8), 1) + grid_size(crop.astype(np.uint8), 0)) / 2
+    nw, nh = round(crop.shape[1] / px), round(crop.shape[0] / px)
+    out = np.zeros((nh, nw, 4), np.uint8)
+    out[..., :3] = sample(crop, nw, nh)
+    out[..., 3] = sample(cm[..., None].repeat(3, 2).astype(np.uint8) * 255, nw, nh)[..., 0]
+    f = os.path.join(ROOT, 'img', 'anvil.png')
+    Image.fromarray(out, 'RGBA').save(f, optimize=True)
+    print('모루 칸', round(px, 1), '→', nw, 'x', nh, f)
+
+
 if __name__ == '__main__':
-    {'floor': floor, 'icons': icons}[sys.argv[1]]()
+    {'floor': floor, 'icons': icons, 'anvil': anvil,
+     'icons2': lambda: icons('icon2.png', 4, 4, NAMES2)}[sys.argv[1]]()
