@@ -46,6 +46,8 @@
 - **오답 해설**(v1.7.2): 1~6학년 전 단원. `explain()` → 3학년 처리 뒤 `exQuick`(문제 은행 해설 `EXQ`) → `exMore`(문제 문장 정규식). 새 문제 유형을 만들면 `python tools/ex_cover.py`로 해설 비율 100% 확인, `tools/ex_dump.py 단원id`로 해설 글 읽어 보기.
 - **전체화면·앱 설치**(v1.7.4): `overscroll-behavior-y:none`으로 당겨서 새로고침 막음. 터치 기기는 첫 터치에 전체화면(`fsGo`), 「창 모드」 누르면 그 기기는 `sm-fs=off`. `manifest.webmanifest`(display fullscreen)+`sw.js`(캐시 안 함, 설치 조건용). 처음 들어오면 「앱으로 설치할까요?」(`instModal`, 크롬은 `beforeinstallprompt`로 바로 설치, 아이패드는 홈 화면 추가 방법 안내, 「나중에」 7일). 앱 안 브라우저 창은 전체화면을 막아서 시험은 `tools/test_fullscreen.py`나 크롬으로. 체험 서버는 `.claude/launch.json`(8851).
 - **앱 아이콘**(v1.7.5): 화로 배경+모루+달군 검+망치+MATH 띠 도트(40칸). `tools/pixel_icon.py`로 그림(`FORGE=1 TEXT=MATH`, 휴대폰용 여백 판 `MASK=1`) → `img/logo-48/180/192/512.png`, `logo-mask-512.png`. 게임 안 로고(v1.7.6): 맨 위 `img/logo-mark-256.png`(배경 없음, `NOBG=1 SIZES=256`), 로그인 `img/logo-big-320.png`(`FORGE=1 TEXT=MATH SIZES=320`), `image-rendering:pixelated`. 캔바 AI 시안 5(화려한 금테)는 `new-icon` 브랜치에 보관(선생님이 "양산형 느낌"이라 도트로 결정).
+- **도트 아이콘**(v1.7.7): 제미나이 그림 `img/raw/icon.png`(4×3칸, 자홍 배경)을 `python tools/raw_assets.py icons`로 잘라 `img/ui/gi_*.png`(frag·ticket·gold·shield·scroll·ward·swords·revive·trophy·tip·warn·boom). 화면 글자 속 이모지(🎟🎫🪙💰💎🧩🛡📜🧿⚔♻🏆💡⚠💥)는 `GI_MAP`+MutationObserver가 자동으로 그림으로 바꿈(입력칸·select·svg·`.nogi` 안은 제외). 새 이모지를 바꾸려면 `GI_MAP`에 추가. 바닥 타일 `img/floor.png`는 `raw_assets.py floor`(예시 브랜치에서 사용).
+- **제미나이 그림 부탁**: 프롬프트는 영어로, 복사 버튼 되는 코드 블록에. 선생님이 `img/raw/`에 넣으면 클로드가 다듬음.
 - **개인정보**: `privacy.html`(시행 2026-12-05, 지난 학년도 기록은 다음 해 3월 첫 주 삭제 약속). 로그인 화면·설명 탭에 링크.
 
 ## 보류 중인 일 (선생님이 하자고 할 때)
