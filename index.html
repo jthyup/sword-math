@@ -728,6 +728,10 @@ body.roomMode section.game:not(.tabhide) .qtop{display:flex;align-items:center;j
 @keyframes bgpulse{to{box-shadow:0 0 30px 12px rgba(200,120,255,1)}}
 .bgate2.shake .bgd{animation:bgshake .08s linear 4}
 @keyframes bgshake{50%{translate:3px 0}}
+.bugq{display:block;width:100%;margin:4px 0 12px;min-height:40px;font-size:15px;padding:4px 8px}
+select.bugq{-webkit-appearance:none;appearance:none;padding-right:34px!important;cursor:pointer;margin:0}
+.bugqw{position:relative;display:block;margin:4px 0 12px}.bugqw::after{content:"▼";position:absolute;right:14px;top:50%;translate:0 -50%;color:#ffb35a;font-size:12px;pointer-events:none}
+.bugpick{margin:4px 0;padding:6px 10px;border-left:3px solid #ffb35a;background:rgba(255,179,90,.08);font-size:14px}
 .qtb{display:flex;gap:6px}
 /* 문제 창에서는 문제 버튼(◀●▶)은 왼쪽, 콤보는 오른쪽에 작게 → 안 겹쳐요 */
 body.roomMode section.game:not(.tabhide) .side{top:calc(50% + var(--hudH)/2);max-height:calc(100vh - var(--hudH) - 16px)}
@@ -1511,6 +1515,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 <div class="gate" id="fbModal" hidden><div class="gbox" role="dialog" aria-modal="true" aria-labelledby="fbT" style="width:min(100%,600px)">
   <h2 id="fbT" style="margin-bottom:2px">💌 개발자에게 의견 보내기</h2><p class="note" style="margin-top:0">불편한 점, 원하는 기능, 오류를 편하게 적어 주세요. 개발자가 읽고 패치노트로 알려 드려요.</p>
   <div class="chips" id="fbCats" style="margin:10px 0"><button class="chip" data-fbc="ux" aria-pressed="false" type="button">😣 불편해요</button><button class="chip" data-fbc="idea" aria-pressed="true" type="button">💡 이런 기능 원해요</button><button class="chip" data-fbc="bug" aria-pressed="false" type="button">🐞 오류가 있어요</button><button class="chip" data-fbc="etc" aria-pressed="false" type="button">💬 기타</button></div>
+  <div id="fbQW" hidden style="margin:0 0 8px"><label for="fbQ"><b>어떤 문제인가요?</b></label> <span class="bugqw"><select id="fbQ" class="bugq"></select></span></div>
   <textarea id="fbText" maxlength="1000" placeholder="예: 이런 기능을 추가해 주세요." style="width:100%;min-height:130px;border-radius:12px;padding:12px;font:inherit;font-size:16px;background:rgba(0,0,0,.35);color:inherit;border:1.5px solid #4a3226;resize:vertical"></textarea>
   <label class="ck" style="margin-top:8px"><input type="checkbox" id="fbReply"> 답장이 필요해요 (구글 계정 메일로 받기)</label>
   <div class="err" id="fbErr"></div>
@@ -2969,7 +2974,7 @@ $('hSnd').addEventListener('click',()=>$('sndBtn').click());$('hRe').addEventLis
 function qShow(on){document.body.classList.toggle('qOpen',on);if(on)setTimeout(()=>{const a=$('ans');if(a&&a.offsetParent&&!matchMedia('(pointer: coarse)').matches)a.focus()},50)}
 $('qFab').addEventListener('click',e=>{e.stopPropagation();qShow(true)});$('qFab').addEventListener('pointerdown',e=>e.stopPropagation());
 $('qClose').addEventListener('click',()=>qShow(false));$('qBug').addEventListener('click',()=>{if(me&&mode==='fb'){openBug();return}
-  if(mode==='fb'&&(isTeacher||isAdmin)){fbCat='bug';document.querySelectorAll('[data-fbc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fbc==='bug'));openFb();const q=$('q');if(q&&!$('fbText').value)$('fbText').value='[문제 오류] '+q.innerText.trim().replace(/\s*\n\s*/g,' · ').slice(0,200)+'\n';return}
+  if(mode==='fb'&&(isTeacher||isAdmin)){fbCat='bug';document.querySelectorAll('[data-fbc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fbc==='bug'));openFb();$('fbQW').hidden=false;bugQFill($('fbQ'));fbQLine();return}
   const fb=$('fb');if(fb){fb.className='feedback';fb.textContent='🐞 오류 신고는 로그인한 학생 계정에서 보낼 수 있어요.'}});$('qDim').addEventListener('click',()=>qShow(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('qOpen'))qShow(false)});
 $('roomMenu').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -5121,7 +5126,9 @@ var teachers=[];
 /* 선생님 의견: 선생님은 보내고, 관리자는 교사 계정 탭에서 모아 봐요 */
 const FB_CAT={ux:'😣 불편해요',idea:'💡 이런 기능 원해요',bug:'🐞 오류가 있어요',etc:'💬 기타'};
 let fbCat='idea',fbList=[],fbFilter='new',unsubFb=null;
-function openFb(){const who=tClass?`${schName(tClass.school)} ${tClass.grade}-${tClass.cls} ${(tInfo&&tInfo.name)||''} 선생님`:'창조주';$('fbWho').textContent=`${who}(으)로 보내져요`;$('fbErr').textContent='';$('fbModal').hidden=false;setTimeout(()=>$('fbText').focus(),50)}
+function fbQLine(){const x=bugQGet($('fbQ')),ta=$('fbText'),rest=ta.value.replace(/^\[문제 오류\][^\n]*\n?/,'');ta.value=(x?`[문제 오류] ${x.k==='now'?'지금 문제':x.k+'번 문제'} · ${x.q} / 정답 ${x.ans}${x.my?` / 낸 답 ${x.my}`:''}\n`:'')+rest}
+document.addEventListener('change',e=>{if(e.target.id==='fbQ')fbQLine()});
+function openFb(){$('fbQW').hidden=true;const who=tClass?`${schName(tClass.school)} ${tClass.grade}-${tClass.cls} ${(tInfo&&tInfo.name)||''} 선생님`:'창조주';$('fbWho').textContent=`${who}(으)로 보내져요`;$('fbErr').textContent='';$('fbModal').hidden=false;setTimeout(()=>$('fbText').focus(),50)}
 document.addEventListener('click',async e=>{
   if(e.target.id==='fbOpen'){openFb();return}
   if(e.target.id==='fbClose'||e.target.id==='fbModal'){$('fbModal').hidden=true;return}
@@ -5988,13 +5995,22 @@ const devOf=u=>/iPad|iPhone/.test(u)?'iPad/iPhone':/CrOS/.test(u)?'크롬북':/S
 const bugCatN=k=>(BUG_CATS.find(x=>x[0]===k)||[k,k])[1];
 function bugCnt(){const k='sm-bug:'+(me?me.id:'')+':'+kstDay();let n=0;try{n=+localStorage.getItem(k)||0}catch(e){}return {k,n}}
 function renderBugCats(){$('bugCats').innerHTML=BUG_CATS.map(([k,t])=>`<button class="chip" type="button" data-bugcat="${k}" aria-pressed="${bugCat===k}">${t}</button>`).join('');$('bugSend').disabled=!bugCat}
-function openBug(){if(!me)return;bugCat='';$('bugTx').value='';$('bugMsg').textContent='';renderBugCats();const {n}=bugCnt();
+/* 오류 신고: 어떤 문제인지 고르기(지금 문제 · 문제 버튼의 1·2·3번) */
+function bugQList(){const L=[],n=qHist.length,cut=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,40);
+  try{const q=$('q');if(q&&cur)L.push({k:'now',lab:`● 지금 푸는 문제 · ${cut(q.innerText)}`,q:cut(q.innerText),ans:plainQ(String(cur.ans)),my:'',ok:null})}catch(e){}
+  qHist.forEach((h,i)=>{const ago=n-i,t=cut(String(h.qh||'').replace(/<[^>]+>/g,' '));L.push({k:String(ago),lab:`${ago}번 문제 ${h.ok?'⭕':'❌'} · ${t}`,q:t,ans:h.ans,my:h.my,ok:!!h.ok})});
+  L.sort((a,b)=>(a.k==='now'?99:+a.k)-(b.k==='now'?99:+b.k));return L}
+function bugQFill(sel){const L=bugQList();sel._L=L;const def=qSel>=0?String(qHist.length-qSel):(qHist.length?'1':'now');
+  sel.innerHTML=L.map(x=>`<option value="${x.k}"${x.k===def?' selected':''}>${esc(x.lab)}</option>`).join('')+'<option value="">문제와 상관없어요</option>';return L}
+function bugQGet(sel){const v=sel.value;return (sel._L||[]).find(x=>x.k===v)||null}
+function openBug(){if(!me)return;bugQFill($('bugQ'));bugCat='';$('bugTx').value='';$('bugMsg').textContent='';renderBugCats();const {n}=bugCnt();
   $('bugLeft').textContent=n>=BUG_DAY?'오늘은 3번 다 보냈어요. 내일 다시 보낼 수 있어요.':`오늘 ${BUG_DAY-n}번 더 보낼 수 있어요.`;$('bugModal').hidden=false}
 async function sendBug(){if(!me||!bugCat)return;const c=bugCnt(),m=$('bugMsg');
   if(test){m.textContent='테스트 모드에서는 보내지지 않아요.';return}
   if(c.n>=BUG_DAY){m.textContent='오늘은 3번 다 보냈어요. 내일 다시 보내 주세요.';return}
   if(Date.now()-bugLastT<60e3){m.textContent='방금 보냈어요. 1분 뒤에 다시 보낼 수 있어요.';return}
-  const q=qHist.map(h=>({q:String(h.qh||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,80),ans:String(h.ans??'').slice(0,30),my:String(h.my??'').slice(0,30),ok:!!h.ok,boss:!!h.boss}));
+  let q=qHist.map((h,i)=>({q:String(h.qh||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,80),ans:String(h.ans??'').slice(0,30),my:String(h.my??'').slice(0,30),ok:!!h.ok,boss:!!h.boss,k:String(qHist.length-i)}));
+  {const x=bugQGet($('bugQ'));if(x&&x.k==='now')q=q.slice(-2).concat([{q:String(x.q).slice(0,80),ans:String(x.ans??'').slice(0,30),my:'',ok:false,boss:false,k:'now',p:true}]);else if(x){const it=q.find(y=>y.k===x.k);if(it)it.p=true}}
   const body={u:me.id,n:String(me.name||'').slice(0,20),sc:mySchool||'main',g:+myGrade||0,c:+me.cls||0,no:+me.no||0,cat:bugCat,tx:String($('bugTx').value||'').trim().slice(0,100),
     tab:String(tab||'').slice(0,20),v:APP_VER,t:new Date().toISOString(),sk:clkSkew==null?null:Math.round(clkSkew/6e4),ua:String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,120),q,err:bugErrs.slice(-5),bl:String(bugBoss).slice(0,80),st:'new'};
   $('bugSend').disabled=true;m.textContent='보내는 중…';
@@ -6008,8 +6024,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bugModal').hidd
 function startBug(){if(unsubBug){unsubBug();unsubBug=null}bugList=[];if(!isAdmin||mode!=='fb'){renderBug();return}
   unsubBug=FF.onSnapshot(FF.collection(fs,COL_BUG),snap=>{bugList=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.t).localeCompare(String(a.t)));renderBug()},()=>{bugList=[];renderBug()})}
 function bugRep(b){const sk=b.sk==null?'모름':skewTxt(b.sk,1);return [`[소드매스 버그 신고]`,`분류: ${bugCatN(b.cat)} · 보낸 때 ${b.t||'?'} · 앱 v${b.v||'?'} · 보던 탭 ${b.tab||'?'}`,
-  `반: ${schName(b.sc||'main')}(${b.sc||'main'}) ${+b.g||'?'}학년 ${+b.c||'?'}반 학생 (이름 뺌)`,`학생이 쓴 내용: ${b.tx||'(없음)'}`,`기기: ${devOf(b.ua||'')} · 기기 시계 ${sk}`,`UA: ${b.ua||''}`,
-  `최근 문제:`,...((b.q||[]).length?b.q.map(x=>`- ${x.boss?'[보스] ':''}${x.q} / 정답 ${x.ans} / 학생 답 ${x.my} / ${x.ok?'맞음':'틀림'}`):['- 없음']),
+  `반: ${schName(b.sc||'main')}(${b.sc||'main'}) ${+b.g||'?'}학년 ${+b.c||'?'}반 학생 (이름 뺌)`,`고른 문제: ${(()=>{const x=(b.q||[]).find(y=>y.p);return x?`${x.k==='now'?'지금 푸는 문제':x.k+'번 문제'} · ${x.q} / 정답 ${x.ans} / 학생 답 ${x.my||'-'}`:'(안 고름)'})()}`,`학생이 쓴 내용: ${b.tx||'(없음)'}`,`기기: ${devOf(b.ua||'')} · 기기 시계 ${sk}`,`UA: ${b.ua||''}`,
+  `최근 문제:`,...((b.q||[]).length?b.q.map(x=>`- ${x.p?'👉 ':''}${x.boss?'[보스] ':''}${x.q} / 정답 ${x.ans} / 학생 답 ${x.my} / ${x.ok?'맞음':'틀림'}`):['- 없음']),
   `화면 오류:`,...((b.err||[]).length?b.err.map(x=>'- '+x):['- 없음']),`마지막 보스 공격: ${b.bl||'없음'}`].join('\n')}
 function renderBug(){const box=$('bugBox');if(!box)return;const nw=bugList.filter(b=>b.st!=='done'),t=$('tabAdmin');let dot=t&&t.querySelector('.bugdot');
   if(t){if(nw.length){if(!dot){dot=document.createElement('span');dot.className='reqdot bugdot';t.appendChild(dot)}dot.textContent=nw.length;dot.title=`버그 신고 ${nw.length}개`}else if(dot)dot.remove()}
@@ -6017,7 +6033,7 @@ function renderBug(){const box=$('bugBox');if(!box)return;const nw=bugList.filte
   const L=bugAll?bugList:nw;
   box.innerHTML=`<h3>🐞 버그 신고 ${nw.length?`<span class="reqdot">${nw.length}</span>`:''}<label class="note bugall"><input type="checkbox" id="bugAllCk"${bugAll?' checked':''}> 해결한 것도 보기 (${bugList.length-nw.length})</label></h3>`+
    (L.length?L.slice(0,40).map(b=>{const done=b.st==='done';return `<div class="apit${done?' done':' new'}"><div class="h"><span><b style="color:#ffd27a">${esc(b.n||'')}</b> ${schools.some(x=>x.id===b.sc)?esc(schName(b.sc))+' ':''}${+b.g||'?'}-${+b.c||'?'}-${+b.no||'?'} · ${esc(bugCatN(b.cat))}</span><span>${hhmm(b.t)}${done?' · ✅ 해결':''}</span></div>
-    <div class="bugtx">${b.tx?esc(b.tx):'<span class="note">(쓴 내용 없음)</span>'}</div>
+    ${(()=>{const x=(b.q||[]).find(y=>y.p);return x?`<div class="bugpick">🎯 고른 문제: <b>${x.k==='now'?'지금 푸는 문제':esc(x.k)+'번 문제'}</b> · ${esc(x.q)} / 정답 ${esc(x.ans)}${x.k!=='now'?` / 학생 답 ${esc(x.my)} ${x.ok?'⭕':'❌'}`:''}</div>`:''})()}<div class="bugtx">${b.tx?esc(b.tx):'<span class="note">(쓴 내용 없음)</span>'}</div>
     <details class="note"><summary>자동으로 담긴 정보</summary><div>v${esc(b.v||'?')} · ${esc(devOf(b.ua||''))} · 기기 시계 ${skewTxt(b.sk==null?null:b.sk)} · 보던 탭 ${esc(b.tab||'?')}</div>
      ${(b.q||[]).map(x=>`<div>${x.ok?'✅':'❌'} ${x.boss?'[보스] ':''}${esc(x.q)} · 정답 <b>${esc(x.ans)}</b> · 학생 답 <b>${esc(x.my)}</b></div>`).join('')}
      ${(b.err||[]).length?`<div>⚠️ 화면 오류: ${(b.err||[]).map(esc).join(' · ')}</div>`:''}${b.bl?`<div>👹 ${esc(b.bl)}</div>`:''}</details>
@@ -7311,6 +7327,7 @@ async function startFirebase(){
 <div class="gate" id="bdModal" hidden><div class="gbox srbox bdbox" role="dialog" aria-modal="true" aria-labelledby="bdT"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="bdT">🩺 보스전 진단</h2><button class="ghost" id="bdClose" type="button">✕ 닫기</button></div><div id="bdBody"></div></div></div>
 <div class="gate" id="bugModal" hidden><div class="gbox bugmbox" role="dialog" aria-modal="true" aria-labelledby="bugT"><h2 id="bugT">🐞 버그 신고</h2>
   <p class="note" style="margin:0 0 10px">이상한 점이 있으면 선생님께 알려 주세요. 방금 푼 문제와 기기 정보가 함께 가요.</p>
+  <label for="bugQ"><b>어떤 문제인가요?</b></label><span class="bugqw"><select id="bugQ" class="bugq"></select></span>
   <b>어디서 생겼나요?</b><div class="chips bugcats" id="bugCats" role="group" aria-label="어디서 생겼나요"></div>
   <label for="bugTx"><b>무슨 일이 있었나요?</b> <small class="note">(안 써도 돼요)</small></label>
   <textarea id="bugTx" class="tin" maxlength="100" rows="3" placeholder="예) 정답 12를 넣었는데 틀렸대요"></textarea>
