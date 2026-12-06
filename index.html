@@ -704,6 +704,27 @@ body.roomMode.qOpen section.game:not(.tabhide) .side{display:flex}
 body.roomMode.qOpen section.game:not(.tabhide) .qdim{display:block;position:fixed;inset:0;z-index:18;background:rgba(0,0,0,.45)}
 body.roomMode section.game:not(.tabhide) .rangebar,body.roomMode section.game:not(.tabhide) .goldbar{display:none}
 body.roomMode section.game:not(.tabhide) .qtop{display:flex;align-items:center;justify-content:space-between;color:#ffd27a;font-family:"DNF Blade",inherit;font-size:18px;padding:0 4px}
+/* 보스전 입장 연출: 어두워짐 → 돌문이 닫힌 채 나타남 → 갈라진 틈에서 보랏빛 → 문이 양옆으로 열림 */
+.bgate2{position:fixed;inset:0;z-index:70;pointer-events:all;overflow:hidden}
+.bgate2[hidden]{display:none}
+.bgate2 .bgdim{position:absolute;inset:0;background:#050307;opacity:0;transition:opacity .35s}
+.bgate2.on .bgdim{opacity:1}.bgate2.open .bgdim{opacity:0;transition:opacity .7s .35s}
+.bgate2 .bgd{position:absolute;top:0;bottom:0;width:50.5%;opacity:0;transition:opacity .35s,transform .9s cubic-bezier(.6,0,.25,1);image-rendering:pixelated;
+  background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 30%,transparent 70%,rgba(0,0,0,.35)),repeating-linear-gradient(0deg,#0b0807 0 4px,transparent 4px 52px),repeating-linear-gradient(90deg,#0b0807 0 4px,transparent 4px 104px),linear-gradient(180deg,#4a4450,#38333e 60%,#2a2630);box-shadow:inset 0 0 0 6px #0b0807}
+.bgate2 .bgd.l{left:0}.bgate2 .bgd.r{right:0}
+.bgate2 .bgd::after{content:"";position:absolute;top:50%;width:min(16vh,120px);height:min(16vh,120px);translate:0 -50%;border:6px solid #0b0807;background:radial-gradient(circle,#b45cff 0 18%,#5a1a8a 19% 45%,#2a0e44 46%);box-shadow:0 0 24px rgba(170,80,255,.6);image-rendering:pixelated}
+.bgate2 .bgd.l::after{right:-3px;border-radius:999px 0 0 999px;border-right:0;width:min(8vh,60px)}
+.bgate2 .bgd.r::after{left:-3px;border-radius:0 999px 999px 0;border-left:0;width:min(8vh,60px)}
+.bgate2.on .bgd{opacity:1}
+.bgate2 .bgseam{position:absolute;left:50%;top:0;bottom:0;width:4px;translate:-50% 0;background:#c77dff;box-shadow:0 0 18px 6px rgba(170,80,255,.8);opacity:0;transition:opacity .25s}
+.bgate2.glow .bgseam{opacity:1;animation:bgpulse .3s ease-in-out infinite alternate}
+.bgate2.open .bgseam{opacity:0;transition:opacity .2s}
+.bgate2.open .bgd.l{transform:translateX(-102%)}.bgate2.open .bgd.r{transform:translateX(102%)}
+.bgate2 .bgtx{position:absolute;left:50%;top:calc(50% + min(12vh,90px));translate:-50% 0;font-family:"DNF Blade","Warhaven",sans-serif;font-size:clamp(20px,4vh,34px);color:#e5dbff;text-shadow:0 0 12px #8a3cff,0 3px 0 #000;letter-spacing:2px;white-space:nowrap;opacity:0;transition:opacity .3s}
+.bgate2.glow .bgtx{opacity:1}.bgate2.open .bgtx{opacity:0}
+@keyframes bgpulse{to{box-shadow:0 0 30px 12px rgba(200,120,255,1)}}
+.bgate2.shake .bgd{animation:bgshake .08s linear 4}
+@keyframes bgshake{50%{translate:3px 0}}
 .qtb{display:flex;gap:6px}
 /* 문제 창에서는 문제 버튼(◀●▶)은 왼쪽, 콤보는 오른쪽에 작게 → 안 겹쳐요 */
 body.roomMode section.game:not(.tabhide) .side{top:calc(50% + var(--hudH)/2);max-height:calc(100vh - var(--hudH) - 16px)}
@@ -2724,7 +2745,7 @@ function layout(){
     {id:'hams',x:F.x+81,y:fy,rx:16,ry:9,top:wallH-58,side:1,edge:F.x+117,label:'🔨 망치 가방',go:()=>setTab('equip')},
     {id:'sword',x:L_.sw,y:fy,rx:11,ry:9,top:wallH-42,label:'🗡 대표 검 바꾸기',go:()=>setTab('prof')},
     {id:'ham',x:L_.hm,y:fy,rx:11,ry:9,top:wallH-42,label:'🔨 망치 바꾸기',go:()=>setTab('equip')},
-    {id:'boss',x:L_.portal,y:fy,rx:14,ry:10,top:wallH-52,label:'👹 보스전',go:()=>{if($('tabBoss').hidden){hint.textContent='보스전은 선생님이 열어 주시면 갈 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('boss')}},
+    {id:'boss',x:L_.portal,y:fy,rx:14,ry:10,top:wallH-52,label:'👹 보스전',go:()=>{if($('tabBoss').hidden){hint.textContent='보스전은 선생님이 열어 주시면 갈 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else bossEnter()}},
     {id:'rank',x:L_.board,y:fy,rx:13,ry:9,top:wallH-36,label:'🏆 랭킹',go:()=>{if($('tabRank').hidden){hint.textContent='랭킹은 선생님이 열어 주시면 볼 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('rank')}}];
   if(!pc)pc={x:A.x-40,y:Math.min(H-10,A.y+26)};
   pc.x=Math.min(Math.max(pc.x,8),WW-8);pc.y=Math.min(Math.max(pc.y,wallH+8),H-3);cur=null;goB.hidden=true;
@@ -2853,6 +2874,15 @@ function plate(el,wx,tp){const sx=(wx-camX)*S2,top=tp||Math.max(5,wallH-66);if(s
   el.style.left=sx+'px';el.style.top=top*S2+'px';el.style.height=Math.round(8.5*S2)+'px';el.style.padding=`0 ${Math.round(2.5*S2)}px`;el.style.fontSize=Math.round(4.6*S2)+'px'}
 function pick(){let best=null,bd=1;for(const s of spots){const d=Math.hypot((pc.x-s.x)/s.rx,(pc.y-s.y)/s.ry);if(d<bd){bd=d;best=s}}return best}
 const SPD=85;
+/* 보스전 입장 연출 */
+let bossAnim=false;
+function bossEnter(){const g=document.getElementById('bossGo');
+  if(!g||bossAnim||matchMedia('(prefers-reduced-motion: reduce)').matches){setTab('boss');return}
+  bossAnim=true;joy=null;g.className='bgate2';g.hidden=false;void g.offsetWidth;g.classList.add('on');
+  setTimeout(()=>{g.classList.add('glow','shake')},380);
+  setTimeout(()=>{setTab('boss');scrollTo(0,0)},700);
+  setTimeout(()=>{g.classList.remove('shake');g.classList.add('open')},1100);
+  setTimeout(()=>{g.hidden=true;g.className='bgate2';bossAnim=false},2200)}
 function step(now){
   raf=0;if(room.hidden||!room.offsetParent||!layout())return;
   const t=now/1000,dt=Math.min(.05,last?t-last:0);last=t;loadDisp();loadRacks();
@@ -7261,6 +7291,7 @@ async function startFirebase(){
   <p class="note" id="bugLeft" style="margin:4px 0"></p><p class="note" id="bugMsg" role="status" style="color:#ffa8a8;margin:0;min-height:1.2em"></p>
   <div class="actions"><button class="ghost" id="bugCancel" type="button">닫기</button><button class="btn" id="bugSend" type="button" disabled>보내기</button></div></div></div>
 <div class="gmenu" id="gMenu" hidden><div class="gmbox" role="dialog" aria-label="메뉴"><div class="gmhd"><b>☰ 메뉴</b><button id="gmClose" type="button">✕ 닫기</button></div><div class="gmgrid" id="gmGrid"></div><div class="gmsub" id="gmSub"></div><div class="gmstats" id="gmStats"></div><div class="gmwho" id="gmWho"></div></div></div>
+<div class="bgate2" id="bossGo" hidden aria-hidden="true"><div class="bgdim"></div><div class="bgd l"></div><div class="bgd r"></div><div class="bgseam"></div><div class="bgtx">👹 보스전 입장</div></div>
 <div class="rottip" id="rotTip" hidden><div class="rtbox"><div class="rtic" aria-hidden="true">⟳</div><b>태블릿을 가로로 돌려 주세요</b><span>가로로 하면 대장간이 넓게 보여요</span><button class="ghost" id="rotNo" type="button">세로로 할게요</button></div></div>
 <div class="gate" id="instModal" hidden><div class="gbox instbox" role="dialog" aria-modal="true" aria-labelledby="instT"><img src="img/logo-192.png" alt="" width="84" height="84"><h2 id="instT">앱으로 설치할까요?</h2>
   <p id="instTx">바탕화면에 <b>소드매스</b> 아이콘이 생겨요. 누르면 주소창 없이 <b>전체화면 게임</b>으로 바로 열려요.</p>
