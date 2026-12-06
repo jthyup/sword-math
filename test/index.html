@@ -115,7 +115,7 @@ header p{margin:4px 0 0;color:#e2cdb6;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .tut-box{position:fixed;width:min(360px,calc(100vw - 24px));background:linear-gradient(180deg,#3a2618,#22160f);border:1.5px solid #ffb347;border-radius:16px;padding:16px 18px;color:#f6e8d6;box-shadow:0 12px 32px rgba(0,0,0,.6);transition:top .3s ease,left .3s ease}
 .tut-box h3{margin:2px 0 6px;font-family:"Black Han Sans";font-weight:400;font-size:22px;color:#ffd27a}
 .tut-box p{margin:0 0 12px;font-size:15px;line-height:1.55}
-.tut-step{font-size:12px;color:#cdb9a6}
+.tut-step{font-size:12px;color:#cdb9a6}.tut.news .tut-step{color:#ffd27a;font-weight:700;font-size:13px}
 .tut-btns{display:flex;gap:8px;align-items:center}
 .sparks{position:absolute;inset:0;pointer-events:none;z-index:3}
 .sparks span{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--spk,#ffd27a);box-shadow:0 0 8px var(--spk,#ff9b2f);animation:fly .7s ease-out forwards}
@@ -1409,7 +1409,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
     <div class="tiers" id="tiers"></div>
   </section>
 <section class="rules" data-panel="help">
-  <div class="card" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">처음이에요?</h2><p class="note" style="margin:4px 0 0">화면 곳곳을 짚어 가며 하는 방법을 알려 줘요.</p></div><button class="btn sm" id="tutAgain">튜토리얼 다시 보기</button></div>
+  <div class="card" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">처음이에요?</h2><p class="note" style="margin:4px 0 0">화면 곳곳을 짚어 가며 하는 방법을 알려 줘요.</p></div><button class="btn sm" id="tutAgain">튜토리얼 다시 보기</button><button class="ghost" id="newsAgain" type="button">✨ 새로 바뀐 곳 보기</button></div>
   <div class="card">
     <h2>강화 확률</h2>
     <table><thead><tr><th>구간</th><th class="n">강화</th><th class="n">파괴</th></tr></thead><tbody id="rateTbl"></tbody></table>
@@ -1734,7 +1734,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{}};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{}};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1971,7 +1971,7 @@ function fromRaw(raw){
    o.prof={rep:['cur','best','pick'].includes(pr.rep)?pr.rep:'cur',repL:Math.max(0,Math.floor(+pr.repL||0)),title:typeof pr.title==='string'?pr.title:'',bg:typeof pr.bg==='string'?pr.bg:'',say:Number.isInteger(pr.say)?pr.say:-1,
      show:{best:sh.best!==false,combo:sh.combo!==false,booms:sh.booms!==false,ham:sh.ham!==false,wk:sh.wk===true}}}
   o.wx=(Array.isArray(o.wx)?o.wx:[]).filter(x=>WX_SHOP.some(w=>w.id===x));SHOP_BG.forEach(b=>{if(b.wx&&Array.isArray(o.bgs)&&o.bgs.includes(b.id)&&!o.wx.includes(b.wx))o.wx.push(b.wx)});o.wxOn=o.wx.includes(o.wxOn)?o.wxOn:'';
-  o.rangeSet=o.rangeSet===true;o.tutDone=o.tutDone===true;
+  o.rangeSet=o.rangeSet===true;o.tutDone=o.tutDone===true;o.newSeen=Math.max(0,Math.floor(+o.newSeen||0));
   o.lastBroken=o.lastBroken&&Number.isFinite(+o.lastBroken.L)&&+o.lastBroken.L>0?{L:Math.floor(+o.lastBroken.L),frag:Math.max(0,Math.floor(+o.lastBroken.frag||0))}:null;
   o.soulFx=o.soulFx===true;o.soulOn=o.soulFx&&o.soulOn===true;o.scroll=Math.min(5,o.scroll);
   o.bgs=Array.isArray(o.bgs)?o.bgs.filter(x=>SHOP_BG.some(b=>b.id===x)):[];o.bg=o.bgs.includes(o.bg)?o.bg:'';
@@ -2975,6 +2975,7 @@ document.addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 /* 강화 탭 = 게임 화면. 「☰ 메뉴」를 누르면 원래 화면, 강화 탭을 직접 누르거나 「🎮 게임 화면」을 누르면 다시 게임 화면 */
 let roomOff=false;try{roomOff=localStorage.getItem('sm-room')==='off'}catch(e){}
+window.smRoom=on=>{roomOff=!on;setTab('forge')};
 const roomSet=()=>{const on=!roomOff&&tab==='forge';document.body.classList.toggle('roomMode',on);if(on)start()};
 {const st0=setTab;setTab=function(t){st0(t);if(!['equip','prof','shop'].includes(t))roomSet()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab="forge"]');if(b&&b.closest('#tabs')){roomOff=false;roomSet()}});
@@ -3200,9 +3201,22 @@ const TUT=[
  {tab:'rank',el:'#rankCard',t:'10. 랭킹',x:'친구들과 최고 무기, 이번 주에 맞힌 문제 수를 겨뤄요. 별명을 정하면 참여할 수 있어요.',need:()=>!$('tabRank').hidden},
  {tab:'help',el:'[data-panel="help"]',t:'11. 설명',x:'강화 확률과 규칙이 궁금하면 언제든 여기서 봐요. 이 튜토리얼도 여기서 다시 볼 수 있어요.'},
  {tab:'forge',t:'준비 끝!',x:'자, 첫 문제부터 풀어 볼까요? 전설의 검을 만들어 봐요! ⚒️'}];
+/* 새로 바뀐 곳 안내: 큰 변화가 있을 때만 NEWS 맨 뒤에 {n:다음 번호, steps:[...]} 추가.
+   학생 기록 newSeen(본 번호)보다 큰 것만 튜토리얼 화면으로 보여 줘요. 처음 온 학생은 튜토리얼을 보고 지금 번호까지 본 걸로 쳐요.
+   단계: el=빛낼 곳, go='room'(대장간 방)·'shelf'(보관함) 또는 tab=탭 이름 */
+const NEWS=[
+ {n:1,steps:[
+  {go:'room',el:'#roomCv',t:'새로 생긴 대장간 방!',x:'화면을 누른 채 가고 싶은 쪽으로 끌면 대장장이가 걸어가요. 모루·상점·보관걸이 앞에 서면 버튼이 떠요.'},
+  {go:'room',el:'.qfab',t:'문제 풀기',x:'오른쪽 아래 「문제 풀기」를 누르면 문제가 나와요. 맞히면 강화권을 받아요!'},
+  {go:'room',el:'#roomMenu',t:'메뉴',x:'보관함·상점·랭킹·도감·설명은 모두 ☰ 메뉴 안에 있어요.'},
+  {go:'shelf',el:'#wbench',t:'현재 작업대',x:'보관함 밑에서 지금 강화 중인 검을 보관하거나 팔 수 있어요.'}]}];
+const NEWS_N=NEWS.length?NEWS[NEWS.length-1].n:0;
+let tutKind='';
 let tutI=-1,tutOn=false,tutSteps=[];
-function startTut(){if(tutOn)return;tutSteps=TUT.filter(s=>!s.need||s.need());tutOn=true;tutI=0;$('tut').hidden=false;showTut()}
-function endTut(){tutOn=false;$('tut').hidden=true;if(!test&&!S.tutDone){S.tutDone=true;save()}setTab('forge');focusAns()}
+function startTut(){if(tutOn)return;tutKind='';tutSteps=TUT.filter(s=>!s.need||s.need());tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.remove('news');showTut()}
+function startNews(){if(tutOn)return;const st=NEWS.filter(g=>g.n>(S.newSeen||0)).flatMap(g=>g.steps).filter(s=>!s.need||s.need());if(!st.length)return;
+  tutKind='news';tutSteps=st;tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.add('news');showTut()}
+function endTut(){const k=tutKind;tutOn=false;tutKind='';$('tut').hidden=true;if(!test&&(!S.tutDone||(S.newSeen||0)<NEWS_N)){S.tutDone=true;S.newSeen=NEWS_N;save()}if(k==='news'&&window.smRoom)smRoom(true);else setTab('forge');focusAns()}
 function placeTut(){
   if(!tutOn)return;const s=tutSteps[tutI],hole=$('tutHole'),box=$('tutBox'),el=s.el&&document.querySelector(s.el);
   const bw=box.offsetWidth,bh=box.offsetHeight,W=innerWidth,H=innerHeight;
@@ -3214,23 +3228,26 @@ function placeTut(){
   let x=r.left+r.width/2-bw/2;x=Math.max(8,Math.min(W-bw-8,x));Object.assign(box.style,{left:x+'px',top:y+'px'});
 }
 function showTut(){
-  const s=tutSteps[tutI];if(s.tab)setTab(s.tab);
-  $('tutStep').textContent=`${tutI+1} / ${tutSteps.length}`;$('tutTitle').textContent=s.t;$('tutText').textContent=s.x;
-  $('tutPrev').hidden=tutI===0;$('tutNext').textContent=tutI===tutSteps.length-1?'시작하기!':'다음';$('tutSkip').hidden=tutI===tutSteps.length-1;
+  const s=tutSteps[tutI];if(s.go&&window.smRoom)smRoom(s.go==='room');else if(s.tab)setTab(s.tab);
+  $('tutStep').textContent=(tutKind==='news'?'✨ 새로 바뀐 곳 · ':'')+`${tutI+1} / ${tutSteps.length}`;$('tutTitle').textContent=s.t;$('tutText').textContent=s.x;
+  $('tutPrev').hidden=tutI===0;$('tutNext').textContent=tutI===tutSteps.length-1?(tutKind==='news'?'알겠어요!':'시작하기!'):'다음';$('tutSkip').hidden=tutI===tutSteps.length-1;
   const el=s.el&&document.querySelector(s.el);
   if(el&&el.getClientRects().length){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-180)el.scrollIntoView({block:r.height>innerHeight*.6?'start':'center'})}
   requestAnimationFrame(()=>requestAnimationFrame(placeTut));setTimeout(placeTut,350);
 }
 addEventListener('resize',placeTut);addEventListener('scroll',()=>{if(tutOn)placeTut()},{passive:true});
 document.addEventListener('click',e=>{
-  if(!tutOn&&e.target.id!=='tutAgain')return;
+  if(!tutOn&&e.target.id!=='tutAgain'&&e.target.id!=='newsAgain')return;
   if(e.target.id==='tutAgain'){startTut();return}
+  if(e.target.id==='newsAgain'){const k=S.newSeen;S.newSeen=0;startNews();S.newSeen=k;return}
   if(e.target.id==='tutNext'){if(tutI>=tutSteps.length-1)endTut();else{tutI++;showTut()}}
   else if(e.target.id==='tutPrev'){if(tutI>0){tutI--;showTut()}}
   else if(e.target.id==='tutSkip')endTut();
 });
 document.addEventListener('keydown',e=>{if(!tutOn)return;e.stopImmediatePropagation();if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();$('tutNext').click()}else if(e.key==='ArrowLeft')$('tutPrev').click();else if(e.key==='Escape')endTut()},true);
-function maybeTut(){if(!tutOn&&!S.tutDone&&!test&&!isTeacher&&(me||mode==='local')&&$('gate').hidden&&$('urModal').hidden&&$('grModal').hidden)setTimeout(()=>{if(!tutOn&&!S.tutDone&&$('gate').hidden&&$('urModal').hidden&&$('grModal').hidden)startTut()},500)}
+if(window.__smTest)Object.assign(__smTest,{news:()=>{S.tutDone=true;S.newSeen=0;startNews()},newsSt:()=>({on:tutOn,kind:tutKind,i:tutI,n:tutSteps.length,seen:S.newSeen,N:NEWS_N,title:$('tutTitle').textContent})});
+function maybeNews(){if(!window.__noNews&&!tutOn&&S.tutDone&&(S.newSeen||0)<NEWS_N&&!test&&!isTeacher&&(me||mode==='local')&&$('gate').hidden&&$('urModal').hidden&&$('grModal').hidden)setTimeout(()=>{if(!tutOn&&S.tutDone&&(S.newSeen||0)<NEWS_N&&$('gate').hidden&&$('urModal').hidden&&$('grModal').hidden)startNews()},900)}
+function maybeTut(){maybeNews();if(!tutOn&&!S.tutDone&&!test&&!isTeacher&&(me||mode==='local')&&$('gate').hidden&&$('urModal').hidden&&$('grModal').hidden)setTimeout(()=>{if(!tutOn&&!S.tutDone&&$('gate').hidden&&$('urModal').hidden&&$('grModal').hidden)startTut()},500)}
 function applyBg(){
   const id=S.bg,st=$('stage');
   if(id){st.classList.add('hasbg');st.style.backgroundImage=`linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.45)),url(../img/bg-${id}.webp)`}
@@ -5463,7 +5480,7 @@ function mergeSt(a,b){ // a(남길 계정) 기록에 b 기록을 더해요
   const U=(x,y)=>[...new Set([...x,...y])];o.bgs=U(A.bgs,B.bgs);o.hams=U(A.hams,B.hams);o.wx=U(A.wx,B.wx);
   o.byUnit={...A.byUnit};for(const u in B.byUnit){const x=Array.isArray(o.byUnit[u])?o.byUnit[u]:[0,0],y=Array.isArray(B.byUnit[u])?B.byUnit[u]:[0,0];o.byUnit[u]=[(+x[0]||0)+(+y[0]||0),(+x[1]||0)+(+y[1]||0)]}
   o.wrong=[...A.wrong,...B.wrong].sort((x,y)=>(+x.t||0)-(+y.t||0)).slice(-WRONG_MAX);
-  if(!o.nick)o.nick=B.nick;o.tutDone=A.tutDone||B.tutDone;o.rangeSet=A.rangeSet||B.rangeSet;o.soulFx=A.soulFx||B.soulFx;
+  if(!o.nick)o.nick=B.nick;o.tutDone=A.tutDone||B.tutDone;o.newSeen=Math.max(+A.newSeen||0,+B.newSeen||0);o.rangeSet=A.rangeSet||B.rangeSet;o.soulFx=A.soulFx||B.soulFx;
   if(!o.lastBroken||(B.lastBroken&&B.lastBroken.L>o.lastBroken.L))o.lastBroken=B.lastBroken;
   return {data:o,lost:lost.length}}
 function twinOf(s){const id=sid(+s.grade,+s.cls,+s.no);return id?students.find(x=>x.id!==s.id&&(x.school||'main')===(s.school||'main')&&sid(+x.grade,+x.cls,+x.no)===id):null}
@@ -6292,7 +6309,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.8-test30';
+const APP_VER='1.7.8-test31';
 const PATCH=[
  {v:'1.7.8',d:'2026-12-07',items:[
   ['🏠 대장간·보관함·보스전·도감·설명·소리·새로고침 같은 버튼 아이콘도 새 도트 그림으로 바뀌었어요.']]},
