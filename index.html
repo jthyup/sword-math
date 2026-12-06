@@ -1148,6 +1148,8 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 .qcard.bossq .choices button{background:rgba(80,8,8,.75)!important;background-clip:padding-box!important}
 /* 휴대폰 */
 @media(max-width:600px){.card:not(.towercard){padding:8px}.tabs button{padding:6px 10px;font-size:14px}.btn{font-size:17px}.wxcard,.hcard,.fcard{padding:6px!important}}
+.gi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .08em;object-fit:contain;pointer-events:none}
+.btg div{justify-content:flex-start!important;align-items:center}.btg div b{margin-left:auto}
 </style>
 </head>
 <body>
@@ -5780,8 +5782,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.6';
+const APP_VER='1.7.7';
 const PATCH=[
+ {v:'1.7.7',d:'2026-12-07',items:[
+  ['🏆 강화권·골드·조각·부적·방패 같은 아이콘이 새 도트 그림으로 바뀌었어요.']]},
  {v:'1.7.6',d:'2026-12-06',items:[
   ['🔨 게임 맨 위와 로그인 화면의 로고도 새 도트 그림(모루·달군 검·망치)으로 바뀌었어요.']]},
  {v:'1.7.5',d:'2026-12-06',items:[
@@ -6867,6 +6871,20 @@ async function startFirebase(){
   FA.onAuthStateChanged(auth,onAuth);
 })();
 }
+
+/* 도트 아이콘(제미나이 그림 → tools/raw_assets.py icons, img/ui/gi_*.png): 화면 글자 속 이모지를 자동으로 그림으로 바꿔요.
+   입력칸·고르기 칸·그림(svg)·.nogi 안은 그대로. 새 이모지를 넣고 싶으면 GI_MAP에 더하면 돼요 */
+const GI_MAP={'🎟':'ticket','🎫':'ticket','🪙':'gold','💰':'gold','💎':'frag','🧩':'frag','🛡':'shield','📜':'scroll','🧿':'ward','⚔':'swords','♻':'revive','🏆':'trophy','💡':'tip','⚠':'warn','💥':'boom'};
+const GI_RE=new RegExp('('+Object.keys(GI_MAP).join('|')+')\uFE0F?','gu'),GI_SKIP=/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|CANVAS|TITLE|svg|text|tspan)$/;
+function giNode(t){if(!t.parentNode)return;const v=t.nodeValue;GI_RE.lastIndex=0;if(!v||!GI_RE.test(v))return;
+  for(let e=t.parentNode;e&&e!==document.body;e=e.parentNode){if(GI_SKIP.test(e.nodeName)||(e.classList&&e.classList.contains('nogi')))return}
+  const f=document.createDocumentFragment();let i=0;GI_RE.lastIndex=0;
+  v.replace(GI_RE,(m,k,at)=>{if(at>i)f.appendChild(document.createTextNode(v.slice(i,at)));const im=document.createElement('img');im.className='gi';im.alt=k;im.src=`img/ui/gi_${GI_MAP[k]}.png`;im.draggable=false;f.appendChild(im);i=at+m.length;return m});
+  if(i<v.length)f.appendChild(document.createTextNode(v.slice(i)));t.parentNode.replaceChild(f,t)}
+function giScan(root){if(!root)return;if(root.nodeType===3){giNode(root);return}if(root.nodeType!==1||GI_SKIP.test(root.nodeName))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(giNode)}
+giScan(document.body);
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')giNode(m.target);else m.addedNodes.forEach(giScan)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 </script>
 <div class="tut" id="tut" hidden><div class="tut-hole" id="tutHole"></div><div class="tut-box" id="tutBox" role="dialog" aria-live="polite"><div class="tut-step" id="tutStep"></div><h3 id="tutTitle"></h3><p id="tutText"></p><div class="tut-btns"><button class="ghost" id="tutSkip">건너뛰기</button><span style="flex:1"></span><button class="ghost" id="tutPrev">이전</button><button class="btn sm" id="tutNext">다음</button></div></div></div>
 <div class="gate" id="mnModal" hidden><div class="gbox mnbox" role="dialog" aria-modal="true" aria-labelledby="mnT"><h2 id="mnT">📖 소드매스 마스터 사용 설명서</h2><div class="chips mnchips"><button class="chip" data-mn="student" aria-pressed="true" type="button">🧒 학생용</button><button class="chip" data-mn="teacher" aria-pressed="false" type="button">🧑‍🏫 선생님용</button></div>
