@@ -4,3 +4,4 @@ __pycache__/
 *.key
 .gemini_key
 *_key.txt
+img/raw/
