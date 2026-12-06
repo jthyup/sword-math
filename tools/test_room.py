@@ -113,4 +113,7 @@ with sync_playwright() as p:
     st = pg.evaluate("(()=>{const e=document.querySelector('#ahS');if(!e)return null;const c=getComputedStyle(e);return [c.borderImageSource,c.borderTopWidth,c.borderRadius]})()")
     check('[창조주] 관리 화면 고르기 칸은 도트 틀 없이 얇은 테두리', bool(st) and st[0]=='none' and st[1] in ('1px','1.5px'), str(st))
     pg.screenshot(path=os.path.join(SHOT, 'room_tacct.png'), full_page=True)
+    pg.click('#hHome'); pg.wait_for_timeout(600); pg.click('#qFab'); pg.wait_for_timeout(400); pg.click('#qBug'); pg.wait_for_timeout(400)
+    check('[창조주] 문제 창 「오류 신고」를 누르면 의견 보내기(오류)가 열려요', pg.is_visible('#fbModal') and pg.get_attribute('[data-fbc="bug"]', 'aria-pressed') == 'true' and '[문제 오류]' in pg.input_value('#fbText'))
+    pg.screenshot(path=os.path.join(SHOT, 'room_tbug.png'))
 print('\n모두 통과!' if ok else '\n실패한 항목이 있어요.')

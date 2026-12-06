@@ -704,7 +704,16 @@ body.roomMode.qOpen section.game:not(.tabhide) .side{display:flex}
 body.roomMode.qOpen section.game:not(.tabhide) .qdim{display:block;position:fixed;inset:0;z-index:18;background:rgba(0,0,0,.45)}
 body.roomMode section.game:not(.tabhide) .rangebar,body.roomMode section.game:not(.tabhide) .goldbar{display:none}
 body.roomMode section.game:not(.tabhide) .qtop{display:flex;align-items:center;justify-content:space-between;color:#ffd27a;font-family:"DNF Blade",inherit;font-size:18px;padding:0 4px}
-.qtb{display:flex;gap:6px}#qBug{background:#3a1010;border-color:#8a2a1a;color:#ffc2b0}
+.qtb{display:flex;gap:6px}
+/* 문제 창에서는 문제 버튼(◀●▶)은 왼쪽, 콤보는 오른쪽에 작게 → 안 겹쳐요 */
+body.roomMode section.game:not(.tabhide) .side{top:calc(50% + var(--hudH)/2);max-height:calc(100vh - var(--hudH) - 16px)}
+body.roomMode section.game:not(.tabhide) .side .qnav{left:12px;transform:none}
+body.roomMode section.game:not(.tabhide) .side .combo{right:10px;top:8px;gap:4px}
+body.roomMode section.game:not(.tabhide) .side .combo b{font-size:30px!important}
+body.roomMode section.game:not(.tabhide) .side .combo span{font-size:14px;letter-spacing:1px}
+body.roomMode section.game:not(.tabhide) .side .combo i{font-size:11px;padding:2px 6px;margin-top:2px}
+@media (max-width:540px){body.roomMode section.game:not(.tabhide) .side .combo i{display:none}body.roomMode section.game:not(.tabhide) .side .combo span{font-size:11px}}
+#qBug{background:#3a1010;border-color:#8a2a1a;color:#ffc2b0}
 .qtop button{font-size:15px;padding:6px 12px;border-radius:9px;border:2px solid #6b3a1a;background:#2a1408;color:#ffe2b0;cursor:pointer;font-family:inherit}
 @media (max-width:700px){.ghud{gap:5px;padding:0 8px}.ghud .hs{padding:4px 8px;font-size:13px}.ghud .hs b{font-size:16px}.ghud .hs i{display:none}.qfab{font-size:18px;padding:11px 16px}}
 @media (max-aspect-ratio:1/1){body.roomMode section.game:not(.tabhide) .side{top:auto;bottom:0;translate:-50% 0;border-radius:16px 16px 0 0;max-height:70vh;width:100vw}}
@@ -2918,7 +2927,9 @@ $('hSnd').addEventListener('click',()=>$('sndBtn').click());$('hRe').addEventLis
 /* 문제 팝업 */
 function qShow(on){document.body.classList.toggle('qOpen',on);if(on)setTimeout(()=>{const a=$('ans');if(a&&a.offsetParent&&!matchMedia('(pointer: coarse)').matches)a.focus()},50)}
 $('qFab').addEventListener('click',e=>{e.stopPropagation();qShow(true)});$('qFab').addEventListener('pointerdown',e=>e.stopPropagation());
-$('qClose').addEventListener('click',()=>qShow(false));$('qBug').addEventListener('click',()=>{if(typeof openBug==='function')openBug()});$('qDim').addEventListener('click',()=>qShow(false));
+$('qClose').addEventListener('click',()=>qShow(false));$('qBug').addEventListener('click',()=>{if(me&&mode==='fb'){openBug();return}
+  if(mode==='fb'&&(isTeacher||isAdmin)){fbCat='bug';document.querySelectorAll('[data-fbc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fbc==='bug'));openFb();const q=$('q');if(q&&!$('fbText').value)$('fbText').value='[문제 오류] '+q.innerText.trim().replace(/\s*\n\s*/g,' · ').slice(0,200)+'\n';return}
+  const fb=$('fb');if(fb){fb.className='feedback';fb.textContent='🐞 오류 신고는 로그인한 학생 계정에서 보낼 수 있어요.'}});$('qDim').addEventListener('click',()=>qShow(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('qOpen'))qShow(false)});
 $('roomMenu').addEventListener('pointerdown',e=>e.stopPropagation());
 $('tabGame').addEventListener('click',()=>{roomOff=false;setTab('forge')});
