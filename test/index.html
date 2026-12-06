@@ -669,6 +669,9 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 .roombk[hidden]{display:none}
 .roomjoy{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid rgba(255,210,122,.55);background:rgba(10,6,4,.35);pointer-events:none;z-index:1}
 .roomjoy[hidden]{display:none}
+.rplate{position:absolute;translate:-50% 0;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none;font-family:"DNF Blade",inherit;color:#ffe2a0;text-shadow:0 2px 0 #2a1206;background:linear-gradient(#8a5226,#5a3418);border:3px solid #2a1206;border-radius:4px;box-shadow:inset 0 2px 0 #b07a45,0 3px 0 rgba(0,0,0,.45);letter-spacing:1px}
+.rplate::before,.rplate::after{content:"";position:absolute;bottom:100%;width:2px;height:40%;background:#7d8794}
+.rplate::before{left:18%}.rplate::after{right:18%}
 .roomjoy i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe2b0,#ff9a3c 60%,#a8380a);box-shadow:0 0 14px rgba(255,150,60,.7)}
 .room{touch-action:none}
 .gamebtn{display:none}body:not(.roomMode) .gamebtn{display:inline-block;padding:8px 14px;border-radius:10px;border:2px solid #ff9a3c;background:#3a1c0c;color:#ffd27a;font-weight:700;cursor:pointer}
@@ -1236,7 +1239,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 <section class="game" data-panel="forge">
     <div class="stage" id="stage">
     <button class="qfab" id="qFab" type="button">✏️ 문제 풀기<small>맞히면 강화권!</small></button>
-    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
+    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관함</div><div class="rplate" id="plHm">망치 보관함</div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <button class="roombk" id="roomBack" type="button" hidden>◀ 대장간</button>
     <div class="lvl" id="lvl">+0</div>
     <div class="actrow"><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
@@ -2698,8 +2701,8 @@ function layout(){
   spots=[
     {id:'anvil',x:A.x,y:A.y+2,rx:24,ry:15,top:A.y-24,label:'⚒ 강화하기',go:()=>{room.hidden=true;backB.hidden=false}},
     {id:'shop',x:L_.door,y:fy,rx:13,ry:9,top:wallH-34,label:'🪙 상점',go:()=>setTab('shop')},
-    {id:'shelf',x:F.x-81,y:fy,rx:16,ry:9,top:wallH-58,label:'📦 보관함 보기',go:()=>{roomOff=true;setTab('forge');setTimeout(()=>{const c=$('shelfCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60)}},
-    {id:'hams',x:F.x+81,y:fy,rx:16,ry:9,top:wallH-58,label:'🔨 망치 가방',go:()=>setTab('equip')},
+    {id:'shelf',x:F.x-81,y:fy,rx:16,ry:9,top:wallH-58,side:-1,edge:F.x-112,label:'📦 보관함 보기',go:()=>{roomOff=true;setTab('forge');setTimeout(()=>{const c=$('shelfCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60)}},
+    {id:'hams',x:F.x+81,y:fy,rx:16,ry:9,top:wallH-58,side:1,edge:F.x+117,label:'🔨 망치 가방',go:()=>setTab('equip')},
     {id:'sword',x:L_.sw,y:fy,rx:11,ry:9,top:wallH-42,label:'🗡 대표 검 바꾸기',go:()=>setTab('prof')},
     {id:'ham',x:L_.hm,y:fy,rx:11,ry:9,top:wallH-42,label:'🔨 망치 바꾸기',go:()=>setTab('equip')},
     {id:'boss',x:L_.portal,y:fy,rx:14,ry:10,top:wallH-52,label:'👹 보스전',go:()=>{if($('tabBoss').hidden){hint.textContent='보스전은 선생님이 열어 주시면 갈 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('boss')}},
@@ -2827,6 +2830,8 @@ function hero(c){
   const fr=walking?1+((walkT/5|0)%4):0,sp=SPR[face<0?1:0][fr],bob=walking&&(fr===2||fr===4)?-1:0;
   r(c,pc.x-6,pc.y-1,12,2,'rgba(0,0,0,.4)');c.drawImage(sp,Math.round(pc.x-8),Math.round(pc.y-sp.height+1+bob));
 }
+function plate(el,wx){const sx=(wx-camX)*S2,top=Math.max(5,wallH-66);if(sx<-200||sx>room.clientWidth+200){el.style.display='none';return}el.style.display='';
+  el.style.left=sx+'px';el.style.top=top*S2+'px';el.style.height=Math.round(8.5*S2)+'px';el.style.padding=`0 ${Math.round(2.5*S2)}px`;el.style.fontSize=Math.round(4.6*S2)+'px'}
 function pick(){let best=null,bd=1;for(const s of spots){const d=Math.hypot((pc.x-s.x)/s.rx,(pc.y-s.y)/s.ry);if(d<bd){bd=d;best=s}}return best}
 function step(now){
   raf=0;if(room.hidden||!room.offsetParent||!layout())return;
@@ -2841,7 +2846,9 @@ function step(now){
     if(!inAnvil(nx,pc.y))pc.x=nx;if(!inAnvil(pc.x,ny))pc.y=ny;walkT+=v;if(Math.abs(mx)>.2)face=mx>0?1:-1}
   const tc=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));camX+=Math.round((tc-camX)*Math.min(1,dt*10))||(tc-camX);
   const sp=pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px'}}
-  if(cur){const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}
+  plate($('plSw'),F.x-79);plate($('plHm'),F.x+80.5);
+  if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
+    else{goB.style.translate='';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.drawImage(bg,camX,0,W,H,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0);disp(ctx,t);
   if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
   sparks(ctx,dt);ctx.restore();light(ctx,t);edges(ctx,t);raf=requestAnimationFrame(step)}
@@ -6115,7 +6122,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.6-test9';
+const APP_VER='1.7.6-test10';
 const PATCH=[
  {v:'1.7.6',d:'2026-12-06',items:[
   ['🔨 게임 맨 위와 로그인 화면의 로고도 새 도트 그림(모루·달군 검·망치)으로 바뀌었어요.']]},
