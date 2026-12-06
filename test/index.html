@@ -686,6 +686,7 @@ body.gameUI header.band,body.gameUI #tabs{display:none!important}
 body.gameUI .ghud{display:flex}
 body.gameUI:not(.roomMode) section.game{display:none!important}
 .ghud{position:fixed;left:0;right:0;top:0;height:var(--hudH);box-sizing:border-box;z-index:16;align-items:center;gap:8px;padding:0 12px;background:linear-gradient(#2a160c,#140a06);border-bottom:4px solid #3a2414;box-shadow:0 3px 0 #0b0807;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#hAdm{border-color:#5a8ad8;color:#cfe0ff;background:#14203a}#hAdm[hidden]{display:none}#hAdm.on{box-shadow:0 0 10px rgba(120,170,255,.6)}
 #hHome{display:none}body.gameUI:not(.roomMode) #hHome{display:inline-block;border-color:#ff9a3c;color:#ffd27a}
 .ghud .hs{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9px;background:#0f0805;border:2px solid #4a2a14;color:#ffe2b0;font-size:15px;white-space:nowrap}
 .ghud .hs b{font-family:"DNF Blade",inherit;font-size:19px;color:#ffd27a;letter-spacing:.5px}
@@ -1225,7 +1226,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </head>
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
-<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰ 메뉴</button><button id="hHome" type="button">🏠 대장간</button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침">🔄 새로고침</button><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
+<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰ 메뉴</button><button id="hHome" type="button">🏠 대장간</button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침">🔄 새로고침</button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
 <header class="band wrap">
   <div class="brand"><span class="bmark"><img src="../img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(../img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(../img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
@@ -2902,8 +2903,8 @@ function gameUI(){const g=$('gate'),on=!uiOff&&!!g&&g.hidden&&(!!me||isTeacher||
     if(on){$('gmWho').appendChild(who);if(st)$('gmStats').appendChild(st)}else{const h=document.querySelector('header.band');h.appendChild(who);if(st)h.appendChild(st)}gmMoved=on}}
 /* 상태창: 골드·조각·강화권·최고 무기 */
 const hSet=(id,v)=>{const el=$(id);if(el&&el.textContent!==v)el.textContent=v};
-setInterval(()=>{gameUI();if(!document.body.classList.contains('gameUI'))return;try{hSet('hGold',S.gold.toLocaleString('ko-KR'));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊')}catch(e){}},300);
-$('hSnd').addEventListener('click',()=>$('sndBtn').click());$('hRe').addEventListener('click',()=>$('hardRe').click());
+setInterval(()=>{gameUI();if(!document.body.classList.contains('gameUI'))return;try{hSet('hGold',S.gold.toLocaleString('ko-KR'));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊');const ad=$('tabAdmin').hidden;if($('hAdm').hidden!==ad)$('hAdm').hidden=ad;$('hAdm').classList.toggle('on',!ad&&tab==='admin')}catch(e){}},300);
+$('hSnd').addEventListener('click',()=>$('sndBtn').click());$('hRe').addEventListener('click',()=>$('hardRe').click());$('hAdm').addEventListener('click',()=>setTab('admin'));
 /* 문제 팝업 */
 function qShow(on){document.body.classList.toggle('qOpen',on);if(on)setTimeout(()=>{const a=$('ans');if(a&&a.offsetParent&&!matchMedia('(pointer: coarse)').matches)a.focus()},50)}
 $('qFab').addEventListener('click',e=>{e.stopPropagation();qShow(true)});$('qFab').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -6122,7 +6123,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.6-test11';
+const APP_VER='1.7.6-test12';
 const PATCH=[
  {v:'1.7.6',d:'2026-12-06',items:[
   ['🔨 게임 맨 위와 로그인 화면의 로고도 새 도트 그림(모루·달군 검·망치)으로 바뀌었어요.']]},
