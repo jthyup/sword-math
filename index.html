@@ -686,7 +686,9 @@ body.gameUI header.band,body.gameUI #tabs{display:none!important}
 body.gameUI .ghud{display:flex}
 body.gameUI:not(.roomMode) section.game{display:none!important}
 .ghud{position:fixed;left:0;right:0;top:0;height:var(--hudH);box-sizing:border-box;z-index:16;align-items:center;gap:8px;padding:0 12px;background:linear-gradient(#2a160c,#140a06);border-bottom:4px solid #3a2414;box-shadow:0 3px 0 #0b0807;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-#hAdm{border-color:#5a8ad8;color:#cfe0ff;background:#14203a}#hAdm[hidden],#hTac[hidden]{display:none}#hAdm.on{box-shadow:0 0 10px rgba(120,170,255,.6)}#hTac{position:relative;border-color:#b98a3a;color:#ffe2a8;background:#2e1f0a}#hTac.on{box-shadow:0 0 10px rgba(255,200,90,.6)}#hTac .reqdot,#hTac .fbdot{position:absolute;top:-6px;right:-6px}
+#hAdm{border-color:#5a8ad8;color:#cfe0ff;background:#14203a}#hAdm[hidden],#hTac[hidden]{display:none}#hAdm.on{box-shadow:0 0 10px rgba(120,170,255,.6)}#hStu[hidden]{display:none}#hStu{border-color:#3aa86b;color:#c3f5d6;background:#0f2a1b}body.stuView #hStu{border-color:#ffd25a;color:#2a1a00;background:#ffc93c;box-shadow:0 0 12px rgba(255,200,60,.7)}
+body.stuView #hAdm,body.stuView #hTac,body.stuView #tabAdmin,body.stuView #tabTAcct,body.stuView .testbtn,body.stuView #toTeacher,body.stuView #fbOpen,body.stuView #rkEditBtn,body.stuView [data-gm=admin],body.stuView [data-gm=tacct]{display:none!important}
+#hTac{position:relative;border-color:#b98a3a;color:#ffe2a8;background:#2e1f0a}#hTac.on{box-shadow:0 0 10px rgba(255,200,90,.6)}#hTac .reqdot,#hTac .fbdot{position:absolute;top:-6px;right:-6px}
 #hHome{display:none}body.gameUI:not(.roomMode) #hHome{display:inline-block;border-color:#ff9a3c;color:#ffd27a}
 .ghud .hs{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9px;background:#0f0805;border:2px solid #4a2a14;color:#ffe2b0;font-size:15px;white-space:nowrap}
 .ghud .hs b{font-family:"DNF Blade",inherit;font-size:19px;color:#ffd27a;letter-spacing:.5px}
@@ -1261,7 +1263,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </head>
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
-<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰ 메뉴</button><button id="hHome" type="button">🏠 대장간</button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침">🔄 새로고침</button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><button id="hTac" type="button" hidden>🔑 교사 관리</button><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
+<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰ 메뉴</button><button id="hHome" type="button">🏠 대장간</button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침">🔄 새로고침</button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><button id="hTac" type="button" hidden>🔑 교사 관리</button><button id="hStu" type="button" hidden>👀 학생 화면 보기</button><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
 <header class="band wrap">
   <div class="brand"><span class="bmark"><img src="img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
@@ -1824,6 +1826,7 @@ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({c
 const LKEY='forge-v2';
 function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
 let test=false,beforeTest=null,forceWin=false;
+let stuView=false,svCls=null,svUnits=null,svBoss=true,svTower=true; // 교사·창조주의 「학생 화면 보기」
 function save(){
   if(test)return;
   if(mode==='local'){saveLocal();return}
@@ -2378,6 +2381,7 @@ let myGrade=0;
 const normR=a=>Array.isArray(a)&&a.length?a.filter(x=>typeof x==='string'&&U[x]):null;
 // 학생에게 실제로 열리는 범위 = (학생별 범위가 있으면 그것) 아니면 반 공통 범위
 function applyRange(){
+  if(stuView&&svCls){const g=+svCls.grade,ok=id=>U[id]&&+U[id].sem[0]<=g;enabled=(svUnits||classUnits).filter(ok);if(!enabled.length)enabled=DEFAULT_UNITS.filter(ok);chips();if(cur&&!chosen().includes(cur.unit)){cur=gen();render()}return} // 학생 화면 보기: 그 반 범위·학년
   if(!me&&isTeacher&&tpId){enabled=UNITS.map(u=>u.id);chips();if(cur&&!chosen().includes(cur.unit)){cur=gen();render()}return} // 선생님 플레이: 1~6학년 모든 단원
   const gOK=id=>!me||!myGrade||+U[id].sem[0]<=myGrade;
   enabled=(me&&myRange&&myRange.length)?myRange.slice():((me&&myClassUnits&&myClassUnits.length)?myClassUnits:classUnits).filter(gOK);
@@ -2949,8 +2953,8 @@ function gameUI(){const g=$('gate'),on=!uiOff&&!!g&&g.hidden&&(!!me||isTeacher||
     if(on){$('gmWho').appendChild(who);if(st)$('gmStats').appendChild(st)}else{const h=document.querySelector('header.band');h.appendChild(who);if(st)h.appendChild(st)}gmMoved=on}}
 /* 상태창: 골드·조각·강화권·최고 무기 */
 const hSet=(id,v)=>{const el=$(id);if(el&&el.textContent!==v)el.textContent=v};
-setInterval(()=>{gameUI();if(!document.body.classList.contains('gameUI'))return;try{hSet('hGold',S.gold.toLocaleString('ko-KR'));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊');const ad=$('tabAdmin').hidden;if($('hAdm').hidden!==ad)$('hAdm').hidden=ad;$('hAdm').classList.toggle('on',!ad&&tab==='admin');const ta=$('tabTAcct').hidden;if($('hTac').hidden!==ta)$('hTac').hidden=ta;$('hTac').classList.toggle('on',!ta&&tab==='tacct')}catch(e){}},300);
-$('hSnd').addEventListener('click',()=>$('sndBtn').click());$('hRe').addEventListener('click',()=>$('hardRe').click());$('hAdm').addEventListener('click',()=>setTab('admin'));$('hTac').addEventListener('click',()=>setTab('tacct'));
+setInterval(()=>{gameUI();if(!document.body.classList.contains('gameUI'))return;try{hSet('hGold',S.gold.toLocaleString('ko-KR'));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊');const ad=$('tabAdmin').hidden;if($('hAdm').hidden!==ad)$('hAdm').hidden=ad;$('hAdm').classList.toggle('on',!ad&&tab==='admin');const ta=$('tabTAcct').hidden;if($('hTac').hidden!==ta)$('hTac').hidden=ta;$('hTac').classList.toggle('on',!ta&&tab==='tacct');const sv=!canStuView();if($('hStu').hidden!==sv)$('hStu').hidden=sv;if(sv&&stuView)stuViewSet(false)}catch(e){}},300);
+$('hSnd').addEventListener('click',()=>$('sndBtn').click());$('hRe').addEventListener('click',()=>$('hardRe').click());$('hAdm').addEventListener('click',()=>setTab('admin'));$('hTac').addEventListener('click',()=>setTab('tacct'));$('hStu').addEventListener('click',()=>stuViewSet(!stuView));
 /* 문제 팝업 */
 function qShow(on){document.body.classList.toggle('qOpen',on);if(on)setTimeout(()=>{const a=$('ans');if(a&&a.offsetParent&&!matchMedia('(pointer: coarse)').matches)a.focus()},50)}
 $('qFab').addEventListener('click',e=>{e.stopPropagation();qShow(true)});$('qFab').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -2966,6 +2970,7 @@ backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;joy=null
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(room);
 new ResizeObserver(()=>{if(layout())start()}).observe(room);
 if(window.__smTest){window.__smTest.room=()=>({W,H,WW,camX,S:S2,A:{...A},me:{...pc},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg,rack:rackKey});
+  window.__smTest.maxG=()=>Math.max(...enabled.map(id=>+U[id].sem[0]));
   window.__smTest.warp=id=>{const s=spots.find(s=>s.id===id);if(s){pc.x=s.x+(id==='anvil'?-19:0);pc.y=s.y;camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W))}}}
 }
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
@@ -3413,6 +3418,20 @@ function renderWho(){
   else w.innerHTML=test?'<span>선생님 테스트 중</span>':tb;
   $('testbar').hidden=!test;
 }
+/* 학생 화면 보기: 그 반 학생에게 보이는 대로(출제 범위·학년, 보스전 켜짐, 랭킹 10등까지, 관리 버튼 숨김). 기록은 선생님 기록 그대로 */
+const canStuView=()=>mode==='fb'&&isTeacher&&!me;
+function svTarget(){const c=tClass||(isAdmin&&adminHome&&adminHome.grade&&adminHome.cls?adminHome:null);return c?{school:c.school||'main',grade:+c.grade,cls:+c.cls}:null}
+async function stuViewSet(on){
+  if(on){if(!canStuView())return;const c=svTarget();
+    if(!c){setTab('tacct');const m=$('taMsg')||$('tMsg');if(m)m.textContent='「🏠 내 학교·반」을 먼저 정하면 그 반 학생 화면을 볼 수 있어요.';return}
+    let d={};try{const x=await FF.getDoc(FF.doc(fs,COL_SET,clsDoc(c.school,c.grade,c.cls)));d=x.exists()?x.data():{}}catch(e){}
+    svCls=c;svUnits=Array.isArray(d.units)&&d.units.filter(x=>U[x]).length?d.units.filter(x=>U[x]):null;svBoss=d.boss!==false;svTower=d.tower!==false;stuView=true}
+  else{stuView=false;svCls=null;svUnits=null}
+  document.body.classList.toggle('stuView',stuView);
+  $('hStu').textContent=stuView?`↩ 학생 화면 끝내기 (${svCls.grade}-${svCls.cls})`:'👀 학생 화면 보기';
+  if(stuView&&(tab==='admin'||tab==='tacct'))setTab('forge');
+  applyRange();try{subRank()}catch(e){}try{subBoss()}catch(e){}renderWho();
+  flash(stuView?`👀 ${schName(svCls.school)} ${svCls.grade}학년 ${svCls.cls}반 학생 화면이에요`:'선생님 화면으로 돌아왔어요','#ffd25a')}
 function startTest(){
   if(test||!canTest())return;
   clearTimeout(wTimer);if(dirty)flush();
@@ -3542,7 +3561,7 @@ async function logout(){
 async function onAuth(u){
   if(signingUp||mode!=='fb')return;
   if(!u){
-    me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();stopFb();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();$('tabTAcct').hidden=true;$('tacct').hidden=true;$('tabTAcct').querySelector('.reqdot')?.remove();if(tab==='admin'||tab==='tacct')setTab('forge');$('teacher').hidden=true;subRank();
+    stuView=false;svCls=null;svUnits=null;document.body.classList.remove('stuView');me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();stopFb();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();$('tabTAcct').hidden=true;$('tacct').hidden=true;$('tabTAcct').querySelector('.reqdot')?.remove();if(tab==='admin'||tab==='tacct')setTab('forge');$('teacher').hidden=true;subRank();
     if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;stopTop();stopBoss();stopMyMsg();$('tabBoss').hidden=true;$('tabTower').hidden=true;bossKey='';tpId=null;if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;lsKey='';
     if(unsubMe){unsubMe();unsubMe=null}myRange=null;myCare=false;myGrade=0;mySchool='main';$('grModal').hidden=true;$('ntModal').hidden=true;applyRange();$('urModal').hidden=true;
     S=fresh();render();renderWho();showGate(gateMsg);gateMsg='';return;
@@ -6152,14 +6171,14 @@ document.addEventListener('click',async e=>{
 });
 
 /* ---------- 랭킹 ---------- */
-let rkEdit=false;const rkStaff=()=>isTeacher&&!me;
+let rkEdit=false;const rkStaff=()=>isTeacher&&!me&&!stuView;
 let rankAll=null,rscope='all',rtab='best',unsubRank=null,rankRows=[],editingNick=false,myRankT=null;
 // 한국 시간 월요일 0시 기준 주 이름 (예: w20261123)
 function weekKey(d=new Date()){
   const k=new Date(d.getTime()+9*3600e3),day=(k.getUTCDay()+6)%7;
   return 'w'+new Date(Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()-day)).toISOString().slice(0,10).replace(/-/g,'');
 }
-const rankVisible=()=>mode==='fb'&&fbReady&&(isTeacher||(!!me&&cfg.ranking!==false));
+const rankVisible=()=>mode==='fb'&&fbReady&&((isTeacher&&!stuView)||((!!me||stuView)&&cfg.ranking!==false));
 function rkGC(){
   if(isAdmin){const G=$('rkG'),C=$('rkC');if(adminHome&&adminHome.grade&&!G.dataset.init){G.dataset.init=1;G.value=adminHome.grade;C.value=adminHome.cls}return [+G.value||1,+C.value||1]}
   if(tClass)return [tClass.grade,tClass.cls];
@@ -6500,16 +6519,16 @@ function bossHp(){const f=bossInfo();return Math.round(Math.max(10,clsN||25)*BOS
 function bossDmgOf(L){L=Math.max(0,Math.floor(+L||0));return Math.round((3000+L*100)*(L>=100?1.2:1))}
 function nextBossAt(){const k=new Date(Date.now()+9*3600e3-8*3600e3),day=(k.getUTCDay()+6)%7;return Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()-day+7)-9*3600e3+8*3600e3}
 var bossPick=null;
-function bossTCls(){const c=tClass||(isAdmin&&bossPick?bossPick:null)||(isAdmin&&adminHome&&adminHome.grade&&adminHome.cls?adminHome:null);return c?{school:c.school||'main',grade:+c.grade,cls:+c.cls}:null}
+function bossTCls(){if(stuView&&svCls)return {...svCls};const c=tClass||(isAdmin&&bossPick?bossPick:null)||(isAdmin&&adminHome&&adminHome.grade&&adminHome.cls?adminHome:null);return c?{school:c.school||'main',grade:+c.grade,cls:+c.cls}:null}
 function bossWatch(){return mode==='fb'&&isTeacher&&!me&&!test&&(!!bossTCls()||isAdmin)}
 function bossAdmCls(){const m=new Map(),add=(sc,g,c)=>{g=+g;c=+c;if(!g||!c)return;sc=sc||'main';m.set(`${sc}|${g}-${c}`,{school:sc,grade:g,cls:c})};
   if(adminHome)add(adminHome.school,adminHome.grade,adminHome.cls);students.forEach(x=>{if(!x.mergedInto)add(x.school,x.grade,x.cls)});teachers.forEach(x=>{if(x.status==='approved')add(x.school,x.grade,x.cls)});
   return [...m.values()].sort((a,b)=>schName(a.school).localeCompare(schName(b.school),'ko')||a.grade-b.grade||a.cls-b.cls)}
-function bossAdmBar(){if(!(isAdmin&&bossWatch()))return '';const L=bossAdmCls(),cur=bossTCls(),multi=new Set(L.map(x=>x.school)).size>1;
+function bossAdmBar(){if(stuView||!(isAdmin&&bossWatch()))return '';const L=bossAdmCls(),cur=bossTCls(),multi=new Set(L.map(x=>x.school)).size>1;
   if(!L.length)return '<p class="note">아직 학년·반이 있는 학생이 없어요.</p>';
   return `<div class="chips bossadm" role="radiogroup" aria-label="볼 반 고르기"><span class="note" style="margin:0 4px 0 0">👑 볼 반:</span>${L.map(x=>{const on=cur&&cur.school===x.school&&cur.grade===x.grade&&cur.cls===x.cls,home=adminHome&&(adminHome.school||'main')===x.school&&+adminHome.grade===x.grade&&+adminHome.cls===x.cls;return `<button class="chip" type="button" role="radio" aria-checked="${!!on}" aria-pressed="${!!on}" data-bpick="${esc(x.school)}|${x.grade}|${x.cls}">${multi?esc(schName(x.school))+' ':''}${x.grade}-${x.cls}${home?' 🏠':''}</button>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bpick]');if(!b)return;const [sc,g,c]=b.dataset.bpick.split('|');bossPick={school:sc,grade:+g,cls:+c};bossView='gate';subBoss()});
-function bossOn(){return (mode==='fb'&&!!me&&!tpId&&!!myGrade&&!!me.cls&&clsBossOn)||(test&&!me)||bossWatch()}
+function bossOn(){return (mode==='fb'&&!!me&&!tpId&&!!myGrade&&!!me.cls&&clsBossOn)||(test&&!me)||(bossWatch()&&(!stuView||svBoss))}
 function bossName(){return (S.nick||(me&&me.name)||'선생님').slice(0,8)}
 function bossUid(){return me?me.id:'local'}
 function btToday(){if(S.btd!==kstDay()){S.btd=kstDay();S.btn=0}return S.btn}
