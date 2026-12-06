@@ -43,7 +43,7 @@ with sync_playwright() as p:
         pg.click('#roomBack'); pg.wait_for_timeout(400)
         check(f'[{name}] 「◀ 대장간」으로 방에 돌아와요', pg.is_visible('#room') and pg.is_hidden('#roomBack'))
         check(f'[{name}] 문제는 처음엔 숨어 있고 「문제 풀기」 버튼이 보여요', pg.is_hidden('#q') and pg.is_visible('#qFab'))
-        check(f'[{name}] 위 상태창에 골드·조각·강화권·최고 무기', all(pg.is_visible(x) for x in ('#hGold', '#hFrag', '#hTk', '#hBest')))
+        check(f'[{name}] 위 상태창에 골드·조각·강화권·최고 무기·새로고침', all(pg.is_visible(x) for x in ('#hGold', '#hFrag', '#hTk', '#hBest', '#hRe')))
         pg.click('#qFab'); pg.wait_for_timeout(400)
         check(f'[{name}] 「문제 풀기」를 누르면 문제 팝업이 떠요', pg.is_visible('#q'))
         t0 = pg.evaluate("__smTest.st().tk")
