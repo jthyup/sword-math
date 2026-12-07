@@ -11,9 +11,14 @@ with sync_playwright() as p:
     pg.goto(U); pg.wait_for_timeout(800); signup(pg, '김가람', '1', '1111'); pg.wait_for_timeout(1200)
     pg.evaluate("__smTest.hm({hams:['stone','iron','dwarf'],ham:'dwarf',ham2:'dwarf'})")
     pg.evaluate("__smTest.hm({ham:'iron',ham2:'dwarf'})"); pg.wait_for_timeout(1500)
-    for pid, txt in (('plFrS', '대표 검'), ('plFrH', '주 망치'), ('plAnv', '강화대'), ('plShop', '상점')):
+    for pid, txt in (('plFrS', '대표 검'), ('plFrH', '주 망치'), ('plShop', '상점')):
         check(f'명패 「{txt}」', pg.inner_text('#' + pid) == txt and pg.is_visible('#' + pid))
     pg.locator('#stage').screenshot(path=os.path.join(SHOT, 'room2_1.png'))
+    check('강화대 명패는 방 그림 안에 그려요(화면 위에 떠 있는 명패 없음)', not pg.query_selector('#plAnv'))
+    pg.evaluate("__smTest.nearAnv(0,8)"); pg.wait_for_timeout(400)
+    pg.locator('#stage').screenshot(path=os.path.join(SHOT, 'room2_front.png'))
+    pg.evaluate("__smTest.nearAnv(0,-9)"); pg.wait_for_timeout(400)
+    pg.locator('#stage').screenshot(path=os.path.join(SHOT, 'room2_back.png'))
     pg.evaluate("__smTest.warp('boss')"); pg.wait_for_timeout(900)
     check('명패 「보스 던전」·「랭킹」(오른쪽 끝)', pg.is_visible('#plBoss') and pg.is_visible('#plRank'))
     pg.locator('#stage').screenshot(path=os.path.join(SHOT, 'room2_2.png'))
