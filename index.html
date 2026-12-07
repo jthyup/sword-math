@@ -75,6 +75,13 @@ header p{margin:4px 0 0;color:#e2cdb6;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .hcard{background:#1d1511;border:2px solid transparent;border-radius:14px;padding:10px;color:#f3e7d8;display:flex;flex-direction:column;gap:5px;text-align:center}
 .hcard img{width:92px;height:92px;margin:0 auto;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .hcard .nm{font-weight:700;font-size:15px}
+.coshead{position:sticky;top:0;z-index:3;box-shadow:0 6px 10px rgba(0,0,0,.5);display:flex;gap:14px;align-items:center;background:#1d1511;border-radius:14px;padding:10px 14px;margin-bottom:6px}
+.coshead canvas{width:110px;height:150px;image-rendering:pixelated;background:radial-gradient(#3a2a20,#1a120e 70%);border-radius:10px;flex:none}
+.coshead div{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#d9c3b4}.coshead b{color:#ffd98a;font-size:17px}
+.coshead .bt{align-self:flex-start;font:inherit;font-size:13px;border-radius:8px;padding:5px 10px;border:1.5px solid #6b5247;background:transparent;color:#e9d5c4;cursor:pointer}
+.cosgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.cosgrid .hcard{padding:8px;gap:3px}.cosgrid .hcard.pv{border-color:#7fc8ff}
+.cosic{background:none;border:0;padding:0;cursor:pointer}.cosic img{width:64px;height:64px;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .hcard .st{font-size:13px;color:#9be7a5;font-weight:700}
 .hcard .ef{font-size:12px;color:#d9c3b4;line-height:1.35;min-height:32px}
 .hcard .ef b{color:#ffd98a}
@@ -1393,7 +1400,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </section>
 <section class="card shelfcard shopcard" data-panel="shop">
   <div class="shelfhead"><h2><i class="pi big" style="--i:url(img/ui/ic_bag.png)" aria-hidden="true"></i> 상점</h2><span class="goldpill">가진 골드 <b id="shopGold">0</b></span><button class="ghost eqx pex" type="button" aria-label="닫기">✕ 닫기</button></div>
-  <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true"><i class="pi" style="--i:url(img/ui/ic2_pic.png)" aria-hidden="true"></i>강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_hammer.png)" aria-hidden="true"></i>망치</button><button class="chip" data-stab="sword" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_sword.png)" aria-hidden="true"></i>검</button><button class="chip" data-stab="frag" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_puzzle.png)" aria-hidden="true"></i>검 조각·복구</button><button class="chip" data-stab="etc" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_gift.png)" aria-hidden="true"></i>기타</button></div>
+  <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true"><i class="pi" style="--i:url(img/ui/ic2_pic.png)" aria-hidden="true"></i>강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_hammer.png)" aria-hidden="true"></i>망치</button><button class="chip" data-stab="sword" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_sword.png)" aria-hidden="true"></i>검</button><button class="chip" data-stab="frag" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_puzzle.png)" aria-hidden="true"></i>검 조각·복구</button><button class="chip" data-stab="cos" aria-pressed="false"><i class="pi" style="--i:url(img/ui/co_hat_wizard.png)" aria-hidden="true"></i>꾸미기</button><button class="chip" data-stab="etc" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_gift.png)" aria-hidden="true"></i>기타</button></div>
   <div class="shoppv" id="shopPv"><canvas class="wxcv" id="pvWxCv" aria-hidden="true"></canvas><span id="shopPvName"></span></div>
   <div id="wxBox" hidden></div>
   <div class="shopgrid" id="shopGrid"></div>
@@ -1401,6 +1408,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   <div class="hamgrid" id="swGrid" hidden></div>
   <div class="fragbox" id="fragBox" hidden></div>
   <div class="fragbox" id="etcBox" hidden></div>
+  <div class="fragbox" id="cosBox" hidden></div>
   <p class="note" id="shopMsg">보관함의 무기를 팔면 골드를 받아요. 산 배경은 언제든 바꿔 쓸 수 있고, 그림을 누르면 위에서 크게 볼 수 있어요.</p>
 </section>
 <section class="card shelfcard" data-panel="codex">
@@ -1729,12 +1737,41 @@ const SHOP_BG=[
   {id:'winter',name:'겨울 눈 대장간',price:20000,season:[12,1,2],wx:'snow',tag:'겨울 한정 · 눈 날씨 포함'},
   {id:'spring',name:'벚꽃 대장간',price:20000,season:[3,4,5],wx:'petals',tag:'봄 한정 · 벚꽃 날씨 포함'}];
 // 배경 날씨: 배경과 따로 사서 아무 배경에나 켜요 (그림 파일 없이 코드로 그려요)
+/* 캐릭터 꾸미기(예시): 제미나이 그림 → tools/raw_assets.py outfit → img/ui/co_*.png. 방 캐릭터 도트는 COS_PX */
+const COS_SLOT=[['hat','모자'],['body','옷'],['shoe','신발'],['acc','장신구']];
+const COS=[
+ {id:'hat_straw',name:'밀짚모자',price:3000},{id:'hat_pirate',name:'해적 모자',price:6000},{id:'hat_viking',name:'바이킹 투구',price:10000},{id:'hat_knight',name:'기사 투구',price:15000},{id:'hat_wizard',name:'마법사 모자',price:25000},
+ {id:'body_apron',name:'가죽 앞치마',price:3000},{id:'body_chain',name:'사슬 갑옷',price:8000},{id:'body_robe',name:'마법사 로브',price:12000},{id:'body_royal',name:'왕실 코트',price:18000},{id:'body_lava',name:'용암 갑옷',price:30000},
+ {id:'shoe_leather',name:'가죽 장화',price:2000},{id:'shoe_fur',name:'털 부츠',price:5000},{id:'shoe_steel',name:'강철 각반',price:8000},{id:'shoe_wing',name:'날개 신발',price:15000},{id:'shoe_flame',name:'불꽃 신발',price:20000},
+ {id:'acc_scarf',name:'줄무늬 목도리',price:4000},{id:'acc_goggle',name:'대장장이 고글',price:6000},{id:'acc_cape',name:'붉은 망토',price:12000},{id:'acc_halo',name:'천사 고리',price:20000},{id:'acc_devil',name:'악마 날개',price:25000}
+].map(c=>({...c,slot:c.id.split('_')[0]}));
+/* 도트 옷: y=캐릭터 줄(0=머리 꼭대기), x=칸, px=그림(글자→c 색), m=원래 색 바꾸기, band=머리띠 숨김, back=몸 뒤에 */
+const COS_PX={
+ hat_straw:{y:-2,band:1,px:['.....yyyy.....','....yyyyyy....','....kkkkkk....','YyyyyyyyyyyyyY'],c:{y:'#e8c25a',Y:'#a87e2c',k:'#8a2a1a'}},
+ hat_pirate:{y:-2,band:1,px:['.....qqqq.....','...qqqqqqqq...','..qqqqqxqqqq..','GqqqqqqqqqqqqG'],c:{q:'#2a2630',x:'#f0ece0',G:'#e0b040'}},
+ hat_viking:{y:-3,band:1,px:['.n..........n.','.n..........n.','.nn..iiiii.nn.','..nNiiiiiiNn..','...iiiiiiiii..','..IIIIIIIIIII.'],c:{n:'#ece0c4',N:'#b9a988',i:'#7a7f88',I:'#4a4d55'}},
+ hat_knight:{y:-2,band:1,px:['....rr........','...rrr........','....mmmmm.....','...mmmmmmmm...','..mmmmmmmmmm..','..mMmmmmmmmm..','..mMmmmmmmmmm.','..mMmmmeeeeem.','..mMmmmmmmmmm.','...MMMMMMMMM..'],c:{r:'#c8321e',m:'#c9d1db',M:'#7d8894',e:'#1a1a22'}},
+ hat_wizard:{y:-5,band:1,px:['..ww..........','...www........','....wwww......','....wwwww.....','....wwtww.....','...wwwwwwww...','.WWWWWWWWWWWW.'],c:{w:'#6a44b0',W:'#3a2468',t:'#ffd84a'}},
+ body_apron:{m:{b:'#e6dccb',B:'#b3a690',a:'#8a4e22',A:'#5a2e12',L:'#3a2210',G:'#d0a050'},px:['','','','......AA......'],y:9,c:{A:'#5a2e12'}},
+ body_chain:{m:{b:'#8f99a4',B:'#5f6873',a:'#aab3bd',A:'#7d8792',L:'#4a2e18',G:'#c9a24a'},pat:{a:'#7d8792',b:'#6f7884'},pf:(i,j)=>(i+j)%2},
+ body_robe:{m:{b:'#3a2e66',B:'#241c44',a:'#463a78',A:'#ffd060',L:'#d8a840',G:'#fff0a0',p:'#3a2e66'}},
+ body_royal:{m:{b:'#b8282c',B:'#7e1a1e',a:'#c8323a',A:'#8e1e24',L:'#e8c050',G:'#fff0a0'},y:9,px:['..gg....gg....','','.......g......','','.......g......'],c:{g:'#ffd060'}},
+ body_lava:{m:{b:'#2b2220',B:'#1a1412',a:'#3a2a26',A:'#ff7a20',L:'#1a1412',G:'#ffd040'},pat:{a:'#ff8a2a',b:'#ff5a10'},pf:(i,j)=>(i*3+j*5)%7===0},
+ shoe_leather:{o:'#8a5226',cuff:'#5a3418'},shoe_fur:{o:'#efe9df',cuff:'#d3cabd'},shoe_steel:{o:'#c0c9d3',cuff:'#8a96a2'},
+ shoe_wing:{o:'#3a3a4a',cuff:'#4a4a5c',wing:'#ffffff'},shoe_flame:{o:'#ff6a1a',cuff:'#ffc040'},
+ acc_scarf:{y:8,px:['....fwzfwz....','..zfwzfwz.....','..f...........','..w...........'],c:{f:'#c83a3a',w:'#f0e8e0',z:'#3a8a4a'}},
+ acc_goggle:{y:3,px:['.....kOOkOOk..'],c:{k:'#8a6a2a',O:'#8fd8ff'}},
+ acc_cape:{y:9,x:-2,back:1,px:['...cc','..ccc','.ccc.','.cCc.','cCc..','cCcc.','cCCc.','CcC..','CC...'],c:{c:'#a8202e',C:'#6a121c'}},
+ acc_halo:{y:-3,px:['....uUUUUu....'],c:{U:'#ffe27a',u:'#ffb830'}},
+ acc_devil:{y:7,x:-3,back:1,px:['v.....','vv....','vVv...','vVVv..','vVvVv.','.v..v.'],c:{v:'#3a1e40',V:'#8a2e7a'}}
+};
+const cosOf=id=>COS.find(c=>c.id===id);
 const WX_SHOP=[{id:'embers',name:'🔥 불티',price:10000},{id:'snow',name:'❄️ 눈',price:10000},{id:'rain',name:'🌧️ 비',price:10000},{id:'fireflies',name:'✨ 반딧불',price:12000},{id:'petals',name:'🌸 벚꽃잎',price:12000},{id:'magic',name:'🔮 마법 입자',price:15000}];
 const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{}};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{}};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1974,6 +2011,7 @@ function fromRaw(raw){
   o.rangeSet=o.rangeSet===true;o.tutDone=o.tutDone===true;o.newSeen=Math.max(0,Math.floor(+o.newSeen||0));
   o.lastBroken=o.lastBroken&&Number.isFinite(+o.lastBroken.L)&&+o.lastBroken.L>0?{L:Math.floor(+o.lastBroken.L),frag:Math.max(0,Math.floor(+o.lastBroken.frag||0))}:null;
   o.soulFx=o.soulFx===true;o.soulOn=o.soulFx&&o.soulOn===true;o.scroll=Math.min(5,o.scroll);
+  o.cos=Array.isArray(o.cos)?o.cos.filter(x=>cosOf(x)):[];{const w=o.wear&&typeof o.wear==='object'?o.wear:{};o.wear={};for(const [k] of COS_SLOT)if(o.cos.includes(w[k])&&cosOf(w[k]).slot===k)o.wear[k]=w[k]}
   o.bgs=Array.isArray(o.bgs)?o.bgs.filter(x=>SHOP_BG.some(b=>b.id===x)):[];o.bg=o.bgs.includes(o.bg)?o.bg:'';
   o.hams=Array.isArray(o.hams)?o.hams.filter(x=>HAM.some(h=>h.id===x&&h.price>0)):[];o.ham=o.hams.includes(o.ham)?o.ham:'';o.ham2=typeof o.ham2==='string'&&o.hams.includes(o.ham2)&&o.ham2!==o.ham?o.ham2:'';
   o.nick=typeof o.nick==='string'?o.nick.slice(0,8):'';o.wk=typeof o.wk==='string'?o.wk:'';
@@ -2733,7 +2771,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>exFr(explain(q,a,my)),exfr:h=>exFr(h),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>exFr(explain(q,a,my)),exfr:h=>exFr(h),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},cosSt:()=>({cos:[...S.cos],wear:{...S.wear},gold:S.gold}),setGold:n=>{S.gold=n;save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
 // ---- 걸어 다니는 대장간 방(예시): 바닥을 누르면 걸어가고, 가까이 가면 버튼이 떠요 ----
 {
 const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),backB=$('roomBack'),hint=$('roomHint');
@@ -2753,13 +2791,27 @@ const LEGS=[['...ppp..ppp...','...pp....pp...','...pp....pp...','..ooo...ooo...'
  ['....pp..pp....','....pp..pp....','....pp..pp....','...ooo.ooo....'],
  ['...pp....pp...','...pp.....pp..','..pp......pp..','.ooo......ooo.'],
  ['....pp..pp....','....pp..pp....','....pp..pp....','...ooo.ooo....']];
-function sprite(legs,flip){
-  const g=[...BODY,...legs].map(l=>l.split('')),h=g.length,w=14,c=document.createElement('canvas');c.width=w+2;c.height=h+2;const x=c.getContext('2d');
-  const at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&g[j][i]!=='.';
+/* 꾸미기 옷을 입힌 캐릭터 그림(둘레 3칸·위 6칸 여유: 모자·날개 자리) */
+function sprite(legs,flip,wr){
+  wr=wr||{};const C=k=>COS_PX[wr[k]]||null,hat=C('hat'),bd=C('body'),sh=C('shoe'),ac=C('acc');
+  const rows=[...BODY,...legs],h0=rows.length,PX=3,PT=6,w=14+PX*2,h=h0+PT,g=Array.from({length:h},()=>Array(w).fill(null));
+  rows.forEach((l,j)=>l.split('').forEach((ch,i)=>{if(ch==='.')return;let col=P[ch];
+    if(bd&&bd.m&&bd.m[ch]&&(ch!=='p'||j<h0-1))col=bd.m[ch];
+    if(bd&&bd.pat&&bd.pat[ch]&&bd.pf(i,j))col=bd.pat[ch];
+    if(hat&&hat.band&&(ch==='r'||ch==='R'))col=ch==='r'?P.h:null;
+    if(sh&&ch==='o')col=sh.o;
+    g[j+PT][i+PX]=col}));
+  if(sh){const jo=h0-1,lo=rows[jo],up=rows[jo-1];for(let i=0;i<14;i++)if(lo[i]==='o'){if(up[i]==='p')g[jo-1+PT][i+PX]=sh.cuff;if(sh.wing&&lo[i-1]!=='o')g[jo-1+PT][i-1+PX]=sh.wing}}
+  const put=(it,back)=>{if(!it||!it.px)return;it.px.forEach((l,j)=>l.split('').forEach((ch,i)=>{if(ch==='.')return;const Y=j+(it.y||0)+PT,X=i+(it.x||0)+PX;if(Y<0||Y>=h||X<0||X>=w||(back&&g[Y][X]))return;g[Y][X]=it.c[ch]}))};
+  if(ac&&ac.back)put(ac,1);put(bd);put(hat);if(ac&&!ac.back)put(ac);
+  const c=document.createElement('canvas');c.width=w+2;c.height=h+2;const x=c.getContext('2d');
+  const at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&g[j][i];
   for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++){const X=(flip?w-1-i:i)+1,Y=j+1;
-    if(at(i,j))r(x,X,Y,1,1,P[g[j][i]]);else if(at(i+1,j)||at(i-1,j)||at(i,j+1)||at(i,j-1))r(x,X,Y,1,1,P.K)}
+    if(at(i,j))r(x,X,Y,1,1,g[j][i]);else if(at(i+1,j)||at(i-1,j)||at(i,j+1)||at(i,j-1))r(x,X,Y,1,1,P.K)}
   return c}
-const SPR=[0,1].map(f=>LEGS.map(l=>sprite(l,f)));
+let SPR=null,sprKey='';
+function sprUp(){const k=JSON.stringify(S.wear||{});if(k!==sprKey||!SPR){sprKey=k;SPR=[0,1].map(f=>LEGS.map(l=>sprite(l,f,S.wear)))}}
+window.smHero=(wr,flip)=>sprite(LEGS[0],flip?1:0,wr);
 // 벽에 거는 것들의 자리(화로 왼쪽 검·오른쪽 망치, 맨 왼쪽 상점 문·맨 오른쪽 랭킹 게시판)
 const L_={};
 function layout(){
@@ -2930,11 +2982,11 @@ function sparks(c,dt){
   embers=embers.filter(e=>(e.l-=dt)>0);for(const e of embers){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx+=(Math.random()-.5)*20*dt;r(c,e.x,e.y,1,1,e.p?(e.l>.6?'#e0c0ff':'#a060ff'):(e.l>.8?'#ffe08a':'#ff8a2a'))}
 }
 function hero(c){
-  const fr=walking?1+((walkT/5|0)%4):0,sp=SPR[face<0?1:0][fr],bob=walking&&(fr===2||fr===4)?-1:0;
+  sprUp();const fr=walking?1+((walkT/5|0)%4):0,sp=SPR[face<0?1:0][fr],bob=walking&&(fr===2||fr===4)?-1:0;
   r(c,pc.x-6,pc.y-1,12,2,'rgba(0,0,0,.4)');
   /* 보조 망치: 등 뒤에 비스듬히(몸보다 먼저 그려서 뒤에 보여요) */
   if(hmBack){const sw=walking?Math.sin(walkT*.35+1.5)*.06:0;c.save();c.translate(Math.round(pc.x-face*3),Math.round(pc.y-11+bob));c.scale(-face,1);c.rotate(.55+sw);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-6.5,-14,13,13);c.restore()}
-  c.drawImage(sp,Math.round(pc.x-8),Math.round(pc.y-sp.height+1+bob));
+  c.drawImage(sp,Math.round(pc.x-(sp.width>>1)),Math.round(pc.y-sp.height+1+bob));
   if(hmHand){const sw=walking?Math.sin(walkT*.35)*.35:.12;c.save();c.translate(Math.round(pc.x+face*5),Math.round(pc.y-8+bob));c.scale(face,1);c.rotate(.35+sw);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-7.5,-13,15,15);c.restore()}
 }
 function plate(el,wx,tp,k=1){const sx=(wx-camX)*S2,top=tp||Math.max(5,wallH-66);if(sx<-200||sx>room.clientWidth+200){el.style.display='none';return}el.style.display='';
@@ -3406,6 +3458,16 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const c=e.target.closest('[data-pfs]');if(!c)return;S.prof.show[c.dataset.pfs]=c.checked;renderProf();save()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pcModal').hidden)$('pcModal').hidden=true});
+/* 꾸미기 탭: 그림을 누르면 미리 입어 보고, 사면 바로 입어요 */
+let cosPv='';
+function renderCos(){
+  const fmt=n=>n.toLocaleString('ko-KR'),W=S.wear||(S.wear={}),pv=cosOf(cosPv);
+  $('cosBox').innerHTML=`<div class="coshead"><canvas id="cosCv" width="22" height="30"></canvas><div><b>내 캐릭터</b><span>대장간 방을 걸어 다니는 캐릭터에 입혀져요.</span><span>그림을 누르면 미리 입어 볼 수 있어요.</span>${pv?`<span style="color:#7fc8ff">미리 보기: ${esc(pv.name)}</span><button class="bt" data-cospv="">미리 보기 끄기</button>`:''}</div></div>`+
+  COS_SLOT.map(([k,nm])=>`<h3 class="fsub">${nm}</h3><div class="cosgrid">${COS.filter(c=>c.slot===k).map(c=>{const own=S.cos.includes(c.id),on=W[k]===c.id;
+    const btn=on?`<button class="bt use" data-cosoff="${k}">벗기</button>`:own?`<button class="bt" data-coswear="${c.id}">입기</button>`:S.gold>=c.price?`<button class="bt" data-cosbuy="${c.id}">사기</button>`:`<button class="bt" disabled>${fmt(c.price-S.gold)} 골드 부족</button>`;
+    return `<div class="hcard${on?' on':''}${cosPv===c.id?' pv':''}"><button class="cosic" data-cospv="${c.id}" aria-label="${esc(c.name)} 미리 입어 보기"><img src="img/ui/co_${c.id}.png" alt=""></button><span class="nm">${esc(c.name)}</span><span class="pr">${on?'입는 중':own?'보유':fmt(c.price)+' 골드'}</span>${btn}</div>`}).join('')}</div>`).join('');
+  const cv=$('cosCv');if(cv&&window.smHero){const w={...W};if(pv)w[pv.slot]=pv.id;const sp=smHero(w);cv.width=sp.width;cv.height=sp.height;cv.getContext('2d').drawImage(sp,0,0)}
+}
 function renderShop(){
   const fmt=n=>n.toLocaleString('ko-KR'),cur=S.bg;
   const card=(id,name,price,th)=>{const own=!id||S.bgs.includes(id),on=cur===id,ach=(SHOP_BG.find(b=>b.id===id)||{}).ach;
@@ -3413,7 +3475,7 @@ function renderShop(){
     const btn=on?'<button class="bt" disabled>사용 중</button>':own?`<button class="bt use" data-usebg="${id}">사용하기</button>`:ach?`<button class="bt" disabled>업적 보상</button>`:offS?`<button class="bt" disabled>${seasonTxt(bi)} 판매</button>`:S.gold>=price?`<button class="bt" data-buybg="${id}">사기</button>`:`<button class="bt" disabled>${fmt(price-S.gold)} 골드 부족</button>`;
     return `<div class="item${on?' on':''}"><button class="th${id?'':' def'}" data-pvbg="${id}" ${id?`style="background-image:url(img/bg-${id}-s.webp)"`:''} aria-label="${name} 미리 보기">${on?'<span class="badge">사용 중</span>':own?'<span class="badge">보유</span>':''}</button><div class="bd"><span class="nm">${name}</span><span class="pr">${ach?'업적: '+ach:price?fmt(price)+' 골드':'기본 제공'}</span>${bi.tag?`<small class="bgtag">${bi.tag.replace('날씨 포함','날씨도 같이 받아요')}</small>`:''}${btn}</div></div>`};
   document.querySelectorAll('[data-stab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stab===shopTab));
-  const isBg=shopTab==='bg';$('shopGrid').hidden=!isBg;$('shopPv').hidden=!isBg;$('hamGrid').hidden=shopTab!=='ham';$('fragBox').hidden=shopTab!=='frag';$('swGrid').hidden=shopTab!=='sword';$('etcBox').hidden=shopTab!=='etc';
+  const isBg=shopTab==='bg';$('shopGrid').hidden=!isBg;$('shopPv').hidden=!isBg;$('hamGrid').hidden=shopTab!=='ham';$('fragBox').hidden=shopTab!=='frag';$('swGrid').hidden=shopTab!=='sword';$('etcBox').hidden=shopTab!=='etc';$('cosBox').hidden=shopTab!=='cos';if(shopTab==='cos')renderCos();
   $('etcBox').innerHTML=`<div class="fgrid"><div class="fcard"><div><b>🏷️ 랭킹 별명 변경권</b><span>랭킹 별명을 한 번 바꿀 수 있어요.</span><span>가진 변경권 ${S.nickTk}/1 (1장까지)</span><span class="pr" style="margin-top:4px">${fmt(NICK_PRICE)} 골드</span></div>${S.nickTk>=1?'<button class="bt" disabled>이미 있어요</button>':S.gold>=NICK_PRICE?'<button class="bt" data-buynick="1">사기</button>':`<button class="bt" disabled>${fmt(NICK_PRICE-S.gold)} 골드 부족</button>`}</div></div>`;
   $('swGrid').innerHTML=SHOP_SW.map(L=>{const pr=swPrice(L);return `<div class="hcard"><svg viewBox="0 0 128 128" style="width:92px;height:92px;margin:0 auto;display:block">${swordSVG(gOf(L),0,'shop'+L,L)}</svg><span class="nm">${esc(gname(gOf(L)))} +${L}</span><span class="st">+${L}부터 시작</span><span class="ef">작업대에 바로 올라가요. 지금 검은 보관함으로 옮겨요.</span><span class="pr">${fmt(pr)} 골드<br><small style="color:#a5d8ff">또는 검 조각 ${SW_FRAG[L]}개</small></span><div class="swbuy">${S.gold>=pr?`<button class="bt" data-buysw="${L}">${fmt(pr)}골드로 사기</button>`:`<button class="bt" disabled>골드 ${fmt(pr-S.gold)} 부족</button>`}${S.frag>=SW_FRAG[L]?`<button class="bt fragbt" data-buysw="${L}" data-cur="frag">조각 ${SW_FRAG[L]}개로 사기</button>`:`<button class="bt fragbt" disabled>조각 ${fmt(SW_FRAG[L]-S.frag)}개 부족</button>`}</div></div>`}).join('');
   {const lb=S.lastBroken,rp=lb?restorePrice(lb.L):0;
@@ -3554,7 +3616,7 @@ function startTest(){
   S.gold=9999999;S.frag=99999;S.fragTotal=Math.max(S.fragTotal,99999);S.soulFx=true;
   // 테스트 모드: 상점 물건을 모두 가진 상태로 시작 (끝내면 원래대로 돌아가요)
   S.bgs=[...new Set([...S.bgs,...SHOP_BG.map(b=>b.id)])];S.hams=[...new Set([...S.hams,...HAM.filter(h=>h.price).map(h=>h.id)])];
-  S.wx=WX_SHOP.map(w=>w.id);S.scroll=5;S.ward=1;S.shield=3;S.nickTk=1;S.maxCombo=Math.max(S.maxCombo,50);S.booms=Math.max(S.booms,10);S.solved=Math.max(S.solved,500);S.best=Math.max(S.best,50);S.bt=20;
+  S.wx=WX_SHOP.map(w=>w.id);S.cos=COS.map(c=>c.id);S.scroll=5;S.ward=1;S.shield=3;S.nickTk=1;S.maxCombo=Math.max(S.maxCombo,50);S.booms=Math.max(S.booms,10);S.solved=Math.max(S.solved,500);S.best=Math.max(S.best,50);S.bt=20;
   $('gate').hidden=true;render();renderWho();focusAns();bossLocal=null;subBoss();
 }
 function endTest(){
@@ -5492,7 +5554,7 @@ function mergeSt(a,b){ // a(남길 계정) 기록에 b 기록을 더해요
   const extra=[...(B.w.L>0?[B.w]:[]),...B.inv].sort((x,y)=>y.L-x.L),room=INV_MAX-A.inv.length;
   o.inv=[...A.inv,...extra.slice(0,Math.max(0,room))];const lost=extra.slice(Math.max(0,room));
   if(lost.length)o.gold+=lost.reduce((s,x)=>s+sellPrice(x.L),0); // 보관함이 넘치면 판 값으로 바꿔 줘요
-  const U=(x,y)=>[...new Set([...x,...y])];o.bgs=U(A.bgs,B.bgs);o.hams=U(A.hams,B.hams);o.wx=U(A.wx,B.wx);
+  const U=(x,y)=>[...new Set([...x,...y])];o.bgs=U(A.bgs,B.bgs);o.hams=U(A.hams,B.hams);o.wx=U(A.wx,B.wx);o.cos=U(A.cos||[],B.cos||[]);
   o.byUnit={...A.byUnit};for(const u in B.byUnit){const x=Array.isArray(o.byUnit[u])?o.byUnit[u]:[0,0],y=Array.isArray(B.byUnit[u])?B.byUnit[u]:[0,0];o.byUnit[u]=[(+x[0]||0)+(+y[0]||0),(+x[1]||0)+(+y[1]||0)]}
   o.wrong=[...A.wrong,...B.wrong].sort((x,y)=>(+x.t||0)-(+y.t||0)).slice(-WRONG_MAX);
   if(!o.nick)o.nick=B.nick;o.tutDone=A.tutDone||B.tutDone;o.newSeen=Math.max(+A.newSeen||0,+B.newSeen||0);o.rangeSet=A.rangeSet||B.rangeSet;o.soulFx=A.soulFx||B.soulFx;
@@ -7332,6 +7394,16 @@ document.addEventListener('click',e=>{
     if(!bsw.dataset.ok){bsw.dataset.ok=1;bsw.textContent='정말 살까요? 한 번 더';return}
     if(byF)S.frag-=pr;else S.gold-=pr;const moved=S.w.L>0;if(moved)S.inv.push({...S.w});S.w={L};S.fails=0;S.best=Math.max(S.best,L);sel=[];render();save();
     $('shopMsg').textContent=`${wname(L)}을(를) ${byF?`검 조각 ${pr}개로 `:''}샀어요! 작업대에 올렸어요.${moved?' 원래 검은 보관함으로 옮겼어요.':''}`;return}
+  const cp=e.target.closest('[data-cospv]');
+  if(cp){cosPv=cosPv===cp.dataset.cospv?'':cp.dataset.cospv;renderCos();return}
+  const cb=e.target.closest('[data-cosbuy]');
+  if(cb){const it=cosOf(cb.dataset.cosbuy);if(!it||S.cos.includes(it.id)||S.gold<it.price)return;
+    if(!cb.dataset.ok){cb.dataset.ok=1;cb.textContent='정말 살까요? 한 번 더';return}
+    S.gold-=it.price;S.cos.push(it.id);(S.wear||(S.wear={}))[it.slot]=it.id;if(cosPv===it.id)cosPv='';render();save();$('shopMsg').textContent=`'${it.name}'을(를) 샀어요! 바로 입었어요.`;return}
+  const cw=e.target.closest('[data-coswear]');
+  if(cw){const it=cosOf(cw.dataset.coswear);if(!it||!S.cos.includes(it.id))return;(S.wear||(S.wear={}))[it.slot]=it.id;if(cosPv===it.id)cosPv='';render();save();$('shopMsg').textContent=`'${it.name}'을(를) 입었어요.`;return}
+  const co=e.target.closest('[data-cosoff]');
+  if(co){if(S.wear)delete S.wear[co.dataset.cosoff];render();save();$('shopMsg').textContent='벗었어요.';return}
   const stb=e.target.closest('[data-stab]');
   if(stb){shopTab=stb.dataset.stab;renderShop();$('shopMsg').textContent=shopTab==='etc'?'처음 정하는 랭킹 별명은 무료예요. 그 뒤로 바꾸려면 변경권이 필요해요.':shopTab==='sword'?'검이 깨져서 처음부터 하기 힘들 때, 골드나 검 조각으로 +10·+15·+20 검을 사서 다시 시작할 수 있어요.':shopTab==='frag'?'검이 부서지면 그 강화 단계만큼 검 조각을 받아요. 조각은 강화권·골드·주문서·부적·방패·검으로 바꾸거나 업적을 채우는 데 써요.':shopTab==='ham'?'망치를 바꾸면 강화 확률이 오르고 특별한 효과가 생겨요. 비싼 망치일수록 강해요.':'보관함의 무기를 팔면 골드를 받아요. 산 배경은 언제든 바꿔 쓸 수 있고, 그림을 누르면 위에서 크게 볼 수 있어요.';return}
   const uh=e.target.closest('[data-useham]');

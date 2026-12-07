@@ -2,6 +2,7 @@
 #   python tools/raw_assets.py floor   → img/floor.png (이어 붙이는 바닥, 원래 도트 크기)
 #   python tools/raw_assets.py icons   → img/ui/gi_*.png (아이콘 12개, 배경 투명)
 #   python tools/raw_assets.py icons2  → img/ui/gi_*.png (메뉴 아이콘 16개, icon2.png 4×4)
+#   python tools/raw_assets.py outfit  → img/ui/co_*.png (꾸미기 20개, outfit.png 5×4)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
 import numpy as np
@@ -55,10 +56,16 @@ def floor():
 NAMES = ['frag', 'ticket', 'gold', 'shield', 'scroll', 'ward', 'swords', 'revive', 'trophy', 'tip', 'warn', 'boom']
 
 
+NAMES3 = ['hat_straw', 'hat_knight', 'hat_wizard', 'hat_viking', 'hat_pirate',
+          'body_apron', 'body_chain', 'body_robe', 'body_lava', 'body_royal',
+          'shoe_leather', 'shoe_steel', 'shoe_wing', 'shoe_flame', 'shoe_fur',
+          'acc_cape', 'acc_goggle', 'acc_scarf', 'acc_halo', 'acc_devil']
+
+
 NAMES2 = ['home', 'chest', 'prof', 'hammer', 'boss', 'book', 'help', 'teach', 'key', 'target', 'snd', 'mute', 'fs', 'refresh', 'crown', 'letter']
 
 
-def icons(src='icon.png', cols=4, rows=3, names=NAMES):
+def icons(src='icon.png', cols=4, rows=3, names=NAMES, pre='gi_'):
     im = Image.open(os.path.join(RAW, src)).convert('RGB')
     a = np.asarray(im).astype(int)
     H, W = a.shape[:2]
@@ -85,7 +92,7 @@ def icons(src='icon.png', cols=4, rows=3, names=NAMES):
         oy, ox = (S - nh) // 2, (S - nw) // 2
         out[oy:oy + nh, ox:ox + nw, :3] = rgb
         out[oy:oy + nh, ox:ox + nw, 3] = al
-        f = os.path.join(ROOT, 'img', 'ui', f'gi_{name}.png')
+        f = os.path.join(ROOT, 'img', 'ui', f'{pre}{name}.png')
         Image.fromarray(out, 'RGBA').save(f, optimize=True)
         print(name, '칸', round(px, 1), '→', S, 'px')
 
@@ -113,4 +120,5 @@ def anvil():
 
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
-     'icons2': lambda: icons('icon2.png', 4, 4, NAMES2)}[sys.argv[1]]()
+     'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_')}[sys.argv[1]]()
