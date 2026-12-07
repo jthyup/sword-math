@@ -84,7 +84,7 @@ with sync_playwright() as p:
         check(f'[{name}] 메뉴 「대장간」으로 다시 게임 화면', pg.evaluate("document.body.classList.contains('roomMode')"))
         pg.evaluate("__smTest.hm({inv:[{L:7},{L:12},{L:23},{L:31}],hams:['stone','iron','gold'],ham:'iron'})"); pg.wait_for_timeout(600)
         rk = pg.evaluate("__smTest.room().rack")
-        check(f'[{name}] 걸이대: 보관함 검 4자루, 망치는 산 것만(나무·돌·쇠·황금)', rk.startswith('7,12,23,31|') and rk.split('|')[1] == '11100010000' and rk.endswith('|iron'))
+        check(f'[{name}] 걸이대: 보관함 검 4자루, 망치는 산 것만(나무·돌·쇠·황금)', rk.startswith('7,12,23,31|') and rk.split('|')[1] == '11100010000' and rk.split('|')[2] == 'iron')
         pg.evaluate("__smTest.warp('shelf')"); pg.wait_for_timeout(900)
         check(f'[{name}] 검 걸이대 앞에서 「보관함 보기」', pg.is_visible('#roomGo') and '보관함' in pg.inner_text('#roomGo'))
         pg.screenshot(path=os.path.join(SHOT, f'room_{name}_racks.png'))
