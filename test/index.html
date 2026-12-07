@@ -1300,7 +1300,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 <section class="game" data-panel="forge">
     <div class="stage" id="stage">
     <button class="qfab" id="qFab" type="button">✏️ 문제 풀기<small>맞히면 강화권!</small></button>
-    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관걸이</div><div class="rplate" id="plHm">망치 보관걸이</div><div class="rplate" id="plShop">상점</div><div class="rplate" id="plFrS">대표 검</div><div class="rplate" id="plFrH">주 망치</div><div class="rplate" id="plBoss">보스 던전</div><div class="rplate" id="plRank">랭킹</div><div class="rplate nostr" id="plAnv">강화대</div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
+    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관걸이</div><div class="rplate" id="plHm">망치 보관걸이</div><div class="rplate" id="plShop">상점</div><div class="rplate" id="plFrS">대표 검</div><div class="rplate" id="plFrH">주 망치</div><div class="rplate" id="plBoss">보스 던전</div><div class="rplate" id="plRank">랭킹</div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <div class="lvl" id="lvl">+0</div>
     <div class="actrow"><button class="roombk" id="roomBack" type="button" hidden>◀ 대장간<small>대장간으로 돌아갑니다</small></button><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
     <div class="tier"><span id="tierIdx">1단계 무기</span><b id="tierName">나무 검</b></div>
@@ -2889,6 +2889,10 @@ function anvil(c,t){
     c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+3,16,3,0,0,Math.PI*2);c.fill();
     c.save();c.imageSmoothingEnabled=false;c.drawImage(anvilImg,L,T,w,h);c.restore();
     c.fillStyle=`rgba(255,150,60,${.06+.08*gl})`;c.fillRect(L+AV.fx0*AV.s,fy-4,(AV.fx1-AV.fx0)*AV.s,6);
+    /* 「강화대」 명패: 방 그림 안에 그려서 캐릭터가 앞을 지나가면 가려져요 */
+    {const ty=y-11,hh=7;c.save();c.font='4px "DNF Blade","Black Han Sans",sans-serif';const tw=Math.ceil(c.measureText('강화대').width)+5,lx=Math.round(x-tw/2);
+     c.fillStyle='#2a1206';c.fillRect(lx-1,ty-1,tw+2,hh+2);const g=c.createLinearGradient(0,ty,0,ty+hh);g.addColorStop(0,'#8a5226');g.addColorStop(1,'#5a3418');c.fillStyle=g;c.fillRect(lx,ty,tw,hh);
+     c.textAlign='center';c.textBaseline='middle';c.fillStyle='#2a1206';c.fillText('강화대',x,ty+hh/2+.7);c.fillStyle='#ffe2a0';c.fillText('강화대',x,ty+hh/2);c.restore()}
     if(anvImg){c.save();c.translate(fx+4,fy);c.rotate(Math.PI/2);c.imageSmoothingEnabled=true;c.drawImage(anvImg,-15,-15,30,30);c.restore()}
     return}
   // 그림을 못 받았을 때: 예전 도트 모루. 5/3배로 크게(3배 화면에서 한 칸 = 5픽셀이라 또렷해요), 검은 크기 그대로 위에 눕혀요
@@ -2960,7 +2964,7 @@ function step(now){
   const tc=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));camX+=Math.round((tc-camX)*Math.min(1,dt*10))||(tc-camX);
   const sp=pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px'}}
   plate($('plSw'),F.x-79);plate($('plHm'),F.x+80.5);plate($('plShop'),L_.door,wallH-52);
-  plate($('plFrS'),L_.sw,wallH-50);plate($('plFrH'),L_.hm,wallH-50);plate($('plBoss'),L_.portal,wallH-57);plate($('plRank'),L_.board,wallH-50);plate($('plAnv'),A.x,A.y-11,.8);
+  plate($('plFrS'),L_.sw,wallH-50);plate($('plFrH'),L_.hm,wallH-50);plate($('plBoss'),L_.portal,wallH-57);plate($('plRank'),L_.board,wallH-50);
   if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
     else{goB.style.translate='';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
@@ -3036,7 +3040,8 @@ new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(
 new ResizeObserver(()=>{if(layout())start()}).observe(room);
 if(window.__smTest){window.__smTest.room=()=>({W,H,WW,camX,S:S2,A:{...A},me:{...pc},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg,rack:rackKey});
   window.__smTest.maxG=()=>Math.max(...enabled.map(id=>+U[id].sem[0]));
-  window.__smTest.warp=id=>{const s=spots.find(s=>s.id===id);if(s){pc.x=s.x+(id==='anvil'?-22:0);pc.y=s.y;camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W))}}}
+  window.__smTest.warp=id=>{const s=spots.find(s=>s.id===id);if(s){pc.x=s.x+(id==='anvil'?-22:0);pc.y=s.y;camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W))}}
+  window.__smTest.nearAnv=(dx,dy)=>{pc.x=A.x+dx;pc.y=A.y+dy;camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W))}}
 }
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
@@ -6319,7 +6324,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.8-test32';
+const APP_VER='1.7.8-test33';
 const PATCH=[
  {v:'1.7.8',d:'2026-12-07',items:[
   ['🏠 대장간·보관함·보스전·도감·설명·소리·새로고침 같은 버튼 아이콘도 새 도트 그림으로 바뀌었어요.']]},
