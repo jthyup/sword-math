@@ -5,6 +5,7 @@
 #   python tools/raw_assets.py outfit  → img/ui/co_*.png (꾸미기 20개, outfit.png 5×4)
 #   python tools/raw_assets.py shop    → img/shop/room.webp (예전 매끈한 판)
 #   python tools/raw_assets.py forge   → img/forge/room.webp + anvil.png (제미나이 대장간 방)
+#   python tools/raw_assets.py shop2   → img/shop/room2.webp (대장간과 같은 그림체 상점, 게임은 이걸 씀)
 #   python tools/raw_assets.py pxshop  → img/shop/room_px.png (제미나이 도트 shop_px.png를 340×100 진짜 도트로, 게임은 이걸 씀) (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 망치 진열장에 다리 붙여 바닥에 세움)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
@@ -168,6 +169,26 @@ def forge():
     av = im.copy(); av.putalpha(m); av = av.crop((x0 * K, y0 * K, x1 * K, y1 * K))
     f = os.path.join(ROOT, 'img', 'forge', 'anvil.png'); av.save(f, optimize=True); print('→', f, av.size, '자리', FORGE_ANVIL_BOX)
 
+def shop2():
+    """img/raw/shop_v2.png(대장간과 같은 그림체의 상점) → img/shop/room2.webp(2040×600, 오른쪽 아래 제미나이 별 지움).
+    망치판 못 자리(방 칸): x 207.7/221.3/234.9/248.2/261.6, y 71.6/94.3"""
+    K = 3
+    im = Image.open(os.path.join(RAW, 'shop_v2.png')).convert('RGB').resize((680 * K, 200 * K), Image.LANCZOS)
+    # 오른쪽 아래 상자 위의 제미나이 별: 밝고 색이 옅은 점만 골라 주변 색으로 번지듯 메워요
+    import numpy as np
+    a = np.asarray(im).astype(float); x0, y0, x1, y1 = 646 * K, 166 * K, 674 * K, 192 * K
+    reg = a[y0:y1, x0:x1]; mx, mn = reg.max(2), reg.min(2)
+    m = (mx > 120) & ((mx - mn) < 45)
+    m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)   # 가장자리 한 칸 더
+    for _ in range(400):
+        if not m.any(): break
+        ok = ~m; acc = np.zeros_like(reg); n = np.zeros(m.shape)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            acc += np.roll(np.roll(reg * ok[..., None], dy, 0), dx, 1); n += np.roll(np.roll(ok, dy, 0), dx, 1)
+        fill = m & (n > 0); reg[fill] = acc[fill] / n[fill][:, None]; m = m & ~fill
+    a[y0:y1, x0:x1] = reg; im = Image.fromarray(a.clip(0, 255).astype('uint8'))
+    f = os.path.join(ROOT, 'img', 'shop', 'room2.webp'); im.save(f, quality=90, method=6); print('→', f, im.size)
+
 def shop():
     """상점 방 배경: 제미나이 shop_clean.png(바닥 망치대 지운 판)에서
     ① 창문 밑 작은 공구 탁자를 왼쪽 벽 판자·바닥으로 덮고 ② 망치 진열장(hammer_wall.png)에 다리를 붙여 창문 앞 바닥 가운데에 세우고
@@ -229,4 +250,4 @@ def shop():
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
      'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
-     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge}[sys.argv[1]]()
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2}[sys.argv[1]]()
