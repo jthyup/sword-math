@@ -3,7 +3,8 @@
 #   python tools/raw_assets.py icons   → img/ui/gi_*.png (아이콘 12개, 배경 투명)
 #   python tools/raw_assets.py icons2  → img/ui/gi_*.png (메뉴 아이콘 16개, icon2.png 4×4)
 #   python tools/raw_assets.py outfit  → img/ui/co_*.png (꾸미기 20개, outfit.png 5×4)
-#   python tools/raw_assets.py shop    → img/shop/room.webp + room_px.png(도트판) (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 망치 진열장에 다리 붙여 바닥에 세움)
+#   python tools/raw_assets.py shop    → img/shop/room.webp (예전 매끈한 판)
+#   python tools/raw_assets.py pxshop  → img/shop/room_px.png (제미나이 도트 shop_px.png를 340×100 진짜 도트로, 게임은 이걸 씀) (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 망치 진열장에 다리 붙여 바닥에 세움)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
 import numpy as np
@@ -120,15 +121,23 @@ def anvil():
 
 
 
-PX_W = 425   # 상점 방 도트 칸: 방 680칸 ÷ 캐릭터 1.6배 = 425칸 (색 줄이기는 불빛이 죽어서 안 함)
-
-def px_shop(im=None):
-    """상점 배경을 대장간 방처럼 굵은 도트로: 425×125로 줄여서 → img/shop/room_px.png
-    (게임은 이걸 칸 그대로 키워서 그려요. 캐릭터 도트(1.6배) 크기와 같아요)"""
-    im = (im or Image.open(os.path.join(ROOT, 'img', 'shop', 'room.webp'))).convert('RGB')
-    gh = round(PX_W * 200 / 680)
-    q = im.resize((PX_W, gh), Image.LANCZOS)
-    f = os.path.join(ROOT, 'img', 'shop', 'room_px.png'); q.save(f, optimize=True); print('→', f, q.size)
+def px_shop():
+    """제미나이 도트 상점 그림 img/raw/shop_px.png(3698×1088, 도트 한 칸 ≈ 10.88px)을
+    진짜 도트 칸 340×100으로 되돌려 img/shop/room_px.png로 저장.
+    칸마다 가운데 부분의 중간값 색을 써서 번진 테두리를 없애고, 오른쪽 아래 제미나이 별은 왼쪽 바닥으로 덮어요.
+    게임은 이 그림을 칸 그대로 2배로 키우고, 상점 방 캐릭터도 2배라서 도트 크기가 같아요."""
+    import numpy as np
+    a = np.asarray(Image.open(os.path.join(RAW, 'shop_px.png')).convert('RGB'))
+    H, W, _ = a.shape; NW, NH = 340, 100; px, py = W / NW, H / NH; ox, oy = 9.5, 10.0   # 칸 경계 위치(가장자리 세기로 찾음)
+    out = np.zeros((NH, NW, 3), np.uint8)
+    for j in range(NH):
+        y0 = oy + py * (j - 1)
+        for i in range(NW):
+            x0 = ox + px * (i - 1)
+            blk = a[max(0, int(y0 + 2.5)):min(H, int(y0 + py - 2)), max(0, int(x0 + 2.5)):min(W, int(x0 + px - 2))].reshape(-1, 3)
+            out[j, i] = np.median(blk, axis=0) if len(blk) else a[min(H - 1, int(y0 + py / 2)), min(W - 1, int(x0 + px / 2))]
+    out[82:97, 318:340] = out[82:97, 296:318]      # 제미나이 별 지우기
+    f = os.path.join(ROOT, 'img', 'shop', 'room_px.png'); Image.fromarray(out).save(f, optimize=True); print('→', f, (NW, NH))
 
 def shop():
     """상점 방 배경: 제미나이 shop_clean.png(바닥 망치대 지운 판)에서

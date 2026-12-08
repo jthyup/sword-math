@@ -2945,7 +2945,7 @@ function layout(){
     {id:'rank',x:L_.board,y:fy,rx:13,ry:9,top:wallH-36,label:'🏆 랭킹',go:()=>{if($('tabRank').hidden){hint.textContent='랭킹은 선생님이 열어 주시면 볼 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('rank')}}];
   {const sy=178,st=126,SH=(id,x,label,k)=>({id,x,y:sy,rx:32,ry:40,top:st,label,go:()=>shopOpen(k)});
    shopSpots=[{id:'exit',x:40,y:sy,rx:28,ry:40,top:st,label:'🚪 대장간으로 나가기',go:()=>shopExit()},
-    SH('s_bg',122,'🖼 강화대 배경 사기','bg'),Object.assign(SH('s_ham',246,'🔨 망치 사기','ham'),{top:70}),SH('s_cos',340,'🧔 주인에게 꾸미기 사기','cos'),
+    SH('s_bg',122,'🖼 강화대 배경 사기','bg'),Object.assign(SH('s_ham',216,'🔨 망치 사기','ham'),{top:84}),SH('s_cos',340,'🧔 주인에게 꾸미기 사기','cos'),
     SH('s_sw',446,'🗡 검 사기','sword'),SH('s_frag',548,'💎 검 조각 쓰기','frag'),SH('s_etc',640,'🎒 기타 물건 사기','etc')]}
   spots=scene==='shop'?shopSpots:forgeSpots;
   if(!pc)pc={x:A.x-40,y:Math.min(H-10,A.y+26)};
@@ -3114,21 +3114,25 @@ let shopA=null;
 const shopHm={};
 /* 상점 망치 진열장: 창문 앞 바닥에 선 진열장은 배경 그림에 들어 있어요(tools/raw_assets.py shop). 그 못 10개(위·아래 5개씩)에 상점 망치를 걸어요.
    가진 망치는 손잡이 밑에 초록 표 */
-const HPEG={xs:[223.9,234.8,246.1,257.4,268.4],ys:[109.6,124]};
-/* 상점 방은 425×125 도트 칸(=캐릭터 1.6배 도트 크기)에 배경·망치를 그린 뒤 칸 그대로 키워요(대장간 방과 같은 굵은 도트) */
-const SHOP_PX=425;let shopG=null;
+const HPEG={xs:[200,208,216,224,233],ys:[110,126]};
+/* 상점 방은 제미나이 도트 그림 340×100 칸(도트 한 칸 = 방 2칸 = 캐릭터 2배 도트 크기)에 배경·망치를 그린 뒤 칸 그대로 키워요 */
+const SHOP_PX=340;let shopG=null;
 function shopLayer(){const g=shopG||(shopG=document.createElement('canvas')),gh=Math.round(SHOP_PX*RH/RW);if(g.width!==SHOP_PX){g.width=SHOP_PX;g.height=gh}
   const c=g.getContext('2d');c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
   if(shopImg.complete&&shopImg.naturalWidth)c.drawImage(shopImg,0,0,SHOP_PX,gh);else{c.fillStyle='#3a2414';c.fillRect(0,0,SHOP_PX,gh)}
   const k=SHOP_PX/RW;c.setTransform(k,0,0,k,0,0);shopHams(c);c.setTransform(1,0,0,1,0,0);return g}
-function shopHams(c){const hs=HAM.filter(h=>h.price),own=(S&&S.hams)||[];c.imageSmoothingEnabled=true;
+/* 진열 망치는 7×7 진짜 도트로 줄여(반투명은 0 아니면 1로) 상점 그림 도트와 같은 칸에 또렷하게 그려요 */
+const shopHmPx={},HPX=7;
+function hmPx(im){const g=document.createElement('canvas');g.width=g.height=HPX;const x=g.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,HPX,HPX);
+  const d=x.getImageData(0,0,HPX,HPX),a=d.data;for(let k=3;k<a.length;k+=4)a[k]=a[k]>=100?255:0;x.putImageData(d,0,0);return g}
+function shopHams(c){const hs=HAM.filter(h=>h.price),own=(S&&S.hams)||[],u=RW/SHOP_PX;c.imageSmoothingEnabled=false;
   hs.forEach((h,i)=>{let im=shopHm[h.id];if(!im){im=shopHm[h.id]=new Image();im.src=`img/hm-${h.id}.webp`}
-    const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1],z=15;
-    if(im.complete&&im.naturalWidth){c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=2;c.shadowOffsetY=1;c.drawImage(im,x-z/2,y-z*.28,z,z);c.restore()}
+    const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1],z=HPX*u;
+    if(im.complete&&im.naturalWidth){const p=shopHmPx[h.id]||(shopHmPx[h.id]=hmPx(im));c.drawImage(p,Math.round((x-z/2)/u)*u,Math.round((y-z*.28)/u)*u,z,z)}
   });
-  hs.forEach((h,i)=>{if(!own.includes(h.id))return;const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1]-5.5;   /* 가진 망치: 못 위 초록 표 */
-    c.fillStyle='#1d4d22';c.fillRect(x-2.8,y,5.6,2);c.fillStyle='#5fd068';c.fillRect(x-2.4,y+.35,4.8,1.3)});
-  c.imageSmoothingEnabled=false}
+  hs.forEach((h,i)=>{if(!own.includes(h.id))return;const x=Math.round(HPEG.xs[i%5]/u)*u,y=Math.round((HPEG.ys[i<5?0:1]-4.5)/u)*u;   /* 가진 망치: 못 위 초록 표 */
+    c.fillStyle='#5fd068';c.fillRect(x-u,y-u,3*u,u)});
+}
 /* 상점 방 진열대로 열면 그 칸만 보여요(위 칸 고르기 줄은 숨김) */
 function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(!b)return;b.click();const c=peCard('shop');if(c)c.classList.add('one');$('shopTitle').textContent=b.textContent.trim()}
 function sceneGo(s){scene=s;spots=s==='shop'?shopSpots:forgeSpots;cur=null;goB.hidden=true;walking=false;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;
@@ -3189,7 +3193,7 @@ function step(now){
   if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
     else{goB.style.translate='';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
-  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(shopLayer(),0,0,WW,H);/* 상점 그림이 커서 캐릭터도 1.6배 */ctx.translate(pc.x,pc.y);ctx.scale(1.6,1.6);ctx.translate(-pc.x,-pc.y);hero(ctx);ctx.restore();edges(ctx,t)}else{
+  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(shopLayer(),0,0,WW,H);/* 상점 그림 도트가 방 2칸이라 캐릭터도 2배 */ctx.translate(pc.x,pc.y);ctx.scale(2,2);ctx.translate(-pc.x,-pc.y);hero(ctx);ctx.restore();edges(ctx,t)}else{
   ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
   if(sa){shopDoor(ctx,sa.door);anvil(ctx,t);heroBack(ctx,sa)}
   else if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
