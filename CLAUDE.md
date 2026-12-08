@@ -13,6 +13,7 @@
   - 선생님 터미널 탭(run_in_terminal)에서 실행해야 함(클로드 셸은 샌드박스라 로그인이 안 보임). PowerShell이 .ps1을 막으니 `& 'C:\Users\Admin\AppData\Roaming\npm\firebase.cmd'`로 부르기.
   - 먼저 `... deploy --only firestore:rules --dry-run`(문법 검사), 승인 후 `--dry-run` 빼고 게시. CLI가 안 되면 예전처럼 파일을 보내고 콘솔에 붙여 넣게 안내.
 - 반영 전에 `python tools/smoke.py`로 시험(+ 바꾼 기능 전용 시험). 학생 실제 데이터는 볼 수 없음.
+- 시험판 `test/index.html`은 사이트 제목(`<title>`, `apple-mobile-web-app-title`) 앞에 **(test)**를 붙여 둠(2026-12-08). main에 옮길 때 (test)는 빼고, 시험판에선 계속 유지.
 - 학생은 화면 위 🔄 새로고침 버튼(=Ctrl+Shift+R)으로 새 버전을 받음.
 
 ## 구조
