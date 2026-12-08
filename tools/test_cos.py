@@ -58,6 +58,13 @@ with sync_playwright() as p:
     login(pg, '김가람', '1111'); pg.wait_for_timeout(500)
     st = pg.evaluate("__smTest.cosSt()")
     check('다시 들어와도 입은 옷 그대로', st['wear'] == {'hat': 'hat_knight', 'shoe': 'shoe_leather'}, st)
+    # 강화 화면 대장장이: 입은 옷으로 서 있고, 강화하면 뛰어올라 망치질
+    pg.evaluate("__smTest.hm({tk:3,w:{L:5}})"); pg.wait_for_timeout(300); stage(pg); pg.wait_for_timeout(500)
+    check('강화 화면에 대장장이 캐릭터', pg.is_visible('#smith') and pg.evaluate("document.getElementById('stage').classList.contains('hasSmith')"))
+    pg.click('#hammer'); pg.wait_for_timeout(150)
+    check('강화하면 점프·망치질(hit)', pg.evaluate("document.getElementById('smith').classList.contains('hit')"))
+    pg.wait_for_timeout(2500)
+    check('강화권 1장 썼어요', pg.evaluate("__smTest.st().tk") == 2, pg.evaluate("__smTest.st().tk"))
     check('오류 없음', not pg.errs, pg.errs)
     b.close()
 print('통과' if ok else '실패'); sys.exit(0 if ok else 1)
