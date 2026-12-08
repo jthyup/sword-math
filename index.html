@@ -733,6 +733,7 @@ body.stuView #hAdm,body.stuView #hTac,body.stuView #tabAdmin,body.stuView #tabTA
 .ghud .hs i{font-style:normal;opacity:.75;font-size:13px}
 .ghud button{cursor:pointer;font-size:15px;padding:6px 12px;border-radius:9px;border:2px solid #6b3a1a;background:#2a1408;color:#ffe2b0;font-weight:700}
 .ghud .sp{flex:1}
+.hsex{display:flex;gap:0;border:2px solid #6b3a1a;border-radius:9px;overflow:hidden;flex:none}.hsex[hidden]{display:none}.ghud .hsex button{border:0;border-radius:0;padding:6px 10px;background:#140a06;color:#a8805a}.ghud .hsex button.on{background:#ff9a3c;color:#2a1408}
 body.roomMode section.game:not(.tabhide) .qfab{display:block}
 .qfab{position:absolute;right:18px;bottom:18px;z-index:9;font-family:"DNF Blade","Warhaven",sans-serif;font-weight:700;font-size:22px;line-height:1.15;padding:6px 18px 8px;border:9px solid transparent;border-width:9px 6px;border-image:url(img/ui/f_btn_normal.png) 9 6 fill/9px 6px stretch;border-radius:0;background:none;color:#fff3dc;text-shadow:0 2px 0 #5a1e04;box-shadow:0 5px 0 #120b07,0 0 22px rgba(255,150,60,.45);cursor:pointer;animation:qfabGlow 2.4s ease-in-out infinite}
 .qfab:hover{filter:brightness(1.12)}.qfab:active{transform:translateY(3px);box-shadow:0 2px 0 #120b07}
@@ -1314,7 +1315,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </head>
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
-<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰ 메뉴</button><button id="hHome" type="button">🏠 대장간</button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침">🔄 새로고침</button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><button id="hTac" type="button" hidden>🔑 교사 관리</button><button id="hStu" type="button" hidden>👀 학생 화면 보기</button><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
+<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰ 메뉴</button><button id="hHome" type="button">🏠 대장간</button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침">🔄 새로고침</button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><button id="hTac" type="button" hidden>🔑 교사 관리</button><button id="hStu" type="button" hidden>👀 학생 화면 보기</button><span id="hSex" class="hsex" hidden><button type="button" data-sex="m">👦 남</button><button type="button" data-sex="f">👧 여</button></span><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
 <header class="band wrap">
   <div class="brand"><span class="bmark"><img src="img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
@@ -3145,9 +3146,54 @@ function sparks(c,dt){
    도트 1칸 = 방 4/3칸(화면 캔버스 4점) — 그림 방에서만 써요(꾸미기는 아직 안 보여요). 예시: 남·여는 localStorage 'sm-hero'='f'면 여자 */
 const HERO_ON=1,HERO={w:48,h:52,b:50,u:4/3},heroIm={m:new Image(),f:new Image()};heroIm.m.src='img/hero/male.png';heroIm.f.src='img/hero/female.png';
 const heroCur=()=>heroIm[(()=>{try{return localStorage.getItem('sm-hero')==='f'?'f':'m'}catch(e){return 'm'}})()];
+/* 시험판(APP_VER에 test)·내 컴퓨터에서만: 화면 위 「👦 남 / 👧 여」 탭으로 캐릭터 고르기 */
+setTimeout(()=>{const box=$('hSex');if(!box||!(/test/.test(APP_VER)||/^(127\.0\.0\.1|localhost)$/.test(location.hostname)))return;box.hidden=false;
+  const cur=()=>{try{return localStorage.getItem('sm-hero')==='f'?'f':'m'}catch(e){return 'm'}},paint=()=>box.querySelectorAll('[data-sex]').forEach(b=>b.classList.toggle('on',b.dataset.sex===cur()));
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-sex]');if(!b)return;try{localStorage.setItem('sm-hero',b.dataset.sex)}catch(_){}paint()});paint()},0);
 const HNEW=()=>{const im=heroCur();return HERO_ON&&FG&&im.complete&&im.naturalWidth>0};
-function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u;c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
-  c.drawImage(heroCur(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}
+/* 꾸미기를 2배 캐릭터에: ① 옷·신발은 그림에서 셔츠(b)·앞치마(a)·버클(G)·바지(p)·신발(o)·발목(c)·머리띠(r) 자리를 찾아 색만 바꿔요(명암은 그대로)
+   ② 모자·장신구·옷 무늬(COS_PX의 px)는 예전 도트 한 칸 = 새 도트 2칸으로 키워 머리 꼭대기에 맞춰 덧그려요 */
+const HCL=['','b','a','G','p','o','r','h','c'];
+function heroPrep(im){if(im._m)return im._m;const W=im.naturalWidth,H=im.naturalHeight,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data;
+  const A=(X,Y)=>X>=0&&X<W&&Y>=0&&Y<H&&d[(Y*W+X)*4+3]>0,ht=[],cls=new Uint8Array(W*H),sum=Array(9).fill(0),cnt=Array(9).fill(0),hs=[0,0,0];let hn=0;
+  for(let f=0;f*HERO.w<W;f++){let t=0;a:for(let y=0;y<H;y++)for(let i=21;i<=33;i++)if(A(f*HERO.w+i,y)){t=y;break a}ht.push(t)}
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){const q=(y*W+X)*4;if(!d[q+3])continue;const R=d[q],G=d[q+1],B=d[q+2],mx=Math.max(R,G,B),fx=X%HERO.w,X0=X-fx;
+    const inner=A(X-1,y)&&A(X+1,y)&&A(X,y-1)&&A(X,y+1)&&(fx>0&&fx<HERO.w-1);let k=0;
+    const skin=R>200&&G>140&&B>90,gold=R>180&&G>130&&B<110&&R-B>90,red=R>150&&G<90&&B<80,blue=B>R+12;
+    if(y<26){if(red)k=6;else if(mx>=60&&!skin&&!gold){k=0;hs[0]+=R;hs[1]+=G;hs[2]+=B;hn++}}
+    else if(y>=47){if(inner)k=5}
+    else if(y>=44){if(blue)k=y>=45&&inner?8:4}
+    else if(mx>=60&&!skin){k=gold?3:blue?1:red?0:2}
+    if(k){cls[y*W+X]=k;sum[k]+=R*.3+G*.59+B*.11;cnt[k]++}}
+  const ref=sum.map((v,i)=>cnt[i]?v/cnt[i]:100);ref[8]=ref[4]||ref[8];
+  return im._m={W,H,d,ht,cls,ref,hair:hn?hs.map(v=>v/hn):[80,45,22]}}
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));let heroSh={k:'',c:null},heroOv={k:'',c:null};
+function heroSheet(){const im=heroCur(),wr=S.wear||{},bd=COS_PX[wr.body],sh=COS_PX[wr.shoe],hat=COS_PX[wr.hat],band=hat&&hat.band;
+  if(!bd&&!sh&&!band)return im;const k=im.src+'|'+(wr.body||'')+'|'+(wr.shoe||'')+'|'+(band?1:0);if(heroSh.k===k)return heroSh.c;
+  const m=heroPrep(im),c=document.createElement('canvas');c.width=m.W;c.height=m.H;const x=c.getContext('2d'),id=x.createImageData(m.W,m.H),o=id.data;o.set(m.d);
+  for(let p=0;p<m.W*m.H;p++){const kk=m.cls[p];if(!kk)continue;const ch=HCL[kk];let col=null;
+    if(bd&&bd.m&&'baGp'.includes(ch))col=bd.m[ch]||null;
+    if(bd&&bd.pat&&bd.pat[ch]){const X=p%m.W%HERO.w,Y=p/m.W|0;if(bd.pf(X>>1,Y>>1))col=bd.pat[ch]}
+    if(ch==='o'&&sh)col=sh.o;if(ch==='c')col=sh?sh.cuff:bd&&bd.m&&bd.m.p||null;
+    if(ch==='r'&&band)col=m.hair;if(!col)continue;
+    const rgb=typeof col==='string'?hexRgb(col):col,q=p*4,lum=o[q]*.3+o[q+1]*.59+o[q+2]*.11,t=Math.min(1.5,Math.max(.55,lum/m.ref[kk]));
+    for(let i=0;i<3;i++)o[q+i]=Math.min(255,rgb[i]*t)}
+  x.putImageData(id,0,0);heroSh={k,c};return c}
+/* 덧그림 판: 예전 도트 격자(가로 20·세로 28칸, 머리 꼭대기 = 6번째 줄)를 칸마다 2×2로 키우고 둘레 1칸 테두리 → [몸 뒤(망토·날개), 몸 앞, 뒷모습용(옷 앞 무늬는 빼요)] */
+function heroOverlay(){const wr=S.wear||{},k=JSON.stringify(wr);if(heroOv.k===k)return heroOv.c;
+  const C=q=>COS_PX[wr[q]]||null,hat=C('hat'),bd=C('body'),ac=C('acc'),PX=3,PT=6,w=20,h=28;
+  const mk=items=>{const g=Array.from({length:h},()=>Array(w).fill(null));let any=0;
+    for(const it of items){if(!it||!it.px)continue;it.px.forEach((l,j)=>l.split('').forEach((ch,i)=>{if(ch==='.')return;const Y=j+(it.y||0)+PT,X=i+(it.x||0)+PX;if(Y<0||Y>=h||X<0||X>=w)return;g[Y][X]=it.c[ch];any=1}))}
+    if(!any)return null;const c=document.createElement('canvas');c.width=w*2+2;c.height=h*2+2;const x=c.getContext('2d'),at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&g[j][i];
+    x.fillStyle='#1a0f0a';for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(g[j][i])x.fillRect(i*2,j*2,4,4);
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(g[j][i]){x.fillStyle=g[j][i];x.fillRect(i*2+1,j*2+1,2,2)}
+    return c};
+  const back=ac&&ac.back;heroOv={k,c:[back?mk([ac]):null,mk([bd,hat,back?null:ac]),mk([hat,back?ac:null])]};return heroOv.c}
+function heroOvDraw(c,cv,fi,flip,sc){if(!cv)return;const u=sc*HERO.u,m=heroPrep(heroCur());c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3-(HERO.b-m.ht[fi])*u);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
+  c.drawImage(cv,-21*u,-13*u,cv.width*u,cv.height*u);c.restore()}
+function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u,bk=fi>=5&&fi<=9,ov=heroOverlay();if(!bk)heroOvDraw(c,ov[0],fi,flip,sc);
+  c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
+  c.drawImage(heroSheet(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore();heroOvDraw(c,bk?ov[2]:ov[1],fi,flip,sc)}
 function heroDraw(c){const fr=walking?1+((walkT/7|0)%4):0;
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(pc.x,pc.y,11,2.6,0,0,Math.PI*2);c.fill();
   if(hmBack){c.save();c.translate(pc.x-face*6,pc.y-30);c.scale(-face,1);c.rotate(.55);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-20,20,20);c.restore()}
