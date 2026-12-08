@@ -2780,6 +2780,8 @@ const RW=680,RH=200,Q=3;let sizeKey='',W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y
 const keys={};const joyEl=$('roomJoy'),knob=joyEl&&joyEl.firstElementChild;
 /* 바닥 돌판(제미나이 그림 → tools/raw_assets.py floor, 200칸 이어 붙이는 타일) */
 const floorImg=new Image();floorImg.onload=()=>{if(WW)drawBg()};floorImg.src='img/floor.png';
+/* 상점 방(예시): 제미나이 그림을 배경으로 깔고 그 위를 걸어 다녀요 */
+const shopImg=new Image();shopImg.src='img/shop/room.webp';let scene='forge',shopSpots=[],forgeSpots=[],fadeA=null,exA=null;const yMin=()=>scene==='shop'?163:wallH+8;
 let swImg=null,hmImg=null,hmHand=null,hmBack=null,anvImg=null,dispKey='',rackKey='',rackCv=null;
 const hsh=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
 const r=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -2792,9 +2794,11 @@ const LEGS=[['...ppp..ppp...','...pp....pp...','...pp....pp...','..ooo...ooo...'
  ['...pp....pp...','...pp.....pp..','..pp......pp..','.ooo......ooo.'],
  ['....pp..pp....','....pp..pp....','....pp..pp....','...ooo.ooo....']];
 /* 꾸미기 옷을 입힌 캐릭터 그림(둘레 3칸·위 6칸 여유: 모자·날개 자리) */
-function sprite(legs,flip,wr){
+/* 뒷모습(상점 들어갈 때): 얼굴 줄을 머리카락으로 덮어요 */
+const BODY_BK=BODY.map((l,j)=>j>=4&&j<=6?l.replace(/[sSe]/g,m=>m==='S'?'H':'h'):l);
+function sprite(legs,flip,wr,bk){
   wr=wr||{};const C=k=>COS_PX[wr[k]]||null,hat=C('hat'),bd=C('body'),sh=C('shoe'),ac=C('acc');
-  const rows=[...BODY,...legs],h0=rows.length,PX=3,PT=6,w=14+PX*2,h=h0+PT,g=Array.from({length:h},()=>Array(w).fill(null));
+  const rows=[...(bk?BODY_BK:BODY),...legs],h0=rows.length,PX=3,PT=6,w=14+PX*2,h=h0+PT,g=Array.from({length:h},()=>Array(w).fill(null));
   rows.forEach((l,j)=>l.split('').forEach((ch,i)=>{if(ch==='.')return;let col=P[ch];
     if(bd&&bd.m&&bd.m[ch]&&(ch!=='p'||j<h0-1))col=bd.m[ch];
     if(bd&&bd.pat&&bd.pat[ch]&&bd.pf(i,j))col=bd.pat[ch];
@@ -2803,14 +2807,14 @@ function sprite(legs,flip,wr){
     g[j+PT][i+PX]=col}));
   if(sh){const jo=h0-1,lo=rows[jo],up=rows[jo-1];for(let i=0;i<14;i++)if(lo[i]==='o'){if(up[i]==='p')g[jo-1+PT][i+PX]=sh.cuff;if(sh.wing&&lo[i-1]!=='o')g[jo-1+PT][i-1+PX]=sh.wing}}
   const put=(it,back)=>{if(!it||!it.px)return;it.px.forEach((l,j)=>l.split('').forEach((ch,i)=>{if(ch==='.')return;const Y=j+(it.y||0)+PT,X=i+(it.x||0)+PX;if(Y<0||Y>=h||X<0||X>=w||(back&&g[Y][X]))return;g[Y][X]=it.c[ch]}))};
-  if(ac&&ac.back)put(ac,1);put(bd);put(hat);if(ac&&!ac.back)put(ac);
+  if(bk){put(bd);put(hat);if(ac&&ac.back)put(ac)}else{if(ac&&ac.back)put(ac,1);put(bd);put(hat);if(ac&&!ac.back)put(ac)}
   const c=document.createElement('canvas');c.width=w+2;c.height=h+2;const x=c.getContext('2d');
   const at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&g[j][i];
   for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++){const X=(flip?w-1-i:i)+1,Y=j+1;
     if(at(i,j))r(x,X,Y,1,1,g[j][i]);else if(at(i+1,j)||at(i-1,j)||at(i,j+1)||at(i,j-1))r(x,X,Y,1,1,P.K)}
   return c}
-let SPR=null,sprKey='';
-function sprUp(){const k=JSON.stringify(S.wear||{});if(k!==sprKey||!SPR){sprKey=k;SPR=[0,1].map(f=>LEGS.map(l=>sprite(l,f,S.wear)))}}
+let SPR=null,SPRB=null,sprKey='';
+function sprUp(){const k=JSON.stringify(S.wear||{});if(k!==sprKey||!SPR){sprKey=k;SPR=[0,1].map(f=>LEGS.map(l=>sprite(l,f,S.wear)));SPRB=LEGS.map(l=>sprite(l,0,S.wear,1))}}
 window.smHero=(wr,flip)=>sprite(LEGS[0],flip?1:0,wr);
 // 벽에 거는 것들의 자리(화로 왼쪽 검·오른쪽 망치, 맨 왼쪽 상점 문·맨 오른쪽 랭킹 게시판)
 const L_={};
@@ -2824,17 +2828,22 @@ function layout(){
   L_.sw=F.x-35;L_.hm=F.x+35;L_.door=F.x-190;L_.board=Math.round(WW*.85);L_.portal=Math.round(WW*.95);L_.rack=Math.round(WW*.075);L_.win=[F.x-150,F.x+150];L_.tool=Math.round(WW*.765);
   L_.torch=[Math.round(WW*.125),F.x-125,F.x+125,Math.round(WW*.81)];rackKey='';rackCv=null;
   const fy=wallH+9;
-  spots=[
+  forgeSpots=[
     {id:'anvil',x:A.x,y:A.y+2,rx:28,ry:14,top:A.y-46,label:'⚒ 강화하기',go:()=>{room.hidden=true;backB.hidden=false}},
-    {id:'shop',x:L_.door,y:fy,rx:13,ry:9,top:wallH-34,side:-1,edge:L_.door-11,label:'🪙 상점',go:()=>setTab('shop')},
+    {id:'shop',x:L_.door,y:fy,rx:13,ry:9,top:wallH-34,side:-1,edge:L_.door-11,label:'🚪 상점으로 들어가기',go:()=>shopWalk()},
     {id:'shelf',x:F.x-81,y:fy,rx:16,ry:9,top:wallH-58,side:-1,edge:F.x-112,label:'📦 보관함 보기',go:()=>{roomOff=true;setTab('forge');setTimeout(()=>{const c=$('shelfCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60)}},
     {id:'hams',x:F.x+81,y:fy,rx:16,ry:9,top:wallH-58,side:1,edge:F.x+117,label:'🔨 망치 가방',go:()=>setTab('equip')},
     {id:'sword',x:L_.sw,y:fy,rx:11,ry:9,top:wallH-42,label:'🗡 대표 검 바꾸기',go:()=>setTab('prof')},
     {id:'ham',x:L_.hm,y:fy,rx:11,ry:9,top:wallH-42,label:'🔨 망치 바꾸기',go:()=>setTab('equip')},
     {id:'boss',x:L_.portal,y:fy,rx:14,ry:10,top:wallH-52,label:'👹 보스전',go:()=>{if($('tabBoss').hidden){hint.textContent='보스전은 선생님이 열어 주시면 갈 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else bossEnter()}},
     {id:'rank',x:L_.board,y:fy,rx:13,ry:9,top:wallH-36,label:'🏆 랭킹',go:()=>{if($('tabRank').hidden){hint.textContent='랭킹은 선생님이 열어 주시면 볼 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('rank')}}];
+  {const sy=178,st=126,SH=(id,x,label,k)=>({id,x,y:sy,rx:32,ry:40,top:st,label,go:()=>shopOpen(k)});
+   shopSpots=[{id:'exit',x:40,y:sy,rx:28,ry:40,top:st,label:'🚪 대장간으로 나가기',go:()=>shopExit()},
+    SH('s_bg',122,'🖼 강화대 배경 사기','bg'),Object.assign(SH('s_ham',218,'🔨 망치 사기','ham'),{top:66}),SH('s_cos',340,'🧔 주인에게 꾸미기 사기','cos'),
+    SH('s_sw',446,'🗡 검 사기','sword'),SH('s_frag',548,'💎 검 조각 쓰기','frag'),SH('s_etc',640,'🎒 기타 물건 사기','etc')]}
+  spots=scene==='shop'?shopSpots:forgeSpots;
   if(!pc)pc={x:A.x-40,y:Math.min(H-10,A.y+26)};
-  pc.x=Math.min(Math.max(pc.x,8),WW-8);pc.y=Math.min(Math.max(pc.y,wallH+8),H-3);cur=null;goB.hidden=true;
+  pc.x=Math.min(Math.max(pc.x,8),WW-8);pc.y=Math.min(Math.max(pc.y,yMin()),H-3);cur=null;goB.hidden=true;
   drawBg();return true}
 function frame(c,cx,top,w,h){r(c,cx-w/2-1,top-1,w+2,h+2,'#0b0807');r(c,cx-w/2,top,w,h,'#7a4a24');r(c,cx-w/2,top,w,1,'#a8682f');r(c,cx-w/2+2,top+2,w-4,h-4,'#1a0f0a');r(c,cx-w/2+2,top+2,w-4,1,'#0b0807')}
 function drawBg(){
@@ -2974,7 +2983,7 @@ function portal(c,t){const px=L_.portal,cy=wallH-19,rx=12,ry=19;
   if(Math.random()<.5)embers.push({x:px+(Math.random()-.5)*20,y:wallH-4,vx:(Math.random()-.5)*6,vy:-8-Math.random()*10,l:.8+Math.random(),p:1})}
 function light(c,t){c.fillStyle=`rgba(255,140,50,${.04+.025*Math.sin(t*9)+.02*Math.sin(t*23)})`;c.fillRect(0,0,W,H)}
 // 화면 끝에 「더 있어요」 화살표
-function edges(c,t){const b=Math.sin(t*4)>0?1:0,my=Math.round(wallH+(H-wallH)*.45);
+function edges(c,t){const b=Math.sin(t*4)>0?1:0,my=scene==='shop'?180:Math.round(wallH+(H-wallH)*.45);
   const ch=(x,dir)=>{for(let k=0;k<4;k++){r(c,x+dir*k,my-k,2,1,'#ffd27a');r(c,x+dir*k,my+k,2,1,'#ffd27a')}};
   if(camX>2)ch(4+b,1);if(camX<WW-W-2)ch(W-6-b,-1)}
 function sparks(c,dt){
@@ -2993,6 +3002,50 @@ function plate(el,wx,tp,k=1){const sx=(wx-camX)*S2,top=tp||Math.max(5,wallH-66);
   el.style.left=sx+'px';el.style.top=top*S2+'px';el.style.height=Math.round(8.5*k*S2)+'px';el.style.padding=`0 ${Math.round(2.5*k*S2)}px`;el.style.fontSize=Math.round(4.6*k*S2)+'px'}
 function pick(){let best=null,bd=1;for(const s of spots){const d=Math.hypot((pc.x-s.x)/s.rx,(pc.y-s.y)/s.ry);if(d<bd){bd=d;best=s}}return best}
 const SPD=85;
+/* 상점 입장 연출(예시): 뒷모습으로 문까지 걸어가 문이 열리고, 안으로 들어가며 작아져요 */
+let shopA=null;
+/* 상점 방 망치 진열장: 상점에서 파는 망치 10개를 위아래 5개씩(그림 속 망치 자리를 덮어요). 가진 망치는 아래에 초록 표시 */
+const shopHm={};
+function shopHams(c){const hs=HAM.filter(h=>h.price),x0=181,x1=255,y0=78,y1=156,own=(S&&S.hams)||[],w=x1-x0;
+  r(c,x0-1,y0-1,w+2,y1-y0+2,'#2a1a10');r(c,x0,y0,w,y1-y0,'#9a6434');r(c,x0,y0,w,1,'#d09a58');r(c,x0,y0,1,y1-y0,'#c08a4a');r(c,x1-1,y0,1,y1-y0,'#6b4020');
+  r(c,x0+3,y0+12,w-6,y1-y0-15,'#5a3820');for(let x=x0+3;x<x1-3;x+=6)r(c,x,y0+12,1,y1-y0-15,'#4e301a');
+  const pc=(x0+x1)/2;r(c,pc-12,y0+2,24,8,'#5a3418');r(c,pc-11,y0+3,22,6,'#e0b860');r(c,pc-11,y0+3,22,1,'#fff0b0');
+  r(c,pc-4,y0+4,6,2,'#5a3418');r(c,pc-2,y0+6,2,2,'#5a3418');
+  [117,153].forEach(sy=>{r(c,x0+2,sy,w-4,3,'#b07a40');r(c,x0+2,sy,w-4,1,'#e0aa68');r(c,x0+2,sy+3,w-4,1,'#3a2212')});
+  hs.forEach((h,i)=>{const cx=x0+11+(i%5)*13,by=i<5?117:153;let im=shopHm[h.id];if(!im){im=shopHm[h.id]=new Image();im.src=`img/hm-${h.id}.webp`}
+    if(im.complete&&im.naturalWidth){c.imageSmoothingEnabled=true;c.drawImage(im,cx-11,by-25,22,25);c.imageSmoothingEnabled=false}
+    if(own.includes(h.id))r(c,cx-3,by+1,6,1,'#5fd068')})}
+function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(b)b.click()}
+function sceneGo(s){scene=s;spots=s==='shop'?shopSpots:forgeSpots;cur=null;goB.hidden=true;walking=false;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;
+  if(s==='shop'){pc.x=48;pc.y=182;face=1}else{pc.x=L_.door+14;pc.y=wallH+14;face=1}
+  camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));fadeA={t0:performance.now(),d:RM?150:450};start()}
+function shopExit(){if(exA||shopA)return;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;goB.hidden=true;exA={t0:performance.now()};start()}
+function shopWalk(){if(shopA)return;if(RM){sceneGo('shop');return}
+  joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;goB.hidden=true;
+  const fx=L_.door,fy=wallH+8,d=Math.hypot(pc.x-fx,pc.y-fy);
+  shopA={t0:performance.now(),x0:pc.x,y0:pc.y,fx,fy,tw:Math.min(700,Math.max(250,d*14))};start()}
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+/* 시간표(ms): 문 앞까지 걷기 tw → 문 열림 350 → 안으로 걸어가며 작아짐 1300 → 빛 번쩍 300 */
+function shopTick(now){const a=shopA,e=now-a.t0,T1=a.tw,T2=T1+350,T3=T2+1300,T4=T3+300;
+  if(e<T1){const k=ease(e/T1);pc.x=a.x0+(a.fx-a.x0)*k;pc.y=a.y0+(a.fy-a.y0)*k;walking=true;walkT+=1.1;return {door:0,sc:1,clip:0,flash:0}}
+  if(e<T2){pc.x=a.fx;pc.y=a.fy;walking=false;return {door:(e-T1)/350,sc:1,clip:0,flash:0}}
+  if(e<T3){const k=(e-T2)/1300;pc.x=a.fx;pc.y=a.fy-20*k;walking=true;walkT+=.6;return {door:1,sc:1-.58*k,clip:pc.y<wallH+2,flash:0,fade:k>.75?(k-.75)/.25:0}}
+  if(e<T4){walking=false;return {door:1,sc:.42,clip:1,flash:(e-T3)/300,gone:1}}
+  shopA=null;walking=false;sceneGo('shop');return null}
+function shopDoor(c,k){const dx=L_.door,dt=wallH-28;if(k<=0)return;
+  /* 열린 문 안쪽: 따뜻한 가게 불빛, 문짝은 왼쪽으로 접혀요 */
+  r(c,dx-8,dt+3,16,25,'#1a100a');const g=c.createLinearGradient(0,dt+3,0,wallH);g.addColorStop(0,`rgba(255,190,90,${.25*k})`);g.addColorStop(1,`rgba(255,150,60,${.65*k})`);c.fillStyle=g;c.fillRect(dx-8,dt+3,16,25);
+  r(c,dx-8,dt+3,16,1,'#2a1a10');const lw=Math.max(2,Math.round(16-13*k));r(c,dx-8,dt+3,lw,25,'#6b3e1e');r(c,dx-8+lw-1,dt+3,1,25,'#4a2a12');
+  /* 바닥에 비친 불빛 */
+  c.fillStyle=`rgba(255,170,80,${.22*k})`;c.beginPath();c.moveTo(dx-8,wallH);c.lineTo(dx+8,wallH);c.lineTo(dx+15,wallH+14);c.lineTo(dx-15,wallH+14);c.closePath();c.fill()}
+function heroBack(c,st){sprUp();const fr=walking?1+((walkT/5|0)%4):0,sp=SPRB[fr],sc=st.sc,dx=L_.door,dt=wallH-28;
+  if(st.gone)return;c.save();
+  if(st.clip){c.beginPath();c.rect(dx-8,dt+3,16,wallH-dt-3);c.clip()}
+  c.globalAlpha=1-(st.fade||0)*.85;
+  if(!st.clip)r(c,pc.x-6*sc,pc.y-1,12*sc,2,'rgba(0,0,0,.4)');
+  if(hmBack){c.save();c.translate(pc.x,pc.y-12*sc);c.scale(sc,sc);c.rotate(-.5);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-6.5,-9,13,13);c.restore()}
+  c.translate(Math.round(pc.x),Math.round(pc.y)+1);c.scale(sc,sc);c.imageSmoothingEnabled=false;c.drawImage(sp,-(sp.width>>1),-sp.height);
+  c.restore()}
 /* 보스전 입장 연출 */
 let bossAnim=false;['l','r'].forEach(k=>{const im=new Image();im.src='img/boss_door_'+k+'.png'});
 function bossEnter(){const g=document.getElementById('bossGo');
@@ -3009,20 +3062,28 @@ function step(now){
   let mx=0,my=0,pw=0;
   if(joy){const L=Math.hypot(joy.dx,joy.dy);if(L>8){mx=joy.dx/L;my=joy.dy/L;pw=Math.min(1,(L-8)/40)}}
   else{mx=(keys.r?1:0)-(keys.l?1:0);my=(keys.d?1:0)-(keys.u?1:0);const L=Math.hypot(mx,my);if(L){mx/=L;my/=L;pw=1}}
-  walking=pw>0;
-  if(walking){const v=SPD*pw*dt,nx=Math.min(Math.max(pc.x+mx*v,8),WW-8),ny=Math.min(Math.max(pc.y+my*v*.75,wallH+8),H-3);
-    const inAnvil=(x,y)=>Math.abs(x-A.x)<17&&y>A.y-7&&y<A.y+4;
+  const sa=shopA?shopTick(performance.now()):null;
+  if(shopA||exA){pw=0;mx=my=0;if(exA)walking=false}else walking=pw>0;
+  if(walking&&!shopA){const v=SPD*pw*dt,nx=Math.min(Math.max(pc.x+mx*v,8),WW-8),ny=Math.min(Math.max(pc.y+my*v*.75,yMin()),H-3);
+    const inAnvil=(x,y)=>scene==='forge'&&Math.abs(x-A.x)<17&&y>A.y-7&&y<A.y+4;
     if(!inAnvil(nx,pc.y))pc.x=nx;if(!inAnvil(pc.x,ny))pc.y=ny;walkT+=v;if(Math.abs(mx)>.2)face=mx>0?1:-1}
   const tc=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));camX+=Math.round((tc-camX)*Math.min(1,dt*10))||(tc-camX);
-  const sp=pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px'}}
-  plate($('plSw'),F.x-79);plate($('plHm'),F.x+80.5);plate($('plShop'),L_.door,wallH-52);
-  plate($('plFrS'),L_.sw,wallH-50);plate($('plFrH'),L_.hm,wallH-50);plate($('plBoss'),L_.portal,wallH-57);plate($('plRank'),L_.board,wallH-50);
+  const sp=(shopA||exA)?null:pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px'}}
+  if(scene==='shop')room.querySelectorAll('.rplate').forEach(p=>p.style.display='none');else{plate($('plSw'),F.x-79);plate($('plHm'),F.x+80.5);plate($('plShop'),L_.door,wallH-52);
+  plate($('plFrS'),L_.sw,wallH-50);plate($('plFrH'),L_.hm,wallH-50);plate($('plBoss'),L_.portal,wallH-57);plate($('plRank'),L_.board,wallH-50)}
   if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
     else{goB.style.translate='';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
+  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(shopImg,0,0,WW,H);ctx.imageSmoothingEnabled=false}else r(ctx,0,0,WW,H,'#3a2414');shopHams(ctx);/* 상점 그림이 커서 캐릭터도 1.6배 */ctx.translate(pc.x,pc.y);ctx.scale(1.6,1.6);ctx.translate(-pc.x,-pc.y);hero(ctx);ctx.restore();edges(ctx,t)}else{
   ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
-  if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
-  sparks(ctx,dt);ctx.restore();light(ctx,t);edges(ctx,t);raf=requestAnimationFrame(step)}
+  if(sa){shopDoor(ctx,sa.door);anvil(ctx,t);heroBack(ctx,sa)}
+  else if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
+  sparks(ctx,dt);ctx.restore();light(ctx,t);edges(ctx,t)}
+  if(sa&&sa.flash){ctx.setTransform(Q,0,0,Q,0,0);ctx.fillStyle=`rgba(255,214,150,${Math.min(1,sa.flash)*.9})`;ctx.fillRect(0,0,W,H)}
+  {let fl=0;const nw=performance.now();if(exA){const k=(nw-exA.t0)/(RM?100:300);if(k>=1){exA=null;sceneGo('forge')}else fl=k}
+   if(fadeA){const k=(nw-fadeA.t0)/fadeA.d;if(k>=1)fadeA=null;else fl=Math.max(fl,1-k)}
+   if(fl){ctx.setTransform(Q,0,0,Q,0,0);ctx.fillStyle=`rgba(255,214,150,${fl*.9})`;ctx.fillRect(0,0,W,H)}}
+  raf=requestAnimationFrame(step)}
 function start(){if(!raf){last=0;raf=requestAnimationFrame(step)}}
 // 누른 자리에 조이스틱이 생기고, 끄는 쪽으로 걸어가요
 room.addEventListener('pointerdown',e=>{
@@ -3090,7 +3151,7 @@ goB.addEventListener('click',()=>{const s=spots.find(s=>s.id===goB.dataset.spot)
 backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;joy=null;pc.x=A.x-20;pc.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(room);
 new ResizeObserver(()=>{if(layout())start()}).observe(room);
-if(window.__smTest){window.__smTest.room=()=>({W,H,WW,camX,S:S2,A:{...A},me:{...pc},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg,rack:rackKey});
+if(window.__smTest){window.__smTest.room=()=>({scene,W,H,WW,camX,S:S2,A:{...A},me:{...pc},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg,rack:rackKey});
   window.__smTest.maxG=()=>Math.max(...enabled.map(id=>+U[id].sem[0]));
   window.__smTest.warp=id=>{const s=spots.find(s=>s.id===id);if(s){pc.x=s.x+(id==='anvil'?-22:0);pc.y=s.y;camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W))}}
   window.__smTest.nearAnv=(dx,dy)=>{pc.x=A.x+dx;pc.y=A.y+dy;camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W))}}
