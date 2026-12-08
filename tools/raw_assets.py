@@ -3,6 +3,7 @@
 #   python tools/raw_assets.py icons   → img/ui/gi_*.png (아이콘 12개, 배경 투명)
 #   python tools/raw_assets.py icons2  → img/ui/gi_*.png (메뉴 아이콘 16개, icon2.png 4×4)
 #   python tools/raw_assets.py outfit  → img/ui/co_*.png (꾸미기 20개, outfit.png 5×4)
+#   python tools/raw_assets.py shop    → img/shop/room.webp (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 벽 망치걸이를 창문 밑에 넓혀 붙임)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
 import numpy as np
@@ -118,7 +119,75 @@ def anvil():
     print('모루 칸', round(px, 1), '→', nw, 'x', nh, f)
 
 
+
+def shop():
+    """상점 방 배경: 제미나이 shop_clean.png(바닥 망치대 지운 판)에서
+    ① 창문 밑 작은 공구 탁자를 왼쪽 벽 판자·바닥으로 덮고 ② 벽 망치걸이(hammer_wall.png)를 옆으로 넓혀 그 자리 벽에 붙이고
+    ③ 오른쪽 아래 제미나이 별을 지워 img/shop/room.webp(2000×588)로 저장. 망치 걸 못 자리(방 칸 단위)를 찍어 줘요."""
+    bgi = Image.open(os.path.join(RAW, 'shop_clean.png')).convert('RGB')
+    a = np.asarray(bgi).copy(); H, W = a.shape[:2]; k = W / 2000
+    X = lambda v: int(round(v * k))
+    # ① 탁자 지우기
+    y0, y1 = X(246), X(368); s0, s1 = X(608), X(716); src = a[y0:y1, s0:s1].copy(); w = s1 - s0
+    t, end = X(716), X(840)
+    while t < end:
+        n = min(w, end - t); a[y0:y1, t:t + n] = src[:, :n]; t += n
+    # ③ 제미나이 별(오른쪽 아래)
+    sy, sx = int(H * .86), int(W * .925)
+    a[sy:, sx:] = a[sy:, sx - int(W * .06):W - int(W * .06)]
+    # ② 벽 망치걸이
+    r = np.asarray(Image.open(os.path.join(RAW, 'hammer_wall.png')).convert('RGB')).astype(int)
+    rh, rw = r.shape[:2]; R, G, B = r[..., 0], r[..., 1], r[..., 2]
+    bgm = (R > G + 80) & (B > G + 80); bgm[int(rh * .85):, int(rw * .88):] = True
+    ys, xs = np.nonzero(~bgm); T, Bt, L, Rt = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    r, al = r[T:Bt, L:Rt].copy(), (~bgm[T:Bt, L:Rt]).astype(np.uint8) * 255
+    hh, ww = r.shape[:2]
+    sat = r.max(2) - r.min(2)
+    gray = (sat < 28) & (r.max(2) < 150); gray[:int(hh * .25)] = False
+    pegs = []  # (x0,x1,y0,y1) 못 + 그림자 여유
+    for cx in (610, 923, 1247, 1571, 1884):
+        for cy in (601, 1013):
+            x0, x1, yy0, yy1 = cx - L - 70, cx - L + 80, cy - T - 75, cy - T + 85
+            pegs.append((x0, x1, yy0, yy1))
+    clean = r.copy()
+    for x0, x1, yy0, yy1 in pegs:               # 못 지우기: 같은 높이의 왼쪽 판자로 덮기(판자 결이 가로라 자연스러움)
+        sh = x1 - x0 + 20
+        clean[yy0:yy1, x0:x1] = r[yy0:yy1, x0 - sh:x1 - sh]
+    fl, fr = 166, ww - 171                        # 왼쪽·오른쪽 틀
+    tw, th = 228, 88                              # 배경(2000폭)에서 차지할 크기
+    newW = int(round(hh * tw / th)); mid = newW - fl - (ww - fr)
+    midimg = Image.fromarray(clean[:, fl:fr].astype(np.uint8)).resize((mid, hh), Image.NEAREST)
+    midal = Image.fromarray(al[:, fl:fr]).resize((mid, hh), Image.NEAREST)
+    big = np.zeros((hh, newW, 3), np.uint8); bal = np.zeros((hh, newW), np.uint8)
+    big[:, :fl] = clean[:, :fl]; bal[:, :fl] = al[:, :fl]
+    big[:, fl:fl + mid] = np.asarray(midimg); bal[:, fl:fl + mid] = np.asarray(midal)
+    big[:, fl + mid:] = clean[:, fr:]; bal[:, fl + mid:] = al[:, fr:]
+    # 못 다시 꽂기(원래 못 그림, 가운데 칸 비율 그대로)
+    fr0 = [(c - L - fl) / (fr - fl) for c in (610, 923, 1247, 1571, 1884)]
+    peg_px = []
+    for i, f in enumerate(fr0):
+        for j, cy in enumerate((601, 1013)):
+            x0, x1, yy0, yy1 = pegs[i * 2 + j]
+            patch, pm = r[yy0:yy1, x0:x1], gray[yy0:yy1, x0:x1]
+            dark = patch.max(2) < 95             # 못 그림자
+            m = pm | dark
+            nx = int(round(fl + f * mid)) - (x1 - x0) // 2 + (x0 + 70 - (int(round(fl + (x0 + 70 - fl) * 0)) )) * 0
+            cxo = int(round(fl + f * mid)); ox = cxo - ((610, 923, 1247, 1571, 1884)[i] - L - x0)
+            reg = big[yy0:yy1, ox:ox + (x1 - x0)]
+            reg[m] = patch[m]
+            peg_px.append((cxo / newW, (cy - T) / hh))
+    rack = Image.fromarray(big); ra = Image.fromarray(bal)
+    bx0, by0 = 610, 240
+    rs = rack.resize((X(tw), X(th)), Image.LANCZOS); rsa = ra.resize((X(tw), X(th)), Image.LANCZOS)
+    out = Image.fromarray(a); out.paste(rs, (X(bx0), X(by0)), rsa)
+    out = out.resize((2000, 588), Image.LANCZOS)
+    f = os.path.join(ROOT, 'img', 'shop', 'room.webp'); out.save(f, quality=88, method=6)
+    U = 680 / 2000                                # 방 칸 = 배경 2000폭 × 0.34
+    print('배경', f)
+    print('못 자리(방 칸):', [(round((bx0 + px * tw) * U, 1), round((by0 + py * th) * U, 1)) for px, py in peg_px])
+
+
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
      'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
-     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_')}[sys.argv[1]]()
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop}[sys.argv[1]]()
