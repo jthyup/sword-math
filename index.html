@@ -2275,9 +2275,12 @@ function applyRange(){
   chips();if(cur&&!chosen().includes(cur.unit)){cur=gen();render()}
 }
 // 학생이 고른 단원(비어 있으면 선생님이 연 범위 전체)
+const freeRange=()=>isTeacher;
 function chosen(){
   const list=(enabled.length?enabled:UNITS.map(u=>u.id)).filter(id=>U[id]);
   // 학생은 선생님이 연 범위에서 딱 1개 단원만 뺄 수 있어요(v1.8.5에 다시 되돌림)
+  // 교사·창조주는 단원을 눌러 마음대로 빼고 넣어요(v1.8.6). '-' = 아무것도 안 고름
+  if(freeRange()){const raw=S.units||[];if(raw.includes('-'))return [];const c=raw.filter(id=>list.includes(id));return c.length?c:list}
   const c=(S.units||[]).filter(id=>list.includes(id));
   return c.length&&c.length>=list.length-1?c:list;
 }
@@ -2572,7 +2575,7 @@ function chips(){
   $('ops').innerHTML=`<div class="rp"><div><button class="rp-grade" data-unit="all" aria-pressed="${all}">전체</button></div>${grades.map(g=>{const ids=list.filter(id=>U[id].sem[0]===g),on=ids.filter(i=>c.includes(i)).length;
     return `<div class="rp-row"><button class="rp-grade" data-unit="g${g}" aria-pressed="${on===ids.length}">${g}학년 <small>${on}/${ids.length}</small></button><div class="rp-units">${unitChips(ids,new Set(c),'data-unit')}</div></div>`}).join('')}</div>`;
   $('rangeSum').textContent=none?'아직 고르지 않았어요':all?`${grades.map(g=>g+'학년').join('·')} 전체 (${c.length}개 단원)`:c.length<=2?c.map(id=>`${U[id].sem[0]}학년 ${U[id].name}`).join(', '):`${U[c[0]].sem[0]}학년 ${U[c[0]].name} 외 ${c.length-1}개 단원`;
-  {const ex=list.find(id=>!c.includes(id));$('rangeNote').textContent=(ex?`「${U[ex].name}」만 빼고 ${c.length}개 단원에서 문제가 섞여 나와요. 꺼진 단원을 다시 누르면 켜져요.`:`모든 단원에서 문제가 섞여 나와요.`)+(list.length>1?' 싫은 단원 1개만 눌러서 뺄 수 있어요.':'')+(mode==='fb'?(me&&myRange?` (선생님이 정해 준 나만의 범위 ${list.length}개 단원)`:` (선생님이 연 범위 ${list.length}개 단원)`):'');}
+  {const ex=list.find(id=>!c.includes(id));if(freeRange()){$('rangeNote').textContent='선생님 계정은 단원을 누를 때마다 빼고 넣을 수 있어요. 흰 버튼(전체·학년)은 한꺼번에 빼고 넣어요.'}else $('rangeNote').textContent=(ex?`「${U[ex].name}」만 빼고 ${c.length}개 단원에서 문제가 섞여 나와요. 꺼진 단원을 다시 누르면 켜져요.`:`모든 단원에서 문제가 섞여 나와요.`)+(list.length>1?' 싫은 단원 1개만 눌러서 뺄 수 있어요.':'')+(mode==='fb'?(me&&myRange?` (선생님이 정해 준 나만의 범위 ${list.length}개 단원)`:` (선생님이 연 범위 ${list.length}개 단원)`):'');}
 }
 function openRangePicker(first){
   $('urErr').textContent=first?'처음이네요! 먼저 풀고 싶은 단원을 골라 주세요.':'';$('urErr').style.color=first?'var(--ember)':'';
@@ -5897,8 +5900,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5';
+const APP_VER='1.8.6';
 const PATCH=[
+ {v:'1.8.6',d:'2026-12-09',items:[
+  ['🎯 선생님 계정은 문제 범위에서 단원 버튼을 누를 때마다 그 단원이 빠지고, 다시 누르면 들어와요. 여러 단원을 뺄 수 있어요(전체·학년 버튼은 한꺼번에). 학생은 그대로 1개 단원만 뺄 수 있어요.',true]]},
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
  {v:'1.8.4',d:'2026-12-08',items:[
@@ -6735,6 +6740,9 @@ document.addEventListener('click',e=>{
     const list=(enabled.length?enabled:UNITS.map(u=>u.id)).filter(id=>U[id]),c=chosen(),id=un.dataset.unit;
     /* 학생은 1개 단원만 뺄 수 있어요(v1.8.5): 켜진 단원을 누르면 그 단원만 꺼지고, 꺼진 단원·학년·전체를 누르면 다시 모두 켜져요 */
     let next;const fb=$('fb');
+    if(freeRange()){const set=new Set(c),ids=id==='all'?list:/^g\d$/.test(id)?list.filter(x=>String(U[x].sem[0])===id[1]):[id],on=ids.every(x=>set.has(x));
+      ids.forEach(x=>on?set.delete(x):set.add(x));next=!set.size?['-']:set.size===list.length?[]:list.filter(x=>set.has(x));
+      S.units=next;chips();if(chosen().length&&!chosen().includes(cur.unit)){cur=gen()}render();save();return}
     if(id==='all'||/^g\d$/.test(id))next=[];
     else if(list.length<2){fb.className='feedback';fb.textContent='단원이 하나뿐이라 뺄 수 없어요.';return}
     else if(c.includes(id))next=list.filter(x=>x!==id);
