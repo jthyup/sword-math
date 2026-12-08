@@ -3154,18 +3154,25 @@ const shopHm={};
 /* 상점 망치 진열장: 창문 앞 바닥에 선 진열장은 배경 그림에 들어 있어요(tools/raw_assets.py shop). 그 못 10개(위·아래 5개씩)에 상점 망치를 걸어요.
    가진 망치는 손잡이 밑에 초록 표 */
 const HPEG={xs:[207.7,221.3,234.9,248.2,261.6],ys:[71.6,94.3]};   /* 상점 그림 망치판 못 자리(tools/raw_assets.py shop2) */
-/* 상점 방 망치판: 상점에서 파는 망치 10개를 못에 걸어요(머리가 못에 걸리고 손잡이는 아래로). 가진 망치는 못 위에 초록 표시 */
+/* 상점 방 망치판: 상점에서 파는 망치 10개를 못에 걸어요(머리가 못에 걸리고 손잡이는 아래로) */
 function shopHams(c){const hs=HAM.filter(h=>h.price),own=(S&&S.hams)||[],z=15;c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   hs.forEach((h,i)=>{let im=shopHm[h.id];if(!im){im=shopHm[h.id]=new Image();im.src=`../img/hm-${h.id}.webp`}
     const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1];
     if(im.complete&&im.naturalWidth){c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=1.5;c.shadowOffsetY=1;c.drawImage(im,x-z/2,y-z*.28,z,z);c.shadowColor='transparent'}});
-  hs.forEach((h,i)=>{if(!own.includes(h.id))return;const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1]-6.5;
-    c.fillStyle='#1d4d22';c.fillRect(x-3.5,y-.5,7,2.6);c.fillStyle='#5fd068';c.fillRect(x-3,y,6,1.6)});
+  c.restore()}
+/* 상점 방 그림 액자 4개: 상점에서 파는 강화대 배경 중 4개를 골라 걸어요(상점에 들어올 때마다 새로 골라요) */
+const SFR=[[124.9,71.9,151.3,90.4],[165,65,177.1,79.1],[166.6,92.1,187.1,106.9],[142.7,101.3,155.8,111.9]],shopBgIm={};let shopBgPick=[];
+function shopBgs(c){
+  if(!shopBgPick.length){const a=SHOP_BG.map(b=>b.id);for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}shopBgPick=a.slice(0,SFR.length)}
+  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  shopBgPick.forEach((id,i)=>{let im=shopBgIm[id];if(!im){im=shopBgIm[id]=new Image();im.src=`../img/bg-${id}-s.webp`}
+    if(!(im.complete&&im.naturalWidth))return;const [x0,y0,x1,y1]=SFR[i],w=x1-x0,h=y1-y0,iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(w/iw,h/ih),sw=w/k,sh=h/k;
+    c.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,x0,y0,w,h);c.fillStyle='rgba(20,10,4,.18)';c.fillRect(x0,y0,w,h)});
   c.restore()}
 /* 상점 방 진열대로 열면 그 칸만 보여요(위 칸 고르기 줄은 숨김) */
 function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(!b)return;b.click();const c=peCard('shop');if(c)c.classList.add('one');$('shopTitle').textContent=b.textContent.trim()}
 function sceneGo(s){scene=s;spots=s==='shop'?shopSpots:forgeSpots;cur=null;goB.hidden=true;walking=false;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;
-  if(s==='shop'){pc.x=48;pc.y=182;face=1}else{pc.x=L_.door+(FG?24:14);pc.y=FG?L_.doorY+4:wallH+14;face=1}
+  if(s==='shop'){pc.x=48;pc.y=182;face=1;shopBgPick=[]}else{pc.x=L_.door+(FG?24:14);pc.y=FG?L_.doorY+4:wallH+14;face=1}
   camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));fadeA={t0:performance.now(),d:RM?150:450};start()}
 function shopExit(){if(exA||shopA)return;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;goB.hidden=true;exA={t0:performance.now()};start()}
 function shopWalk(){if(shopA)return;if(RM){sceneGo('shop');return}
@@ -3228,7 +3235,7 @@ function step(now){
   if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(cur.sideY||wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
     else{goB.style.translate='';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
-  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shopImg,0,0,WW,H)}else r(ctx,0,0,WW,H,'#1c0f09');shopHams(ctx);ctx.imageSmoothingEnabled=false;hero(ctx);ctx.restore();edges(ctx,t)}else{
+  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shopImg,0,0,WW,H)}else r(ctx,0,0,WW,H,'#1c0f09');shopBgs(ctx);shopHams(ctx);ctx.imageSmoothingEnabled=false;hero(ctx);ctx.restore();edges(ctx,t)}else{
   ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
   if(sa){shopDoor(ctx,sa.door);anvil(ctx,t);heroBack(ctx,sa)}
   else if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
@@ -6641,7 +6648,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test50';
+const APP_VER='1.8.5-test51';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
