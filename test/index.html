@@ -2839,7 +2839,7 @@ function layout(){
     {id:'rank',x:L_.board,y:fy,rx:13,ry:9,top:wallH-36,label:'🏆 랭킹',go:()=>{if($('tabRank').hidden){hint.textContent='랭킹은 선생님이 열어 주시면 볼 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('rank')}}];
   {const sy=178,st=126,SH=(id,x,label,k)=>({id,x,y:sy,rx:32,ry:40,top:st,label,go:()=>shopOpen(k)});
    shopSpots=[{id:'exit',x:40,y:sy,rx:28,ry:40,top:st,label:'🚪 대장간으로 나가기',go:()=>shopExit()},
-    SH('s_bg',122,'🖼 강화대 배경 사기','bg'),SH('s_ham',218,'🔨 망치 사기','ham'),SH('s_cos',340,'🧔 주인에게 꾸미기 사기','cos'),
+    SH('s_bg',122,'🖼 강화대 배경 사기','bg'),Object.assign(SH('s_ham',218,'🔨 망치 사기','ham'),{top:66}),SH('s_cos',340,'🧔 주인에게 꾸미기 사기','cos'),
     SH('s_sw',446,'🗡 검 사기','sword'),SH('s_frag',548,'💎 검 조각 쓰기','frag'),SH('s_etc',640,'🎒 기타 물건 사기','etc')]}
   spots=scene==='shop'?shopSpots:forgeSpots;
   if(!pc)pc={x:A.x-40,y:Math.min(H-10,A.y+26)};
@@ -3004,6 +3004,17 @@ function pick(){let best=null,bd=1;for(const s of spots){const d=Math.hypot((pc.
 const SPD=85;
 /* 상점 입장 연출(예시): 뒷모습으로 문까지 걸어가 문이 열리고, 안으로 들어가며 작아져요 */
 let shopA=null;
+/* 상점 방 망치 진열장: 상점에서 파는 망치 10개를 위아래 5개씩(그림 속 망치 자리를 덮어요). 가진 망치는 아래에 초록 표시 */
+const shopHm={};
+function shopHams(c){const hs=HAM.filter(h=>h.price),x0=181,x1=255,y0=78,y1=156,own=(S&&S.hams)||[],w=x1-x0;
+  r(c,x0-1,y0-1,w+2,y1-y0+2,'#2a1a10');r(c,x0,y0,w,y1-y0,'#9a6434');r(c,x0,y0,w,1,'#d09a58');r(c,x0,y0,1,y1-y0,'#c08a4a');r(c,x1-1,y0,1,y1-y0,'#6b4020');
+  r(c,x0+3,y0+12,w-6,y1-y0-15,'#5a3820');for(let x=x0+3;x<x1-3;x+=6)r(c,x,y0+12,1,y1-y0-15,'#4e301a');
+  const pc=(x0+x1)/2;r(c,pc-12,y0+2,24,8,'#5a3418');r(c,pc-11,y0+3,22,6,'#e0b860');r(c,pc-11,y0+3,22,1,'#fff0b0');
+  r(c,pc-4,y0+4,6,2,'#5a3418');r(c,pc-2,y0+6,2,2,'#5a3418');
+  [117,153].forEach(sy=>{r(c,x0+2,sy,w-4,3,'#b07a40');r(c,x0+2,sy,w-4,1,'#e0aa68');r(c,x0+2,sy+3,w-4,1,'#3a2212')});
+  hs.forEach((h,i)=>{const cx=x0+11+(i%5)*13,by=i<5?117:153;let im=shopHm[h.id];if(!im){im=shopHm[h.id]=new Image();im.src=`../img/hm-${h.id}.webp`}
+    if(im.complete&&im.naturalWidth){c.imageSmoothingEnabled=true;c.drawImage(im,cx-11,by-25,22,25);c.imageSmoothingEnabled=false}
+    if(own.includes(h.id))r(c,cx-3,by+1,6,1,'#5fd068')})}
 function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(b)b.click()}
 function sceneGo(s){scene=s;spots=s==='shop'?shopSpots:forgeSpots;cur=null;goB.hidden=true;walking=false;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;
   if(s==='shop'){pc.x=48;pc.y=182;face=1}else{pc.x=L_.door+14;pc.y=wallH+14;face=1}
@@ -3063,7 +3074,7 @@ function step(now){
   if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
     else{goB.style.translate='';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
-  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(shopImg,0,0,WW,H);ctx.imageSmoothingEnabled=false}else r(ctx,0,0,WW,H,'#3a2414');/* 상점 그림이 커서 캐릭터도 1.6배 */ctx.translate(pc.x,pc.y);ctx.scale(1.6,1.6);ctx.translate(-pc.x,-pc.y);hero(ctx);ctx.restore();edges(ctx,t)}else{
+  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(shopImg,0,0,WW,H);ctx.imageSmoothingEnabled=false}else r(ctx,0,0,WW,H,'#3a2414');shopHams(ctx);/* 상점 그림이 커서 캐릭터도 1.6배 */ctx.translate(pc.x,pc.y);ctx.scale(1.6,1.6);ctx.translate(-pc.x,-pc.y);hero(ctx);ctx.restore();edges(ctx,t)}else{
   ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
   if(sa){shopDoor(ctx,sa.door);anvil(ctx,t);heroBack(ctx,sa)}
   else if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
@@ -6436,7 +6447,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.8-test37';
+const APP_VER='1.7.8-test38';
 const PATCH=[
  {v:'1.7.8',d:'2026-12-07',items:[
   ['🏠 대장간·보관함·보스전·도감·설명·소리·새로고침 같은 버튼 아이콘도 새 도트 그림으로 바뀌었어요.']]},
