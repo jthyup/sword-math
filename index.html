@@ -520,6 +520,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .pcname{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline dotted rgba(255,200,120,.45);text-underline-offset:4px}.pcname:hover{color:#ffb35c}
 .pcwrap{position:relative;width:min(100%,780px)}.pcx{position:absolute;top:12px;right:14px;z-index:3;background:rgba(0,0,0,.4)}
 .pcard{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);border-radius:22px;overflow:hidden;border:1px solid rgba(255,170,90,.4);box-shadow:0 24px 60px rgba(0,0,0,.6);background:#1a120d;color:#f3e7d8}
+.pcch{position:absolute;z-index:2;left:10px;bottom:8px;height:150px;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
 .pcl{position:relative;background:#120c09 center/cover;min-height:440px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pcl:after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(255,140,40,.22),rgba(0,0,0,.55) 78%);pointer-events:none}
 .pcl svg{position:relative;z-index:1;width:min(300px,92%);height:auto;margin-top:28px;overflow:visible;filter:drop-shadow(0 0 16px rgba(255,180,80,.4))}
@@ -539,7 +540,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .pfopt .chip:disabled{opacity:.45;cursor:not-allowed}
 .pfshow{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:6px}.pfshow label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.pfshow input{width:16px;height:16px;min-height:0;flex:none;margin:0}
 @media (max-width:900px){.pfgrid{grid-template-columns:1fr}}
-@media (max-width:640px){.pcard,.pfprev .pcard{grid-template-columns:1fr}.pcl,.pfprev .pcl{min-height:300px}.pcl svg{width:min(250px,80%)}.pcr{padding:16px}.pcnm{font-size:26px}}
+@media (max-width:640px){.pcch{height:110px}.pcard,.pfprev .pcard{grid-template-columns:1fr}.pcl,.pfprev .pcl{min-height:300px}.pcl svg{width:min(250px,80%)}.pcr{padding:16px}.pcnm{font-size:26px}}
 
 .eqtop{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
 .eqpanel{background:rgba(0,0,0,.25);border:1px solid rgba(255,170,90,.22);border-radius:16px;padding:16px}
@@ -1716,7 +1717,7 @@ const curS=()=>S;
 const SAYS=['안녕! 👋','오늘은 +50 간다!! 🔥','같이 강화하자 ⚒️','파멸의 망치 최고 💥','내 검 멋있지? ✨','콤보 이어가는 중 🔥','조각 모으는 중 🧩','수학 문제 다 덤벼! 📚','부서져도 다시 만든다 💪','날개 달 때까지 간다 🪽'];
 const repLv=(X=S)=>{const p=X.prof;return p.rep==='best'?X.best:p.rep==='pick'?Math.min(p.repL,X.best):X.w.L};
 function pubProf(S=window.__S0||null){if(!S)S=curS();const p=S.prof,o={L:repLv(S),cur:S.w.L,t:TITLES.some(x=>x.id===p.title&&x.ok(S))?p.title:'',bg:S.bgs.includes(p.bg)?p.bg:'',s:p.say>=0&&p.say<SAYS.length?p.say:-1};
-  if(p.show.combo)o.mc=S.maxCombo;if(p.show.booms)o.bm=S.booms;if(p.show.ham){o.h=S.ham||'wood';if(S.ham2)o.h2=S.ham2}if(!p.show.best)o.nb=1;if(p.show.wk)o.sw=1;
+  if(p.show.combo)o.mc=S.maxCombo;if(p.show.booms)o.bm=S.booms;if(p.show.ham){o.h=S.ham||'wood';if(S.ham2)o.h2=S.ham2}if(!p.show.best)o.nb=1;if(p.show.wk)o.sw=1;{const wr=S.wear||{},cs=COS_SLOT.map(([k])=>wr[k]).filter(x=>x&&cosOf(x));if(cs.length)o.c=cs.join('.')}
   o.bd=[S.fragTotal>=300?'f2':S.fragTotal>=100?'f1':'',`hm${S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length}`,S.bslN>0?`bs${Math.min(99,S.bslN)}${S.bsl===bossWeek()?'w':''}`:''].filter(Boolean);return o}
 const ACH=[
   {id:'frag1',name:'조각 수집가 I', need:100, reward:'강화대 배경 「영혼의 빛 동굴」', has:s=>s.bgs.includes('soul'), give:s=>{if(!s.bgs.includes('soul'))s.bgs.push('soul')}},
@@ -3236,6 +3237,9 @@ $('roomMenu').addEventListener('pointerdown',e=>e.stopPropagation());
 $('tabGame').addEventListener('click',()=>{roomOff=false;setTab('forge')});
 roomSet();
 goB.addEventListener('click',()=>{const s=spots.find(s=>s.id===goB.dataset.spot);if(s)s.go()});
+/* 버튼이 떠 있으면 스페이스바(또는 Enter)로 누르기. 다른 창이 위를 덮고 있으면(버튼 가운데가 안 보이면) 무시 */
+document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;if(e.repeat||goB.hidden||room.hidden||!room.offsetParent||document.body.classList.contains('qOpen')||/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target.tagName||'')&&e.target!==goB)return;
+  const b=goB.getBoundingClientRect(),t=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);if(!t||!goB.contains(t))return;e.preventDefault();goB.click()});
 backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;joy=null;pc.x=A.x-20;pc.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(room);
 new ResizeObserver(()=>{if(layout())start()}).observe(room);
@@ -3557,6 +3561,10 @@ document.addEventListener('click',e=>{
   const sb=e.target.closest('[data-eqsub]');if(sb){const id=sb.dataset.eqsub,h=HAM.find(x=>x.id===id);if(id==='x')return;if(id&&(!h||!h.eff||h.noSub||!S.hams.includes(id)||id===S.ham))return;S.ham2=id;eqSel=null;render();save();$('eqMsg').textContent=id?`'${h.name}'을(를) 보조 칸에 끼웠어요. ${h.eff} 효과가 절반만큼 더해져요.`:'보조 망치를 뺐어요.';return}
   const gs=e.target.closest('[data-gostab]');if(gs){shopTab=gs.dataset.gostab;renderShop()}
 });
+/* 꾸민 캐릭터 그림(프로필 카드용): 공개 프로필 p.c = '모자.옷.신발.장신구' id */
+const HERO_URL={};
+function heroURL(c){if(!window.smHero)return '';const wr={};String(c||'').split('.').forEach(id=>{const x=cosOf(id);if(x)wr[x.slot]=id});
+  const k=JSON.stringify(wr);if(!HERO_URL[k])try{HERO_URL[k]=smHero(wr).toDataURL()}catch(e){return ''}return HERO_URL[k]}
 function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,Math.floor(+d.best||0));
   const L=Math.max(0,Math.min(best,Math.floor(Number.isFinite(+p.L)?+p.L:best))),cur=Math.max(0,Math.floor(+p.cur||0));
   const bg=SHOP_BG.some(b=>b.id===p.bg)?`url(img/bg-${p.bg}.webp)`:'',tl=TITLES.find(x=>x.id===p.t),say=SAYS[p.s];
@@ -3569,7 +3577,7 @@ function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,M
   if(p.sw&&d.wn!=null)st.push(['이번 주 맞힌 문제',`${n(d.wn)}개`]);
   const bd=(Array.isArray(p.bd)?p.bd:[]).map(x=>x==='f2'?'💎 조각 300개':x==='f1'?'🧩 조각 100개':/^hm\d+$/.test(x)&&+x.slice(2)>0?`🔨 망치 ${+x.slice(2)}/${HAM.length-1}`:/^bs\d+w?$/.test(x)?(x.endsWith('w')?`<b class="bslb">🗡️ 이번 주 보스 슬레이어</b>${parseInt(x.slice(2))>1?` ×${parseInt(x.slice(2))}`:''}`:`🗡️ 보스 슬레이어${parseInt(x.slice(2))>1?` ×${parseInt(x.slice(2))}`:''}`):'').filter(Boolean);
   if(n(p.mc)>=21)bd.push(`🔥 ${n(p.mc)>=50?50:21}콤보 달성`);
-  return `<div class="pcard"><div class="pcl" style="${bg?`background-image:${bg}`:''}"><span class="pclv">+${L}</span><svg viewBox="-40 -52 208 226" aria-hidden="true">${swordSVG(gOf(L),L%STEP,'pc'+(d.uid||'x'),L,true)}</svg></div>
+  return `<div class="pcard"><div class="pcl" style="${bg?`background-image:${bg}`:''}"><span class="pclv">+${L}</span>${(u=>u?`<img class="pcch" src="${u}" alt="">`:'')(heroURL(p.c))}<svg viewBox="-40 -52 208 226" aria-hidden="true">${swordSVG(gOf(L),L%STEP,'pc'+(d.uid||'x'),L,true)}</svg></div>
    <div class="pcr">${tl?`<span class="pctt">${tl.name}</span>`:''}<h2 class="pcnm">${esc(d.nick||'?')}</h2>${d.who?`<span class="pcwho">${d.who}</span>`:''}${d.rk?`<span class="pcrk">${esc(d.rk)}</span>`:''}
    ${say?`<div class="pcsay">"${esc(say)}"</div>`:''}
    <div class="pcst">${st.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
