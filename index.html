@@ -2935,7 +2935,7 @@ function sprite(legs,flip,wr,bk){
   return c}
 let SPR=null,SPRB=null,sprKey='';
 function sprUp(){const k=JSON.stringify(S.wear||{});if(k!==sprKey||!SPR){sprKey=k;SPR=[0,1].map(f=>LEGS.map(l=>sprite(l,f,S.wear)));SPRB=LEGS.map(l=>sprite(l,0,S.wear,1))}}
-window.smHero=(wr,flip)=>sprite(LEGS[0],flip?1:0,wr);
+window.smHero=(wr,flip)=>typeof heroReady==='function'&&heroReady()?heroCard(wr||{},flip):sprite(LEGS[0],flip?1:0,wr);
 // 벽에 거는 것들의 자리(화로 왼쪽 검·오른쪽 망치, 맨 왼쪽 상점 문·맨 오른쪽 랭킹 게시판)
 const L_={};
 function layout(){
@@ -3144,12 +3144,12 @@ function sparks(c,dt){
 }
 /* 2배 도트 캐릭터(img/hero/male.png·female.png 13칸, tools/raw_assets.py hero2, 예전 캐릭터를 다시 그린 것): 0 서 있기, 1~4 걷기, 5 뒷모습, 6~9 뒷모습 걷기, 10~12 점프.
    도트 1칸 = 방 4/3칸(화면 캔버스 4점) — 그림 방에서만 써요(꾸미기는 아직 안 보여요). 예시: 남·여는 localStorage 'sm-hero'='f'면 여자 */
-const HERO_ON=1,HERO={w:48,h:52,b:50,u:4/3},heroIm={m:new Image(),f:new Image()};heroIm.m.src='img/hero/male.png';heroIm.f.src='img/hero/female.png';
+const HERO_ON=1,HERO={w:48,h:52,b:50,u:4/3},heroIm={m:new Image(),f:new Image()};heroIm.m.src='img/hero/male.png?v=57';heroIm.f.src='img/hero/female.png?v=57';/* 그림을 바꾸면 ?v= 숫자도 올려요(기기에 남은 예전 그림 대신 새로 받게) */
 const heroCur=()=>heroIm[(()=>{try{return localStorage.getItem('sm-hero')==='f'?'f':'m'}catch(e){return 'm'}})()];
 /* 시험판(APP_VER에 test)·내 컴퓨터에서만: 화면 위 「👦 남 / 👧 여」 탭으로 캐릭터 고르기 */
 setTimeout(()=>{const box=$('hSex');if(!box||!(/test/.test(APP_VER)||/^(127\.0\.0\.1|localhost)$/.test(location.hostname)))return;box.hidden=false;
   const cur=()=>{try{return localStorage.getItem('sm-hero')==='f'?'f':'m'}catch(e){return 'm'}},paint=()=>box.querySelectorAll('[data-sex]').forEach(b=>b.classList.toggle('on',b.dataset.sex===cur()));
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-sex]');if(!b)return;try{localStorage.setItem('sm-hero',b.dataset.sex)}catch(_){}paint()});paint()},0);
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-sex]');if(!b)return;try{localStorage.setItem('sm-hero',b.dataset.sex)}catch(_){}paint();heroRedo()});paint()},0);
 const HNEW=()=>{const im=heroCur();return HERO_ON&&FG&&im.complete&&im.naturalWidth>0};
 /* 꾸미기를 2배 캐릭터에: ① 옷·신발은 그림에서 셔츠(b)·앞치마(a)·버클(G)·바지(p)·신발(o)·발목(c)·머리띠(r) 자리를 찾아 색만 바꿔요(명암은 그대로)
    ② 모자·장신구·옷 무늬(COS_PX의 px)는 예전 도트 한 칸 = 새 도트 2칸으로 키워 머리 꼭대기에 맞춰 덧그려요 */
@@ -3167,9 +3167,9 @@ function heroPrep(im){if(im._m)return im._m;const W=im.naturalWidth,H=im.natural
     if(k){cls[y*W+X]=k;sum[k]+=R*.3+G*.59+B*.11;cnt[k]++}}
   const ref=sum.map((v,i)=>cnt[i]?v/cnt[i]:100);ref[8]=ref[4]||ref[8];
   return im._m={W,H,d,ht,cls,ref,hair:hn?hs.map(v=>v/hn):[80,45,22]}}
-const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));let heroSh={k:'',c:null},heroOv={k:'',c:null};
-function heroSheet(){const im=heroCur(),wr=S.wear||{},bd=COS_PX[wr.body],sh=COS_PX[wr.shoe],hat=COS_PX[wr.hat],band=hat&&hat.band;
-  if(!bd&&!sh&&!band)return im;const k=im.src+'|'+(wr.body||'')+'|'+(wr.shoe||'')+'|'+(band?1:0);if(heroSh.k===k)return heroSh.c;
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),heroSh=new Map(),heroOv=new Map();
+function heroSheet(wr){wr=wr||S.wear||{};const im=heroCur(),bd=COS_PX[wr.body],sh=COS_PX[wr.shoe],hat=COS_PX[wr.hat],band=hat&&hat.band;
+  if(!bd&&!sh&&!band)return im;const k=im.src+'|'+(wr.body||'')+'|'+(wr.shoe||'')+'|'+(band?1:0);if(heroSh.has(k))return heroSh.get(k);
   const m=heroPrep(im),c=document.createElement('canvas');c.width=m.W;c.height=m.H;const x=c.getContext('2d'),id=x.createImageData(m.W,m.H),o=id.data;o.set(m.d);
   for(let p=0;p<m.W*m.H;p++){const kk=m.cls[p];if(!kk)continue;const ch=HCL[kk];let col=null;
     if(bd&&bd.m&&'baGp'.includes(ch))col=bd.m[ch]||null;
@@ -3178,9 +3178,9 @@ function heroSheet(){const im=heroCur(),wr=S.wear||{},bd=COS_PX[wr.body],sh=COS_
     if(ch==='r'&&band)col=m.hair;if(!col)continue;
     const rgb=typeof col==='string'?hexRgb(col):col,q=p*4,lum=o[q]*.3+o[q+1]*.59+o[q+2]*.11,t=Math.min(1.5,Math.max(.55,lum/m.ref[kk]));
     for(let i=0;i<3;i++)o[q+i]=Math.min(255,rgb[i]*t)}
-  x.putImageData(id,0,0);heroSh={k,c};return c}
+  x.putImageData(id,0,0);heroSh.set(k,c);return c}
 /* 덧그림 판: 예전 도트 격자(가로 20·세로 28칸, 머리 꼭대기 = 6번째 줄)를 칸마다 2×2로 키우고 둘레 1칸 테두리 → [몸 뒤(망토·날개), 몸 앞, 뒷모습용(옷 앞 무늬는 빼요)] */
-function heroOverlay(){const wr=S.wear||{},k=JSON.stringify(wr);if(heroOv.k===k)return heroOv.c;
+function heroOverlay(wr){wr=wr||S.wear||{};const k=JSON.stringify(wr);if(heroOv.has(k))return heroOv.get(k);
   const C=q=>COS_PX[wr[q]]||null,hat=C('hat'),bd=C('body'),ac=C('acc'),PX=3,PT=6,w=20,h=28;
   const mk=items=>{const g=Array.from({length:h},()=>Array(w).fill(null));let any=0;
     for(const it of items){if(!it||!it.px)continue;it.px.forEach((l,j)=>l.split('').forEach((ch,i)=>{if(ch==='.')return;const Y=j+(it.y||0)+PT,X=i+(it.x||0)+PX;if(Y<0||Y>=h||X<0||X>=w)return;g[Y][X]=it.c[ch];any=1}))}
@@ -3188,7 +3188,12 @@ function heroOverlay(){const wr=S.wear||{},k=JSON.stringify(wr);if(heroOv.k===k)
     x.fillStyle='#1a0f0a';for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(g[j][i])x.fillRect(i*2,j*2,4,4);
     for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(g[j][i]){x.fillStyle=g[j][i];x.fillRect(i*2+1,j*2+1,2,2)}
     return c};
-  const back=ac&&ac.back;heroOv={k,c:[back?mk([ac]):null,mk([bd,hat,back?null:ac]),mk([hat,back?ac:null])]};return heroOv.c}
+  const back=ac&&ac.back,v=[back?mk([ac]):null,mk([bd,hat,back?null:ac]),mk([hat,back?ac:null])];heroOv.set(k,v);return v}
+/* 방 밖(강화대 옆 대장장이·꾸미기 미리 보기·프로필 카드)도 2배 캐릭터로: 예전 그림과 같은 22:30 비율(44×60)에, 예전 도트 1칸 = 새 도트 2칸 자리로 맞춰요 */
+function heroCard(wr,flip){const im=heroCur(),m=heroPrep(im),ov=heroOverlay(wr),c=document.createElement('canvas');c.width=44;c.height=60;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  if(flip){x.translate(44,0);x.scale(-1,1)}if(ov[0])x.drawImage(ov[0],1,1);x.drawImage(heroSheet(wr),0,0,HERO.w,HERO.h,-2,14-m.ht[0],HERO.w,HERO.h);if(ov[1])x.drawImage(ov[1],1,1);return c}
+const heroReady=()=>{const im=heroCur();return HERO_ON&&im.complete&&im.naturalWidth>0};
+const heroRedo=()=>{try{smithKey='';for(const k in HERO_URL)delete HERO_URL[k];const sm=$('smith');if(sm&&!sm.hidden)smithUp();if($('cosCv'))renderCos()}catch(e){}};heroIm.m.addEventListener('load',heroRedo);heroIm.f.addEventListener('load',heroRedo);
 function heroOvDraw(c,cv,fi,flip,sc){if(!cv)return;const u=sc*HERO.u,m=heroPrep(heroCur());c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3-(HERO.b-m.ht[fi])*u);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
   c.drawImage(cv,-21*u,-13*u,cv.width*u,cv.height*u);c.restore()}
 function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u,bk=fi>=5&&fi<=9,ov=heroOverlay();if(!bk)heroOvDraw(c,ov[0],fi,flip,sc);
