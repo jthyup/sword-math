@@ -1054,6 +1054,7 @@ body.eqopen .gate{z-index:50}
 body.eqopen{overflow:hidden}
 @media(max-width:600px){.pepop{width:96vw;max-height:90vh}}
 .exbtn{margin-left:6px;border:1.5px solid #ffd27a;color:#ffd27a;background:rgba(255,212,59,.08);border-radius:999px;padding:2px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;vertical-align:1px}
+.exlbox{width:min(100%,620px)}.exlbox h2{margin:0 0 10px;font-size:20px}.exlbox .exbox{margin:0 0 14px;max-width:none}.exlbox .actions{display:flex;justify-content:center}#exlOk[disabled]{opacity:.6;cursor:wait}
 .exbox{margin:8px auto 0;max-width:560px;text-align:left;background:rgba(255,212,59,.07);border:1.5px solid #c27c0e;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.65}
 .exq{font-size:13px;color:#c4a58a;margin-bottom:6px}.exq s{color:#ff8787}.qrev .exq{display:none}
 .exbox h4{margin:2px 0 4px;color:#ffd27a;font-size:15px}.exmis{margin:0 0 8px;padding:7px 10px;border-radius:10px;background:rgba(224,49,49,.12);border:1px solid #e03131;color:#ffc9c9;font-size:14px}
@@ -1397,6 +1398,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   <label class="ck" style="margin-top:8px"><input type="checkbox" id="fbReply"> 답장이 필요해요 (구글 계정 메일로 받기)</label>
   <div class="err" id="fbErr"></div>
   <div class="actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><span class="note" id="fbWho" style="margin:0"></span><span style="display:flex;gap:8px"><button class="ghost" id="fbClose" type="button">닫기</button><button class="btn" id="fbSend" type="button">보내기</button></span></div></div></div>
+<div class="gate" id="exModal" hidden><div class="gbox exlbox" role="dialog" aria-modal="true" aria-labelledby="exlT"><h2 id="exlT">💡 틀린 문제, 해설을 읽어 봐요</h2><div class="exbox" id="exlBody"></div><div class="actions"><button class="btn" id="exlOk" type="button" disabled>5초 뒤에 닫을 수 있어요</button></div></div></div>
 <div class="gate" id="pnModal" hidden><div class="gbox pnbox" role="dialog" aria-modal="true" aria-labelledby="pnT"><h2 id="pnT"></h2><div id="pnBody"></div>
   <div class="actions" style="justify-content:space-between;align-items:center"><button class="linkbtn" id="pnOld" type="button">지난 패치노트 보기</button><button class="btn" id="pnOk" type="button" style="margin-left:auto">확인했어요</button></div></div></div>
 <div class="gate" id="trModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="trT">
@@ -5576,6 +5578,13 @@ function exCircle(){return `<svg class="exsvg" width="86" height="86" viewBox="0
 
 let lastEx='';
 function exShow(){const b=$('exBox');if(!lastEx){b.hidden=true;return}b.innerHTML=lastEx;b.hidden=false;const x=$('exOpen');if(x)x.remove()}
+/* 틀리면 해설 창을 띄우고 EX_LOCK초 동안은 닫거나 다음 문제를 못 풀어요(v1.8.0) */
+const EX_LOCK=5;let exLockT=0;
+function exLock(){if(!lastEx)return;const m=$('exModal'),b=$('exlOk');$('exlBody').innerHTML=lastEx;m.hidden=false;let s=EX_LOCK;b.disabled=true;b.textContent=`${s}초 뒤에 닫을 수 있어요`;
+  clearInterval(exLockT);exLockT=setInterval(()=>{s--;if(s>0)b.textContent=`${s}초 뒤에 닫을 수 있어요`;else{clearInterval(exLockT);b.disabled=false;b.textContent='알겠어요! 다음 문제 ▶';b.focus()}},1000)}
+function exUnlock(){if($('exlOk').disabled)return;$('exModal').hidden=true;focusAns()}
+document.addEventListener('click',e=>{if(e.target.closest('#exlOk'))exUnlock()});
+document.addEventListener('keydown',e=>{const m=$('exModal');if(!m||m.hidden)return;if(e.target&&e.target.id==='exlOk'&&(e.key==='Enter'||e.key===' '))return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Enter'||e.key==='Escape')exUnlock()},true);
 function exHide(){const b=$('exBox');if(b){b.hidden=true;b.innerHTML=''}}
 document.addEventListener('click',e=>{if(e.target.id==='exOpen')exShow()});
 /* ===== 특훈의 방 ===== */
@@ -5852,8 +5861,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.9';
+const APP_VER='1.8.0';
 const PATCH=[
+ {v:'1.8.0',d:'2026-12-08',items:[
+  ['💡 문제를 틀리면 해설 창이 떠요. 5초 동안 꼼꼼히 읽고 나서 다음 문제를 풀 수 있어요.']]},
  {v:'1.7.9',d:'2026-12-08',items:[
   ['📝 3학년 문제에 문장제가 새로 나와요! 4문제에 1번쯤 섞여 나오고, 보기에서 골라요. ★ 어려운 문제라 맞히면 강화권을 1장 더 줘요.'],
   ['문장제는 3학년 12개 단원 모두에 있고, 틀리면 풀이 순서를 보여 줘요.',true]]},
@@ -6706,7 +6717,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if($('gate').hidden&&$('urModal').hidden&&tab==='forge'&&cur.choices&&/^[1-4]$/.test(e.key)&&!e.target.closest('input')){e.preventDefault();const i=+e.key-1;if(cur.choices[i])answer(cur.choices[i]===cur.ans,cur.choices[i])}});
 function answer(ok,given){
-  if(cur.none)return;
+  if(cur.none||!$('exModal').hidden)return;
   try{const qh=$('q').innerHTML.replace(/<span class="bqtag">.*?<\/span>(<br>)?/,''),chs=cur.choices?[...document.querySelectorAll('#choices [data-ch],[data-ch]')].map(b=>b.innerHTML.replace(/<span class="key"[^>]*>.*?<\/span>/,'')):null;
     const exh=ok?'':exFr(explain(plainQ(cur.q),plainQ(cur.ans),plainQ(String(given??'')),cur.ex,cur.wx));lastEx=exh?`<div class="exq">방금 문제: <b>${esc(plainQ(cur.q).replace(/\?$/,'□').slice(0,80))}</b> · 정답 <b class="exok">${esc(plainQ(String(cur.ans)))}</b> · 내 답 <s>${esc(plainQ(String(given??'')))}</s></div>`+exh:'';
     lastEx=exFr(lastEx);
@@ -6739,6 +6750,7 @@ function answer(ok,given){
   }else bossLeft--;
   cur=gen();if(bossLeft<=0&&!cur.none&&bossCanEarn()){cur.boss=true;S.bq=true}
   $('ans').value='';render();save();focusAns();renderBossDot();renderQNav();
+  if(!ok)exLock();
 }
 function nkPress(k){const a=$('ans');
   if(k==='del')a.value=a.value.slice(0,-1);else if(a.value.length<10&&!(k==='.'&&a.value.includes('.')))a.value+=(k==='.'&&!a.value?'0.':k);
