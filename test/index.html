@@ -520,6 +520,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .pcname{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline dotted rgba(255,200,120,.45);text-underline-offset:4px}.pcname:hover{color:#ffb35c}
 .pcwrap{position:relative;width:min(100%,780px)}.pcx{position:absolute;top:12px;right:14px;z-index:3;background:rgba(0,0,0,.4)}
 .pcard{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);border-radius:22px;overflow:hidden;border:1px solid rgba(255,170,90,.4);box-shadow:0 24px 60px rgba(0,0,0,.6);background:#1a120d;color:#f3e7d8}
+.pcch{position:absolute;z-index:2;left:10px;bottom:8px;height:150px;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
 .pcl{position:relative;background:#120c09 center/cover;min-height:440px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pcl:after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(255,140,40,.22),rgba(0,0,0,.55) 78%);pointer-events:none}
 .pcl svg{position:relative;z-index:1;width:min(300px,92%);height:auto;margin-top:28px;overflow:visible;filter:drop-shadow(0 0 16px rgba(255,180,80,.4))}
@@ -539,7 +540,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .pfopt .chip:disabled{opacity:.45;cursor:not-allowed}
 .pfshow{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:6px}.pfshow label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.pfshow input{width:16px;height:16px;min-height:0;flex:none;margin:0}
 @media (max-width:900px){.pfgrid{grid-template-columns:1fr}}
-@media (max-width:640px){.pcard,.pfprev .pcard{grid-template-columns:1fr}.pcl,.pfprev .pcl{min-height:300px}.pcl svg{width:min(250px,80%)}.pcr{padding:16px}.pcnm{font-size:26px}}
+@media (max-width:640px){.pcch{height:110px}.pcard,.pfprev .pcard{grid-template-columns:1fr}.pcl,.pfprev .pcl{min-height:300px}.pcl svg{width:min(250px,80%)}.pcr{padding:16px}.pcnm{font-size:26px}}
 
 .eqtop{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
 .eqpanel{background:rgba(0,0,0,.25);border:1px solid rgba(255,170,90,.22);border-radius:16px;padding:16px}
@@ -579,6 +580,8 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .sdhd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.sdhd h2{margin:0;font-size:22px}.sdhd small{color:var(--mute);font-weight:400;font-size:14px;margin-left:6px}
 .sdst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .sdst div{background:rgba(255,255,255,.05);border-radius:10px;padding:9px;text-align:center}.sdst small{display:block;font-size:12px;color:var(--mute)}.sdst b{font-size:20px}
+.sdfl summary{cursor:pointer;list-style:revert}.flr{display:grid;grid-template-columns:78px 1fr 48px 70px;gap:6px;align-items:center;padding:4px 6px;border-bottom:1px solid #ffffff12;font-size:13px}.flr small{color:#a89c90}.flr b{text-align:right}.flr .ff{color:#9a8f86;font-size:12px}.flr .ft{color:#9a8f86;font-size:12px}.flr.warn{background:#e031312a;border-radius:6px}
+.rqrow{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:4px 0 2px}.rqc{font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer}.rqc b{font-size:18px;line-height:1.1}.rqc small{font-size:11px;color:var(--mute);white-space:nowrap}.rqc.o b{color:#51cf66}.rqc.x b{color:#ff6b6b}.rqc.fast{border-color:#fcc419;background:rgba(252,196,25,.12)}.rqc.fast small{color:#ffe066}.rqc.slow{opacity:.55}.rqc[aria-pressed=true]{outline:2px solid #ffd27a}.rqinfo{margin:4px 0 0;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:14px;line-height:1.55}
 .sdflt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.sdflt button{font:inherit;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}.sdflt button[aria-pressed=true]{background:#e2571b;border-color:#e2571b;color:#fff}
 .sdh{font-size:14px;color:#ffb35c;margin:16px 0 6px;font-weight:700}
 .sdu{display:grid;grid-template-columns:minmax(120px,190px) 1fr 50px 80px;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
@@ -1185,6 +1188,8 @@ body.eqopen .gate{z-index:50}
 body.eqopen{overflow:hidden}
 @media(max-width:600px){.pepop{width:96vw;max-height:90vh}}
 .exbtn{margin-left:6px;border:1.5px solid #ffd27a;color:#ffd27a;background:rgba(255,212,59,.08);border-radius:999px;padding:2px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;vertical-align:1px}
+.schtag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:8px;background:rgba(116,192,252,.14);border:1px solid rgba(116,192,252,.45);color:#a5d8ff;white-space:nowrap;vertical-align:1px}
+.exlbox{width:min(100%,620px)}.exlbox h2{margin:0 0 10px;font-size:20px}.exlbox .exbox{margin:0 0 14px;max-width:none}.exlbox .actions{display:flex;justify-content:center}#exlOk[disabled]{opacity:.6;cursor:wait}
 .exbox{margin:8px auto 0;max-width:560px;text-align:left;background:rgba(255,212,59,.07);border:1.5px solid #c27c0e;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.65}
 .exq{font-size:13px;color:#c4a58a;margin-bottom:6px}.exq s{color:#ff8787}.qrev .exq{display:none}
 .exbox h4{margin:2px 0 4px;color:#ffd27a;font-size:15px}.exmis{margin:0 0 8px;padding:7px 10px;border-radius:10px;background:rgba(224,49,49,.12);border:1px solid #e03131;color:#ffc9c9;font-size:14px}
@@ -1547,6 +1552,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   <label class="ck" style="margin-top:8px"><input type="checkbox" id="fbReply"> 답장이 필요해요 (구글 계정 메일로 받기)</label>
   <div class="err" id="fbErr"></div>
   <div class="actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><span class="note" id="fbWho" style="margin:0"></span><span style="display:flex;gap:8px"><button class="ghost" id="fbClose" type="button">닫기</button><button class="btn" id="fbSend" type="button">보내기</button></span></div></div></div>
+<div class="gate" id="exModal" hidden><div class="gbox exlbox" role="dialog" aria-modal="true" aria-labelledby="exlT"><h2 id="exlT">💡 틀린 문제, 해설을 읽어 봐요</h2><div class="exbox" id="exlBody"></div><div class="actions"><button class="btn" id="exlOk" type="button" disabled>5초 뒤에 닫을 수 있어요</button></div></div></div>
 <div class="gate" id="pnModal" hidden><div class="gbox pnbox" role="dialog" aria-modal="true" aria-labelledby="pnT"><h2 id="pnT"></h2><div id="pnBody"></div>
   <div class="actions" style="justify-content:space-between;align-items:center"><button class="linkbtn" id="pnOld" type="button">지난 패치노트 보기</button><button class="btn" id="pnOk" type="button" style="margin-left:auto">확인했어요</button></div></div></div>
 <div class="gate" id="trModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="trT">
@@ -1711,7 +1717,7 @@ const curS=()=>S;
 const SAYS=['안녕! 👋','오늘은 +50 간다!! 🔥','같이 강화하자 ⚒️','파멸의 망치 최고 💥','내 검 멋있지? ✨','콤보 이어가는 중 🔥','조각 모으는 중 🧩','수학 문제 다 덤벼! 📚','부서져도 다시 만든다 💪','날개 달 때까지 간다 🪽'];
 const repLv=(X=S)=>{const p=X.prof;return p.rep==='best'?X.best:p.rep==='pick'?Math.min(p.repL,X.best):X.w.L};
 function pubProf(S=window.__S0||null){if(!S)S=curS();const p=S.prof,o={L:repLv(S),cur:S.w.L,t:TITLES.some(x=>x.id===p.title&&x.ok(S))?p.title:'',bg:S.bgs.includes(p.bg)?p.bg:'',s:p.say>=0&&p.say<SAYS.length?p.say:-1};
-  if(p.show.combo)o.mc=S.maxCombo;if(p.show.booms)o.bm=S.booms;if(p.show.ham){o.h=S.ham||'wood';if(S.ham2)o.h2=S.ham2}if(!p.show.best)o.nb=1;if(p.show.wk)o.sw=1;
+  if(p.show.combo)o.mc=S.maxCombo;if(p.show.booms)o.bm=S.booms;if(p.show.ham){o.h=S.ham||'wood';if(S.ham2)o.h2=S.ham2}if(!p.show.best)o.nb=1;if(p.show.wk)o.sw=1;{const wr=S.wear||{},cs=COS_SLOT.map(([k])=>wr[k]).filter(x=>x&&cosOf(x));if(cs.length)o.c=cs.join('.')}
   o.bd=[S.fragTotal>=300?'f2':S.fragTotal>=100?'f1':'',`hm${S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length}`,S.bslN>0?`bs${Math.min(99,S.bslN)}${S.bsl===bossWeek()?'w':''}`:''].filter(Boolean);return o}
 const ACH=[
   {id:'frag1',name:'조각 수집가 I', need:100, reward:'강화대 배경 「영혼의 빛 동굴」', has:s=>s.bgs.includes('soul'), give:s=>{if(!s.bgs.includes('soul'))s.bgs.push('soul')}},
@@ -1771,7 +1777,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{}};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[]};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1797,6 +1803,7 @@ function notifyReq(d){if(!NOTIFY_URL)return;try{fetch(NOTIFY_URL,{method:'POST',
 const COL_LS='sm_lessons',COL_FB='sm_feedback',COL_TP='sm_tplay',COL_TOP='sm_top',COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers',COL_SCH='sm_schools';
 // 학교: 처음부터 쓰던 학교는 'main', 나머지는 자동 ID. 학교 목록은 로그인 전에도 읽어요.
 var schools=[],mySchool='main',adminHome=null,loginSch=null;
+const schTag=sc=>`<span class="schtag">🏫 ${esc(schName(sc||'main'))}</span>`; // 요청 목록에 학생 학교 (v1.8.1)
 const schName=id=>{const s=schools.find(x=>x.id===id);return s&&s.name?s.name:id==='main'?'(학교 이름 미정)':'(알 수 없는 학교)'};
 const clsDoc=(sch,g,c)=>sch&&sch!=='main'?`s${sch}_c${g}_${c}`:`c${g}_${c}`;
 const schOpts=(sel)=>{const l=schools.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko'));if(!l.some(x=>x.id==='main'))l.unshift({id:'main',name:''});return l.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(s.name||schName(s.id))}</option>`).join('')};
@@ -1816,7 +1823,7 @@ let writing=false,dirty=false,wTimer=null,hist=[],histT=0,denyRetry=0;
 /* 같은 계정을 두 창·두 기기에서 열면, 오래된 창이 저장하면서 새 기록(검 조각 등)을 덮어써요.
    저장할 때 이 창 표시(sess)를 남기고, 다른 창이 저장한 걸 보면 그 기록으로 맞춰요. */
 const SESS=Math.random().toString(36).slice(2,10);let seenLast='',adoptPend=null;
-function adoptServer(dd){if(!me)return;const keepBq=S.bq;S=fromRaw(dd);if(keepBq&&!S.bq)S.bq=true;hist=Array.isArray(dd.hist)?dd.hist.slice(-30):hist;dirty=false;clearTimeout(wTimer);sel=[];lastRankJ='';bakSave();render();
+function adoptServer(dd){if(!me)return;const keepBq=S.bq,f0=S.frag;S=fromRaw(dd);if(S.frag!==f0)fragLog(S.frag-f0,'sync');if(keepBq&&!S.bq)S.bq=true;hist=Array.isArray(dd.hist)?dd.hist.slice(-30):hist;dirty=false;clearTimeout(wTimer);sel=[];lastRankJ='';bakSave();render();
   const m=$('fb');m.className='feedback';m.textContent='📱 다른 창(기기)에서 플레이한 기록으로 맞췄어요. 한 곳에서만 플레이해야 기록이 안 꼬여요!'}
 setInterval(()=>{if(adoptPend&&!busy&&!collecting){const d=adoptPend;adoptPend=null;adoptServer(d)}},800);
 // 저장 안전장치: 저장할 때마다 이 기기에도 백업해 두고, 새로고침·창 닫기 직전에도 바로 저장해요
@@ -2003,6 +2010,8 @@ function fromRaw(raw){
   if(!o.byUnit||typeof o.byUnit!=='object'||Array.isArray(o.byUnit))o.byUnit={};
   o.units=Array.isArray(o.units)?o.units.filter(x=>typeof x==='string'):[];
   if(raw.units===undefined&&typeof raw.unit==='string'&&raw.unit!=='mix')o.units=[raw.unit];
+  o.fl=(Array.isArray(o.fl)?o.fl:[]).filter(x=>x&&typeof x==='object').slice(-FL_MAX).map(x=>({t:+x.t||0,d:Math.round(+x.d||0),f:Math.round(+x.f||0),r:String(x.r||'').slice(0,12),n:String(x.n||'').slice(0,40)}));
+  o.rq=(Array.isArray(o.rq)?o.rq:[]).filter(x=>x&&typeof x==='object').slice(-RQ_MAX).map(x=>({o:x.o?1:0,s:Math.max(0,Math.min(999,Math.round((+x.s||0)*10)/10)),w:x.w?1:0,u:String(x.u||'').slice(0,4),q:String(x.q||'').slice(0,60),a:String(x.a??'').slice(0,20),m:String(x.m??'').slice(0,20),t:+x.t||0}));
   o.wrong=(Array.isArray(o.wrong)?o.wrong:[]).filter(x=>x&&typeof x==='object').slice(-WRONG_MAX).map(x=>({q:String(x.q||'').slice(0,60),a:String(x.a??'').slice(0,20),m:String(x.m??'').slice(0,20),u:String(x.u||''),t:+x.t||0}));
   {const pr=o.prof&&typeof o.prof==='object'?o.prof:{},sh=pr.show&&typeof pr.show==='object'?pr.show:{};
    o.prof={rep:['cur','best','pick'].includes(pr.rep)?pr.rep:'cur',repL:Math.max(0,Math.floor(+pr.repL||0)),title:typeof pr.title==='string'?pr.title:'',bg:typeof pr.bg==='string'?pr.bg:'',say:Number.isInteger(pr.say)?pr.say:-1,
@@ -2047,7 +2056,8 @@ const DEFAULT_UNITS=UNITS.map(u=>u.id);
 let enabled=DEFAULT_UNITS.slice(),classUnits=DEFAULT_UNITS.slice(),myRange=null;
 const pick=a=>a[r(0,a.length-1)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-const WRONG_MAX=20;
+const WRONG_MAX=20,RQ_MAX=10,FL_MAX=30; // FL: 검 조각 들어오고 나간 기록(v1.8.3)
+function fragLog(d,r,n){d=Math.round(+d||0);if(!d||test)return;S.fl=[...(Array.isArray(S.fl)?S.fl:[]),{t:Date.now(),d,f:Math.round(S.frag),r,n:String(n||'').slice(0,40)}].slice(-FL_MAX)} // RQ: 최근 푼 문제 O/X와 걸린 시간(v1.8.2)
 function plainQ(h){h=String(h??'');
   h=h.replace(/<span class="fr"><b>([^<]*)<\/b><i>([^<]*)<\/i><\/span>/g,' $1/$2').replace(/<table[^>]*>/gi,' (').replace(/<\/table>/gi,')').replace(/<\/tr>\s*(?=(<\/tbody>)?\s*\))/gi,'').replace(/<\/tr>/gi,' / ').replace(/<br\s*\/?>|<\/t[dh]>|<\/tr>/gi,' ').replace(/<span class="unitlbl">.*?<\/span>/,'').replace(/<[^>]+>/g,'');
   const ta=document.createElement('textarea');ta.innerHTML=h;return ta.value.replace(/\s+/g,' ').replace(/\(\s+/g,'(').replace(/\s+\)/g,')').replace(/\s*\/\s*\)/g,')').replace(/(\d) (\d+\/)/g,'$1 $2').trim()}
@@ -2458,7 +2468,7 @@ function applyRange(){
 const freeRange=()=>isTeacher&&!stuView;
 function chosen(){
   const list=(enabled.length?enabled:UNITS.map(u=>u.id)).filter(id=>U[id]);
-  // 학생은 선생님이 연 범위에서 딱 1개 단원만 뺄 수 있어요
+  // 학생은 선생님이 연 범위에서 딱 1개 단원만 뺄 수 있어요(v1.8.5에 다시 되돌림)
   // 교사·창조주(학생 화면 보기 아닐 때)는 마음대로 고르고 풀 수 있어요. '-' = 아무것도 안 고름
   if(freeRange()){const raw=S.units||[];if(raw.includes('-'))return [];const c=raw.filter(id=>list.includes(id));return c.length?c:list}
   const c=(S.units||[]).filter(id=>list.includes(id));
@@ -2668,6 +2678,75 @@ document.addEventListener('click',e=>{
   if(e.target.id==='lsPasteGo'){const list=$('lsPasteT').value.split('\n').map(s=>s.split('|').map(x=>x.trim())).filter(x=>x[0]&&x[1]).map(([q,a,w])=>({q:q.slice(0,200),a:a.slice(0,40),...(w?{w:w.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3)}:{})}));if(!list.length){$('lsErr').textContent='"문제 | 답" 모양으로 한 줄씩 써 주세요.';return}lsPaste=false;add(list);return}
 });
 
+/* 3학년 문장제(v1.7.9): 3학년 단원 문제 중 4번에 1번꼴로 섞여 나와요. 보기에서 고르기, ★ 어려운 문제(강화권 +1), 오답 해설은 wx(풀이 단계) */
+const WP_RATE=4,WPN=['민지','준호','지우','시우','유나','하루','서우','도아'];
+function wpQ(q,ans,wr,steps,un=''){const f=x=>typeof x==='number'?x+un:x,pool=wr.filter(x=>typeof x!=='number'||x>0).map(f);
+  if(typeof ans==='number')for(const d of [1,10,2,100,5])for(const s of [1,-1])if(ans+s*d>0)pool.push(f(ans+s*d));
+  return mc(q,f(ans),pool,{hard:true,wp:true,wx:steps})}
+const wpB=x=>`<b class="exok">${x}</b>`,wpT=t=>`${Math.floor(t/60)}시 ${t%60}분`,wpCm=x=>x%10?`${(x-x%10)/10}.${x%10} cm`:`${x/10} cm`;
+const WP={
+ a1(){if(r(0,1)){const a=r(300,799),b=r(110,a-100),c=r(20,99);
+   return wpQ(`도서관에 책이 ${a}권 있었어요. 오늘 ${b}권을 빌려 가고 ${c}권이 돌아왔어요. 지금 도서관에 있는 책은 몇 권일까요?`,a-b+c,[a-b-c,a+b-c,a-b],
+    ['빌려 간 책은 빼고, 돌아온 책은 더해요.',`${a} − ${b} = ${a-b}`,`${a-b} + ${c} = ${wpB(a-b+c)}`],'권')}
+  const n=pick(WPN),a=r(120,480),b=r(15,99);
+  return wpQ(`${n}는 어제 줄넘기를 ${a}번 했고, 오늘은 어제보다 ${b}번 더 했어요. ${n}가 이틀 동안 한 줄넘기는 모두 몇 번일까요?`,a+a+b,[a+b,a+a,a+a+b+b],
+   [`오늘 한 횟수: ${a} + ${b} = ${a+b}`,`이틀 동안: ${a} + ${a+b} = ${wpB(a+a+b)}`],'번')},
+ a2(){if(r(0,1)){const a=r(8,25),b=r(4,a-1);
+   return wpQ(`가로 ${a} cm, 세로 ${b} cm인 직사각형 모양 액자의 테두리에 리본을 한 바퀴 붙이려고 해요. 리본은 몇 cm 필요할까요?`,2*(a+b),[a+b,2*a+b,4*a],
+    ['직사각형은 마주 보는 두 변의 길이가 같아요.',`${a} + ${b} + ${a} + ${b} = ${wpB(2*(a+b))}`],' cm')}
+  const s=r(5,19);
+  return wpQ(`길이가 ${4*s} cm인 철사를 남김없이 모두 써서 정사각형 하나를 만들었어요. 정사각형의 한 변은 몇 cm일까요?`,s,[2*s,4*s-4,s+4],
+   ['정사각형은 네 변의 길이가 모두 같아요.',`${4*s} ÷ 4 = ${wpB(s)}`],' cm')},
+ a3(){const b=r(3,9),q=r(3,9);if(r(0,1))
+   return wpQ(`사탕 ${b*q}개를 친구 ${b}명이 똑같이 나누어 가지려고 해요. 한 명이 몇 개씩 가질 수 있을까요?`,q,[q+1,q-1,b*q-b],
+    ['똑같이 나누니까 나눗셈을 해요.',`${b*q} ÷ ${b} = ${wpB(q)}`,`확인: ${q} × ${b} = ${b*q}`],'개');
+  return wpQ(`쿠키 ${b*q}개를 한 봉지에 ${b}개씩 담으려고 해요. 봉지는 몇 개 필요할까요?`,q,[q+1,q-1,b+q],
+   [`${b}개씩 묶으면 몇 묶음인지 구해요.`,`${b*q} ÷ ${b} = ${wpB(q)}`,`확인: ${b} × ${q} = ${b*q}`],'개')},
+ a4(){const a=r(12,49),b=r(3,9);if(r(0,1))
+   return wpQ(`한 상자에 연필이 ${a}자루씩 들어 있어요. ${b}상자에 든 연필은 모두 몇 자루일까요?`,a*b,[a+b,a*b+a,a*b-b],
+    [`${a}자루씩 ${b}상자이니 곱해요.`,`${a} × ${b} = ${wpB(a*b)}`],'자루');
+  const c=r(2,a-1);
+  return wpQ(`강당에 의자가 한 줄에 ${a}개씩 ${b}줄 놓여 있어요. 그중 ${c}개가 비어 있다면 앉아 있는 사람은 몇 명일까요?`,a*b-c,[a*b,a*b+c,a*b-c-a],
+   [`의자 수: ${a} × ${b} = ${a*b}`,`앉은 사람: ${a*b} − ${c} = ${wpB(a*b-c)}`],'명')},
+ a5(){if(r(0,1)){const n=pick(WPN),h=r(1,4),m=r(2,5)*10,d=r(25,55),t=h*60+m+d,w=[wpT(t+60),wpT(t-10),wpT(t+10)];
+   if(m+d>=60)w.unshift(`${h}시 ${m+d-60}분`);
+   return wpQ(`${n}는 ${h}시 ${m}분에 숙제를 시작해서 ${d}분 동안 했어요. 숙제를 끝낸 시각은 몇 시 몇 분일까요?`,wpT(t),w,
+    [`${m}분 + ${d}분 = ${m+d}분`+(m+d>=60?` → 60분은 1시간이니 1시간 ${m+d-60}분`:''),`끝낸 시각: ${wpB(wpT(t))}`])}
+  const a=r(1,3),am=r(100,900),b=r(300,900),T=a*1000+am+b;
+  return wpQ(`집에서 학교까지는 ${a} km ${am} m이고, 학교에서 도서관까지는 ${b} m예요. 집에서 학교를 지나 도서관까지 가는 거리는 몇 m일까요?`,T,[a+am+b,a*1000+am-b,a*100+am+b],
+   [`1 km = 1000 m 이니 ${a} km ${am} m = ${a*1000+am} m`,`${a*1000+am} + ${b} = ${wpB(T)}`],' m')},
+ a6(){if(r(0,1)){const d=pick([4,5,6,8]),e=r(1,d-2),f=r(1,d-e-1),L=d-e-f;
+   return wpQ(`피자 한 판을 ${d}조각으로 똑같이 나누었어요. 형이 ${e}조각, 동생이 ${f}조각을 먹었어요. 남은 피자는 전체의 몇 분의 몇일까요?`,fr(L,d),[fr(e+f,d),fr(L+1,d),fr(d-e,d),fr(L,d+1),fr(e,d),fr(f,d)].filter(x=>x!==fr(L,d)),
+    [`먹은 조각: ${e} + ${f} = ${e+f}조각`,`남은 조각: ${d} − ${e+f} = ${L}조각`,`전체 ${d}조각 중 ${L}조각 → ${wpB(`${L}/${d}`)}`])}
+  const c=r(3,15),m=r(2,9),k=r(1,9),X=c*10+m-k;
+  return wpQ(`리본이 ${c} cm ${m} mm 있었는데 그중 ${k} mm를 잘라 썼어요. 남은 리본은 몇 cm인지 소수로 나타내면?`,wpCm(X),[wpCm(c*10+m+k),wpCm(X+10),wpCm(X-1),wpCm(X+1)].filter(x=>x!==wpCm(X)),
+   [`${c} cm ${m} mm = ${c*10+m} mm`,`${c*10+m} − ${k} = ${X} mm`,`1 mm = 0.1 cm 이니 ${X} mm = ${wpB(wpCm(X))}`])},
+ b1(){if(r(0,1)){const n=pick(WPN),a=r(105,250),b=r(4,7);
+   return wpQ(`${n}는 하루에 줄넘기를 ${a}번씩 해요. ${b}일 동안 했다면 줄넘기를 모두 몇 번 했을까요?`,a*b,[a+b,a*b+a,a*b-a],
+    [`${a}번씩 ${b}일이니 곱해요.`,`${a} × ${b} = ${wpB(a*b)}`],'번')}
+  const a=r(12,30),b=r(11,25),c=r(10,a*b-5);
+  return wpQ(`한 봉지에 귤이 ${a}개씩 들어 있어요. ${b}봉지를 사서 그중 ${c}개를 나누어 주었어요. 남은 귤은 몇 개일까요?`,a*b-c,[a*b,a*b+c,a*b-c-a],
+   [`처음 귤: ${a} × ${b} = ${a*b}`,`남은 귤: ${a*b} − ${c} = ${wpB(a*b-c)}`],'개')},
+ b2(){const b=r(4,9),q=r(5,12),m=r(1,b-1),t=b*q+m;
+  return wpQ(`구슬 ${t}개를 한 상자에 ${b}개씩 담으려고 해요. 구슬을 남김없이 모두 담으려면 상자는 적어도 몇 개 필요할까요?`,q+1,[q,m,q+2,q+m],
+   [`${t} ÷ ${b} = ${q} … ${m}`,`${b}개씩 꽉 찬 상자 ${q}개에, 남은 ${m}개를 담을 상자 1개가 더 필요해요.`,`${q} + 1 = ${wpB(q+1)}`],'개')},
+ b3(){const c=r(2,9),k=r(3,6);
+  return wpQ(`반지름이 ${c} cm인 똑같은 원 ${k}개를 겹치지 않게 한 줄로 붙여 놓았어요. 맨 왼쪽 끝에서 맨 오른쪽 끝까지의 길이는 몇 cm일까요?`,2*c*k,[c*k,2*c+k,2*c*(k-1)],
+   [`원 하나의 지름: ${c} × 2 = ${2*c} cm`,`지름 ${k}개를 이어 놓은 길이: ${2*c} × ${k} = ${wpB(2*c*k)}`],' cm')},
+ b4(){const d=pick([3,4,5,6]),n=r(1,d-1),k=r(3,8),t=d*k;
+  return wpQ(`색종이 ${t}장 중 ${fr(n,d)}을 미술 시간에 썼어요. 쓴 색종이는 몇 장일까요?`,n*k,[k,t-n*k,n*d,k+n],
+   [`${t}장을 똑같이 ${d}묶음으로 나누면 한 묶음은 ${t} ÷ ${d} = ${k}장`,`그중 ${n}묶음: ${k} × ${n} = ${wpB(n*k)}`],'장')},
+ b5(){if(r(0,1)){const a=r(2,4),am=r(1,8)*100,b=r(1,a-1),bm=r(am/50+1,19)*50,T=a*1000+am-(b*1000+bm);
+   return wpQ(`물이 ${a} L ${am} mL 들어 있는 물통에서 ${b} L ${bm} mL를 마셨어요. 남은 물은 몇 mL일까요?`,T,[(a-b)*1000+bm-am,T+1000,a*1000+am+b*1000+bm],
+    ['1 L = 1000 mL',`${a} L ${am} mL = ${a*1000+am} mL, ${b} L ${bm} mL = ${b*1000+bm} mL`,`${a*1000+am} − ${b*1000+bm} = ${wpB(T)}`],' mL')}
+  const a=r(1,3),ag=r(2,9)*100,b=r(400,900),T=a*1000+ag+b;
+  return wpQ(`가방의 무게는 ${a} kg ${ag} g이고, 넣은 책의 무게는 ${b} g이에요. 책을 넣은 가방의 무게는 몇 g일까요?`,T,[a+ag+b,a*100+ag+b,a*1000+ag],
+   [`1 kg = 1000 g 이니 ${a} kg ${ag} g = ${a*1000+ag} g`,`${a*1000+ag} + ${b} = ${wpB(T)}`],' g')},
+ b6(){const a=r(4,9),b=r(3,8),c=r(2,7),d=r(2,8),T=a+b+c+d;
+  return wpQ(`우리 반 ${T}명이 좋아하는 과일을 조사했어요. 사과 ${a}명, 바나나 ${b}명, 포도 ${c}명이고 나머지는 모두 딸기를 좋아해요. 딸기를 좋아하는 학생은 몇 명일까요?`,d,[a+b+c,T-a-b,d+1,d+2],
+   [`사과·바나나·포도: ${a} + ${b} + ${c} = ${a+b+c}`,`딸기: ${T} − ${a+b+c} = ${wpB(d)}`],'명')}
+};
+for(const id of Object.keys(WP)){const g0=GEN[id];if(g0)GEN[id]=()=>r(1,WP_RATE)===1?WP[id]():g0()}
 function gen(){
   if(S.jail&&GEN[S.jail.u]&&me){const p=GEN[S.jail.u]();p.unit=S.jail.u;p.jail=true;return p}
   {const lq=lessonQ();if(lq)return lq}
@@ -2686,7 +2765,7 @@ function chips(){
   $('ops').innerHTML=`<div class="rp"><div><button class="rp-grade" data-unit="all" aria-pressed="${all}">전체</button></div>${grades.map(g=>{const ids=list.filter(id=>U[id].sem[0]===g),on=ids.filter(i=>c.includes(i)).length;
     return `<div class="rp-row"><button class="rp-grade" data-unit="g${g}" aria-pressed="${on===ids.length}">${g}학년 <small>${on}/${ids.length}</small></button><div class="rp-units">${unitChips(ids,new Set(c),'data-unit')}</div></div>`}).join('')}</div>`;
   $('rangeSum').textContent=none?'아직 고르지 않았어요':all?`${grades.map(g=>g+'학년').join('·')} 전체 (${c.length}개 단원)`:c.length<=2?c.map(id=>`${U[id].sem[0]}학년 ${U[id].name}`).join(', '):`${U[c[0]].sem[0]}학년 ${U[c[0]].name} 외 ${c.length-1}개 단원`;
-  {const ex=list.find(id=>!c.includes(id));if(freeRange()){$('rangeNote').textContent='선생님 계정은 마음대로 고를 수 있어요. 흰 버튼(전체·학년)을 한 번 더 누르면 선택이 풀려요.'}else $('rangeNote').textContent=(ex?`「${U[ex].name}」만 빼고 ${c.length}개 단원에서 문제가 섞여 나와요.`:`모든 단원에서 문제가 섞여 나와요.`)+(list.length>1?' 싫은 단원 1개만 눌러서 뺄 수 있어요.':'')+(mode==='fb'?(me&&myRange?` (선생님이 정해 준 나만의 범위 ${list.length}개 단원)`:` (선생님이 연 범위 ${list.length}개 단원)`):'');}
+  {const ex=list.find(id=>!c.includes(id));if(freeRange()){$('rangeNote').textContent='선생님 계정은 마음대로 고를 수 있어요. 흰 버튼(전체·학년)을 한 번 더 누르면 선택이 풀려요.'}else $('rangeNote').textContent=(ex?`「${U[ex].name}」만 빼고 ${c.length}개 단원에서 문제가 섞여 나와요. 꺼진 단원을 다시 누르면 켜져요.`:`모든 단원에서 문제가 섞여 나와요.`)+(list.length>1?' 싫은 단원 1개만 눌러서 뺄 수 있어요.':'')+(mode==='fb'?(me&&myRange?` (선생님이 정해 준 나만의 범위 ${list.length}개 단원)`:` (선생님이 연 범위 ${list.length}개 단원)`):'');}
 }
 function openRangePicker(first){
   $('urErr').textContent=first?'처음이네요! 먼저 풀고 싶은 단원을 골라 주세요.':'';$('urErr').style.color=first?'var(--ember)':'';
@@ -2697,7 +2776,17 @@ function closeRangePicker(){
   if(!S.rangeSet){S.rangeSet=true;save()}
   $('urModal').hidden=true;$('urErr').textContent='';focusAns();maybeTut();
 }
+/* 문제 푸는 시간: 문제가 뜬 때부터 답할 때까지, 화면이 꺼지거나 다른 앱에 간 시간은 빼요(v1.8.2) */
+let qT={c:null,t0:0,hid:0,ha:0};
+const qNow=()=>performance.now();
+function qSec(){qPauseTick();const n=qNow();return Math.max(0,(n-qT.t0-qT.hid-(qT.ha?n-qT.ha:0))/1000)}
+/* 멈춤: 화면이 꺼졌거나, 강화·보관함 탭이 아니거나, 상점·장비·프로필 창이 열렸거나, 안내 창(범위 고르기·패치노트·해설 창 등)이 문제를 가리고 있을 때 */
+const qPaused=()=>{try{return document.hidden||tab!=='forge'||!!peCur||[...document.querySelectorAll('.gate')].some(g=>!g.hidden)}catch(e){return false}};
+function qPauseTick(){const p=qPaused();if(p&&!qT.ha)qT.ha=qNow();else if(!p&&qT.ha){qT.hid+=qNow()-qT.ha;qT.ha=0}}
+function qTimeReset(){qT.t0=qNow();qT.hid=0;qT.ha=0;qPauseTick()}
+document.addEventListener('visibilitychange',qPauseTick);setInterval(qPauseTick,200);
 function renderQ(){
+  if(qT.c!==cur){qT.c=cur;qTimeReset()}
   /* 보스 문제는 맞히거나 틀릴 때까지 남아 있어요 (강화·새로고침·범위 변경에도) */
   if(S.bq&&cur&&!cur.none&&!cur.boss&&!cur.jail){if(bossCanEarn())cur.boss=true;else S.bq=false}
   if(cur&&!cur._t)cur._t=Date.now();
@@ -2705,7 +2794,7 @@ function renderQ(){
   if(cur.none){q.className='q long';q.textContent=cur.q;$('f').hidden=true;$('nkOpt').hidden=true;$('choices').hidden=true;$('choices').innerHTML='';return}
   q.className='q'+(cur.long||cur.choices?' long':'');
   document.querySelector('.qcard').classList.toggle('bossq',!!cur.boss);jailRender();
-  q.innerHTML=`${cur.boss?'<span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span><br>':''}<span class="unitlbl">${u.sem} ${u.name}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
+  q.innerHTML=`${cur.boss?'<span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span><br>':''}<span class="unitlbl">${u.sem} ${u.name}${cur.wp?' · 📝 문장제':''}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
   const ch=$('choices'),f=$('f');
   if(cur.choices){ch.hidden=false;f.hidden=true;$('nkOpt').hidden=true;ch.innerHTML=cur.choices.map((c,i)=>`<button data-ch="${i}"><span class="key" aria-hidden="true">${i+1}</span>${c}</button>`).join('')}
   else{ch.hidden=true;f.hidden=false;$('nkOpt').hidden=false;ch.innerHTML=''}
@@ -2771,7 +2860,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>exFr(explain(q,a,my)),exfr:h=>exFr(h),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},cosSt:()=>({cos:[...S.cos],wear:{...S.wear},gold:S.gold}),setGold:n=>{S.gold=n;save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>exFr(explain(q,a,my)),exfr:h=>exFr(h),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex,p.wx)]},wp:id=>{const p=WP[id]();return {q:plainQ(p.q),ans:plainQ(p.ans),ch:p.choices.map(plainQ),hard:!!p.hard,wp:!!p.wp,ex:explain(plainQ(p.q),plainQ(p.ans),'0',p.ex,p.wx)}},wpIds:()=>Object.keys(WP),wpGen:id=>!!GEN[id]().wp,jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},fl:()=>JSON.parse(JSON.stringify(S.fl||[])),st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},cosSt:()=>({cos:[...S.cos],wear:{...S.wear},gold:S.gold}),setGold:n=>{S.gold=n;save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
 // ---- 걸어 다니는 대장간 방(예시): 바닥을 누르면 걸어가고, 가까이 가면 버튼이 떠요 ----
 {
 const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),backB=$('roomBack'),hint=$('roomHint');
@@ -3148,6 +3237,9 @@ $('roomMenu').addEventListener('pointerdown',e=>e.stopPropagation());
 $('tabGame').addEventListener('click',()=>{roomOff=false;setTab('forge')});
 roomSet();
 goB.addEventListener('click',()=>{const s=spots.find(s=>s.id===goB.dataset.spot);if(s)s.go()});
+/* 버튼이 떠 있으면 스페이스바(또는 Enter)로 누르기. 다른 창이 위를 덮고 있으면(버튼 가운데가 안 보이면) 무시 */
+document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;if(e.repeat||goB.hidden||room.hidden||!room.offsetParent||document.body.classList.contains('qOpen')||/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target.tagName||'')&&e.target!==goB)return;
+  const b=goB.getBoundingClientRect(),t=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);if(!t||!goB.contains(t))return;e.preventDefault();goB.click()});
 backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;joy=null;pc.x=A.x-20;pc.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(room);
 new ResizeObserver(()=>{if(layout())start()}).observe(room);
@@ -3437,7 +3529,7 @@ function renderEquip(){const el=$('eqBody');if(!el)return;
   const ef=h=>h.eff?`${h.eff} · ${h.desc}`:'특수 효과 없음';
   const half=h=>h.boomCut?`파괴 ${pct(h.boomCut/2)}% 감소`:h.sellBonus?`판매 골드 +${pct(h.sellBonus/2)}%`:h.pity?`실패 보정 +${PITY_STEP+(h.pity-PITY_STEP)/2}%p`:h.free?`${pct(h.free/2)}% 확률로 강화권 안 씀`:h.double?`성공 시 ${pct(h.double/2)}% 확률로 +2강`:'';
   const rows=[['강화 확률 (주 망치)',m.up?`+${m.up}%p`:'없음'],[`망치 수집 보너스 (${nOwn}개)`,`+${cb}%p`]];
-  if(m.ruin)rows.push(['💥 파멸','파괴 3배 · 조각 1.5배','bad']);
+  if(m.ruin)rows.push(['💥 파멸',`파괴 3배 · 조각 ${m.fragMul||1.5}배${m.lv?` (망치 +${m.lv})`:''}`,'bad']);
   if(cut)rows.push(['파괴 확률 감소',`${pct(cut)}%`]);
   if(hEff('free'))rows.push(['강화권 안 쓸 확률',`${pct(hEff('free'))}%`]);
   if(hEff('double'))rows.push(['성공 시 +2강 확률',`${pct(hEff('double'))}%`]);
@@ -3463,12 +3555,16 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-eqsel]');if(a){eqSel=eqSel===a.dataset.eqsel?null:a.dataset.eqsel;renderEquip();return}
   const hu=e.target.closest('[data-hamup]');if(hu){const id=hu.dataset.hamup,h=HAM.find(x=>x.id===id);if(!h||(h.price&&!S.hams.includes(id))||busy)return;
     const lv=hamLvOf(id);if(lv>=HAM_MAX)return;const c=hamUpCost(h,lv+1);if(S.gold<c.g||S.frag<c.f)return;
-    S.gold-=c.g;S.frag-=c.f;S.hamLv={...(S.hamLv||{}),[id]:lv+1};eqSel=id;render();save();if(!hamSnd(id))hamSnd('iron');
+    S.gold-=c.g;S.frag-=c.f;fragLog(-c.f,'hamup',`${h.name} +${lv+1}`);S.hamLv={...(S.hamLv||{}),[id]:lv+1};eqSel=id;render();save();if(!hamSnd(id))hamSnd('iron');
     const m2=$('eqMsg');if(m2)m2.textContent=`🔨 ${h.name}이(가) +${lv+1}이 됐어요!${lv+1>=HAM_MAX?' 최대 단계예요!':''}`;return}
   const mm=e.target.closest('[data-eqmain]');if(mm){const id=mm.dataset.eqmain,h=HAM.find(x=>x.id===id);if(!h||(h.price&&!S.hams.includes(id))||busy)return;S.ham=id==='wood'?'':id;if(S.ham2===S.ham)S.ham2='';eqSel=null;render();save();$('eqMsg').textContent=`'${h.name}'을(를) 주 망치로 들었어요.`;return}
   const sb=e.target.closest('[data-eqsub]');if(sb){const id=sb.dataset.eqsub,h=HAM.find(x=>x.id===id);if(id==='x')return;if(id&&(!h||!h.eff||h.noSub||!S.hams.includes(id)||id===S.ham))return;S.ham2=id;eqSel=null;render();save();$('eqMsg').textContent=id?`'${h.name}'을(를) 보조 칸에 끼웠어요. ${h.eff} 효과가 절반만큼 더해져요.`:'보조 망치를 뺐어요.';return}
   const gs=e.target.closest('[data-gostab]');if(gs){shopTab=gs.dataset.gostab;renderShop()}
 });
+/* 꾸민 캐릭터 그림(프로필 카드용): 공개 프로필 p.c = '모자.옷.신발.장신구' id */
+const HERO_URL={};
+function heroURL(c){if(!window.smHero)return '';const wr={};String(c||'').split('.').forEach(id=>{const x=cosOf(id);if(x)wr[x.slot]=id});
+  const k=JSON.stringify(wr);if(!HERO_URL[k])try{HERO_URL[k]=smHero(wr).toDataURL()}catch(e){return ''}return HERO_URL[k]}
 function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,Math.floor(+d.best||0));
   const L=Math.max(0,Math.min(best,Math.floor(Number.isFinite(+p.L)?+p.L:best))),cur=Math.max(0,Math.floor(+p.cur||0));
   const bg=SHOP_BG.some(b=>b.id===p.bg)?`url(../img/bg-${p.bg}.webp)`:'',tl=TITLES.find(x=>x.id===p.t),say=SAYS[p.s];
@@ -3481,7 +3577,7 @@ function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,M
   if(p.sw&&d.wn!=null)st.push(['이번 주 맞힌 문제',`${n(d.wn)}개`]);
   const bd=(Array.isArray(p.bd)?p.bd:[]).map(x=>x==='f2'?'💎 조각 300개':x==='f1'?'🧩 조각 100개':/^hm\d+$/.test(x)&&+x.slice(2)>0?`🔨 망치 ${+x.slice(2)}/${HAM.length-1}`:/^bs\d+w?$/.test(x)?(x.endsWith('w')?`<b class="bslb">🗡️ 이번 주 보스 슬레이어</b>${parseInt(x.slice(2))>1?` ×${parseInt(x.slice(2))}`:''}`:`🗡️ 보스 슬레이어${parseInt(x.slice(2))>1?` ×${parseInt(x.slice(2))}`:''}`):'').filter(Boolean);
   if(n(p.mc)>=21)bd.push(`🔥 ${n(p.mc)>=50?50:21}콤보 달성`);
-  return `<div class="pcard"><div class="pcl" style="${bg?`background-image:${bg}`:''}"><span class="pclv">+${L}</span><svg viewBox="-40 -52 208 226" aria-hidden="true">${swordSVG(gOf(L),L%STEP,'pc'+(d.uid||'x'),L,true)}</svg></div>
+  return `<div class="pcard"><div class="pcl" style="${bg?`background-image:${bg}`:''}"><span class="pclv">+${L}</span>${(u=>u?`<img class="pcch" src="${u}" alt="">`:'')(heroURL(p.c))}<svg viewBox="-40 -52 208 226" aria-hidden="true">${swordSVG(gOf(L),L%STEP,'pc'+(d.uid||'x'),L,true)}</svg></div>
    <div class="pcr">${tl?`<span class="pctt">${tl.name}</span>`:''}<h2 class="pcnm">${esc(d.nick||'?')}</h2>${d.who?`<span class="pcwho">${d.who}</span>`:''}${d.rk?`<span class="pcrk">${esc(d.rk)}</span>`:''}
    ${say?`<div class="pcsay">"${esc(say)}"</div>`:''}
    <div class="pcst">${st.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
@@ -3574,7 +3670,7 @@ function render(){if(typeof twTab==='function'&&me)try{twTab()}catch(e){}
   const bars=$('oddbar').children,o=test&&forceWin?{up:100,keep:0,boom:0,bonus:0}:oddsOf(L,S.fails);
   [[0,o.up,'강화'],[1,o.keep,'유지'],[2,o.boom,'파괴']].forEach(([i,v,n])=>{bars[i].style.width=v+'%';bars[i].textContent=v>=14?`${n} ${v}%`:''});
   $('pUp').textContent=o.up+'%';$('pKeep').textContent=o.keep+'%';$('pBoom').textContent=o.boom+'%';
-  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치: 파괴 ${o.boom}% · 부서지면 조각 1.5배 · 부적 작동 안 함`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?`⚠️ +${WARD_MAX} 이상 검은 🧿 부적으로도 지킬 수 없어요`:S.ward>0?'🧿 부적이 있어서 파괴돼도 1단계만 내려가요':'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
+  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치${curHam().lv?' +'+curHam().lv:''}: 파괴 ${o.boom}% · 부서지면 조각 ${curHam().fragMul||1.5}배 · 부적 작동 안 함`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?`⚠️ +${WARD_MAX} 이상 검은 🧿 부적으로도 지킬 수 없어요`:S.ward>0?'🧿 부적이 있어서 파괴돼도 1단계만 내려가요':'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
   $('next').textContent=`다음 변신까지 ${STEP-k}강 · '${gname(g+1)}'`;
   $('nextBar').style.width=(k/STEP*100)+'%';
   $('tk').textContent=test?'∞':S.tk;
@@ -3767,7 +3863,7 @@ function enterStudent(id,data){
   me={id,name:normName(data.name)||'학생',mergedAt:data.mergedAt||'',tfix:data.tfix||''};
   S=fromRaw(data);hist=Array.isArray(data.hist)?data.hist.slice(-30):[];denyRetry=0;
   let restored=false;{const bk=bakLoad(),srv=Math.max(Date.parse(data.last||0)||0,Date.parse(data.mergedAt||0)||0,Date.parse(data.tfix||0)||0);
-    if(bk&&bk.S&&bk.t>srv+1500){const b=fromRaw(bk.S);if(JSON.stringify([b.w,b.inv,b.gold,b.best,b.solved])!==JSON.stringify([S.w,S.inv,S.gold,S.best,S.solved])){if(data.nick===''&&S.nick==='')b.nick='';S=b;restored=true}}}sel=[];joining=false;$('combo').className='combo';
+    if(bk&&bk.S&&bk.t>srv+1500){const b=fromRaw(bk.S);if(JSON.stringify([b.w,b.inv,b.gold,b.best,b.solved])!==JSON.stringify([S.w,S.inv,S.gold,S.best,S.solved])){if(data.nick===''&&S.nick==='')b.nick='';const f0=S.frag;S=b;restored=true;if(S.frag!==f0)fragLog(S.frag-f0,'local')}}}sel=[];joining=false;$('combo').className='combo';
   mySchool=typeof data.school==='string'&&data.school?data.school:'main';myRange=normR(data.range);myCare=data.care===true;myGrade=+data.grade||0;me.cls=+data.cls||0;me.no=+data.no||0;me.gch=data.gch||'';applyRange();
   if(unsubMe)unsubMe();
   seenLast=data.last||'';adoptPend=null;
@@ -3779,7 +3875,7 @@ function enterStudent(id,data){
      if(dd.mergedInto){dirty=false;clearTimeout(wTimer);gateMsg=`이 계정은 '${dd.mergedInto}' 계정으로 합쳐졌어요. 이제 '${dd.mergedInto}' 이름으로 로그인해 주세요.`;logout();return}
      if((dd.school||'main')!==mySchool){mySchool=dd.school||'main';lastRankJ='';renderWho();subTop()}
      if(dd.tfix&&dd.tfix!==me.tfix){me.tfix=dd.tfix;const f=fromRaw(dd);S.w=f.w;S.inv=f.inv;S.best=Math.max(S.best,f.best);sel=[];render();dirty=true;bakSave();clearTimeout(wTimer);wTimer=setTimeout(flush,700);$('fb').className='feedback good';$('fb').textContent='🛠️ 선생님이 검을 되돌려 주셨어요!'}
-     if(dd.mergedAt&&dd.mergedAt!==me.mergedAt){me.mergedAt=dd.mergedAt;dirty=false;clearTimeout(wTimer);S=fromRaw(dd);lastRankJ='';render();$('fb').className='feedback good';$('fb').textContent=`🔗 '${dd.mergedFrom||'다른'}' 계정의 검과 골드가 합쳐졌어요!`}}
+     if(dd.mergedAt&&dd.mergedAt!==me.mergedAt){me.mergedAt=dd.mergedAt;dirty=false;clearTimeout(wTimer);{const f0=S.frag;S=fromRaw(dd);if(S.frag!==f0){fragLog(S.frag-f0,'merge');dirty=true;wTimer=setTimeout(flush,700)}}lastRankJ='';render();$('fb').className='feedback good';$('fb').textContent=`🔗 '${dd.mergedFrom||'다른'}' 계정의 검과 골드가 합쳐졌어요!`}}
     {const dd=d.data();if(dd.dupAsk&&!dd.dupPick&&$('dpModal').hidden&&!dpShown){dpShown=true;setTimeout(()=>openDupPick(dd),300)}}
     myCare=d.data().care===true;{const dd=d.data(),ng=+dd.grade||0;if(ng&&(ng!==myGrade||+dd.cls!==me.cls||+dd.no!==me.no)){myGrade=ng;me.cls=+dd.cls||0;me.no=+dd.no||0;subClassDoc();applyRange();renderWho()}me.gch=dd.gch||''}if(d.data().nick===''&&S.nick){S.nick='';editingNick=false;lastRankJ='';renderRank()}const rr=normR(d.data().range);if(JSON.stringify(rr)!==JSON.stringify(myRange)){myRange=rr;applyRange();$('fb').className='feedback';$('fb').textContent='선생님이 문제 범위를 바꿨어요.'}},()=>{});
   subClassDoc();subTop();
@@ -5542,7 +5638,7 @@ function audit(s){
   return why;
 }
 let sdId=null,sdSort='weak';
-function renderSD(){const s=students.find(x=>x.id===sdId);if(!s){$('sdModal').hidden=true;return}
+function renderSD(){const s=students.find(x=>x.id===sdId);if(renderSD.last!==sdId){renderSD.last=sdId;sdRqSel=-1}if(!s){$('sdModal').hidden=true;return}
   if(document.activeElement&&document.activeElement.id==='sdL')return;
   const bu=s.byUnit&&typeof s.byUnit==='object'?s.byUnit:{},order=Object.keys(U);
   let rows=Object.keys(bu).filter(id=>U[id]&&Array.isArray(bu[id])&&+bu[id][1]>0).map(id=>({id,r:+bu[id][0]||0,n:+bu[id][1],p:Math.round((+bu[id][0]||0)/+bu[id][1]*100)}));
@@ -5555,6 +5651,7 @@ function renderSD(){const s=students.find(x=>x.id===sdId);if(!s){$('sdModal').hi
   const myId=sid(+s.grade,+s.cls,+s.no);
   $('sdBody').innerHTML=`<div class="sdhd"><h2 id="sdName">${esc(s.name)}<small>${myId?myId+' · ':''}${s.nick?'랭킹 별명 '+esc(s.nick):'랭킹 별명 없음'}</small></h2><button class="ghost" id="sdClose">닫기</button></div>
   <div class="sdst"><div><small>푼 문제</small><b>${(+s.solved||0).toLocaleString('ko-KR')}</b></div><div><small>정답률</small><b>${acc}</b></div><div><small>푼 단원</small><b>${Object.keys(bu).filter(id=>U[id]).length}개</b></div><div><small>도움 필요 단원</small><b class="${need?'sdlo':''}">${need}개</b></div></div>
+  ${sdRqHTML(s)}
   <div class="sdflt">${[['weak','약한 순'],['unit','단원 순'],['low','60% 미만만']].map(([k,n])=>`<button data-sds="${k}" aria-pressed="${sdSort===k}">${n}</button>`).join('')}</div>
   <div class="sdh">단원별 정답률</div>
   ${rows.length?rows.map(x=>{const [c,bc]=col(x);return `<div class="sdu"><span>${esc(U[x.id].sem+' '+U[x.id].name)}${x.n>=3&&x.p<60?'<span class="sdtag">도움 필요</span>':''}</span><div class="sdbar"><i style="width:${Math.max(x.p,2)}%;background:${bc}"></i></div><span class="p ${c}">${x.p}%</span><span class="c">${x.r} / ${x.n}문제</span></div>`}).join(''):`<p class="note">${sdSort==='low'?'60% 미만인 단원이 없어요.':'아직 푼 문제가 없어요.'}</p>`}
@@ -5562,7 +5659,25 @@ function renderSD(){const s=students.find(x=>x.id===sdId);if(!s){$('sdModal').hi
   <div class="sdh">최근 틀린 문제 <small class="note" style="font-weight:400">최근 ${WRONG_MAX}개까지</small></div>
   ${ws.length?ws.map(w=>`<div class="sdw"><span class="wq">${esc(w.q)}</span><span class="wt">${U[w.u]?esc(U[w.u].sem+' '+U[w.u].name)+' · ':''}${when(w.t)}</span><span class="wa">학생 답 <s>${esc(w.m||'-')}</s> → 정답 <b>${esc(w.a)}</b></span></div>`).join(''):'<p class="note">아직 기록된 틀린 문제가 없어요. 이 기능을 넣은 뒤로 틀린 문제부터 쌓여요.</p>'}`;
   $('sdBody').insertAdjacentHTML('beforeend',sdHistHTML(s,when));
+  $('sdBody').insertAdjacentHTML('beforeend',sdFlHTML(s,when));
 }
+/* 최근 10문제 O/X와 걸린 시간: 너무 빨리 틀리면(3초, 문장제 5초 미만) ⚡ 찍었을 수도 */
+let sdRqSel=-1;
+const rqFast=x=>!x.o&&x.s<(x.w?5:3),rqSecT=x=>x<10?(Math.round(x*10)/10)+'초':Math.round(x)+'초';
+function sdRqHTML(s){const L=(Array.isArray(s.rq)?s.rq:[]).slice(-RQ_MAX);
+  if(!L.length)return `<div class="sdh">최근 ${RQ_MAX}문제</div><p class="note">아직 기록이 없어요. 이 기능을 넣은 뒤(v1.8.2)로 푼 문제부터 쌓여요.</p>`;
+  const fast=L.filter(rqFast).length,avg=L.reduce((a,x)=>a+(+x.s||0),0)/L.length,sel=L[sdRqSel];
+  return `<div class="sdh">최근 ${RQ_MAX}문제 <small class="note" style="font-weight:400">왼쪽이 오래된 것 · 칸을 누르면 문제가 보여요</small></div>
+  <div class="rqrow">${L.map((x,i)=>`<button type="button" class="rqc ${x.o?'o':'x'}${rqFast(x)?' fast':''}${x.s>60?' slow':''}" data-rq="${i}" aria-pressed="${sdRqSel===i}" title="${esc(x.q)} · 정답 ${esc(x.a)} · 학생 답 ${esc(x.m)}"><b>${x.o?'O':'X'}</b><small>${rqFast(x)?'⚡':''}${rqSecT(+x.s||0)}</small></button>`).join('')}</div>
+  ${sel?`<div class="rqinfo">${sel.w?'📝 ':''}${esc(sel.q)}<br>학생 답 <b class="${sel.o?'sdhi':'sdlo'}">${esc(sel.m||'-')}</b> · 정답 <b>${esc(sel.a)}</b> · ${rqSecT(+sel.s||0)}${U[sel.u]?' · '+esc(U[sel.u].sem+' '+U[sel.u].name):''}</div>`:''}
+  <p class="note" style="margin:4px 0 10px">평균 ${rqSecT(avg)} · ⚡ 너무 빨리 틀림 ${fast}번 <small>(3초 미만, 문장제는 5초 미만 · 찍었을 수도 있어요) · 회색은 60초 넘게 걸린 문제</small></p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b)return;const i=+b.dataset.rq;sdRqSel=sdRqSel===i?-1:i;renderSD()});
+/* 검 조각 기록(v1.8.3): 조각이 언제·왜·몇 개 바뀌었는지. ⚠️ 줄은 다른 기기·저장본으로 덮인 것 */
+const FL_R={boom:'💥 검 파괴',tower:'🗼 탑 보상',boss:'👹 보스 보상',hamup:'🔨 망치 강화',shop:'🛒 조각 교환',revive:'♻️ 검 되살리기',sword:'🗡 검 사기',sync:'⚠️ 다른 기기 기록으로 바뀜',merge:'🔗 계정 합치기',local:'⚠️ 이 기기 저장본으로 바뀜'};
+let sdFlOpen=false;
+function sdFlHTML(s,when){const L=(Array.isArray(s.fl)?s.fl:[]).slice(-FL_MAX).reverse();
+  return `<details class="sdfl"${sdFlOpen?' open':''}><summary class="sdh">💎 검 조각 기록 <small class="note" style="font-weight:400">최근 ${FL_MAX}개 · 지금 ${fmtN(+s.frag||0)}개 · 누르면 펼쳐요</small></summary>${L.length?`<div class="flrows">${L.map(x=>`<div class="flr${x.r==='sync'||x.r==='local'?' warn':''}"><span class="ft">${when(x.t)}</span><span class="fn">${FL_R[x.r]||esc(x.r)}${x.n?` <small>${esc(x.n)}</small>`:''}</span><b class="${x.d>0?'sdhi':'sdlo'}">${x.d>0?'+':''}${x.d}</b><span class="ff">→ ${fmtN(x.f)}</span></div>`).join('')}</div>`:'<p class="note">아직 기록이 없어요. 이 기능을 넣은 뒤(v1.8.3)로 조각이 바뀔 때부터 쌓여요.</p>'}</details>`}
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sdfl'))sdFlOpen=e.target.open},true);
 function sdHistHTML(s,when){
   const st=fromRaw(s),hs=(Array.isArray(s.hist)?s.hist:[]).map((h,i)=>({...h,idx:i})).reverse(),iv=a=>(a&&a.length)?a.map(x=>'+'+x).join(' '):'비어 있음';
   return `<div class="sdh">⚒️ 검 기록 <small class="note" style="font-weight:400">최근 30번 · 검이 사라졌다면 그 전 시점으로 되돌려 줄 수 있어요</small></div>
@@ -5828,9 +5943,10 @@ function exCol(a,b,op,res,carry){ // 세로셈 그림
   return `<div class="excol">${carry?`<span class="exc">${pad(carry)}</span><br>`:''}${pad(a)}<br>${op}${pad(b).slice(6)}<hr>${exB(pad(res))}</div>`}
 function exCarry(a,b){let c='',k=0,x=a,y=b,s='';while(x||y){const d=x%10+y%10+k;k=d>=10?1:0;s=(k?'1':' ')+s;x=Math.floor(x/10);y=Math.floor(y/10)}return s.trim()?s.slice(1)+' ':''}
 function exFrac(s){const m=String(s).match(/^(\d+)\s*(\d+)\/(\d+)$|^(\d+)\/(\d+)$/);if(!m)return null;return m[4]?{w:0,n:+m[4],d:+m[5]}:{w:+m[1],n:+m[2],d:+m[3]}}
-function explain(q,ans,my,ex){
+function explain(q,ans,my,ex,wx){
   q=String(q||'').replace(/\s+/g,' ').trim();ans=String(ans??'').trim();my=String(my??'').trim();
   const out=(mis,steps,extra='')=>(mis?exMis(mis):'')+`<h4>💡 이렇게 풀어요</h4>`+extra+exSteps(steps);
+  if(Array.isArray(wx)&&wx.length)return out('',wx);
   if(ex)return `<h4>💡 선생님 해설</h4><div class="exst"><div>${esc(ex).replace(/\n/g,'<br>')}</div></div>`;
   let m;
   // 덧셈
@@ -6156,6 +6272,13 @@ function exCircle(){return `<svg class="exsvg" width="86" height="86" viewBox="0
 
 let lastEx='';
 function exShow(){const b=$('exBox');if(!lastEx){b.hidden=true;return}b.innerHTML=lastEx;b.hidden=false;const x=$('exOpen');if(x)x.remove()}
+/* 틀리면 해설 창을 띄우고 EX_LOCK초 동안은 닫거나 다음 문제를 못 풀어요(v1.8.0) */
+const EX_LOCK=5;let exLockT=0;
+function exLock(){if(!lastEx)return;const m=$('exModal'),b=$('exlOk');$('exlBody').innerHTML=lastEx;m.hidden=false;let s=EX_LOCK;b.disabled=true;b.textContent=`${s}초 뒤에 닫을 수 있어요`;
+  clearInterval(exLockT);exLockT=setInterval(()=>{s--;if(s>0)b.textContent=`${s}초 뒤에 닫을 수 있어요`;else{clearInterval(exLockT);b.disabled=false;b.textContent='알겠어요! 다음 문제 ▶';b.focus()}},1000)}
+function exUnlock(){if($('exlOk').disabled)return;$('exModal').hidden=true;qTimeReset();focusAns()}
+document.addEventListener('click',e=>{if(e.target.closest('#exlOk'))exUnlock()});
+document.addEventListener('keydown',e=>{const m=$('exModal');if(!m||m.hidden)return;if(e.target&&e.target.id==='exlOk'&&(e.key==='Enter'||e.key===' '))return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Enter'||e.key==='Escape')exUnlock()},true);
 function exHide(){const b=$('exBox');if(b){b.hidden=true;b.innerHTML=''}}
 document.addEventListener('click',e=>{if(e.target.id==='exOpen')exShow()});
 /* ===== 특훈의 방 ===== */
@@ -6182,7 +6305,7 @@ function startSos(){if(unsubSos){unsubSos();unsubSos=null}sosList=[];if(!canMana
 function renderSos(){const box=$('sosBox');if(!box)return;const t=$('tabAdmin');let dot=t&&t.querySelector('.sosdot');
   if(t){if(sosList.length){if(!dot){dot=document.createElement('span');dot.className='reqdot sosdot';t.appendChild(dot)}dot.textContent=sosList.length;dot.title=`특훈 도움 요청 ${sosList.length}개`}else if(dot)dot.remove()}
   box.hidden=!sosList.length;if(!sosList.length){box.innerHTML='';return}
-  box.innerHTML=`<h3>🆘 특훈 도움 요청 <span class="reqdot">${sosList.length}</span></h3>`+sosList.map(a=>`<div class="apit"><div class="h"><span><b style="color:#ffd27a">${esc(a.name||'')}</b> ${+a.g||'?'}-${+a.c||'?'}-${+a.no||'?'} · ⛓️ ${esc(a.un||'')}</span><span>${hhmm(a.at)}</span></div>
+  box.innerHTML=`<h3>🆘 특훈 도움 요청 <span class="reqdot">${sosList.length}</span></h3>`+sosList.map(a=>`<div class="apit"><div class="h"><span><b style="color:#ffd27a">${esc(a.name||'')}</b> ${schTag(a.sc)} ${+a.g||'?'}-${+a.c||'?'}-${+a.no||'?'} · ⛓️ ${esc(a.un||'')}</span><span>${hhmm(a.at)}</span></div>
     <div class="note" style="margin:2px 0">특훈에서 ${+a.n||0}문제 풀어 ${+a.ok||0}개 맞힘</div>${(a.w||[]).length?`<div class="note" style="margin:2px 0">최근 틀린 답: ${(a.w||[]).map(esc).join(' · ')}</div>`:''}
     <div class="apbar"><button class="ghost unbbtn" type="button" data-jfree="${esc(a.id)}">🔓 풀어주기</button><button class="ghost" type="button" data-jfree="${esc(a.id)}" data-jr="1" style="border-color:#4dabf7;color:#a5d8ff">📉 범위 바꾸고 풀어주기</button><button class="ghost" type="button" data-chat="${esc(a.id)}" style="border-color:#c27c0e;color:#ffe8a3">💬 메시지</button></div></div>`).join('')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-jfree]');if(!b||!canManage)return;const id=b.dataset.jfree;
@@ -6262,7 +6385,7 @@ function renderBug(){const box=$('bugBox');if(!box)return;const nw=bugList.filte
   box.hidden=!bugList.length;if(!bugList.length){box.innerHTML='';try{admDots()}catch(e){}return}
   const L=bugAll?bugList:nw;
   box.innerHTML=`<h3>🐞 버그 신고 ${nw.length?`<span class="reqdot">${nw.length}</span>`:''}<label class="note bugall"><input type="checkbox" id="bugAllCk"${bugAll?' checked':''}> 해결한 것도 보기 (${bugList.length-nw.length})</label></h3>`+
-   (L.length?L.slice(0,40).map(b=>{const done=b.st==='done';return `<div class="apit${done?' done':' new'}"><div class="h"><span><b style="color:#ffd27a">${esc(b.n||'')}</b> ${schools.some(x=>x.id===b.sc)?esc(schName(b.sc))+' ':''}${+b.g||'?'}-${+b.c||'?'}-${+b.no||'?'} · ${esc(bugCatN(b.cat))}</span><span>${hhmm(b.t)}${done?' · ✅ 해결':''}</span></div>
+   (L.length?L.slice(0,40).map(b=>{const done=b.st==='done';return `<div class="apit${done?' done':' new'}"><div class="h"><span><b style="color:#ffd27a">${esc(b.n||'')}</b> ${schTag(b.sc)} ${+b.g||'?'}-${+b.c||'?'}-${+b.no||'?'} · ${esc(bugCatN(b.cat))}</span><span>${hhmm(b.t)}${done?' · ✅ 해결':''}</span></div>
     ${(()=>{const x=(b.q||[]).find(y=>y.p);return x?`<div class="bugpick">🎯 고른 문제: <b>${x.k==='now'?'지금 푸는 문제':esc(x.k)+'번 문제'}</b> · ${esc(x.q)} / 정답 ${esc(x.ans)}${x.k!=='now'?` / 학생 답 ${esc(x.my)} ${x.ok?'⭕':'❌'}`:''}</div>`:''})()}<div class="bugtx">${b.tx?esc(b.tx):'<span class="note">(쓴 내용 없음)</span>'}</div>
     <details class="note"><summary>자동으로 담긴 정보</summary><div>v${esc(b.v||'?')} · ${esc(devOf(b.ua||''))} · 기기 시계 ${skewTxt(b.sk==null?null:b.sk)} · 보던 탭 ${esc(b.tab||'?')}</div>
      ${(b.q||[]).map(x=>`<div>${x.ok?'✅':'❌'} ${x.boss?'[보스] ':''}${esc(x.q)} · 정답 <b>${esc(x.ans)}</b> · 학생 답 <b>${esc(x.my)}</b></div>`).join('')}
@@ -6447,8 +6570,23 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.8-test38';
+const APP_VER='1.8.5-test39';
 const PATCH=[
+ {v:'1.8.5',d:'2026-12-08',items:[
+  ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
+ {v:'1.8.4',d:'2026-12-08',items:[
+    ['💥 파멸의 망치를 강화하면 화면에도 바뀐 조각 배수(예: 1.7배)가 보여요. 검이 부서지면 「+38 × 1.7배 = 64개」처럼 계산을 같이 알려 줘요.']]},
+ {v:'1.8.3',d:'2026-12-08',items:[
+  ['💎 학생 이름을 누르면 「검 조각 기록」이 보여요. 조각이 언제·왜·몇 개 들어오고 나갔는지 최근 30개까지 남아요. 조각이 덜 들어온 것 같을 때 확인해 보세요.',true]]},
+ {v:'1.8.2',d:'2026-12-08',items:[
+  ['📊 학생 이름을 누르면 최근 10문제의 O/X와 푼 시간이 보여요. 너무 빨리 틀린 문제(3초 미만, 문장제 5초 미만)는 ⚡로 표시돼요.',true]]},
+ {v:'1.8.1',d:'2026-12-08',items:[
+  ['🏫 버그 신고·특훈 도움 요청 목록에 학생의 학교 이름이 같이 보여요.',true]]},
+ {v:'1.8.0',d:'2026-12-08',items:[
+  ['💡 문제를 틀리면 해설 창이 떠요. 5초 동안 꼼꼼히 읽고 나서 다음 문제를 풀 수 있어요.']]},
+ {v:'1.7.9',d:'2026-12-08',items:[
+  ['📝 3학년 문제에 문장제가 새로 나와요! 4문제에 1번쯤 섞여 나오고, 보기에서 골라요. ★ 어려운 문제라 맞히면 강화권을 1장 더 줘요.'],
+  ['문장제는 3학년 12개 단원 모두에 있고, 틀리면 풀이 순서를 보여 줘요.',true]]},
  {v:'1.7.8',d:'2026-12-07',items:[
   ['🏠 대장간·보관함·보스전·도감·설명·소리·새로고침 같은 버튼 아이콘도 새 도트 그림으로 바뀌었어요.']]},
  {v:'1.7.7',d:'2026-12-07',items:[
@@ -6928,7 +7066,7 @@ function twTick(now){if(!$('twArena')){twRun=false;return}const dt=Math.min(.05,
   if(twTgt>=TW_N||twLeft<=0){twEnd(twTgt>=TW_N);return}twRaf=requestAnimationFrame(twTick)}
 function twEnd(win){twRun=false;twRunUI(false);twExitLbl();twHero.classList.remove('run','atk');const t=TW(),f=t.f,med=twMed(f,win);t.med+=med;let ms='';
   if(win&&f>t.best)t.best=f;
-  if(win&&f%10===0&&!t.got[f]){t.got[f]=1;const r=twRw(f);S.tk+=r.tk;S.frag+=r.fr;S.fragTotal+=r.fr;S.gold+=r.g;
+  if(win&&f%10===0&&!t.got[f]){t.got[f]=1;const r=twRw(f);S.tk+=r.tk;S.frag+=r.fr;S.fragTotal+=r.fr;fragLog(r.fr,'tower',`${f}층`);S.gold+=r.g;
     ms=`<div class="twrw big"><span class="twchest">${pi('gift',1)}</span> ${f}층 돌파 보상! ${twRwTxt(r)}<small>강화권·조각·골드는 본게임에서 바로 쓸 수 있어요</small></div>`}
   save();render();
   const tot=twMvS+twAtS||1,tip=!win&&twMvS>twAtS*.6?'👟 이동에 시간을 많이 썼어요. 이동 속도를 올려 보세요!':!win?'🗡️ 공격력이나 ⚡ 공격 속도를 올려 보세요!':'';
@@ -7111,7 +7249,7 @@ function bossClaimPrev(){
   FF.getDoc(FF.doc(fs,COL_BOSS,pk)).then(d=>{if(!d.exists()||S.brw===pk||S.brw===ck||bossKey!==ck)return;const v=d.data();
     if(!(v.killedAt||(+v.dmg||0)>=(+v.hp||1)))return;const rk=bossRanks(v.by||{}),i=rk.findIndex(x=>x.u===bossUid());S.brw=pk;
     if(i>=0&&rk[i].c>=2){let fr=B_RW.all[0],g=B_RW.all[1];if(i===0){fr+=B_RW.r1[0];g+=B_RW.r1[1]}else if(i<3){fr+=B_RW.r23[0];g+=B_RW.r23[1]}
-      S.frag+=fr;S.fragTotal+=fr;S.gold+=g;const sl=v.last||(bossSlayer(v)||{}).u;if(sl===bossUid()){S.bsl=pk.split('_').pop();S.bslN++}render();
+      S.frag+=fr;S.fragTotal+=fr;fragLog(fr,'boss','지난주 보스');S.gold+=g;const sl=v.last||(bossSlayer(v)||{}).u;if(sl===bossUid()){S.bsl=pk.split('_').pop();S.bslN++}render();
       const m=$('fb');m.className='feedback good';m.textContent=`🏆 지난주 보스 처치 보상을 받았어요! 검 조각 +${fr} · 골드 +${fmtN(g)}`}
     save()}).catch(()=>{})}
 /* 처치 보상은 한 번만 받아요 (S.brw = 받은 보스 문서) */
@@ -7119,7 +7257,7 @@ function bossClaim(manual){
   if(!me||!bossDoc||S.brw===bossKey||test)return;
   if(!bossDoc.killedAt){if(!(manual&&bossState().killed))return;bossFinish(true)}
   const r=bossRwCalc();S.brw=bossKey;
-  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;S.gold+=r.g;if(bossDoc.last===bossUid()){S.bsl=bossInfo().wk;S.bslN++}render();
+  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;fragLog(r.fr,'boss',`딜 ${r.rank}등`);S.gold+=r.g;if(bossDoc.last===bossUid()){S.bsl=bossInfo().wk;S.bslN++}render();
     if(!(tab==='boss'&&bossView==='battle')){const m=$('fb');m.className='feedback good';m.textContent=`🏆 우리 반이 보스를 쓰러뜨렸어요! 검 조각 +${r.fr} · 골드 +${fmtN(r.g)}`}}
   save();
 }
@@ -7268,13 +7406,14 @@ document.addEventListener('click',e=>{
   const un=e.target.closest('[data-unit]'),ch=e.target.closest('[data-ch]');
   if(un){
     const list=(enabled.length?enabled:UNITS.map(u=>u.id)).filter(id=>U[id]),c=chosen(),id=un.dataset.unit;
+    /* 학생은 1개 단원만 뺄 수 있어요(v1.8.5): 켜진 단원을 누르면 그 단원만 꺼지고, 꺼진 단원·학년·전체를 누르면 다시 모두 켜져요 */
     let next;const fb=$('fb');
     if(freeRange()){const set=new Set(c),ids=id==='all'?list:/^g\d$/.test(id)?list.filter(x=>String(U[x].sem[0])===id[1]):[id],on=ids.every(x=>set.has(x));
       ids.forEach(x=>on?set.delete(x):set.add(x));next=!set.size?['-']:set.size===list.length?[]:list.filter(x=>set.has(x));
       S.units=next;chips();if(chosen().length&&!chosen().includes(cur.unit)){cur=gen()}render();save();return}
     if(id==='all'||/^g\d$/.test(id))next=[]; // 전체·학년 버튼 = 모두 다시 켜기
     else if(list.length<2){fb.className='feedback';fb.textContent='단원이 하나뿐이라 뺄 수 없어요.';return}
-    else if(c.includes(id))next=list.filter(x=>x!==id); // 이 단원 하나만 빼기 (다른 걸 빼 뒀으면 그건 다시 켜져요)
+    else if(c.includes(id))next=list.filter(x=>x!==id);
     else next=[];
     if(next.length&&c.length<list.length&&c.includes(id)){fb.className='feedback';fb.textContent=`범위에서는 1개 단원만 뺄 수 있어요. 빼 둔 단원은 다시 켜고 「${U[id].name}」을(를) 뺐어요.`}
     S.units=next;
@@ -7308,12 +7447,13 @@ function aLogAdd(ok,given){try{const L=aLogGet(),c=cur,cut=(v,n)=>plainQ(String(
     u:String(c.unit||''),q:cut(c.q,80),ch:c.choices?c.choices.slice(0,5).map(x=>cut(x,20)):null,a:cut(c.ans,30),m:cut(given,30),ok:!!ok,s:c._t?Math.min(3600,Math.round((Date.now()-c._t)/1000)):null,b:!!c.boss,j:!!c.jail});
   localStorage.setItem(aLogKey(),JSON.stringify(L.slice(-20)))}catch(e){}}
 function answer(ok,given){
-  if(cur.none)return;aLogAdd(ok,given);
+  if(cur.none||!$('exModal').hidden)return;aLogAdd(ok,given);
   try{const qh=$('q').innerHTML.replace(/<span class="bqtag">.*?<\/span>(<br>)?/,''),chs=cur.choices?[...document.querySelectorAll('#choices [data-ch],[data-ch]')].map(b=>b.innerHTML.replace(/<span class="key"[^>]*>.*?<\/span>/,'')):null;
-    const exh=ok?'':exFr(explain(plainQ(cur.q),plainQ(cur.ans),plainQ(String(given??'')),cur.ex));lastEx=exh?`<div class="exq">방금 문제: <b>${esc(plainQ(cur.q).replace(/\?$/,'□').slice(0,80))}</b> · 정답 <b class="exok">${esc(plainQ(String(cur.ans)))}</b> · 내 답 <s>${esc(plainQ(String(given??'')))}</s></div>`+exh:'';
+    const exh=ok?'':exFr(explain(plainQ(cur.q),plainQ(cur.ans),plainQ(String(given??'')),cur.ex,cur.wx));lastEx=exh?`<div class="exq">방금 문제: <b>${esc(plainQ(cur.q).replace(/\?$/,'□').slice(0,80))}</b> · 정답 <b class="exok">${esc(plainQ(String(cur.ans)))}</b> · 내 답 <s>${esc(plainQ(String(given??'')))}</s></div>`+exh:'';
     lastEx=exFr(lastEx);
     qHist.push({exh,qh,ok:!!ok,my:plainQ(String(given??'')),ans:plainQ(String(cur.ans)),chs,mi:cur.choices?cur.choices.indexOf(given):-1,ai:cur.choices?cur.choices.indexOf(cur.ans):-1,boss:!!cur.boss});if(qHist.length>3)qHist.shift();qSel=-1}catch(e){}
   const fb=$('fb'),u=cur.unit,bu=Array.isArray(S.byUnit[u])?S.byUnit[u]:[0,0];
+  {const sec=Math.round(qSec()*10)/10;if(!Array.isArray(S.rq))S.rq=[];S.rq.push({o:ok?1:0,s:Math.min(999,sec),w:cur.wp?1:0,u:String(u||''),q:plainQ(cur.q).slice(0,60),a:plainQ(cur.ans).slice(0,20),m:plainQ(String(given??'')).slice(0,20),t:Date.now()});if(S.rq.length>RQ_MAX)S.rq=S.rq.slice(-RQ_MAX)}
   if(!ok){S.wrong.push({q:plainQ(cur.q).slice(0,60),a:plainQ(cur.ans).slice(0,20),m:plainQ(given).slice(0,20),u,t:Date.now()});if(S.wrong.length>WRONG_MAX)S.wrong=S.wrong.slice(-WRONG_MAX)}
   S.solved++;S.byUnit[u]=[bu[0]+(ok?1:0),bu[1]+1];
   {const wk=weekKey();if(S.wk!==wk){S.wk=wk;S.wn=0}if(ok)S.wn++}
@@ -7341,6 +7481,7 @@ function answer(ok,given){
   }else bossLeft--;
   cur=gen();if(bossLeft<=0&&!cur.none&&bossCanEarn()){cur.boss=true;S.bq=true}
   $('ans').value='';render();save();focusAns();renderBossDot();renderQNav();
+  if(!ok)exLock();
 }
 function nkPress(k){const a=$('ans');
   if(k==='del')a.value=a.value.slice(0,-1);else if(a.value.length<10&&!(k==='.'&&a.value.includes('.')))a.value+=(k==='.'&&!a.value?'0.':k);
@@ -7387,8 +7528,8 @@ $('hammer').addEventListener('click',async()=>{
   else{S.booms++;S.fails=0;const was=w.L;sfxBoom();
     if(RM){sw.classList.add('broken');setTimeout(()=>sw.classList.remove('broken'),1200)}else{await boomCrack();boomFx=true;fragHold=was}
     w.L=0;flash(`파괴! +${was} → 나무 검 +0`,'#ff8787');
-    const fg=Math.floor(was*(hm.fragMul||1));S.frag+=fg;S.fragTotal+=fg;S.lastBroken={L:was,frag:fg};const got=checkAch();
-    $('fb').className='feedback';$('fb').textContent=`검 조각 ${fg}개를 얻었어요${hm.fragMul?` (파멸의 망치 ${hm.fragMul}배)`:''}. 상점 '검 조각·복구'에서 바꾸거나 이 검을 되살릴 수 있어요.`+(got.length?` 🏆 업적 달성: ${got.map(a=>a.name).join(', ')}!`:'')}
+    const fg=Math.floor(was*(hm.fragMul||1)+1e-6);S.frag+=fg;S.fragTotal+=fg;fragLog(fg,'boom',`+${was} · ${hm.name}${hm.lv?' +'+hm.lv:''} ×${hm.fragMul||1}`);S.lastBroken={L:was,frag:fg};const got=checkAch();
+    $('fb').className='feedback';$('fb').textContent=`검 조각 ${fg}개를 얻었어요${hm.fragMul?` (+${was} × 파멸의 망치${hm.lv?' +'+hm.lv:''} ${hm.fragMul}배 = ${fg}개)`:''}. 상점 '검 조각·복구'에서 바꾸거나 이 검을 되살릴 수 있어요.`+(got.length?` 🏆 업적 달성: ${got.map(a=>a.name).join(', ')}!`:'')}
   if(freeHit)$('fb').className='feedback ok',$('fb').textContent='축복! 이번 망치질은 강화권을 쓰지 않았어요.';
   render();save();
   if(boomFx){boomFx=false;await boomCollect(S.lastBroken?S.lastBroken.frag:0)}
@@ -7438,13 +7579,13 @@ document.addEventListener('click',e=>{
   if(tb){setTab(tb.dataset.tab);if(!tb.closest('#tabs'))$('tabs').scrollIntoView({behavior:'smooth',block:'start'});return}
   const fx=e.target.closest('[data-fx]');
   if(fx){const it=FRAG_SHOP.find(x=>x.id===fx.dataset.fx);if(!it||S.frag<it.cost||(it.can&&!it.can(S)))return;
-    S.frag-=it.cost;it.give(S);render();save();$('shopMsg').textContent=`검 조각 ${it.cost}개를 '${it.name}'(으)로 바꿨어요.`;return}
+    S.frag-=it.cost;fragLog(-it.cost,'shop',it.name);it.give(S);render();save();$('shopMsg').textContent=`검 조각 ${it.cost}개를 '${it.name}'(으)로 바꿨어요.`;return}
   if(e.target.closest('[data-soul]')){S.soulOn=!S.soulOn&&S.soulFx;render();save();$('shopMsg').textContent=S.soulOn?'혼불을 켰어요. 망치질할 때 푸른 영혼의 불꽃이 튀어요.':'혼불을 껐어요.';return}
   const rs=e.target.closest('[data-restore]');
   if(rs){const lb=S.lastBroken;if(!lb||busy)return;const pr=restorePrice(lb.L);if(S.gold<pr||S.frag<lb.frag)return;
     if(S.w.L>0&&S.inv.length>=INV_MAX){$('shopMsg').textContent='보관함이 가득 차서 지금 무기를 옮길 자리가 없어요. 보관함을 한 칸 비워 주세요.';return}
     if(!rs.dataset.ok){rs.dataset.ok=1;rs.textContent='정말 복구? 한 번 더';return}
-    S.gold-=pr;S.frag-=lb.frag;const moved=S.w.L>0;if(moved)S.inv.push({...S.w});S.w={L:lb.L};S.fails=0;S.lastBroken=null;sel=[];
+    S.gold-=pr;S.frag-=lb.frag;fragLog(-lb.frag,'revive',`+${lb.L} 검`);const moved=S.w.L>0;if(moved)S.inv.push({...S.w});S.w={L:lb.L};S.fails=0;S.lastBroken=null;sel=[];
     render();save();$('shopMsg').textContent=`${wname(lb.L)}을(를) 되살렸어요!${moved?' 원래 작업대 무기는 보관함으로 옮겼어요.':''} 강화 탭에서 확인해 보세요.`;return}
   const bn=e.target.closest('[data-buynick]');
   if(bn){if(S.nickTk>=1||S.gold<NICK_PRICE)return;if(mode==='fb'&&(dirty||writing)){clearTimeout(wTimer);flush();$('shopMsg').textContent='기록을 저장하는 중이에요. 잠시 뒤에 다시 눌러 주세요.';return}if(!bn.dataset.ok){bn.dataset.ok=1;bn.textContent='정말 살까요? 한 번 더';return}
@@ -7453,7 +7594,7 @@ document.addEventListener('click',e=>{
   if(bsw){const L=+bsw.dataset.buysw,byF=bsw.dataset.cur==='frag',pr=byF?SW_FRAG[L]:swPrice(L);if(busy||!SHOP_SW.includes(L)||(byF?S.frag:S.gold)<pr)return;
     if(S.w.L>0&&S.inv.length>=INV_MAX){$('shopMsg').textContent='보관함이 가득 차서 지금 검을 옮길 자리가 없어요. 보관함을 한 칸 비워 주세요.';return}
     if(!bsw.dataset.ok){bsw.dataset.ok=1;bsw.textContent='정말 살까요? 한 번 더';return}
-    if(byF)S.frag-=pr;else S.gold-=pr;const moved=S.w.L>0;if(moved)S.inv.push({...S.w});S.w={L};S.fails=0;S.best=Math.max(S.best,L);sel=[];render();save();
+    if(byF){S.frag-=pr;fragLog(-pr,'sword',`+${L} 검`)}else S.gold-=pr;const moved=S.w.L>0;if(moved)S.inv.push({...S.w});S.w={L};S.fails=0;S.best=Math.max(S.best,L);sel=[];render();save();
     $('shopMsg').textContent=`${wname(L)}을(를) ${byF?`검 조각 ${pr}개로 `:''}샀어요! 작업대에 올렸어요.${moved?' 원래 검은 보관함으로 옮겼어요.':''}`;return}
   const cp=e.target.closest('[data-cospv]');
   if(cp){cosPv=cosPv===cp.dataset.cospv?'':cp.dataset.cospv;renderCos();return}
