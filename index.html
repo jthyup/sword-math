@@ -3134,7 +3134,8 @@ function sparks(c,dt){
 }
 /* 제미나이 캐릭터(img/hero/hero.png 13칸, tools/raw_assets.py hero): 0 서 있기, 1~4 걷기, 5 뒷모습, 6~9 뒷모습 걷기, 10~12 점프. 그림 방에서만 써요(꾸미기는 아직 안 보여요) */
 const heroImg=new Image();heroImg.src='img/hero/hero.png';const HERO={w:128,h:176,b:170};
-const HNEW=()=>FG&&heroImg.complete&&heroImg.naturalWidth>0;
+const HERO_ON=0;   /* 1로 바꾸면 제미나이 캐릭터(img/hero/hero.png), 0이면 예전 도트 캐릭터 */
+const HNEW=()=>HERO_ON&&FG&&heroImg.complete&&heroImg.naturalWidth>0;
 function heroNew(c,fi,flip,sc=1){const u=sc/3;c.save();c.translate(pc.x,pc.y);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   c.drawImage(heroImg,fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}
 function heroDraw(c){const fr=walking?1+((walkT/7|0)%4):0;
