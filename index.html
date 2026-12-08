@@ -2277,9 +2277,10 @@ function applyRange(){
 // 학생이 고른 단원(비어 있으면 선생님이 연 범위 전체)
 function chosen(){
   const list=(enabled.length?enabled:UNITS.map(u=>u.id)).filter(id=>U[id]);
-  // 학생은 선생님이 연 범위에서 딱 1개 단원만 뺄 수 있어요
-  const c=(S.units||[]).filter(id=>list.includes(id));
-  return c.length&&c.length>=list.length-1?c:list;
+  // 학생은 선생님이 연 범위 안에서 마음대로 골라요(v1.8.4). 빈 배열 = 전체, ['-'] = 하나도 안 고름
+  const u=S.units||[];if(u.includes('-'))return [];
+  const c=u.filter(id=>list.includes(id));
+  return c.length?c:list;
 }
 /* ---------- 교과서 차시 (천재교육 박만구, 2022 개정 3학년) ----------
    차시 이름은 지도서 학습 목표를 줄여 쓴 것이고, 문제는 차시 목표에 맞춰 새로 만든 문제예요. */
@@ -2572,7 +2573,7 @@ function chips(){
   $('ops').innerHTML=`<div class="rp"><div><button class="rp-grade" data-unit="all" aria-pressed="${all}">전체</button></div>${grades.map(g=>{const ids=list.filter(id=>U[id].sem[0]===g),on=ids.filter(i=>c.includes(i)).length;
     return `<div class="rp-row"><button class="rp-grade" data-unit="g${g}" aria-pressed="${on===ids.length}">${g}학년 <small>${on}/${ids.length}</small></button><div class="rp-units">${unitChips(ids,new Set(c),'data-unit')}</div></div>`}).join('')}</div>`;
   $('rangeSum').textContent=none?'아직 고르지 않았어요':all?`${grades.map(g=>g+'학년').join('·')} 전체 (${c.length}개 단원)`:c.length<=2?c.map(id=>`${U[id].sem[0]}학년 ${U[id].name}`).join(', '):`${U[c[0]].sem[0]}학년 ${U[c[0]].name} 외 ${c.length-1}개 단원`;
-  {const ex=list.find(id=>!c.includes(id));$('rangeNote').textContent=(ex?`「${U[ex].name}」만 빼고 ${c.length}개 단원에서 문제가 섞여 나와요.`:`모든 단원에서 문제가 섞여 나와요.`)+(list.length>1?' 싫은 단원 1개만 눌러서 뺄 수 있어요.':'')+(mode==='fb'?(me&&myRange?` (선생님이 정해 준 나만의 범위 ${list.length}개 단원)`:` (선생님이 연 범위 ${list.length}개 단원)`):'');}
+  {const ex=list.find(id=>!c.includes(id));$('rangeNote').textContent=(none?'아직 고른 단원이 없어요. 풀고 싶은 단원을 눌러 주세요.':ex?`고른 ${c.length}개 단원에서 문제가 섞여 나와요.`:`모든 단원에서 문제가 섞여 나와요.`)+' 켜진 단원·학년·전체를 한 번 더 누르면 꺼져요.'+(mode==='fb'?(me&&myRange?` (선생님이 정해 준 나만의 범위 ${list.length}개 단원)`:` (선생님이 연 범위 ${list.length}개 단원)`):'');}
 }
 function openRangePicker(first){
   $('urErr').textContent=first?'처음이네요! 먼저 풀고 싶은 단원을 골라 주세요.':'';$('urErr').style.color=first?'var(--ember)':'';
@@ -2932,7 +2933,7 @@ function renderEquip(){const el=$('eqBody');if(!el)return;
   const ef=h=>h.eff?`${h.eff} · ${h.desc}`:'특수 효과 없음';
   const half=h=>h.boomCut?`파괴 ${pct(h.boomCut/2)}% 감소`:h.sellBonus?`판매 골드 +${pct(h.sellBonus/2)}%`:h.pity?`실패 보정 +${PITY_STEP+(h.pity-PITY_STEP)/2}%p`:h.free?`${pct(h.free/2)}% 확률로 강화권 안 씀`:h.double?`성공 시 ${pct(h.double/2)}% 확률로 +2강`:'';
   const rows=[['강화 확률 (주 망치)',m.up?`+${m.up}%p`:'없음'],[`망치 수집 보너스 (${nOwn}개)`,`+${cb}%p`]];
-  if(m.ruin)rows.push(['💥 파멸','파괴 3배 · 조각 1.5배','bad']);
+  if(m.ruin)rows.push(['💥 파멸',`파괴 3배 · 조각 ${m.fragMul||1.5}배${m.lv?` (망치 +${m.lv})`:''}`,'bad']);
   if(cut)rows.push(['파괴 확률 감소',`${pct(cut)}%`]);
   if(hEff('free'))rows.push(['강화권 안 쓸 확률',`${pct(hEff('free'))}%`]);
   if(hEff('double'))rows.push(['성공 시 +2강 확률',`${pct(hEff('double'))}%`]);
@@ -3059,7 +3060,7 @@ function render(){if(typeof twTab==='function'&&me)try{twTab()}catch(e){}
   const bars=$('oddbar').children,o=test&&forceWin?{up:100,keep:0,boom:0,bonus:0}:oddsOf(L,S.fails);
   [[0,o.up,'강화'],[1,o.keep,'유지'],[2,o.boom,'파괴']].forEach(([i,v,n])=>{bars[i].style.width=v+'%';bars[i].textContent=v>=14?`${n} ${v}%`:''});
   $('pUp').textContent=o.up+'%';$('pKeep').textContent=o.keep+'%';$('pBoom').textContent=o.boom+'%';
-  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치: 파괴 ${o.boom}% · 부서지면 조각 1.5배 · 부적 작동 안 함`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?`⚠️ +${WARD_MAX} 이상 검은 🧿 부적으로도 지킬 수 없어요`:S.ward>0?'🧿 부적이 있어서 파괴돼도 1단계만 내려가요':'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
+  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치${curHam().lv?' +'+curHam().lv:''}: 파괴 ${o.boom}% · 부서지면 조각 ${curHam().fragMul||1.5}배 · 부적 작동 안 함`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?`⚠️ +${WARD_MAX} 이상 검은 🧿 부적으로도 지킬 수 없어요`:S.ward>0?'🧿 부적이 있어서 파괴돼도 1단계만 내려가요':'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
   $('next').textContent=`다음 변신까지 ${STEP-k}강 · '${gname(g+1)}'`;
   $('nextBar').style.width=(k/STEP*100)+'%';
   $('tk').textContent=test?'∞':S.tk;
@@ -5897,8 +5898,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.3';
+const APP_VER='1.8.4';
 const PATCH=[
+ {v:'1.8.4',d:'2026-12-08',items:[
+  ['🎯 문제 범위 고르기: 켜진 단원·학년·전체를 한 번 더 누르면 꺼져요. 이제 풀고 싶은 단원만 골라서 풀 수 있어요.'],
+  ['💥 파멸의 망치를 강화하면 화면에도 바뀐 조각 배수(예: 1.7배)가 보여요. 검이 부서지면 「+38 × 1.7배 = 64개」처럼 계산을 같이 알려 줘요.']]},
  {v:'1.8.3',d:'2026-12-08',items:[
   ['💎 학생 이름을 누르면 「검 조각 기록」이 보여요. 조각이 언제·왜·몇 개 들어오고 나갔는지 최근 30개까지 남아요. 조각이 덜 들어온 것 같을 때 확인해 보세요.',true]]},
  {v:'1.8.2',d:'2026-12-08',items:[
@@ -6729,14 +6733,14 @@ document.addEventListener('click',e=>{
   const un=e.target.closest('[data-unit]'),ch=e.target.closest('[data-ch]');
   if(un){
     const list=(enabled.length?enabled:UNITS.map(u=>u.id)).filter(id=>U[id]),c=chosen(),id=un.dataset.unit;
-    let next;const fb=$('fb');
-    if(id==='all'||/^g\d$/.test(id))next=[]; // 전체·학년 버튼 = 모두 다시 켜기
-    else if(list.length<2){fb.className='feedback';fb.textContent='단원이 하나뿐이라 뺄 수 없어요.';return}
-    else if(c.includes(id))next=list.filter(x=>x!==id); // 이 단원 하나만 빼기 (다른 걸 빼 뒀으면 그건 다시 켜져요)
-    else next=[];
-    if(next.length&&c.length<list.length&&c.includes(id)){fb.className='feedback';fb.textContent=`범위에서는 1개 단원만 뺄 수 있어요. 빼 둔 단원은 다시 켜고 「${U[id].name}」을(를) 뺐어요.`}
-    S.units=next;
-    chips();if(!chosen().includes(cur.unit)){cur=gen()}render();save();focusAns()}
+    /* 누르면 켜고, 켜져 있으면 꺼요(v1.8.4): 단원·학년·전체 모두 */
+    const sel=new Set(c);
+    if(id==='all'){if(list.every(x=>sel.has(x)))sel.clear();else list.forEach(x=>sel.add(x))}
+    else if(/^g\d$/.test(id)){const ids=list.filter(x=>U[x].sem[0]===id.slice(1)),on=ids.every(x=>sel.has(x));ids.forEach(x=>on?sel.delete(x):sel.add(x))}
+    else sel.has(id)?sel.delete(id):sel.add(id);
+    const next=list.filter(x=>sel.has(x));
+    S.units=next.length===list.length?[]:next.length?next:['-'];
+    chips();if(next.length&&!next.includes(cur.unit)){cur=gen()}render();save();focusAns()}
   if(ch&&cur.choices)answer(cur.choices[+ch.dataset.ch]===cur.ans,cur.choices[+ch.dataset.ch]);
   const rx=e.target.closest('[data-rx]');if(rx){const g=rx.dataset.rx;rpOpen.r.has(g)?rpOpen.r.delete(g):rpOpen.r.add(g);renderRange();return}
   const rb=e.target.closest('[data-ru],[data-rg]');
@@ -6840,8 +6844,8 @@ $('hammer').addEventListener('click',async()=>{
   else{S.booms++;S.fails=0;const was=w.L;sfxBoom();
     if(RM){sw.classList.add('broken');setTimeout(()=>sw.classList.remove('broken'),1200)}else{await boomCrack();boomFx=true;fragHold=was}
     w.L=0;flash(`파괴! +${was} → 나무 검 +0`,'#ff8787');
-    const fg=Math.floor(was*(hm.fragMul||1));S.frag+=fg;S.fragTotal+=fg;fragLog(fg,'boom',`+${was} · ${hm.name}${hm.lv?' +'+hm.lv:''} ×${hm.fragMul||1}`);S.lastBroken={L:was,frag:fg};const got=checkAch();
-    $('fb').className='feedback';$('fb').textContent=`검 조각 ${fg}개를 얻었어요${hm.fragMul?` (파멸의 망치 ${hm.fragMul}배)`:''}. 상점 '검 조각·복구'에서 바꾸거나 이 검을 되살릴 수 있어요.`+(got.length?` 🏆 업적 달성: ${got.map(a=>a.name).join(', ')}!`:'')}
+    const fg=Math.floor(was*(hm.fragMul||1)+1e-6);S.frag+=fg;S.fragTotal+=fg;fragLog(fg,'boom',`+${was} · ${hm.name}${hm.lv?' +'+hm.lv:''} ×${hm.fragMul||1}`);S.lastBroken={L:was,frag:fg};const got=checkAch();
+    $('fb').className='feedback';$('fb').textContent=`검 조각 ${fg}개를 얻었어요${hm.fragMul?` (+${was} × 파멸의 망치${hm.lv?' +'+hm.lv:''} ${hm.fragMul}배 = ${fg}개)`:''}. 상점 '검 조각·복구'에서 바꾸거나 이 검을 되살릴 수 있어요.`+(got.length?` 🏆 업적 달성: ${got.map(a=>a.name).join(', ')}!`:'')}
   if(freeHit)$('fb').className='feedback ok',$('fb').textContent='축복! 이번 망치질은 강화권을 쓰지 않았어요.';
   render();save();
   if(boomFx){boomFx=false;await boomCollect(S.lastBroken?S.lastBroken.frag:0)}
