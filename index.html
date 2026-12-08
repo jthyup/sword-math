@@ -3132,12 +3132,13 @@ function sparks(c,dt){
   if(embers.length<40&&Math.random()<dt*9)embers.push({x:F.x+(Math.random()-.5)*20,y:FG?118:wallH-8,vx:(Math.random()-.5)*8,vy:-10-Math.random()*14,l:1+Math.random()*1.5});
   embers=embers.filter(e=>(e.l-=dt)>0);for(const e of embers){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx+=(Math.random()-.5)*20*dt;r(c,e.x,e.y,1,1,e.p===2?(e.l>.6?'#ffc070':'#ff4a2a'):e.p?(e.l>.6?'#e0c0ff':'#a060ff'):(e.l>.8?'#ffe08a':'#ff8a2a'))}
 }
-/* 제미나이 캐릭터(img/hero/hero.png 13칸, tools/raw_assets.py hero): 0 서 있기, 1~4 걷기, 5 뒷모습, 6~9 뒷모습 걷기, 10~12 점프. 그림 방에서만 써요(꾸미기는 아직 안 보여요) */
-const heroImg=new Image();heroImg.src='img/hero/hero.png';const HERO={w:128,h:176,b:170};
-const HERO_ON=0;   /* 1로 바꾸면 제미나이 캐릭터(img/hero/hero.png), 0이면 예전 도트 캐릭터 */
-const HNEW=()=>HERO_ON&&FG&&heroImg.complete&&heroImg.naturalWidth>0;
-function heroNew(c,fi,flip,sc=1){const u=sc/3;c.save();c.translate(pc.x,pc.y);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  c.drawImage(heroImg,fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}
+/* 2배 도트 캐릭터(img/hero/male.png·female.png 13칸, tools/raw_assets.py hero2, 예전 캐릭터를 다시 그린 것): 0 서 있기, 1~4 걷기, 5 뒷모습, 6~9 뒷모습 걷기, 10~12 점프.
+   도트 1칸 = 방 4/3칸(화면 캔버스 4점) — 그림 방에서만 써요(꾸미기는 아직 안 보여요). 예시: 남·여는 localStorage 'sm-hero'='f'면 여자 */
+const HERO_ON=1,HERO={w:48,h:52,b:50,u:4/3},heroIm={m:new Image(),f:new Image()};heroIm.m.src='img/hero/male.png';heroIm.f.src='img/hero/female.png';
+const heroCur=()=>heroIm[(()=>{try{return localStorage.getItem('sm-hero')==='f'?'f':'m'}catch(e){return 'm'}})()];
+const HNEW=()=>{const im=heroCur();return HERO_ON&&FG&&im.complete&&im.naturalWidth>0};
+function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u;c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
+  c.drawImage(heroCur(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}
 function heroDraw(c){const fr=walking?1+((walkT/7|0)%4):0;
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(pc.x,pc.y,11,2.6,0,0,Math.PI*2);c.fill();
   if(hmBack){c.save();c.translate(pc.x-face*6,pc.y-30);c.scale(-face,1);c.rotate(.55);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-20,20,20);c.restore()}

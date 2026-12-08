@@ -7,6 +7,7 @@
 #   python tools/raw_assets.py forge   → img/forge/room.webp + anvil.png (제미나이 대장간 방)
 #   python tools/raw_assets.py shop2   → img/shop/room2.webp (대장간과 같은 그림체 상점, 게임은 이걸 씀)
 #   python tools/raw_assets.py hero    → img/hero/hero.png (제미나이 캐릭터 13칸)
+#   python tools/raw_assets.py hero2   → img/hero/male.png·female.png (예전 캐릭터 2배 도트, 남·여)
 #   python tools/raw_assets.py pxshop  → img/shop/room_px.png (제미나이 도트 shop_px.png를 340×100 진짜 도트로, 게임은 이걸 씀) (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 망치 진열장에 다리 붙여 바닥에 세움)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
@@ -217,6 +218,34 @@ def hero():
     os.makedirs(os.path.join(ROOT, 'img', 'hero'), exist_ok=True)
     f = os.path.join(ROOT, 'img', 'hero', 'hero.png'); out.save(f, optimize=True); print('→', f, out.size)
 
+HERO2_CELL = (48, 52, 50)   # 도트 캐릭터 한 칸(가로, 세로, 발바닥 아래 y) — 도트 1칸 = 그림 1px
+
+def hero2():
+    """img/raw/hero_male.png·hero_female.png(예전 캐릭터를 2배로 다시 그린 것, 도트 1칸 = 10px, 5×3칸 자홍 배경)
+    → img/hero/male.png·female.png(13칸, 도트 1칸 = 1px). 칸 순서: 0 서 있기, 1~4 걷기, 5 뒷모습, 6~9 뒷모습 걷기, 10~12 점프"""
+    import numpy as np
+    fw, fh, fb = HERO2_CELL; D = 10
+    for n in ('male', 'female'):
+        a = np.asarray(Image.open(os.path.join(RAW, f'hero_{n}.png')).convert('RGB'))[D // 2::D, D // 2::D].astype(int)   # 칸 가운데 색
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        bg = ((r > 140) & (b > 140) & (g < 120) & (abs(r - b) < 90)) | ((r > g + 60) & (b > g + 60))   # 자홍 배경 + 테두리에 번진 자홍 점
+        H, W = bg.shape; cw, ch = W / 5, H / 3
+        cells = [(0, c) for c in range(5)] + [(1, c) for c in range(5)] + [(2, 0), (2, 1), (2, 2)]
+        out = np.zeros((fh, fw * len(cells), 4), np.uint8)
+        for i, (row, col) in enumerate(cells):
+            y0, y1, x0, x1 = int(row * ch), int((row + 1) * ch), int(col * cw), int((col + 1) * cw)
+            ys, xs = np.nonzero(~bg[y0:y1, x0:x1])
+            base = y0 + ys.max() + 1 if row < 2 else int(ch * 3 - 2)            # 점프 줄은 땅 높이 그대로(뛰어오른 칸은 떠 있게)
+            if row == 2: base = int(round(1580 / D))
+            cx = int(round((col + .5) * cw))
+            for yy in range(fh):
+                for xx in range(fw):
+                    sy, sx = base - fb + yy, cx - fw // 2 + xx
+                    if 0 <= sy < H and 0 <= sx < W and y0 <= sy < y1 and x0 <= sx < x1 and not bg[sy, sx]:
+                        out[yy, i * fw + xx] = (*a[sy, sx], 255)
+        os.makedirs(os.path.join(ROOT, 'img', 'hero'), exist_ok=True)
+        f = os.path.join(ROOT, 'img', 'hero', f'{n}.png'); Image.fromarray(out, 'RGBA').save(f, optimize=True); print('→', f, out.shape[1], 'x', out.shape[0])
+
 def shop():
     """상점 방 배경: 제미나이 shop_clean.png(바닥 망치대 지운 판)에서
     ① 창문 밑 작은 공구 탁자를 왼쪽 벽 판자·바닥으로 덮고 ② 망치 진열장(hammer_wall.png)에 다리를 붙여 창문 앞 바닥 가운데에 세우고
@@ -278,4 +307,4 @@ def shop():
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
      'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
-     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero}[sys.argv[1]]()
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2}[sys.argv[1]]()
