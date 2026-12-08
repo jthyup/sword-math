@@ -561,6 +561,7 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 .sdhd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.sdhd h2{margin:0;font-size:22px}.sdhd small{color:var(--mute);font-weight:400;font-size:14px;margin-left:6px}
 .sdst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .sdst div{background:rgba(255,255,255,.05);border-radius:10px;padding:9px;text-align:center}.sdst small{display:block;font-size:12px;color:var(--mute)}.sdst b{font-size:20px}
+.rqrow{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:4px 0 2px}.rqc{font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer}.rqc b{font-size:18px;line-height:1.1}.rqc small{font-size:11px;color:var(--mute);white-space:nowrap}.rqc.o b{color:#51cf66}.rqc.x b{color:#ff6b6b}.rqc.fast{border-color:#fcc419;background:rgba(252,196,25,.12)}.rqc.fast small{color:#ffe066}.rqc.slow{opacity:.55}.rqc[aria-pressed=true]{outline:2px solid #ffd27a}.rqinfo{margin:4px 0 0;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:14px;line-height:1.55}
 .sdflt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.sdflt button{font:inherit;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}.sdflt button[aria-pressed=true]{background:#e2571b;border-color:#e2571b;color:#fff}
 .sdh{font-size:14px;color:#ffb35c;margin:16px 0 6px;font-weight:700}
 .sdu{display:grid;grid-template-columns:minmax(120px,190px) 1fr 50px 80px;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
@@ -1595,7 +1596,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{}};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[]};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1820,6 +1821,7 @@ function fromRaw(raw){
   if(!o.byUnit||typeof o.byUnit!=='object'||Array.isArray(o.byUnit))o.byUnit={};
   o.units=Array.isArray(o.units)?o.units.filter(x=>typeof x==='string'):[];
   if(raw.units===undefined&&typeof raw.unit==='string'&&raw.unit!=='mix')o.units=[raw.unit];
+  o.rq=(Array.isArray(o.rq)?o.rq:[]).filter(x=>x&&typeof x==='object').slice(-RQ_MAX).map(x=>({o:x.o?1:0,s:Math.max(0,Math.min(999,Math.round((+x.s||0)*10)/10)),w:x.w?1:0,u:String(x.u||'').slice(0,4),q:String(x.q||'').slice(0,60),a:String(x.a??'').slice(0,20),m:String(x.m??'').slice(0,20),t:+x.t||0}));
   o.wrong=(Array.isArray(o.wrong)?o.wrong:[]).filter(x=>x&&typeof x==='object').slice(-WRONG_MAX).map(x=>({q:String(x.q||'').slice(0,60),a:String(x.a??'').slice(0,20),m:String(x.m??'').slice(0,20),u:String(x.u||''),t:+x.t||0}));
   {const pr=o.prof&&typeof o.prof==='object'?o.prof:{},sh=pr.show&&typeof pr.show==='object'?pr.show:{};
    o.prof={rep:['cur','best','pick'].includes(pr.rep)?pr.rep:'cur',repL:Math.max(0,Math.floor(+pr.repL||0)),title:typeof pr.title==='string'?pr.title:'',bg:typeof pr.bg==='string'?pr.bg:'',say:Number.isInteger(pr.say)?pr.say:-1,
@@ -1863,7 +1865,7 @@ const DEFAULT_UNITS=UNITS.map(u=>u.id);
 let enabled=DEFAULT_UNITS.slice(),classUnits=DEFAULT_UNITS.slice(),myRange=null;
 const pick=a=>a[r(0,a.length-1)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-const WRONG_MAX=20;
+const WRONG_MAX=20,RQ_MAX=10; // RQ: 최근 푼 문제 O/X와 걸린 시간(v1.8.2)
 function plainQ(h){h=String(h??'');
   h=h.replace(/<span class="fr"><b>([^<]*)<\/b><i>([^<]*)<\/i><\/span>/g,' $1/$2').replace(/<table[^>]*>/gi,' (').replace(/<\/table>/gi,')').replace(/<\/tr>\s*(?=(<\/tbody>)?\s*\))/gi,'').replace(/<\/tr>/gi,' / ').replace(/<br\s*\/?>|<\/t[dh]>|<\/tr>/gi,' ').replace(/<span class="unitlbl">.*?<\/span>/,'').replace(/<[^>]+>/g,'');
   const ta=document.createElement('textarea');ta.innerHTML=h;return ta.value.replace(/\s+/g,' ').replace(/\(\s+/g,'(').replace(/\s+\)/g,')').replace(/\s*\/\s*\)/g,')').replace(/(\d) (\d+\/)/g,'$1 $2').trim()}
@@ -2578,7 +2580,17 @@ function closeRangePicker(){
   if(!S.rangeSet){S.rangeSet=true;save()}
   $('urModal').hidden=true;$('urErr').textContent='';focusAns();maybeTut();
 }
+/* 문제 푸는 시간: 문제가 뜬 때부터 답할 때까지, 화면이 꺼지거나 다른 앱에 간 시간은 빼요(v1.8.2) */
+let qT={c:null,t0:0,hid:0,ha:0};
+const qNow=()=>performance.now();
+function qSec(){qPauseTick();const n=qNow();return Math.max(0,(n-qT.t0-qT.hid-(qT.ha?n-qT.ha:0))/1000)}
+/* 멈춤: 화면이 꺼졌거나, 강화·보관함 탭이 아니거나, 상점·장비·프로필 창이 열렸거나, 안내 창(범위 고르기·패치노트·해설 창 등)이 문제를 가리고 있을 때 */
+const qPaused=()=>{try{return document.hidden||tab!=='forge'||!!peCur||[...document.querySelectorAll('.gate')].some(g=>!g.hidden)}catch(e){return false}};
+function qPauseTick(){const p=qPaused();if(p&&!qT.ha)qT.ha=qNow();else if(!p&&qT.ha){qT.hid+=qNow()-qT.ha;qT.ha=0}}
+function qTimeReset(){qT.t0=qNow();qT.hid=0;qT.ha=0;qPauseTick()}
+document.addEventListener('visibilitychange',qPauseTick);setInterval(qPauseTick,200);
 function renderQ(){
+  if(qT.c!==cur){qT.c=cur;qTimeReset()}
   /* 보스 문제는 맞히거나 틀릴 때까지 남아 있어요 (강화·새로고침·범위 변경에도) */
   if(S.bq&&cur&&!cur.none&&!cur.boss&&!cur.jail){if(bossCanEarn())cur.boss=true;else S.bq=false}
   const u=U[cur.unit],q=$('q');
@@ -4965,7 +4977,7 @@ function audit(s){
   return why;
 }
 let sdId=null,sdSort='weak';
-function renderSD(){const s=students.find(x=>x.id===sdId);if(!s){$('sdModal').hidden=true;return}
+function renderSD(){const s=students.find(x=>x.id===sdId);if(renderSD.last!==sdId){renderSD.last=sdId;sdRqSel=-1}if(!s){$('sdModal').hidden=true;return}
   if(document.activeElement&&document.activeElement.id==='sdL')return;
   const bu=s.byUnit&&typeof s.byUnit==='object'?s.byUnit:{},order=Object.keys(U);
   let rows=Object.keys(bu).filter(id=>U[id]&&Array.isArray(bu[id])&&+bu[id][1]>0).map(id=>({id,r:+bu[id][0]||0,n:+bu[id][1],p:Math.round((+bu[id][0]||0)/+bu[id][1]*100)}));
@@ -4978,6 +4990,7 @@ function renderSD(){const s=students.find(x=>x.id===sdId);if(!s){$('sdModal').hi
   const myId=sid(+s.grade,+s.cls,+s.no);
   $('sdBody').innerHTML=`<div class="sdhd"><h2 id="sdName">${esc(s.name)}<small>${myId?myId+' · ':''}${s.nick?'랭킹 별명 '+esc(s.nick):'랭킹 별명 없음'}</small></h2><button class="ghost" id="sdClose">닫기</button></div>
   <div class="sdst"><div><small>푼 문제</small><b>${(+s.solved||0).toLocaleString('ko-KR')}</b></div><div><small>정답률</small><b>${acc}</b></div><div><small>푼 단원</small><b>${Object.keys(bu).filter(id=>U[id]).length}개</b></div><div><small>도움 필요 단원</small><b class="${need?'sdlo':''}">${need}개</b></div></div>
+  ${sdRqHTML(s)}
   <div class="sdflt">${[['weak','약한 순'],['unit','단원 순'],['low','60% 미만만']].map(([k,n])=>`<button data-sds="${k}" aria-pressed="${sdSort===k}">${n}</button>`).join('')}</div>
   <div class="sdh">단원별 정답률</div>
   ${rows.length?rows.map(x=>{const [c,bc]=col(x);return `<div class="sdu"><span>${esc(U[x.id].sem+' '+U[x.id].name)}${x.n>=3&&x.p<60?'<span class="sdtag">도움 필요</span>':''}</span><div class="sdbar"><i style="width:${Math.max(x.p,2)}%;background:${bc}"></i></div><span class="p ${c}">${x.p}%</span><span class="c">${x.r} / ${x.n}문제</span></div>`}).join(''):`<p class="note">${sdSort==='low'?'60% 미만인 단원이 없어요.':'아직 푼 문제가 없어요.'}</p>`}
@@ -4986,6 +4999,17 @@ function renderSD(){const s=students.find(x=>x.id===sdId);if(!s){$('sdModal').hi
   ${ws.length?ws.map(w=>`<div class="sdw"><span class="wq">${esc(w.q)}</span><span class="wt">${U[w.u]?esc(U[w.u].sem+' '+U[w.u].name)+' · ':''}${when(w.t)}</span><span class="wa">학생 답 <s>${esc(w.m||'-')}</s> → 정답 <b>${esc(w.a)}</b></span></div>`).join(''):'<p class="note">아직 기록된 틀린 문제가 없어요. 이 기능을 넣은 뒤로 틀린 문제부터 쌓여요.</p>'}`;
   $('sdBody').insertAdjacentHTML('beforeend',sdHistHTML(s,when));
 }
+/* 최근 10문제 O/X와 걸린 시간: 너무 빨리 틀리면(3초, 문장제 5초 미만) ⚡ 찍었을 수도 */
+let sdRqSel=-1;
+const rqFast=x=>!x.o&&x.s<(x.w?5:3),rqSecT=x=>x<10?(Math.round(x*10)/10)+'초':Math.round(x)+'초';
+function sdRqHTML(s){const L=(Array.isArray(s.rq)?s.rq:[]).slice(-RQ_MAX);
+  if(!L.length)return `<div class="sdh">최근 ${RQ_MAX}문제</div><p class="note">아직 기록이 없어요. 이 기능을 넣은 뒤(v1.8.2)로 푼 문제부터 쌓여요.</p>`;
+  const fast=L.filter(rqFast).length,avg=L.reduce((a,x)=>a+(+x.s||0),0)/L.length,sel=L[sdRqSel];
+  return `<div class="sdh">최근 ${RQ_MAX}문제 <small class="note" style="font-weight:400">왼쪽이 오래된 것 · 칸을 누르면 문제가 보여요</small></div>
+  <div class="rqrow">${L.map((x,i)=>`<button type="button" class="rqc ${x.o?'o':'x'}${rqFast(x)?' fast':''}${x.s>60?' slow':''}" data-rq="${i}" aria-pressed="${sdRqSel===i}" title="${esc(x.q)} · 정답 ${esc(x.a)} · 학생 답 ${esc(x.m)}"><b>${x.o?'O':'X'}</b><small>${rqFast(x)?'⚡':''}${rqSecT(+x.s||0)}</small></button>`).join('')}</div>
+  ${sel?`<div class="rqinfo">${sel.w?'📝 ':''}${esc(sel.q)}<br>학생 답 <b class="${sel.o?'sdhi':'sdlo'}">${esc(sel.m||'-')}</b> · 정답 <b>${esc(sel.a)}</b> · ${rqSecT(+sel.s||0)}${U[sel.u]?' · '+esc(U[sel.u].sem+' '+U[sel.u].name):''}</div>`:''}
+  <p class="note" style="margin:4px 0 10px">평균 ${rqSecT(avg)} · ⚡ 너무 빨리 틀림 ${fast}번 <small>(3초 미만, 문장제는 5초 미만 · 찍었을 수도 있어요) · 회색은 60초 넘게 걸린 문제</small></p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b)return;const i=+b.dataset.rq;sdRqSel=sdRqSel===i?-1:i;renderSD()});
 function sdHistHTML(s,when){
   const st=fromRaw(s),hs=(Array.isArray(s.hist)?s.hist:[]).map((h,i)=>({...h,idx:i})).reverse(),iv=a=>(a&&a.length)?a.map(x=>'+'+x).join(' '):'비어 있음';
   return `<div class="sdh">⚒️ 검 기록 <small class="note" style="font-weight:400">최근 30번 · 검이 사라졌다면 그 전 시점으로 되돌려 줄 수 있어요</small></div>
@@ -5584,7 +5608,7 @@ function exShow(){const b=$('exBox');if(!lastEx){b.hidden=true;return}b.innerHTM
 const EX_LOCK=5;let exLockT=0;
 function exLock(){if(!lastEx)return;const m=$('exModal'),b=$('exlOk');$('exlBody').innerHTML=lastEx;m.hidden=false;let s=EX_LOCK;b.disabled=true;b.textContent=`${s}초 뒤에 닫을 수 있어요`;
   clearInterval(exLockT);exLockT=setInterval(()=>{s--;if(s>0)b.textContent=`${s}초 뒤에 닫을 수 있어요`;else{clearInterval(exLockT);b.disabled=false;b.textContent='알겠어요! 다음 문제 ▶';b.focus()}},1000)}
-function exUnlock(){if($('exlOk').disabled)return;$('exModal').hidden=true;focusAns()}
+function exUnlock(){if($('exlOk').disabled)return;$('exModal').hidden=true;qTimeReset();focusAns()}
 document.addEventListener('click',e=>{if(e.target.closest('#exlOk'))exUnlock()});
 document.addEventListener('keydown',e=>{const m=$('exModal');if(!m||m.hidden)return;if(e.target&&e.target.id==='exlOk'&&(e.key==='Enter'||e.key===' '))return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Enter'||e.key==='Escape')exUnlock()},true);
 function exHide(){const b=$('exBox');if(b){b.hidden=true;b.innerHTML=''}}
@@ -5863,8 +5887,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.1';
+const APP_VER='1.8.2';
 const PATCH=[
+ {v:'1.8.2',d:'2026-12-08',items:[
+  ['📊 학생 이름을 누르면 최근 10문제의 O/X와 푼 시간이 보여요. 너무 빨리 틀린 문제(3초 미만, 문장제 5초 미만)는 ⚡로 표시돼요.',true]]},
  {v:'1.8.1',d:'2026-12-08',items:[
   ['🏫 버그 신고·특훈 도움 요청 목록에 학생의 학교 이름이 같이 보여요.',true]]},
  {v:'1.8.0',d:'2026-12-08',items:[
@@ -6727,6 +6753,7 @@ function answer(ok,given){
     lastEx=exFr(lastEx);
     qHist.push({exh,qh,ok:!!ok,my:plainQ(String(given??'')),ans:plainQ(String(cur.ans)),chs,mi:cur.choices?cur.choices.indexOf(given):-1,ai:cur.choices?cur.choices.indexOf(cur.ans):-1,boss:!!cur.boss});if(qHist.length>3)qHist.shift();qSel=-1}catch(e){}
   const fb=$('fb'),u=cur.unit,bu=Array.isArray(S.byUnit[u])?S.byUnit[u]:[0,0];
+  {const sec=Math.round(qSec()*10)/10;if(!Array.isArray(S.rq))S.rq=[];S.rq.push({o:ok?1:0,s:Math.min(999,sec),w:cur.wp?1:0,u:String(u||''),q:plainQ(cur.q).slice(0,60),a:plainQ(cur.ans).slice(0,20),m:plainQ(String(given??'')).slice(0,20),t:Date.now()});if(S.rq.length>RQ_MAX)S.rq=S.rq.slice(-RQ_MAX)}
   if(!ok){S.wrong.push({q:plainQ(cur.q).slice(0,60),a:plainQ(cur.ans).slice(0,20),m:plainQ(given).slice(0,20),u,t:Date.now()});if(S.wrong.length>WRONG_MAX)S.wrong=S.wrong.slice(-WRONG_MAX)}
   S.solved++;S.byUnit[u]=[bu[0]+(ok?1:0),bu[1]+1];
   {const wk=weekKey();if(S.wk!==wk){S.wk=wk;S.wn=0}if(ok)S.wn++}
