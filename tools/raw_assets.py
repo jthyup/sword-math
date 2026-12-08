@@ -4,6 +4,7 @@
 #   python tools/raw_assets.py icons2  → img/ui/gi_*.png (메뉴 아이콘 16개, icon2.png 4×4)
 #   python tools/raw_assets.py outfit  → img/ui/co_*.png (꾸미기 20개, outfit.png 5×4)
 #   python tools/raw_assets.py shop    → img/shop/room.webp (예전 매끈한 판)
+#   python tools/raw_assets.py forge   → img/forge/room.webp + anvil.png (제미나이 대장간 방)
 #   python tools/raw_assets.py pxshop  → img/shop/room_px.png (제미나이 도트 shop_px.png를 340×100 진짜 도트로, 게임은 이걸 씀) (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 망치 진열장에 다리 붙여 바닥에 세움)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
@@ -139,6 +140,34 @@ def px_shop():
     out[82:97, 318:340] = out[82:97, 296:318]      # 제미나이 별 지우기
     f = os.path.join(ROOT, 'img', 'shop', 'room_px.png'); Image.fromarray(out).save(f, optimize=True); print('→', f, (NW, NH))
 
+# 대장간 방 제미나이 그림(img/raw/forge.png) 다듬기. 좌표는 방 칸(가로 680·세로 200) 단위, 저장은 3배(2040×600 = 게임 캔버스 크기)
+FORGE_ANVIL = [(268,137.5),(281,137.5),(281,135),(315,135),(315,141),(305,143),(298,148),(298,151),(302,152.5),(306,152.5),(311,154),(312,160),
+               (311,166),(314,172),(315,176),(312,180.5),(300,182),(285,182),(276,181),(272,177),(273,165),(274,160),(273,156),(279,153),
+               (284,151),(284,148),(279,145),(274,143),(270,141)]
+FORGE_ANVIL_BOX = (264, 132, 318, 185)   # 모루 그림 자르는 칸(x0,y0,x1,y1)
+
+def forge():
+    """img/raw/forge.png → img/forge/room.webp(2040×600, 망치 걸이의 그림 망치·제미나이 별 지움)
+    + img/forge/anvil.png(모루만 오려 낸 것: 캐릭터가 모루 뒤로 지나갈 때 위에 덧그려요)"""
+    from PIL import ImageDraw
+    K = 3
+    im = Image.open(os.path.join(RAW, 'forge.png')).convert('RGB').resize((680 * K, 200 * K), Image.LANCZOS)
+    def cp(dx0, dx1, y0, y1, sx):   # 칸 단위로 [dx0,dx1)×[y0,y1) 자리를 sx칸 옆에서 복사해 덮기
+        box = tuple(round(v * K) for v in (dx0 + sx, y0, dx1 + sx, y1))
+        im.paste(im.crop(box), (round(dx0 * K), round(y0 * K)))
+    # 망치 걸이(가로 390~442): 위·아래 판의 그림 망치 머리와 손잡이, 가운데 못을 옆 벽으로 덮어요
+    for top, bot in ((62, 70.5), (89, 98)):            # 판 위 망치 머리
+        cp(393, 408, top, bot, 14); cp(422, 437, top, bot, -14)
+    for top, bot in ((75, 90), (102.5, 117)):          # 판 아래 손잡이·못
+        cp(397, 404, top, bot, 7); cp(411.5, 418, top, bot, -7.5); cp(425.5, 433, top, bot, -8)
+    cp(648, 680, 165, 193, -30)                        # 오른쪽 아래 제미나이 별
+    os.makedirs(os.path.join(ROOT, 'img', 'forge'), exist_ok=True)
+    f = os.path.join(ROOT, 'img', 'forge', 'room.webp'); im.save(f, quality=90, method=6); print('→', f, im.size)
+    x0, y0, x1, y1 = FORGE_ANVIL_BOX
+    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).polygon([(x * K, y * K) for x, y in FORGE_ANVIL], fill=255)
+    av = im.copy(); av.putalpha(m); av = av.crop((x0 * K, y0 * K, x1 * K, y1 * K))
+    f = os.path.join(ROOT, 'img', 'forge', 'anvil.png'); av.save(f, optimize=True); print('→', f, av.size, '자리', FORGE_ANVIL_BOX)
+
 def shop():
     """상점 방 배경: 제미나이 shop_clean.png(바닥 망치대 지운 판)에서
     ① 창문 밑 작은 공구 탁자를 왼쪽 벽 판자·바닥으로 덮고 ② 망치 진열장(hammer_wall.png)에 다리를 붙여 창문 앞 바닥 가운데에 세우고
@@ -200,4 +229,4 @@ def shop():
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
      'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
-     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop}[sys.argv[1]]()
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge}[sys.argv[1]]()

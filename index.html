@@ -1328,7 +1328,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 <section class="game" data-panel="forge">
     <div class="stage" id="stage">
     <button class="qfab" id="qFab" type="button">✏️ 문제 풀기<small>맞히면 강화권!</small></button>
-    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관걸이</div><div class="rplate" id="plHm">망치 보관걸이</div><div class="rplate" id="plShop">상점</div><div class="rplate" id="plFrS">대표 검</div><div class="rplate" id="plFrH">주 망치</div><div class="rplate" id="plBoss">보스 던전</div><div class="rplate" id="plRank">랭킹</div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
+    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관걸이</div><div class="rplate" id="plHm">망치 보관걸이</div><div class="rplate" id="plShop">상점</div><div class="rplate" id="plFrS">대표 검</div><div class="rplate" id="plFrH">주 망치</div><div class="rplate" id="plBoss">보스 던전</div><div class="rplate" id="plRank">랭킹</div><div class="rplate" id="plTower">시험의 탑</div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <div class="lvl" id="lvl">+0</div>
     <div class="actrow"><button class="roombk" id="roomBack" type="button" hidden>◀ 대장간<small>대장간으로 돌아갑니다</small></button><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
     <div class="tier"><span id="tierIdx">1단계 무기</span><b id="tierName">나무 검</b></div>
@@ -2885,6 +2885,10 @@ const bg=document.createElement('canvas'),bx=bg.getContext('2d');
 const RW=680,RH=200,Q=3;let sizeKey='',W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},pc=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
 const keys={};const joyEl=$('roomJoy'),knob=joyEl&&joyEl.firstElementChild;
 /* 바닥 돌판(제미나이 그림 → tools/raw_assets.py floor, 200칸 이어 붙이는 타일) */
+/* 대장간 방 그림(제미나이, tools/raw_assets.py forge): 벽·화로·액자·걸이·문·포털·시험의 탑 문이 다 그림에 있고, 학생마다 다른 검·망치만 위에 그려요.
+   FG=0으로 바꾸면 예전 코드 그림 방으로 돌아가요. 그림 도트 한 칸 ≈ 방 2.3칸이라 캐릭터도 2.3배(HK) */
+const FG=1,HK=2.3,forgeImg=new Image(),forgeAnv=new Image();forgeImg.onload=()=>{if(WW)drawBg()};forgeImg.src='img/forge/room.webp';forgeAnv.src='img/forge/anvil.png';
+const FGA={box:[264,132,318,185],face:[283,314,136]};   /* 오려 낸 모루 그림 자리, 모루 윗면(x0,x1,y) */
 const floorImg=new Image();floorImg.onload=()=>{if(WW)drawBg()};floorImg.src='img/floor.png';
 /* 상점 방(예시): 제미나이 그림을 배경으로 깔고 그 위를 걸어 다녀요 */
 const shopImg=new Image();shopImg.src='img/shop/room_px.png';let scene='forge',shopSpots=[],forgeSpots=[],fadeA=null,exA=null;const yMin=()=>scene==='shop'?163:wallH+8,xMin=()=>scene==='shop'?48:8,xMax=()=>WW-(scene==='shop'?14:8);/* 상점 방은 왼쪽 문 앞(48)에서 멈춰요 */
@@ -2932,8 +2936,10 @@ function layout(){
   cv.width=W*Q;cv.height=H*Q;bg.height=H*Q;bg.width=WW*Q;cv.style.width=W*S2+'px';cv.style.height=H*S2+'px';wallH=84;
   F={x:WW>>1,y:wallH};A={x:F.x,y:Math.round(wallH+Math.min((H-wallH)*.5,52))};
   L_.sw=F.x-35;L_.hm=F.x+35;L_.door=F.x-190;L_.board=Math.round(WW*.85);L_.portal=Math.round(WW*.95);L_.rack=Math.round(WW*.075);L_.win=[F.x-150,F.x+150];L_.tool=Math.round(WW*.765);
-  L_.torch=[Math.round(WW*.125),F.x-125,F.x+125,Math.round(WW*.81)];rackKey='';rackCv=null;
+  L_.torch=[Math.round(WW*.125),F.x-125,F.x+125,Math.round(WW*.81)];rackKey='';rackCv=null;L_.doorY=wallH+8;
+  if(FG){wallH=150;F={x:295,y:118};A={x:293,y:180};Object.assign(L_,{sw:228,hm:362,door:51,board:484,portal:537,tower:635,rack:158,hrack:416,torch:[],win:[],doorY:170})}
   const fy=wallH+9;
+  const hintT=m=>{hint.textContent=m;hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)};
   forgeSpots=[
     {id:'anvil',x:A.x,y:A.y+2,rx:28,ry:14,top:A.y-46,label:'⚒ 강화하기',go:()=>{room.hidden=true;backB.hidden=false}},
     {id:'shop',x:L_.door,y:fy,rx:13,ry:9,top:wallH-34,side:-1,edge:L_.door-11,label:'🚪 상점으로 들어가기',go:()=>shopWalk()},
@@ -2943,6 +2949,11 @@ function layout(){
     {id:'ham',x:L_.hm,y:fy,rx:11,ry:9,top:wallH-42,label:'🔨 망치 바꾸기',go:()=>setTab('equip')},
     {id:'boss',x:L_.portal,y:fy,rx:14,ry:10,top:wallH-52,label:'👹 보스전',go:()=>{if($('tabBoss').hidden){hint.textContent='보스전은 선생님이 열어 주시면 갈 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else bossEnter()}},
     {id:'rank',x:L_.board,y:fy,rx:13,ry:9,top:wallH-36,label:'🏆 랭킹',go:()=>{if($('tabRank').hidden){hint.textContent='랭킹은 선생님이 열어 주시면 볼 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('rank')}}];
+  if(FG){const P={anvil:[A.x,A.y+4,32,12,A.y-50],shop:[L_.door+4,L_.doorY,18,10,66],shelf:[L_.rack,fy,30,10,62],hams:[L_.hrack,fy,24,10,62],sword:[L_.sw,fy,15,10,58],ham:[L_.hm,fy,15,10,58],boss:[L_.portal,fy,20,10,58],rank:[L_.board,fy,18,10,70]};
+    forgeSpots.forEach(s=>{const q=P[s.id];if(!q)return;[s.x,s.y,s.rx,s.ry,s.top]=q;delete s.side;delete s.edge});
+    /* 걸이대 버튼은 명패를 가리지 않게 걸이대 옆에 띄워요 */
+    Object.assign(forgeSpots.find(s=>s.id==='shelf'),{side:-1,edge:L_.rack-37,sideY:92});Object.assign(forgeSpots.find(s=>s.id==='hams'),{side:1,edge:L_.hrack+27,sideY:92});
+    forgeSpots.push({id:'tower',x:L_.tower,y:fy+4,rx:26,ry:12,top:52,label:'🗼 시험의 탑',go:()=>{if($('tabTower').hidden)hintT('시험의 탑은 아직 닫혀 있어요. 열리면 검 +30부터 도전할 수 있어요');else setTab('tower')}})}
   {const sy=178,st=126,SH=(id,x,label,k)=>({id,x,y:sy,rx:32,ry:40,top:st,label,go:()=>shopOpen(k)});
    shopSpots=[{id:'exit',x:40,y:sy,rx:28,ry:40,top:st,label:'🚪 대장간으로 나가기',go:()=>shopExit()},
     SH('s_bg',122,'🖼 강화대 배경 사기','bg'),Object.assign(SH('s_ham',216,'🔨 망치 사기','ham'),{top:84}),SH('s_cos',340,'🧔 주인에게 꾸미기 사기','cos'),
@@ -2953,6 +2964,8 @@ function layout(){
   drawBg();return true}
 function frame(c,cx,top,w,h){r(c,cx-w/2-1,top-1,w+2,h+2,'#0b0807');r(c,cx-w/2,top,w,h,'#7a4a24');r(c,cx-w/2,top,w,1,'#a8682f');r(c,cx-w/2+2,top+2,w-4,h-4,'#1a0f0a');r(c,cx-w/2+2,top+2,w-4,1,'#0b0807')}
 function drawBg(){
+  if(FG){const c=bx;c.setTransform(1,0,0,1,0,0);c.fillStyle='#1c0f09';c.fillRect(0,0,bx.canvas.width,bx.canvas.height);
+    if(forgeImg.complete&&forgeImg.naturalWidth){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(forgeImg,0,0,bx.canvas.width,bx.canvas.height)}return}
   const c=bx,W=WW;c.setTransform(Q,0,0,Q,0,0);c.imageSmoothingEnabled=false;r(c,0,0,W,H,'#1c0f09');
   for(let y=4,row=0;y<wallH-3;y+=6,row++)for(let x=-(row%2)*6;x<W;x+=12){const v=hsh(x,row);r(c,x+1,y+1,11,5,v<.3?'#4a281a':v<.75?'#3e2116':'#34190f');if(v>.85)r(c,x+2,y+1,4,1,'#5a3322')}
   r(c,0,0,W,4,'#3a2414');r(c,0,4,W,1,'#1a0d07');for(let x=6;x<W;x+=24)r(c,x,0,2,4,'#24150c');
@@ -3014,16 +3027,17 @@ function drawBg(){
 function loadDisp(){
   let key='';try{key=repLv()+'|'+curHam().id+'|'+S.w.L+'|'+(subHam()?S.ham2:'')}catch(e){return}
   if(key===dispKey)return;dispKey=key;const [L,hid,wl,sid]=key.split('|');
-  if(sid){const bi=new Image();bi.onload=()=>{hmBack=shrink(bi,13*Q)};bi.src=`img/hm-${sid}.webp`}else hmBack=null;
+  if(sid){const bi=new Image();bi.onload=()=>{hmBack=shrink(bi,13*Q*(FG?HK:1))};bi.src=`img/hm-${sid}.webp`}else hmBack=null;
   try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(+wl),+wl%STEP,'av',+wl,false)}</svg>`;
     const im=new Image();im.onload=()=>{anvImg=shrink(im,44*Q)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){}
   try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(+L),+L%STEP,'rm',+L,false)}</svg>`;
-    const im=new Image();im.onload=()=>{swImg=shrink(im,40*Q)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){}
-  const hi=new Image();hi.onload=()=>{hmImg=shrink(hi,18*Q);hmHand=shrink(hi,15*Q)};hi.src=`img/hm-${hid||'wood'}.webp`}
+    const im=new Image();im.onload=()=>{swImg=shrink(im,(FG?57:40)*Q)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){}
+  const hi=new Image();hi.onload=()=>{hmImg=shrink(hi,(FG?26:18)*Q);hmHand=shrink(hi,15*Q*(FG?HK:1))};hi.src=`img/hm-${hid||'wood'}.webp`}
 function shrink(im,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,n,n);return c}
 /* 걸이대: 화로 왼쪽 = 보관함 검 10칸(5×2), 오른쪽 = 망치 전부(6+5). 비었거나 안 산 건 빈칸 */
-const swSlot=i=>({x:F.x-108+(i%5)*12,top:i<5?wallH-50:wallH-27,w:11,h:21});
-const hmSlot=i=>({x:F.x+48+(i<6?i:i-6+.5)*11,top:i<6?wallH-50:wallH-27,w:10,h:21});
+const swSlot=i=>FG?{x:[129,143,157,171,185][i%5]-5.5,top:i<5?75:99,w:11,h:21}:{x:F.x-108+(i%5)*12,top:i<5?wallH-50:wallH-27,w:11,h:21};
+/* 그림 방: 망치 걸이(가로 390~442) 위 판에 6개, 아래 판에 5개. 머리가 판에 걸치고 손잡이는 아래로 */
+const hmSlot=i=>FG?{x:(i<6?394.5+i*8.6:398.8+(i-6)*8.6)-4.3,top:i<6?63:91,w:8.6,h:14}:{x:F.x+48+(i<6?i:i-6+.5)*11,top:i<6?wallH-50:wallH-27,w:10,h:21};
 function rackBoard(c,x0,x1){[wallH-52,wallH-29].forEach(y=>{r(c,x0-2,y-1,x1-x0+4,5,'#0b0807');r(c,x0-1,y,x1-x0+2,3,'#6b3e1e');r(c,x0-1,y,x1-x0+2,1,'#a8682f');r(c,x0-1,y+2,x1-x0+2,1,'#4a2a12');
   [x0+1,x1-3].forEach(bx=>{r(c,bx,y+1,2,1,'#3e444e');r(c,bx,y+1,1,1,'#c3ccd6')})})}
 function slot(c,q,full,gold){const hx=q.x+Math.floor(q.w/2);
@@ -3034,16 +3048,20 @@ function loadRacks(){
   let inv,owned,cur0,sub0;try{inv=S.inv.slice(0,10).map(x=>x.L);owned=HAM.map(h=>h.id==='wood'||S.hams.includes(h.id));cur0=S.ham||'wood';sub0=subHam()?S.ham2:''}catch(e){return}
   const key=inv.join(',')+'|'+owned.map(Number).join('')+'|'+cur0+'|'+sub0;if(key===rackKey&&rackCv)return;rackKey=key;
   const c=document.createElement('canvas');c.width=WW*Q;c.height=wallH*Q;const x=c.getContext('2d');x.scale(Q,Q);x.imageSmoothingQuality='high';
-  rackBoard(x,F.x-111,F.x-47);rackBoard(x,F.x+45,F.x+116);
+  if(!FG){rackBoard(x,F.x-111,F.x-47);rackBoard(x,F.x+45,F.x+116)}
   for(let i=0;i<10;i++)slot(x,swSlot(i),i<inv.length,false);
-  HAM.forEach((h,i)=>slot(x,hmSlot(i),owned[i],owned[i]&&h.id===cur0));
+  HAM.forEach((h,i)=>{if(!FG)slot(x,hmSlot(i),owned[i],owned[i]&&h.id===cur0);else if(owned[i]&&h.id===cur0){const q=hmSlot(i),hx=q.x+q.w/2;r(x,hx-3,q.top+q.h+1,7,2,'#0b0807');r(x,hx-2,q.top+q.h+1,5,1,'#ffc95a')}});
   rackCv=c;
   inv.forEach((L,i)=>{try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(L),L%STEP,'rk'+i,L,false)}</svg>`;
     const im=new Image();im.onload=()=>{if(rackKey!==key)return;const q=swSlot(i);x.save();x.beginPath();x.rect(q.x-1,q.top+2,q.w+2,q.h);x.clip();x.translate(q.x+q.w/2,q.top+1);x.scale(1,-1);x.drawImage(im,-16,-30,32,32);x.restore()};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){}});
   /* 지금 손에 든 망치(주)와 등에 멘 망치(보조)는 걸이에서 빠져요(고리 + 금색/은색 표시만) */
   HAM.forEach((h,i)=>{if(h.id===sub0){const q=hmSlot(i),hx=q.x+Math.floor(q.w/2);r(x,hx-3,q.top+q.h+1,7,2,'#0b0807');r(x,hx-2,q.top+q.h+1,5,1,'#c3ccd6')}});
-  HAM.forEach((h,i)=>{if(!owned[i]||h.id===cur0||h.id===sub0)return;const im=new Image();im.onload=()=>{if(rackKey!==key)return;const q=hmSlot(i);x.drawImage(im,q.x+q.w/2-6.5,q.top+3,13,13)};im.src=`img/hm-${h.id}.webp`})}
+  HAM.forEach((h,i)=>{if(!owned[i]||h.id===cur0||h.id===sub0)return;const im=new Image();im.onload=()=>{if(rackKey!==key)return;const q=hmSlot(i),z=13;x.drawImage(im,q.x+q.w/2-z/2,q.top+3,z,z)};im.src=`img/hm-${h.id}.webp`})}
 function disp(c,t){
+  if(FG){const sx=L_.sw,hx=L_.hm,cy=81.5,tw=.5+.5*Math.sin(t*2.2);
+    if(swImg){c.save();c.beginPath();c.rect(sx-15,63,30,37);c.clip();c.drawImage(swImg,sx-28.5,cy-31.5,57,57);c.restore()}
+    if(hmImg)c.drawImage(hmImg,hx-13,cy-13,26,26);
+    c.fillStyle=`rgba(255,240,200,${.04+.05*tw})`;c.fillRect(sx-15,63,30,37);c.fillRect(hx-15,63,30,37);return}
   if(swImg){c.save();c.beginPath();c.rect(L_.sw-8,wallH-38,16,26);c.clip();c.drawImage(swImg,L_.sw-20,wallH-47,40,40);c.restore()}else{r(c,L_.sw,wallH-36,2,18,'#c3ccd6');r(c,L_.sw-2,wallH-18,6,2,'#ffc95a')}
   if(hmImg)c.drawImage(hmImg,L_.hm-9,wallH-36,18,18);
   const tw=.5+.5*Math.sin(t*2.2);c.fillStyle=`rgba(255,240,200,${.05+.06*tw})`;c.fillRect(L_.sw-8,wallH-38,16,26);c.fillRect(L_.hm-8,wallH-38,16,26);
@@ -3052,6 +3070,15 @@ function disp(c,t){
 const anvilImg=new Image();anvilImg.src='img/anvil.png';
 const AV={s:1/3,cx:84,face:12,fx0:55,fx1:143};
 function anvil(c,t){
+  if(FG){const gl=.5+.5*Math.sin(t*3),[bx0,by0,bx1,by1]=FGA.box,[f0,f1,fy]=FGA.face,x=A.x;
+    /* 캐릭터가 모루 뒤에 있을 때도 모루가 앞에 보이게, 오려 낸 모루를 덧그려요 */
+    if(forgeAnv.complete&&forgeAnv.naturalWidth){c.save();c.imageSmoothingEnabled=true;c.drawImage(forgeAnv,bx0,by0,bx1-bx0,by1-by0);c.restore()}
+    c.fillStyle=`rgba(255,150,60,${.06+.08*gl})`;c.fillRect(f0,fy-4,f1-f0,6);
+    {const ty=by1-15,hh=8;c.save();c.font='5px "DNF Blade","Black Han Sans",sans-serif';const tw=Math.ceil(c.measureText('강화대').width)+6,lx=Math.round(x-tw/2);
+     c.fillStyle='#2a1206';c.fillRect(lx-1,ty-1,tw+2,hh+2);const g=c.createLinearGradient(0,ty,0,ty+hh);g.addColorStop(0,'#8a5226');g.addColorStop(1,'#5a3418');c.fillStyle=g;c.fillRect(lx,ty,tw,hh);
+     c.textAlign='center';c.textBaseline='middle';c.fillStyle='#2a1206';c.fillText('강화대',x,ty+hh/2+.8);c.fillStyle='#ffe2a0';c.fillText('강화대',x,ty+hh/2);c.restore()}
+    if(anvImg){c.save();c.translate((f0+f1)/2+4,fy);c.rotate(Math.PI/2);c.imageSmoothingEnabled=true;c.drawImage(anvImg,-20,-20,40,40);c.restore()}
+    return}
   if(anvilImg.complete&&anvilImg.naturalWidth){const {x,y}=A,gl=.5+.5*Math.sin(t*3),w=anvilImg.naturalWidth*AV.s,h=anvilImg.naturalHeight*AV.s,L=x-AV.cx*AV.s,T=y+3-h,fy=T+AV.face*AV.s,fx=L+(AV.fx0+AV.fx1)/2*AV.s;
     c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+3,16,3,0,0,Math.PI*2);c.fill();
     c.save();c.imageSmoothingEnabled=false;c.drawImage(anvilImg,L,T,w,h);c.restore();
@@ -3076,6 +3103,10 @@ function anvil(c,t){
     c.fillStyle=`rgba(255,190,90,${.08+.08*gl})`;c.fillRect(x-20,y-38,40,6)}
 }
 function fire(c,t){
+  if(FG){const k=.5+.3*Math.sin(t*7)+.2*Math.sin(t*13.3);c.save();c.globalCompositeOperation='lighter';
+    let g=c.createRadialGradient(F.x,108,2,F.x,108,34);g.addColorStop(0,`rgba(255,170,60,${.22+.14*k})`);g.addColorStop(1,'rgba(255,90,20,0)');c.fillStyle=g;c.fillRect(F.x-36,72,72,72);
+    for(let i=0;i<14;i++){const fx=F.x-16+((i*7.3+t*9)%32),fy=118-((t*22+i*13)%22);c.fillStyle=`rgba(255,${200-i*6},90,${.35*(1-(118-fy)/22)})`;c.fillRect(fx,fy,1,1)}
+    c.restore();return}
   const oy=wallH-23,bot=wallH-4;
   for(let i=-12;i<=12;i++){const hgt=9+4*Math.sin(t*7+i*1.3)+3*Math.sin(t*11+i*.7)-Math.abs(i)*.35;
     for(let k=0;k<hgt;k++){const y=bot-k;if(y<oy)break;const f=k/hgt;r(c,F.x+i,y,1,1,f<.3?'#fff6d6':f<.55?'#ffd27a':f<.8?'#ff9a3c':'#e8590c')}}
@@ -3083,6 +3114,10 @@ function fire(c,t){
   L_.torch.forEach((x,i)=>{for(let k=0;k<5;k++){const w=k<2?3:k<4?2:1,f=Math.sin(t*12+i*2+k)>.3;r(ctx,x-1+(k>3&&f?1:0),wallH-26-k,w,1,k<1?'#fff6d6':k<3?'#ffd27a':'#ff9a3c')}});
 }
 function portal(c,t){const px=L_.portal,cy=wallH-19,rx=12,ry=19;
+  if(FG){c.save();c.globalCompositeOperation='lighter';c.translate(px+1,110);c.scale(1,2.3);
+    const g=c.createRadialGradient(0,0,1,0,0,18);g.addColorStop(0,`rgba(255,80,40,${.16+.1*Math.sin(t*3)})`);g.addColorStop(1,'rgba(255,40,20,0)');c.fillStyle=g;c.fillRect(-18,-18,36,36);c.restore();
+    c.save();c.globalCompositeOperation='lighter';const g2=c.createRadialGradient(L_.tower,100,2,L_.tower,100,30);g2.addColorStop(0,`rgba(170,90,255,${.06+.05*Math.sin(t*1.7)})`);g2.addColorStop(1,'rgba(170,90,255,0)');c.fillStyle=g2;c.fillRect(L_.tower-30,70,60,60);c.restore();
+    if(Math.random()<.35)embers.push({x:px+(Math.random()-.5)*26,y:148,vx:(Math.random()-.5)*6,vy:-8-Math.random()*10,l:.8+Math.random(),p:2});return}
   const PAL=['#1a0630','#3a0f6a','#6a24c0','#a060ff','#e0c0ff'];
   for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const q=(x/rx)**2+(y/ry)**2;if(q>1)continue;const a=Math.atan2(y/ry,x/rx),d=Math.sqrt(q);
     const v=(Math.sin(a*3+d*9-t*4)+1)/2*.7+(1-d)*.6;r(c,px+x,cy+y,1,1,PAL[Math.min(4,Math.floor(v*4.2))])}
@@ -3093,10 +3128,13 @@ function edges(c,t){const b=Math.sin(t*4)>0?1:0,my=scene==='shop'?180:Math.round
   const ch=(x,dir)=>{for(let k=0;k<4;k++){r(c,x+dir*k,my-k,2,1,'#ffd27a');r(c,x+dir*k,my+k,2,1,'#ffd27a')}};
   if(camX>2)ch(4+b,1);if(camX<WW-W-2)ch(W-6-b,-1)}
 function sparks(c,dt){
-  if(embers.length<40&&Math.random()<dt*9)embers.push({x:F.x+(Math.random()-.5)*20,y:wallH-8,vx:(Math.random()-.5)*8,vy:-10-Math.random()*14,l:1+Math.random()*1.5});
-  embers=embers.filter(e=>(e.l-=dt)>0);for(const e of embers){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx+=(Math.random()-.5)*20*dt;r(c,e.x,e.y,1,1,e.p?(e.l>.6?'#e0c0ff':'#a060ff'):(e.l>.8?'#ffe08a':'#ff8a2a'))}
+  if(embers.length<40&&Math.random()<dt*9)embers.push({x:F.x+(Math.random()-.5)*20,y:FG?118:wallH-8,vx:(Math.random()-.5)*8,vy:-10-Math.random()*14,l:1+Math.random()*1.5});
+  embers=embers.filter(e=>(e.l-=dt)>0);for(const e of embers){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx+=(Math.random()-.5)*20*dt;r(c,e.x,e.y,1,1,e.p===2?(e.l>.6?'#ffc070':'#ff4a2a'):e.p?(e.l>.6?'#e0c0ff':'#a060ff'):(e.l>.8?'#ffe08a':'#ff8a2a'))}
 }
 function hero(c){
+  /* 상점 방은 그림 도트가 방 2칸이라 2배, 그림 대장간은 HK배 */
+  const K=scene==='shop'?2:FG?HK:1;if(K!==1){c.save();c.translate(pc.x,pc.y);c.scale(K,K);c.translate(-pc.x,-pc.y);hero1(c);c.restore()}else hero1(c)}
+function hero1(c){
   sprUp();const fr=walking?1+((walkT/5|0)%4):0,sp=SPR[face<0?1:0][fr],bob=walking&&(fr===2||fr===4)?-1:0;
   r(c,pc.x-6,pc.y-1,12,2,'rgba(0,0,0,.4)');
   /* 보조 망치: 등 뒤에 비스듬히(몸보다 먼저 그려서 뒤에 보여요) */
@@ -3136,30 +3174,36 @@ function shopHams(c){const hs=HAM.filter(h=>h.price),own=(S&&S.hams)||[],u=RW/SH
 /* 상점 방 진열대로 열면 그 칸만 보여요(위 칸 고르기 줄은 숨김) */
 function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(!b)return;b.click();const c=peCard('shop');if(c)c.classList.add('one');$('shopTitle').textContent=b.textContent.trim()}
 function sceneGo(s){scene=s;spots=s==='shop'?shopSpots:forgeSpots;cur=null;goB.hidden=true;walking=false;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;
-  if(s==='shop'){pc.x=48;pc.y=182;face=1}else{pc.x=L_.door+14;pc.y=wallH+14;face=1}
+  if(s==='shop'){pc.x=48;pc.y=182;face=1}else{pc.x=L_.door+(FG?24:14);pc.y=FG?L_.doorY+4:wallH+14;face=1}
   camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));fadeA={t0:performance.now(),d:RM?150:450};start()}
 function shopExit(){if(exA||shopA)return;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;goB.hidden=true;exA={t0:performance.now()};start()}
 function shopWalk(){if(shopA)return;if(RM){sceneGo('shop');return}
   joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;goB.hidden=true;
-  const fx=L_.door,fy=wallH+8,d=Math.hypot(pc.x-fx,pc.y-fy);
+  const fx=L_.door,fy=L_.doorY,d=Math.hypot(pc.x-fx,pc.y-fy);
   shopA={t0:performance.now(),x0:pc.x,y0:pc.y,fx,fy,tw:Math.min(700,Math.max(250,d*14))};start()}
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 /* 시간표(ms): 문 앞까지 걷기 tw → 문 열림 350 → 안으로 걸어가며 작아짐 1300 → 빛 번쩍 300 */
 function shopTick(now){const a=shopA,e=now-a.t0,T1=a.tw,T2=T1+350,T3=T2+1300,T4=T3+300;
   if(e<T1){const k=ease(e/T1);pc.x=a.x0+(a.fx-a.x0)*k;pc.y=a.y0+(a.fy-a.y0)*k;walking=true;walkT+=1.1;return {door:0,sc:1,clip:0,flash:0}}
   if(e<T2){pc.x=a.fx;pc.y=a.fy;walking=false;return {door:(e-T1)/350,sc:1,clip:0,flash:0}}
-  if(e<T3){const k=(e-T2)/1300;pc.x=a.fx;pc.y=a.fy-20*k;walking=true;walkT+=.6;return {door:1,sc:1-.58*k,clip:pc.y<wallH+2,flash:0,fade:k>.75?(k-.75)/.25:0}}
+  if(e<T3){const k=(e-T2)/1300;pc.x=a.fx;pc.y=a.fy-20*k;walking=true;walkT+=.6;return {door:1,sc:1-.58*k,clip:pc.y<(FG?L_.doorY-3:wallH+2),flash:0,fade:k>.75?(k-.75)/.25:0}}
   if(e<T4){walking=false;return {door:1,sc:.42,clip:1,flash:(e-T3)/300,gone:1}}
   shopA=null;walking=false;sceneGo('shop');return null}
+/* 그림 대장간의 상점 문 자리(문틀 안쪽) */
+const FDOOR={x0:35,x1:68,y0:70,y1:166};
 function shopDoor(c,k){const dx=L_.door,dt=wallH-28;if(k<=0)return;
+  if(FG){const {x0,x1,y0,y1}=FDOOR,w=x1-x0,h=y1-y0;c.fillStyle='#1a100a';c.fillRect(x0,y0,w,h);
+    const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,`rgba(255,190,90,${.25*k})`);g.addColorStop(1,`rgba(255,150,60,${.7*k})`);c.fillStyle=g;c.fillRect(x0,y0,w,h);
+    const lw=Math.max(3,Math.round(w*(1-.85*k)));if(forgeImg.complete&&forgeImg.naturalWidth){const q=forgeImg.naturalWidth/WW;c.drawImage(forgeImg,x0*q,y0*q,w*q,h*q,x0,y0,lw,h)}
+    c.fillStyle=`rgba(255,170,80,${.22*k})`;c.beginPath();c.moveTo(x0,y1);c.lineTo(x1,y1);c.lineTo(x1+14,y1+24);c.lineTo(x0-6,y1+24);c.closePath();c.fill();return}
   /* 열린 문 안쪽: 따뜻한 가게 불빛, 문짝은 왼쪽으로 접혀요 */
   r(c,dx-8,dt+3,16,25,'#1a100a');const g=c.createLinearGradient(0,dt+3,0,wallH);g.addColorStop(0,`rgba(255,190,90,${.25*k})`);g.addColorStop(1,`rgba(255,150,60,${.65*k})`);c.fillStyle=g;c.fillRect(dx-8,dt+3,16,25);
   r(c,dx-8,dt+3,16,1,'#2a1a10');const lw=Math.max(2,Math.round(16-13*k));r(c,dx-8,dt+3,lw,25,'#6b3e1e');r(c,dx-8+lw-1,dt+3,1,25,'#4a2a12');
   /* 바닥에 비친 불빛 */
   c.fillStyle=`rgba(255,170,80,${.22*k})`;c.beginPath();c.moveTo(dx-8,wallH);c.lineTo(dx+8,wallH);c.lineTo(dx+15,wallH+14);c.lineTo(dx-15,wallH+14);c.closePath();c.fill()}
-function heroBack(c,st){sprUp();const fr=walking?1+((walkT/5|0)%4):0,sp=SPRB[fr],sc=st.sc,dx=L_.door,dt=wallH-28;
+function heroBack(c,st){sprUp();const fr=walking?1+((walkT/5|0)%4):0,sp=SPRB[fr],sc=st.sc*(FG?HK:1),dx=L_.door,dt=wallH-28;
   if(st.gone)return;c.save();
-  if(st.clip){c.beginPath();c.rect(dx-8,dt+3,16,wallH-dt-3);c.clip()}
+  if(st.clip){if(FG){c.beginPath();c.rect(FDOOR.x0,FDOOR.y0,FDOOR.x1-FDOOR.x0,FDOOR.y1-FDOOR.y0);c.clip()}else{c.beginPath();c.rect(dx-8,dt+3,16,wallH-dt-3);c.clip()}}
   c.globalAlpha=1-(st.fade||0)*.85;
   if(!st.clip)r(c,pc.x-6*sc,pc.y-1,12*sc,2,'rgba(0,0,0,.4)');
   if(hmBack){c.save();c.translate(pc.x,pc.y-12*sc);c.scale(sc,sc);c.rotate(-.5);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-6.5,-9,13,13);c.restore()}
@@ -3184,16 +3228,16 @@ function step(now){
   const sa=shopA?shopTick(performance.now()):null;
   if(shopA||exA){pw=0;mx=my=0;if(exA)walking=false}else walking=pw>0;
   if(walking&&!shopA){const v=SPD*pw*dt,nx=Math.min(Math.max(pc.x+mx*v,xMin()),xMax()),ny=Math.min(Math.max(pc.y+my*v*.75,yMin()),H-3);
-    const inAnvil=(x,y)=>scene==='forge'&&Math.abs(x-A.x)<17&&y>A.y-7&&y<A.y+4;
+    const inAnvil=(x,y)=>scene==='forge'&&(FG?Math.abs(x-A.x)<21&&y>A.y-9&&y<A.y+5:Math.abs(x-A.x)<17&&y>A.y-7&&y<A.y+4);
     if(!inAnvil(nx,pc.y))pc.x=nx;if(!inAnvil(pc.x,ny))pc.y=ny;walkT+=v;if(Math.abs(mx)>.2)face=mx>0?1:-1}
   const tc=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));camX+=Math.round((tc-camX)*Math.min(1,dt*10))||(tc-camX);
   const sp=(shopA||exA)?null:pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px'}}
-  if(scene==='shop')room.querySelectorAll('.rplate').forEach(p=>p.style.display='none');else{plate($('plSw'),F.x-79);plate($('plHm'),F.x+80.5);plate($('plShop'),L_.door,wallH-52);
+  if(scene==='shop')room.querySelectorAll('.rplate').forEach(p=>p.style.display='none');else if(FG){plate($('plSw'),L_.rack,54);plate($('plHm'),L_.hrack,54);plate($('plShop'),30,61);plate($('plFrS'),L_.sw,50);plate($('plFrH'),L_.hm,50);plate($('plBoss'),L_.portal,48);plate($('plRank'),L_.board,61);plate($('plTower'),L_.tower,34)}else{$('plTower').style.display='none';plate($('plSw'),F.x-79);plate($('plHm'),F.x+80.5);plate($('plShop'),L_.door,wallH-52);
   plate($('plFrS'),L_.sw,wallH-50);plate($('plFrH'),L_.hm,wallH-50);plate($('plBoss'),L_.portal,wallH-57);plate($('plRank'),L_.board,wallH-50)}
-  if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
+  if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(cur.sideY||wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
     else{goB.style.translate='';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
-  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(shopLayer(),0,0,WW,H);/* 상점 그림 도트가 방 2칸이라 캐릭터도 2배 */ctx.translate(pc.x,pc.y);ctx.scale(2,2);ctx.translate(-pc.x,-pc.y);hero(ctx);ctx.restore();edges(ctx,t)}else{
+  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(shopLayer(),0,0,WW,H);hero(ctx);ctx.restore();edges(ctx,t)}else{
   ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
   if(sa){shopDoor(ctx,sa.door);anvil(ctx,t);heroBack(ctx,sa)}
   else if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
