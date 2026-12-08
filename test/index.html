@@ -3132,7 +3132,20 @@ function sparks(c,dt){
   if(embers.length<40&&Math.random()<dt*9)embers.push({x:F.x+(Math.random()-.5)*20,y:FG?118:wallH-8,vx:(Math.random()-.5)*8,vy:-10-Math.random()*14,l:1+Math.random()*1.5});
   embers=embers.filter(e=>(e.l-=dt)>0);for(const e of embers){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx+=(Math.random()-.5)*20*dt;r(c,e.x,e.y,1,1,e.p===2?(e.l>.6?'#ffc070':'#ff4a2a'):e.p?(e.l>.6?'#e0c0ff':'#a060ff'):(e.l>.8?'#ffe08a':'#ff8a2a'))}
 }
+/* 2배 도트 캐릭터(../img/hero/male.png·female.png 13칸, tools/raw_assets.py hero2, 예전 캐릭터를 다시 그린 것): 0 서 있기, 1~4 걷기, 5 뒷모습, 6~9 뒷모습 걷기, 10~12 점프.
+   도트 1칸 = 방 4/3칸(화면 캔버스 4점) — 그림 방에서만 써요(꾸미기는 아직 안 보여요). 예시: 남·여는 localStorage 'sm-hero'='f'면 여자 */
+const HERO_ON=1,HERO={w:48,h:52,b:50,u:4/3},heroIm={m:new Image(),f:new Image()};heroIm.m.src='../img/hero/male.png';heroIm.f.src='../img/hero/female.png';
+const heroCur=()=>heroIm[(()=>{try{return localStorage.getItem('sm-hero')==='f'?'f':'m'}catch(e){return 'm'}})()];
+const HNEW=()=>{const im=heroCur();return HERO_ON&&FG&&im.complete&&im.naturalWidth>0};
+function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u;c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
+  c.drawImage(heroCur(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}
+function heroDraw(c){const fr=walking?1+((walkT/7|0)%4):0;
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(pc.x,pc.y,11,2.6,0,0,Math.PI*2);c.fill();
+  if(hmBack){c.save();c.translate(pc.x-face*6,pc.y-30);c.scale(-face,1);c.rotate(.55);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-20,20,20);c.restore()}
+  heroNew(c,fr,face<0);
+  if(hmHand){const sw=walking?Math.sin(walkT*.25)*.3:.1;c.save();c.translate(pc.x+face*7,pc.y-17);c.scale(face,1);c.rotate(.35+sw);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-11,-19,22,22);c.restore()}}
 function hero(c){
+  if(HNEW()){heroDraw(c);return}
   /* 그림 방(대장간·상점)은 그림 도트 한 칸 ≈ 방 2.3칸이라 캐릭터도 HK배 */
   const K=FG?HK:scene==='shop'?2:1;if(K!==1){c.save();c.translate(pc.x,pc.y);c.scale(K,K);c.translate(-pc.x,-pc.y);hero1(c);c.restore()}else hero1(c)}
 function hero1(c){
@@ -3203,6 +3216,7 @@ function heroBack(c,st){sprUp();const fr=walking?1+((walkT/5|0)%4):0,sp=SPRB[fr]
   if(st.gone)return;c.save();
   if(st.clip){if(FG){c.beginPath();c.rect(FDOOR.x0,FDOOR.y0,FDOOR.x1-FDOOR.x0,FDOOR.y1-FDOOR.y0);c.clip()}else{c.beginPath();c.rect(dx-8,dt+3,16,wallH-dt-3);c.clip()}}
   c.globalAlpha=1-(st.fade||0)*.85;
+  if(HNEW()){heroNew(c,walking?6+((walkT/7|0)%4):5,false,st.sc);if(hmBack){c.save();c.translate(pc.x,pc.y-34*st.sc);c.scale(st.sc,st.sc);c.rotate(-.5);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-14,20,20);c.restore()}c.restore();return}
   if(!st.clip)r(c,pc.x-6*sc,pc.y-1,12*sc,2,'rgba(0,0,0,.4)');
   if(hmBack){c.save();c.translate(pc.x,pc.y-12*sc);c.scale(sc,sc);c.rotate(-.5);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-6.5,-9,13,13);c.restore()}
   c.translate(Math.round(pc.x),Math.round(pc.y)+1);c.scale(sc,sc);c.imageSmoothingEnabled=false;c.drawImage(sp,-(sp.width>>1),-sp.height);
@@ -6648,7 +6662,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test52';
+const APP_VER='1.8.5-test53';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
