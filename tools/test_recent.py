@@ -53,7 +53,7 @@ with sync_playwright() as p:
     # 문제 도중 상점 탭에 3초 다녀와도 그 시간은 빼요 (1초 + 상점 3초 + 1초 ≈ 2초)
     pg.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'visible'});document.dispatchEvent(new Event('visibilitychange'))}")
     pg.wait_for_timeout(1000)
-    pg.evaluate("document.querySelector('[data-tab=shop]').click()"); pg.wait_for_timeout(3000); pg.evaluate("document.querySelector('[data-tab=forge]').click()"); pg.wait_for_timeout(1000)
+    pg.evaluate("document.querySelector('[data-tab=shop]').click()"); pg.wait_for_timeout(3000); pg.evaluate("window.smRoom?smRoom(0):document.querySelector('[data-tab=forge]').click()"); pg.wait_for_timeout(1000)  # 예시판은 대장간 탭이 방을 띄워서 방 끄고 돌아와요
     solve(pg)
     pg.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});document.dispatchEvent(new Event('visibilitychange'))}")
     pg.wait_for_timeout(1500)

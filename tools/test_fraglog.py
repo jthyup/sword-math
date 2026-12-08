@@ -10,6 +10,7 @@ with sync_playwright() as p:
     signup(pg, '김가람', '1', '1111'); pg.wait_for_timeout(500)
     # 1) 파멸의 망치 +4로 +38 검을 부숴요 → 38 × 1.7 = 64개
     pg.evaluate("__smTest.hm({hams:['ruin'],ham:'ruin',hamLv:{ruin:4},w:{L:38},tk:5,ward:0,frag:10,gold:50000})")
+    stage(pg)
     pg.evaluate("window.__R=Math.random;Math.random=()=>0.9999"); pg.click('#hammer'); pg.wait_for_timeout(2600)
     pg.evaluate("Math.random=window.__R")
     if pg.locator('.collectbtn').count(): pg.click('.collectbtn'); pg.wait_for_timeout(2000)

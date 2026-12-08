@@ -43,3 +43,8 @@ def solve(pg):
 def store(pg, prefix):
     """가짜 서버에 저장된 문서들 (예: store(pg,'sm_boss/'))"""
     return pg.evaluate("p=>{const d=JSON.parse(localStorage.__fbmock_store).docs;return Object.fromEntries(Object.entries(d).filter(([k])=>k.startsWith(p)))}", prefix)
+def stage(pg):
+    """예시판: 대장간 방이 떠 있으면 「강화하기」로 강화 화면 열기 (본 서버엔 방이 없어 그냥 지나감)"""
+    if pg.evaluate("(()=>{const r=document.getElementById('room');return !!(r&&!r.hidden&&r.offsetParent)})()"):
+        pg.evaluate("__smTest.warp('anvil')"); pg.wait_for_timeout(400)
+        pg.evaluate("document.getElementById('roomGo').click()"); pg.wait_for_timeout(300)
