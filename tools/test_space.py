@@ -15,6 +15,8 @@ with sync_playwright() as p:
     check('상점 문 앞에서 버튼이 떠요', pg.is_visible('#roomGo') and '상점' in pg.inner_text('#roomGo'))
     pg.keyboard.press('Space'); pg.wait_for_timeout(2500)
     check('스페이스바로 상점 방에 들어가요', pg.evaluate("__smTest.room().scene") == 'shop', pg.evaluate("__smTest.room().scene"))
+    pg.keyboard.down('ArrowLeft'); pg.wait_for_timeout(2500); pg.keyboard.up('ArrowLeft')
+    check('상점 방에서 왼쪽으로 가면 문 앞(48)에서 멈춰요', pg.evaluate("__smTest.room().me.x") >= 47.9, pg.evaluate("__smTest.room().me.x"))
     pg.evaluate("__smTest.warp('exit')"); pg.wait_for_timeout(500)
     pg.keyboard.press('Enter'); pg.wait_for_timeout(2500)
     check('Enter로 대장간으로 나가요', pg.evaluate("__smTest.room().scene") == 'forge')
