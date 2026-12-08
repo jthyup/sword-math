@@ -2476,6 +2476,75 @@ document.addEventListener('click',e=>{
   if(e.target.id==='lsPasteGo'){const list=$('lsPasteT').value.split('\n').map(s=>s.split('|').map(x=>x.trim())).filter(x=>x[0]&&x[1]).map(([q,a,w])=>({q:q.slice(0,200),a:a.slice(0,40),...(w?{w:w.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3)}:{})}));if(!list.length){$('lsErr').textContent='"문제 | 답" 모양으로 한 줄씩 써 주세요.';return}lsPaste=false;add(list);return}
 });
 
+/* 3학년 문장제(v1.7.9): 3학년 단원 문제 중 4번에 1번꼴로 섞여 나와요. 보기에서 고르기, ★ 어려운 문제(강화권 +1), 오답 해설은 wx(풀이 단계) */
+const WP_RATE=4,WPN=['민지','준호','지우','시우','유나','하루','서우','도아'];
+function wpQ(q,ans,wr,steps,un=''){const f=x=>typeof x==='number'?x+un:x,pool=wr.filter(x=>typeof x!=='number'||x>0).map(f);
+  if(typeof ans==='number')for(const d of [1,10,2,100,5])for(const s of [1,-1])if(ans+s*d>0)pool.push(f(ans+s*d));
+  return mc(q,f(ans),pool,{hard:true,wp:true,wx:steps})}
+const wpB=x=>`<b class="exok">${x}</b>`,wpT=t=>`${Math.floor(t/60)}시 ${t%60}분`,wpCm=x=>x%10?`${(x-x%10)/10}.${x%10} cm`:`${x/10} cm`;
+const WP={
+ a1(){if(r(0,1)){const a=r(300,799),b=r(110,a-100),c=r(20,99);
+   return wpQ(`도서관에 책이 ${a}권 있었어요. 오늘 ${b}권을 빌려 가고 ${c}권이 돌아왔어요. 지금 도서관에 있는 책은 몇 권일까요?`,a-b+c,[a-b-c,a+b-c,a-b],
+    ['빌려 간 책은 빼고, 돌아온 책은 더해요.',`${a} − ${b} = ${a-b}`,`${a-b} + ${c} = ${wpB(a-b+c)}`],'권')}
+  const n=pick(WPN),a=r(120,480),b=r(15,99);
+  return wpQ(`${n}는 어제 줄넘기를 ${a}번 했고, 오늘은 어제보다 ${b}번 더 했어요. ${n}가 이틀 동안 한 줄넘기는 모두 몇 번일까요?`,a+a+b,[a+b,a+a,a+a+b+b],
+   [`오늘 한 횟수: ${a} + ${b} = ${a+b}`,`이틀 동안: ${a} + ${a+b} = ${wpB(a+a+b)}`],'번')},
+ a2(){if(r(0,1)){const a=r(8,25),b=r(4,a-1);
+   return wpQ(`가로 ${a} cm, 세로 ${b} cm인 직사각형 모양 액자의 테두리에 리본을 한 바퀴 붙이려고 해요. 리본은 몇 cm 필요할까요?`,2*(a+b),[a+b,2*a+b,4*a],
+    ['직사각형은 마주 보는 두 변의 길이가 같아요.',`${a} + ${b} + ${a} + ${b} = ${wpB(2*(a+b))}`],' cm')}
+  const s=r(5,19);
+  return wpQ(`길이가 ${4*s} cm인 철사를 남김없이 모두 써서 정사각형 하나를 만들었어요. 정사각형의 한 변은 몇 cm일까요?`,s,[2*s,4*s-4,s+4],
+   ['정사각형은 네 변의 길이가 모두 같아요.',`${4*s} ÷ 4 = ${wpB(s)}`],' cm')},
+ a3(){const b=r(3,9),q=r(3,9);if(r(0,1))
+   return wpQ(`사탕 ${b*q}개를 친구 ${b}명이 똑같이 나누어 가지려고 해요. 한 명이 몇 개씩 가질 수 있을까요?`,q,[q+1,q-1,b*q-b],
+    ['똑같이 나누니까 나눗셈을 해요.',`${b*q} ÷ ${b} = ${wpB(q)}`,`확인: ${q} × ${b} = ${b*q}`],'개');
+  return wpQ(`쿠키 ${b*q}개를 한 봉지에 ${b}개씩 담으려고 해요. 봉지는 몇 개 필요할까요?`,q,[q+1,q-1,b+q],
+   [`${b}개씩 묶으면 몇 묶음인지 구해요.`,`${b*q} ÷ ${b} = ${wpB(q)}`,`확인: ${b} × ${q} = ${b*q}`],'개')},
+ a4(){const a=r(12,49),b=r(3,9);if(r(0,1))
+   return wpQ(`한 상자에 연필이 ${a}자루씩 들어 있어요. ${b}상자에 든 연필은 모두 몇 자루일까요?`,a*b,[a+b,a*b+a,a*b-b],
+    [`${a}자루씩 ${b}상자이니 곱해요.`,`${a} × ${b} = ${wpB(a*b)}`],'자루');
+  const c=r(2,a-1);
+  return wpQ(`강당에 의자가 한 줄에 ${a}개씩 ${b}줄 놓여 있어요. 그중 ${c}개가 비어 있다면 앉아 있는 사람은 몇 명일까요?`,a*b-c,[a*b,a*b+c,a*b-c-a],
+   [`의자 수: ${a} × ${b} = ${a*b}`,`앉은 사람: ${a*b} − ${c} = ${wpB(a*b-c)}`],'명')},
+ a5(){if(r(0,1)){const n=pick(WPN),h=r(1,4),m=r(2,5)*10,d=r(25,55),t=h*60+m+d,w=[wpT(t+60),wpT(t-10),wpT(t+10)];
+   if(m+d>=60)w.unshift(`${h}시 ${m+d-60}분`);
+   return wpQ(`${n}는 ${h}시 ${m}분에 숙제를 시작해서 ${d}분 동안 했어요. 숙제를 끝낸 시각은 몇 시 몇 분일까요?`,wpT(t),w,
+    [`${m}분 + ${d}분 = ${m+d}분`+(m+d>=60?` → 60분은 1시간이니 1시간 ${m+d-60}분`:''),`끝낸 시각: ${wpB(wpT(t))}`])}
+  const a=r(1,3),am=r(100,900),b=r(300,900),T=a*1000+am+b;
+  return wpQ(`집에서 학교까지는 ${a} km ${am} m이고, 학교에서 도서관까지는 ${b} m예요. 집에서 학교를 지나 도서관까지 가는 거리는 몇 m일까요?`,T,[a+am+b,a*1000+am-b,a*100+am+b],
+   [`1 km = 1000 m 이니 ${a} km ${am} m = ${a*1000+am} m`,`${a*1000+am} + ${b} = ${wpB(T)}`],' m')},
+ a6(){if(r(0,1)){const d=pick([4,5,6,8]),e=r(1,d-2),f=r(1,d-e-1),L=d-e-f;
+   return wpQ(`피자 한 판을 ${d}조각으로 똑같이 나누었어요. 형이 ${e}조각, 동생이 ${f}조각을 먹었어요. 남은 피자는 전체의 몇 분의 몇일까요?`,fr(L,d),[fr(e+f,d),fr(L+1,d),fr(d-e,d),fr(L,d+1),fr(e,d),fr(f,d)].filter(x=>x!==fr(L,d)),
+    [`먹은 조각: ${e} + ${f} = ${e+f}조각`,`남은 조각: ${d} − ${e+f} = ${L}조각`,`전체 ${d}조각 중 ${L}조각 → ${wpB(`${L}/${d}`)}`])}
+  const c=r(3,15),m=r(2,9),k=r(1,9),X=c*10+m-k;
+  return wpQ(`리본이 ${c} cm ${m} mm 있었는데 그중 ${k} mm를 잘라 썼어요. 남은 리본은 몇 cm인지 소수로 나타내면?`,wpCm(X),[wpCm(c*10+m+k),wpCm(X+10),wpCm(X-1),wpCm(X+1)].filter(x=>x!==wpCm(X)),
+   [`${c} cm ${m} mm = ${c*10+m} mm`,`${c*10+m} − ${k} = ${X} mm`,`1 mm = 0.1 cm 이니 ${X} mm = ${wpB(wpCm(X))}`])},
+ b1(){if(r(0,1)){const n=pick(WPN),a=r(105,250),b=r(4,7);
+   return wpQ(`${n}는 하루에 줄넘기를 ${a}번씩 해요. ${b}일 동안 했다면 줄넘기를 모두 몇 번 했을까요?`,a*b,[a+b,a*b+a,a*b-a],
+    [`${a}번씩 ${b}일이니 곱해요.`,`${a} × ${b} = ${wpB(a*b)}`],'번')}
+  const a=r(12,30),b=r(11,25),c=r(10,a*b-5);
+  return wpQ(`한 봉지에 귤이 ${a}개씩 들어 있어요. ${b}봉지를 사서 그중 ${c}개를 나누어 주었어요. 남은 귤은 몇 개일까요?`,a*b-c,[a*b,a*b+c,a*b-c-a],
+   [`처음 귤: ${a} × ${b} = ${a*b}`,`남은 귤: ${a*b} − ${c} = ${wpB(a*b-c)}`],'개')},
+ b2(){const b=r(4,9),q=r(5,12),m=r(1,b-1),t=b*q+m;
+  return wpQ(`구슬 ${t}개를 한 상자에 ${b}개씩 담으려고 해요. 구슬을 남김없이 모두 담으려면 상자는 적어도 몇 개 필요할까요?`,q+1,[q,m,q+2,q+m],
+   [`${t} ÷ ${b} = ${q} … ${m}`,`${b}개씩 꽉 찬 상자 ${q}개에, 남은 ${m}개를 담을 상자 1개가 더 필요해요.`,`${q} + 1 = ${wpB(q+1)}`],'개')},
+ b3(){const c=r(2,9),k=r(3,6);
+  return wpQ(`반지름이 ${c} cm인 똑같은 원 ${k}개를 겹치지 않게 한 줄로 붙여 놓았어요. 맨 왼쪽 끝에서 맨 오른쪽 끝까지의 길이는 몇 cm일까요?`,2*c*k,[c*k,2*c+k,2*c*(k-1)],
+   [`원 하나의 지름: ${c} × 2 = ${2*c} cm`,`지름 ${k}개를 이어 놓은 길이: ${2*c} × ${k} = ${wpB(2*c*k)}`],' cm')},
+ b4(){const d=pick([3,4,5,6]),n=r(1,d-1),k=r(3,8),t=d*k;
+  return wpQ(`색종이 ${t}장 중 ${fr(n,d)}을 미술 시간에 썼어요. 쓴 색종이는 몇 장일까요?`,n*k,[k,t-n*k,n*d,k+n],
+   [`${t}장을 똑같이 ${d}묶음으로 나누면 한 묶음은 ${t} ÷ ${d} = ${k}장`,`그중 ${n}묶음: ${k} × ${n} = ${wpB(n*k)}`],'장')},
+ b5(){if(r(0,1)){const a=r(2,4),am=r(1,8)*100,b=r(1,a-1),bm=r(am/50+1,19)*50,T=a*1000+am-(b*1000+bm);
+   return wpQ(`물이 ${a} L ${am} mL 들어 있는 물통에서 ${b} L ${bm} mL를 마셨어요. 남은 물은 몇 mL일까요?`,T,[(a-b)*1000+bm-am,T+1000,a*1000+am+b*1000+bm],
+    ['1 L = 1000 mL',`${a} L ${am} mL = ${a*1000+am} mL, ${b} L ${bm} mL = ${b*1000+bm} mL`,`${a*1000+am} − ${b*1000+bm} = ${wpB(T)}`],' mL')}
+  const a=r(1,3),ag=r(2,9)*100,b=r(400,900),T=a*1000+ag+b;
+  return wpQ(`가방의 무게는 ${a} kg ${ag} g이고, 넣은 책의 무게는 ${b} g이에요. 책을 넣은 가방의 무게는 몇 g일까요?`,T,[a+ag+b,a*100+ag+b,a*1000+ag],
+   [`1 kg = 1000 g 이니 ${a} kg ${ag} g = ${a*1000+ag} g`,`${a*1000+ag} + ${b} = ${wpB(T)}`],' g')},
+ b6(){const a=r(4,9),b=r(3,8),c=r(2,7),d=r(2,8),T=a+b+c+d;
+  return wpQ(`우리 반 ${T}명이 좋아하는 과일을 조사했어요. 사과 ${a}명, 바나나 ${b}명, 포도 ${c}명이고 나머지는 모두 딸기를 좋아해요. 딸기를 좋아하는 학생은 몇 명일까요?`,d,[a+b+c,T-a-b,d+1,d+2],
+   [`사과·바나나·포도: ${a} + ${b} + ${c} = ${a+b+c}`,`딸기: ${T} − ${a+b+c} = ${wpB(d)}`],'명')}
+};
+for(const id of Object.keys(WP)){const g0=GEN[id];if(g0)GEN[id]=()=>r(1,WP_RATE)===1?WP[id]():g0()}
 function gen(){
   if(S.jail&&GEN[S.jail.u]&&me){const p=GEN[S.jail.u]();p.unit=S.jail.u;p.jail=true;return p}
   {const lq=lessonQ();if(lq)return lq}
@@ -2512,7 +2581,7 @@ function renderQ(){
   if(cur.none){q.className='q long';q.textContent=cur.q;$('f').hidden=true;$('nkOpt').hidden=true;$('choices').hidden=true;$('choices').innerHTML='';return}
   q.className='q'+(cur.long||cur.choices?' long':'');
   document.querySelector('.qcard').classList.toggle('bossq',!!cur.boss);jailRender();
-  q.innerHTML=`${cur.boss?'<span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span><br>':''}<span class="unitlbl">${u.sem} ${u.name}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
+  q.innerHTML=`${cur.boss?'<span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span><br>':''}<span class="unitlbl">${u.sem} ${u.name}${cur.wp?' · 📝 문장제':''}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
   const ch=$('choices'),f=$('f');
   if(cur.choices){ch.hidden=false;f.hidden=true;$('nkOpt').hidden=true;ch.innerHTML=cur.choices.map((c,i)=>`<button data-ch="${i}"><span class="key" aria-hidden="true">${i+1}</span>${c}</button>`).join('')}
   else{ch.hidden=true;f.hidden=false;$('nkOpt').hidden=false;ch.innerHTML=''}
@@ -2578,7 +2647,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>exFr(explain(q,a,my)),exfr:h=>exFr(h),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex)]},jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>exFr(explain(q,a,my)),exfr:h=>exFr(h),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex,p.wx)]},wp:id=>{const p=WP[id]();return {q:plainQ(p.q),ans:plainQ(p.ans),ch:p.choices.map(plainQ),hard:!!p.hard,wp:!!p.wp,ex:explain(plainQ(p.q),plainQ(p.ans),'0',p.ex,p.wx)}},wpIds:()=>Object.keys(WP),wpGen:id=>!!GEN[id]().wp,jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
 function comboUnitOK(u){const x=U[u];return !!x&&(+x.sem[0]>=(myGrade||3)||myCare)}
 function showCombo(c,tier,tags){
   const el=$('combo');el.className='combo'+(tier===2?' t3':tier===1?' t2':'');
@@ -5178,9 +5247,10 @@ function exCol(a,b,op,res,carry){ // 세로셈 그림
   return `<div class="excol">${carry?`<span class="exc">${pad(carry)}</span><br>`:''}${pad(a)}<br>${op}${pad(b).slice(6)}<hr>${exB(pad(res))}</div>`}
 function exCarry(a,b){let c='',k=0,x=a,y=b,s='';while(x||y){const d=x%10+y%10+k;k=d>=10?1:0;s=(k?'1':' ')+s;x=Math.floor(x/10);y=Math.floor(y/10)}return s.trim()?s.slice(1)+' ':''}
 function exFrac(s){const m=String(s).match(/^(\d+)\s*(\d+)\/(\d+)$|^(\d+)\/(\d+)$/);if(!m)return null;return m[4]?{w:0,n:+m[4],d:+m[5]}:{w:+m[1],n:+m[2],d:+m[3]}}
-function explain(q,ans,my,ex){
+function explain(q,ans,my,ex,wx){
   q=String(q||'').replace(/\s+/g,' ').trim();ans=String(ans??'').trim();my=String(my??'').trim();
   const out=(mis,steps,extra='')=>(mis?exMis(mis):'')+`<h4>💡 이렇게 풀어요</h4>`+extra+exSteps(steps);
+  if(Array.isArray(wx)&&wx.length)return out('',wx);
   if(ex)return `<h4>💡 선생님 해설</h4><div class="exst"><div>${esc(ex).replace(/\n/g,'<br>')}</div></div>`;
   let m;
   // 덧셈
@@ -5782,8 +5852,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.7.8';
+const APP_VER='1.7.9';
 const PATCH=[
+ {v:'1.7.9',d:'2026-12-08',items:[
+  ['📝 3학년 문제에 문장제가 새로 나와요! 4문제에 1번쯤 섞여 나오고, 보기에서 골라요. ★ 어려운 문제라 맞히면 강화권을 1장 더 줘요.'],
+  ['문장제는 3학년 12개 단원 모두에 있고, 틀리면 풀이 순서를 보여 줘요.',true]]},
  {v:'1.7.8',d:'2026-12-07',items:[
   ['🏠 대장간·보관함·보스전·도감·설명·소리·새로고침 같은 버튼 아이콘도 새 도트 그림으로 바뀌었어요.']]},
  {v:'1.7.7',d:'2026-12-07',items:[
@@ -6635,7 +6708,7 @@ document.addEventListener('keydown',e=>{
 function answer(ok,given){
   if(cur.none)return;
   try{const qh=$('q').innerHTML.replace(/<span class="bqtag">.*?<\/span>(<br>)?/,''),chs=cur.choices?[...document.querySelectorAll('#choices [data-ch],[data-ch]')].map(b=>b.innerHTML.replace(/<span class="key"[^>]*>.*?<\/span>/,'')):null;
-    const exh=ok?'':exFr(explain(plainQ(cur.q),plainQ(cur.ans),plainQ(String(given??'')),cur.ex));lastEx=exh?`<div class="exq">방금 문제: <b>${esc(plainQ(cur.q).replace(/\?$/,'□').slice(0,80))}</b> · 정답 <b class="exok">${esc(plainQ(String(cur.ans)))}</b> · 내 답 <s>${esc(plainQ(String(given??'')))}</s></div>`+exh:'';
+    const exh=ok?'':exFr(explain(plainQ(cur.q),plainQ(cur.ans),plainQ(String(given??'')),cur.ex,cur.wx));lastEx=exh?`<div class="exq">방금 문제: <b>${esc(plainQ(cur.q).replace(/\?$/,'□').slice(0,80))}</b> · 정답 <b class="exok">${esc(plainQ(String(cur.ans)))}</b> · 내 답 <s>${esc(plainQ(String(given??'')))}</s></div>`+exh:'';
     lastEx=exFr(lastEx);
     qHist.push({exh,qh,ok:!!ok,my:plainQ(String(given??'')),ans:plainQ(String(cur.ans)),chs,mi:cur.choices?cur.choices.indexOf(given):-1,ai:cur.choices?cur.choices.indexOf(cur.ans):-1,boss:!!cur.boss});if(qHist.length>3)qHist.shift();qSel=-1}catch(e){}
   const fb=$('fb'),u=cur.unit,bu=Array.isArray(S.byUnit[u])?S.byUnit[u]:[0,0];
