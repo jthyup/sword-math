@@ -3111,15 +3111,15 @@ const SPD=85;
 let shopA=null;
 /* 상점 방 망치 진열장: 상점에서 파는 망치 10개를 위아래 5개씩(그림 속 망치 자리를 덮어요). 가진 망치는 아래에 초록 표시 */
 const shopHm={};
-/* 상점 망치 걸이: 창문 밑 벽 망치걸이는 배경 그림에 들어 있어요(tools/raw_assets.py shop). 그 못 10개(위·아래 5개씩)에 상점 망치를 걸어요.
+/* 상점 망치 진열장: 창문 앞 바닥에 선 진열장은 배경 그림에 들어 있어요(tools/raw_assets.py shop). 그 못 10개(위·아래 5개씩)에 상점 망치를 걸어요.
    가진 망치는 손잡이 밑에 초록 표 */
-const HPEG={xs:[218.8,232.2,246.2,260.1,273.6],ys:[91.2,101.3]};
+const HPEG={xs:[223.9,234.8,246.1,257.4,268.4],ys:[109.6,124]};
 function shopHams(c){const hs=HAM.filter(h=>h.price),own=(S&&S.hams)||[];c.imageSmoothingEnabled=true;
   hs.forEach((h,i)=>{let im=shopHm[h.id];if(!im){im=shopHm[h.id]=new Image();im.src=`../img/hm-${h.id}.webp`}
-    const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1],z=12;
+    const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1],z=15;
     if(im.complete&&im.naturalWidth){c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=2;c.shadowOffsetY=1;c.drawImage(im,x-z/2,y-z*.28,z,z);c.restore()}
   });
-  hs.forEach((h,i)=>{if(!own.includes(h.id))return;const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1]-4.2;   /* 가진 망치: 못 위 초록 표 */
+  hs.forEach((h,i)=>{if(!own.includes(h.id))return;const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1]-5.5;   /* 가진 망치: 못 위 초록 표 */
     c.fillStyle='#1d4d22';c.fillRect(x-2.8,y,5.6,2);c.fillStyle='#5fd068';c.fillRect(x-2.4,y+.35,4.8,1.3)});
   c.imageSmoothingEnabled=false}
 function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(b)b.click()}
@@ -6594,7 +6594,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test43';
+const APP_VER='1.8.5-test44';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
