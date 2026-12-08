@@ -8,6 +8,7 @@
 #   python tools/raw_assets.py shop2   → img/shop/room2.webp (대장간과 같은 그림체 상점, 게임은 이걸 씀)
 #   python tools/raw_assets.py hero    → img/hero/hero.png (제미나이 캐릭터 13칸)
 #   python tools/raw_assets.py hero2   → img/hero/male.png·female.png (예전 캐릭터 2배 도트, 남·여)
+#   python tools/raw_assets.py keeper  → img/shop/keeper.png (도트 상점 주인 4칸)
 #   python tools/raw_assets.py pxshop  → img/shop/room_px.png (제미나이 도트 shop_px.png를 340×100 진짜 도트로, 게임은 이걸 씀) (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 망치 진열장에 다리 붙여 바닥에 세움)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
@@ -172,10 +173,10 @@ def forge():
     f = os.path.join(ROOT, 'img', 'forge', 'anvil.png'); av.save(f, optimize=True); print('→', f, av.size, '자리', FORGE_ANVIL_BOX)
 
 def shop2():
-    """img/raw/shop_v2.png(대장간과 같은 그림체의 상점) → img/shop/room2.webp(2040×600, 오른쪽 아래 제미나이 별 지움).
+    """img/raw/shop_v3.png(대장간과 같은 그림체의 상점, 주인은 지운 판 — 주인은 keeper.png 도트로 따로 그려요) → img/shop/room2.webp(2040×600, 오른쪽 아래 제미나이 별 지움).
     망치판 못 자리(방 칸): x 207.7/221.3/234.9/248.2/261.6, y 71.6/94.3"""
     K = 3
-    im = Image.open(os.path.join(RAW, 'shop_v2.png')).convert('RGB').resize((680 * K, 200 * K), Image.LANCZOS)
+    im = Image.open(os.path.join(RAW, 'shop_v3.png')).convert('RGB').resize((680 * K, 200 * K), Image.LANCZOS)
     # 오른쪽 아래 상자 위의 제미나이 별: 밝고 색이 옅은 점만 골라 주변 색으로 번지듯 메워요
     import numpy as np
     a = np.asarray(im).astype(float); x0, y0, x1, y1 = 646 * K, 166 * K, 674 * K, 192 * K
@@ -246,6 +247,37 @@ def hero2():
         os.makedirs(os.path.join(ROOT, 'img', 'hero'), exist_ok=True)
         f = os.path.join(ROOT, 'img', 'hero', f'{n}.png'); Image.fromarray(out, 'RGBA').save(f, optimize=True); print('→', f, out.shape[1], 'x', out.shape[0])
 
+def keeper():
+    """img/raw/keeper.png(도트 상점 주인 4칸: 서 있기·눈 감기·손 흔들기·웃기, 도트 1칸 = 10px) → img/shop/keeper.png(60×60칸 4개, 도트 1칸 = 1px)"""
+    import numpy as np
+    D = 10; a = np.asarray(Image.open(os.path.join(RAW, 'keeper.png')).convert('RGB'))[D // 2::D, D // 2::D].astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    bg = ((r > 140) & (b > 140) & (g < 120) & (abs(r - b) < 90)) | ((r > g + 60) & (b > g + 60))
+    fw = fh = 60; out = np.zeros((fh, fw * 4, 4), np.uint8)
+    for c in range(4):
+        x0, y0 = c * 64 + 2, 50
+        blk = a[y0:y0 + fh, x0:x0 + fw]; m = ~bg[y0:y0 + fh, x0:x0 + fw]
+        out[:, c * fw:(c + 1) * fw, :3] = blk; out[:, c * fw:(c + 1) * fw, 3] = m * 255
+    f = os.path.join(ROOT, 'img', 'shop', 'keeper.png'); Image.fromarray(out, 'RGBA').save(f, optimize=True); print('→', f, out.shape[1], 'x', out.shape[0])
+
+def counter():
+    """img/shop/room2.webp에서 카운터(앞판·책·금화)만 오려 img/shop/counter.png — 주인 도트 위에 덮어 허리 아래를 가려요. 자리: 방 단위 (290,108)부터, 1단위 = 3px"""
+    import numpy as np
+    X0, Y0, X1, Y1 = 290, 108, 399, 152; k = 3
+    a = np.asarray(Image.open(os.path.join(ROOT, 'img', 'shop', 'room2.webp')).convert('RGB'))[Y0 * k:Y1 * k, X0 * k:X1 * k].astype(int)
+    h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]; ux = X0 + xx / k; uy = Y0 + yy / k
+    m = (uy >= 111.6) & (ux >= 290.5) & (ux <= 398)                       # 카운터 윗면·앞판
+    lum = a.mean(2); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    book = (ux >= 309) & (ux <= 340) & (lum > 120)                          # 펼친 책(밝은 종이)
+    coin = (ux >= 368) & (ux <= 388) & (r > 150) & (g > 100) & (b < 90)     # 금화
+    extra = book | coin
+    for _ in range(3):
+        e = extra.copy(); e[1:] |= extra[:-1]; e[:-1] |= extra[1:]; e[:, 1:] |= extra[:, :-1]; e[:, :-1] |= extra[:, 1:]; extra = e
+    extra = extra & (uy >= 108.3) & ((ux >= 307) & (ux <= 342) | (ux >= 366) & (ux <= 390))
+    m = m | extra
+    out = np.zeros((h, w, 4), np.uint8); out[..., :3] = a; out[..., 3] = m * 255
+    f = os.path.join(ROOT, 'img', 'shop', 'counter.png'); Image.fromarray(out, 'RGBA').save(f, optimize=True); print('→', f, w, 'x', h)
+
 def shop():
     """상점 방 배경: 제미나이 shop_clean.png(바닥 망치대 지운 판)에서
     ① 창문 밑 작은 공구 탁자를 왼쪽 벽 판자·바닥으로 덮고 ② 망치 진열장(hammer_wall.png)에 다리를 붙여 창문 앞 바닥 가운데에 세우고
@@ -307,4 +339,4 @@ def shop():
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
      'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
-     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2}[sys.argv[1]]()
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2, 'keeper': keeper, 'counter': counter}[sys.argv[1]]()

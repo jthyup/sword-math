@@ -2891,7 +2891,16 @@ const FG=1,HK=2.3,forgeImg=new Image(),forgeAnv=new Image();forgeImg.onload=()=>
 const FGA={box:[264,132,318,185],face:[283,314,136]};   /* 오려 낸 모루 그림 자리, 모루 윗면(x0,x1,y) */
 const floorImg=new Image();floorImg.onload=()=>{if(WW)drawBg()};floorImg.src='img/floor.png';
 /* 상점 방(예시): 제미나이 그림을 배경으로 깔고 그 위를 걸어 다녀요 */
-const shopImg=new Image();shopImg.src='img/shop/room2.webp';let scene='forge',shopSpots=[],forgeSpots=[],fadeA=null,exA=null;const yMin=()=>scene==='shop'?158:wallH+8,xMin=()=>scene==='shop'?48:8,xMax=()=>WW-(scene==='shop'?14:8);/* 상점 방은 왼쪽 문 앞(48)에서 멈춰요 */
+const shopImg=new Image();shopImg.src='img/shop/room2.webp';
+/* 상점 주인 도트(60×60칸 4개: 서 있기·눈 감기·손 흔들기·웃기) — 카운터 뒤에 서고, 카운터 그림(counter.png)을 한 번 더 덮어 허리 아래를 가려요 */
+const kpIm=new Image(),ctIm=new Image();kpIm.src='img/shop/keeper.png';ctIm.src='img/shop/counter.png';const KP={x:352,b:137,u:1,w:60};let kpLaugh=0,kpWave=0,kpNear=false,kpMsg='',kpBlink=0;
+function keeperDraw(c,t){if(!kpIm.complete||!kpIm.naturalWidth)return;
+  const m=($('shopMsg')||{}).textContent||'';if(m!==kpMsg){if(kpMsg!==null&&/샀어요/.test(m))kpLaugh=t+1800;kpMsg=m}
+  const nr=!!pc&&Math.abs(pc.x-357)<45;if(nr&&!kpNear)kpWave=t+1600;kpNear=nr;
+  if(t>kpBlink+3200+((t/977|0)%3)*900)kpBlink=t;
+  const fi=t<kpLaugh?3:t<kpWave?2:t-kpBlink<140?1:0,bob=fi===3?((t/120|0)%2):0;
+  c.save();c.imageSmoothingEnabled=false;c.drawImage(kpIm,fi*KP.w,0,KP.w,KP.w,KP.x-KP.w/2*KP.u,KP.b-KP.w*KP.u-bob,KP.w*KP.u,KP.w*KP.u);
+  if(ctIm.complete&&ctIm.naturalWidth)c.drawImage(ctIm,290,108,ctIm.naturalWidth/3,ctIm.naturalHeight/3);c.restore()}let scene='forge',shopSpots=[],forgeSpots=[],fadeA=null,exA=null;const yMin=()=>scene==='shop'?158:wallH+8,xMin=()=>scene==='shop'?48:8,xMax=()=>WW-(scene==='shop'?14:8);/* 상점 방은 왼쪽 문 앞(48)에서 멈춰요 */
 let swImg=null,hmImg=null,hmHand=null,hmBack=null,anvImg=null,dispKey='',rackKey='',rackCv=null;
 const hsh=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
 const r=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -3249,7 +3258,7 @@ function step(now){
   if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(cur.sideY||wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
     else{goB.style.translate='';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
-  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shopImg,0,0,WW,H)}else r(ctx,0,0,WW,H,'#1c0f09');shopBgs(ctx);shopHams(ctx);ctx.imageSmoothingEnabled=false;hero(ctx);ctx.restore();edges(ctx,t)}else{
+  if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shopImg,0,0,WW,H)}else r(ctx,0,0,WW,H,'#1c0f09');shopBgs(ctx);shopHams(ctx);keeperDraw(ctx,t);ctx.imageSmoothingEnabled=false;hero(ctx);ctx.restore();edges(ctx,t)}else{
   ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
   if(sa){shopDoor(ctx,sa.door);anvil(ctx,t);heroBack(ctx,sa)}
   else if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
