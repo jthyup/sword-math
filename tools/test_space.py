@@ -46,6 +46,15 @@ with sync_playwright() as p:
     check('닫혀 있으면 팝업으로 알려요', pg.is_visible('#ntModal') and '시험의 탑' in pg.inner_text('#ntTitle') and pg.inner_text('#ntIc') == '🗼')
     pg.keyboard.press('Space'); pg.wait_for_timeout(300)
     check('스페이스바로 팝업을 닫아요(아이콘은 원래대로)', not pg.is_visible('#ntModal') and pg.inner_text('#ntIc') == '⏳')
+    one = "(()=>{const c=document.querySelector('.shopcard');return c.classList.contains('pepop')&&c.classList.contains('one')?(document.querySelector('.shopcat [aria-pressed=true]')||{}).dataset.stab:''})()"
+    pg.evaluate("document.getElementById('btModal').hidden=false"); pg.click('#btShop'); pg.wait_for_timeout(500)
+    check('검이 부서졌을 때 「검 조각 상점 보기」는 검 조각 칸만 보여요', pg.evaluate(one) == 'frag', pg.evaluate(one))
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('[data-tab=equip]')?.click()"); pg.wait_for_timeout(500)
+    if pg.locator('[data-gostab=ham]').count():
+        pg.click('[data-gostab=ham]'); pg.wait_for_timeout(500)
+        check('장비 창 「상점에서 더 사기」는 망치 칸만 보여요', pg.evaluate(one) == 'ham', pg.evaluate(one))
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     check('오류 없음', not pg.errs, pg.errs)
     b.close()
 print('\n모두 통과!' if ok else '\n실패'); sys.exit(0 if ok else 1)
