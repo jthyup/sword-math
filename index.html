@@ -1054,6 +1054,7 @@ body.eqopen .gate{z-index:50}
 body.eqopen{overflow:hidden}
 @media(max-width:600px){.pepop{width:96vw;max-height:90vh}}
 .exbtn{margin-left:6px;border:1.5px solid #ffd27a;color:#ffd27a;background:rgba(255,212,59,.08);border-radius:999px;padding:2px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;vertical-align:1px}
+.schtag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:8px;background:rgba(116,192,252,.14);border:1px solid rgba(116,192,252,.45);color:#a5d8ff;white-space:nowrap;vertical-align:1px}
 .exlbox{width:min(100%,620px)}.exlbox h2{margin:0 0 10px;font-size:20px}.exlbox .exbox{margin:0 0 14px;max-width:none}.exlbox .actions{display:flex;justify-content:center}#exlOk[disabled]{opacity:.6;cursor:wait}
 .exbox{margin:8px auto 0;max-width:560px;text-align:left;background:rgba(255,212,59,.07);border:1.5px solid #c27c0e;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.65}
 .exq{font-size:13px;color:#c4a58a;margin-bottom:6px}.exq s{color:#ff8787}.qrev .exq{display:none}
@@ -1620,6 +1621,7 @@ function notifyReq(d){if(!NOTIFY_URL)return;try{fetch(NOTIFY_URL,{method:'POST',
 const COL_LS='sm_lessons',COL_FB='sm_feedback',COL_TP='sm_tplay',COL_TOP='sm_top',COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers',COL_SCH='sm_schools';
 // 학교: 처음부터 쓰던 학교는 'main', 나머지는 자동 ID. 학교 목록은 로그인 전에도 읽어요.
 var schools=[],mySchool='main',adminHome=null,loginSch=null;
+const schTag=sc=>`<span class="schtag">🏫 ${esc(schName(sc||'main'))}</span>`; // 요청 목록에 학생 학교 (v1.8.1)
 const schName=id=>{const s=schools.find(x=>x.id===id);return s&&s.name?s.name:id==='main'?'(학교 이름 미정)':'(알 수 없는 학교)'};
 const clsDoc=(sch,g,c)=>sch&&sch!=='main'?`s${sch}_c${g}_${c}`:`c${g}_${c}`;
 const schOpts=(sel)=>{const l=schools.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko'));if(!l.some(x=>x.id==='main'))l.unshift({id:'main',name:''});return l.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(s.name||schName(s.id))}</option>`).join('')};
@@ -5611,7 +5613,7 @@ function startSos(){if(unsubSos){unsubSos();unsubSos=null}sosList=[];if(!canMana
 function renderSos(){const box=$('sosBox');if(!box)return;const t=$('tabAdmin');let dot=t&&t.querySelector('.sosdot');
   if(t){if(sosList.length){if(!dot){dot=document.createElement('span');dot.className='reqdot sosdot';t.appendChild(dot)}dot.textContent=sosList.length;dot.title=`특훈 도움 요청 ${sosList.length}개`}else if(dot)dot.remove()}
   box.hidden=!sosList.length;if(!sosList.length){box.innerHTML='';return}
-  box.innerHTML=`<h3>🆘 특훈 도움 요청 <span class="reqdot">${sosList.length}</span></h3>`+sosList.map(a=>`<div class="apit"><div class="h"><span><b style="color:#ffd27a">${esc(a.name||'')}</b> ${+a.g||'?'}-${+a.c||'?'}-${+a.no||'?'} · ⛓️ ${esc(a.un||'')}</span><span>${hhmm(a.at)}</span></div>
+  box.innerHTML=`<h3>🆘 특훈 도움 요청 <span class="reqdot">${sosList.length}</span></h3>`+sosList.map(a=>`<div class="apit"><div class="h"><span><b style="color:#ffd27a">${esc(a.name||'')}</b> ${schTag(a.sc)} ${+a.g||'?'}-${+a.c||'?'}-${+a.no||'?'} · ⛓️ ${esc(a.un||'')}</span><span>${hhmm(a.at)}</span></div>
     <div class="note" style="margin:2px 0">특훈에서 ${+a.n||0}문제 풀어 ${+a.ok||0}개 맞힘</div>${(a.w||[]).length?`<div class="note" style="margin:2px 0">최근 틀린 답: ${(a.w||[]).map(esc).join(' · ')}</div>`:''}
     <div class="apbar"><button class="ghost unbbtn" type="button" data-jfree="${esc(a.id)}">🔓 풀어주기</button><button class="ghost" type="button" data-jfree="${esc(a.id)}" data-jr="1" style="border-color:#4dabf7;color:#a5d8ff">📉 범위 바꾸고 풀어주기</button><button class="ghost" type="button" data-chat="${esc(a.id)}" style="border-color:#c27c0e;color:#ffe8a3">💬 메시지</button></div></div>`).join('')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-jfree]');if(!b||!canManage)return;const id=b.dataset.jfree;
@@ -5677,7 +5679,7 @@ function renderBug(){const box=$('bugBox');if(!box)return;const nw=bugList.filte
   box.hidden=!bugList.length;if(!bugList.length){box.innerHTML='';try{admDots()}catch(e){}return}
   const L=bugAll?bugList:nw;
   box.innerHTML=`<h3>🐞 버그 신고 ${nw.length?`<span class="reqdot">${nw.length}</span>`:''}<label class="note bugall"><input type="checkbox" id="bugAllCk"${bugAll?' checked':''}> 해결한 것도 보기 (${bugList.length-nw.length})</label></h3>`+
-   (L.length?L.slice(0,40).map(b=>{const done=b.st==='done';return `<div class="apit${done?' done':' new'}"><div class="h"><span><b style="color:#ffd27a">${esc(b.n||'')}</b> ${schools.some(x=>x.id===b.sc)?esc(schName(b.sc))+' ':''}${+b.g||'?'}-${+b.c||'?'}-${+b.no||'?'} · ${esc(bugCatN(b.cat))}</span><span>${hhmm(b.t)}${done?' · ✅ 해결':''}</span></div>
+   (L.length?L.slice(0,40).map(b=>{const done=b.st==='done';return `<div class="apit${done?' done':' new'}"><div class="h"><span><b style="color:#ffd27a">${esc(b.n||'')}</b> ${schTag(b.sc)} ${+b.g||'?'}-${+b.c||'?'}-${+b.no||'?'} · ${esc(bugCatN(b.cat))}</span><span>${hhmm(b.t)}${done?' · ✅ 해결':''}</span></div>
     <div class="bugtx">${b.tx?esc(b.tx):'<span class="note">(쓴 내용 없음)</span>'}</div>
     <details class="note"><summary>자동으로 담긴 정보</summary><div>v${esc(b.v||'?')} · ${esc(devOf(b.ua||''))} · 기기 시계 ${skewTxt(b.sk==null?null:b.sk)} · 보던 탭 ${esc(b.tab||'?')}</div>
      ${(b.q||[]).map(x=>`<div>${x.ok?'✅':'❌'} ${x.boss?'[보스] ':''}${esc(x.q)} · 정답 <b>${esc(x.ans)}</b> · 학생 답 <b>${esc(x.my)}</b></div>`).join('')}
@@ -5861,8 +5863,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.0';
+const APP_VER='1.8.1';
 const PATCH=[
+ {v:'1.8.1',d:'2026-12-08',items:[
+  ['🏫 버그 신고·특훈 도움 요청 목록에 학생의 학교 이름이 같이 보여요.',true]]},
  {v:'1.8.0',d:'2026-12-08',items:[
   ['💡 문제를 틀리면 해설 창이 떠요. 5초 동안 꼼꼼히 읽고 나서 다음 문제를 풀 수 있어요.']]},
  {v:'1.7.9',d:'2026-12-08',items:[
