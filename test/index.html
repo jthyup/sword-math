@@ -1549,7 +1549,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </div>
 </section>
 
-<div class="gate" id="ntModal" hidden><div class="gbox" style="text-align:center;max-width:420px"><div style="font-size:44px;line-height:1">⏳</div><h2 id="ntTitle" style="margin:8px 0 6px"></h2><p id="ntText" style="margin:0 0 16px;line-height:1.6"></p><div class="actions" style="justify-content:center"><button class="btn" id="ntOk">확인</button></div></div></div>
+<div class="gate" id="ntModal" hidden><div class="gbox" style="text-align:center;max-width:420px"><div id="ntIc" style="font-size:44px;line-height:1">⏳</div><h2 id="ntTitle" style="margin:8px 0 6px"></h2><p id="ntText" style="margin:0 0 16px;line-height:1.6"></p><div class="actions" style="justify-content:center"><button class="btn" id="ntOk">확인</button></div></div></div>
 <div class="gate" id="grModal" hidden><div class="gbox">
   <h2>몇 학년 몇 반 몇 번이에요?</h2>
   <p class="note" style="margin-top:0">고른 학년까지의 문제를 풀 수 있어요. 잘못 고르면 선생님이 고쳐 줄 수 있어요.</p>
@@ -2953,7 +2953,7 @@ function layout(){
     forgeSpots.forEach(s=>{const q=P[s.id];if(!q)return;[s.x,s.y,s.rx,s.ry,s.top]=q;delete s.side;delete s.edge});
     /* 걸이대 버튼은 명패를 가리지 않게 걸이대 옆에 띄워요 */
     Object.assign(forgeSpots.find(s=>s.id==='shelf'),{side:-1,edge:L_.rack-37,sideY:92});Object.assign(forgeSpots.find(s=>s.id==='hams'),{side:1,edge:L_.hrack+27,sideY:92});
-    forgeSpots.push({id:'tower',x:L_.tower,y:fy+4,rx:26,ry:12,top:52,label:'🗼 시험의 탑',go:()=>{if($('tabTower').hidden)hintT('시험의 탑은 아직 닫혀 있어요. 열리면 검 +30부터 도전할 수 있어요');else setTab('tower')}})}
+    forgeSpots.push({id:'tower',x:L_.tower,y:fy+4,rx:26,ry:12,top:52,label:'🗼 시험의 탑',go:()=>{if($('tabTower').hidden)showNotice('시험의 탑은 아직 닫혀 있어요','선생님이 열어 주시면 들어갈 수 있어요.<br>검 최고 기록 <b>+30</b>부터 도전할 수 있어요.','🗼');else setTab('tower')}})}
   {const sy=178,st=126,SH=(id,x,label,k)=>({id,x,y:sy,rx:32,ry:40,top:st,label,go:()=>shopOpen(k)});
    shopSpots=[{id:'exit',x:40,y:sy,rx:28,ry:40,top:st,label:'🚪 대장간으로 나가기',go:()=>shopExit()},
     SH('s_bg',122,'🖼 강화대 배경 사기','bg'),Object.assign(SH('s_ham',216,'🔨 망치 사기','ham'),{top:84}),SH('s_cos',340,'🧔 주인에게 꾸미기 사기','cos'),
@@ -3922,8 +3922,8 @@ document.addEventListener('submit',async e=>{
   applyRange();renderWho();save();
   if(!S.rangeSet)openRangePicker(true);else maybeTut();
 });
-function showNotice(title,html){$('ntTitle').textContent=title;$('ntText').innerHTML=html;$('ntModal').hidden=false;setTimeout(()=>$('ntOk').focus(),0)}
-document.addEventListener('click',e=>{if(e.target.id==='ntOk'||e.target.id==='ntModal')$('ntModal').hidden=true});
+function showNotice(title,html,ic){$('ntIc').textContent=ic||'⏳';$('ntTitle').textContent=title;$('ntText').innerHTML=html;$('ntModal').hidden=false;setTimeout(()=>$('ntOk').focus(),0)}
+document.addEventListener('click',e=>{if(e.target.id==='ntOk'||e.target.id==='ntModal'){$('ntModal').hidden=true;$('ntIc').textContent='⏳'}});
 function closeGr(){$('grModal').hidden=true;$('grCancel').hidden=true;grChange=false;$('grModal').querySelector('h2').textContent='몇 학년 몇 반 몇 번이에요?'}
 document.addEventListener('click',e=>{if(e.target.id==='chgGrade'&&me)openGradeChange();if(e.target.id==='grCancel')closeGr()});
 function subClassDoc(){
@@ -6650,7 +6650,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test48';
+const APP_VER='1.8.5-test49';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
