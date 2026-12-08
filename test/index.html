@@ -1898,7 +1898,7 @@ setInterval(admDots,1000);setTimeout(()=>admSub(aSub),0);
 function btOpen(){$('btModal').hidden=false;const bx=document.querySelector('.btbox');if(bx)bx.scrollTop=0;setTimeout(()=>$('btOk').focus({preventScroll:true}),0)}
 document.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('[data-btip]')){btOpen();return}
   if(t.id==='btOk'||t.id==='btModal')$('btModal').hidden=true;
-  if(t.id==='btShop'){$('btModal').hidden=true;shopTab='frag';setTab('shop');renderShop();setTimeout(()=>{const f=$('fragBox');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
+  if(t.id==='btShop'){$('btModal').hidden=true;shopOpen('frag');setTimeout(()=>{const f=$('fragBox');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('btModal')&&!$('btModal').hidden)$('btModal').hidden=true});
 function flushNow(){if(rankPend){dirty=true;rankForce=true}if(dirty&&!test){clearTimeout(wTimer);flush()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow()});
@@ -3615,7 +3615,7 @@ function renderEquip(){const el=$('eqBody');if(!el)return;
     <div class="eqslot ${s?'s':'l'}"><div class="eqbox">${s?`<span class="eqlbl">보조</span><img src="../img/hm-${s.id}.webp" alt="">`:'<span class="eqlbl">보조</span>＋'}</div><b>${s?s.name+hamTag(s):'비어 있어요'}</b><small>${s?`${s.eff} 절반 · ${half(s)}`:'특수 효과가 있는 망치를 끼울 수 있어요'}</small>${s?'<button class="linkbtn" data-eqsub="">빼기</button>':''}</div>
   </div><p class="note" style="text-align:center;margin:10px 0 0">아래 가방에서 망치를 누르면 끼울 칸을 고를 수 있어요</p></div>
   <div class="eqpanel eqsum"><h3>지금 내 능력치</h3>${rows.map(([a,b,c])=>`<div class="${c||''}"><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>
-  <div class="eqpanel" style="margin-top:14px"><h3>망치 가방 <small>${nOwn} / ${HAM.length-1} · <button class="linkbtn" data-tab="shop" data-gostab="ham">상점에서 더 사기</button></small></h3>
+  <div class="eqpanel" style="margin-top:14px"><h3>망치 가방 <small>${nOwn} / ${HAM.length-1} · <button class="linkbtn" data-gostab="ham">상점에서 더 사기</button></small></h3>
   <div class="eqgrid">${own.map(h=>`<button class="eqit${h.id===m.id?' main':''}${s&&h.id===s.id?' sub':''}${sel&&sel.id===h.id?' sel':''}" data-eqsel="${h.id}">${h.id===m.id?'<em class="eqtg m">주</em>':''}${s&&h.id===s.id?'<em class="eqtg s">보조</em>':''}<img src="../img/hm-${h.id}.webp" alt=""><b>${h.name}${hamTag(h)}</b><small>${h.up?`+${h.up}%p`:h.price?'+0%p':'기본'}${h.eff?' · '+h.eff:''}</small></button>`).join('')}</div>
   ${sel?hamUpBox(sel):''}
   ${sel?`<div class="eqpop"><img src="../img/hm-${sel.id}.webp" alt=""><span><b>${sel.name}</b> · ${ef(sel)}<br><small>${sel.id===m.id?'지금 주 망치예요':s&&sel.id===s.id?'지금 보조 망치예요':'어디에 끼울까요?'}</small></span><span style="flex:1"></span>
@@ -3631,7 +3631,7 @@ document.addEventListener('click',e=>{
     const m2=$('eqMsg');if(m2)m2.textContent=`🔨 ${h.name}이(가) +${lv+1}이 됐어요!${lv+1>=HAM_MAX?' 최대 단계예요!':''}`;return}
   const mm=e.target.closest('[data-eqmain]');if(mm){const id=mm.dataset.eqmain,h=HAM.find(x=>x.id===id);if(!h||(h.price&&!S.hams.includes(id))||busy)return;S.ham=id==='wood'?'':id;if(S.ham2===S.ham)S.ham2='';eqSel=null;render();save();$('eqMsg').textContent=`'${h.name}'을(를) 주 망치로 들었어요.`;return}
   const sb=e.target.closest('[data-eqsub]');if(sb){const id=sb.dataset.eqsub,h=HAM.find(x=>x.id===id);if(id==='x')return;if(id&&(!h||!h.eff||h.noSub||!S.hams.includes(id)||id===S.ham))return;S.ham2=id;eqSel=null;render();save();$('eqMsg').textContent=id?`'${h.name}'을(를) 보조 칸에 끼웠어요. ${h.eff} 효과가 절반만큼 더해져요.`:'보조 망치를 뺐어요.';return}
-  const gs=e.target.closest('[data-gostab]');if(gs){shopTab=gs.dataset.gostab;renderShop()}
+  const gs=e.target.closest('[data-gostab]');if(gs){shopOpen(gs.dataset.gostab)}   /* 그 칸만 보이는 상점 창으로 */
 });
 /* 꾸민 캐릭터 그림(프로필 카드용): 공개 프로필 p.c = '모자.옷.신발.장신구' id */
 const HERO_URL={};
@@ -6648,7 +6648,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test51';
+const APP_VER='1.8.5-test52';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
