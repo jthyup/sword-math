@@ -3,7 +3,7 @@
 #   python tools/raw_assets.py icons   → img/ui/gi_*.png (아이콘 12개, 배경 투명)
 #   python tools/raw_assets.py icons2  → img/ui/gi_*.png (메뉴 아이콘 16개, icon2.png 4×4)
 #   python tools/raw_assets.py outfit  → img/ui/co_*.png (꾸미기 20개, outfit.png 5×4)
-#   python tools/raw_assets.py shop    → img/shop/room.webp (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 망치 진열장에 다리 붙여 바닥에 세움)
+#   python tools/raw_assets.py shop    → img/shop/room.webp + room_px.png(도트판) (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 망치 진열장에 다리 붙여 바닥에 세움)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
 import numpy as np
@@ -120,6 +120,16 @@ def anvil():
 
 
 
+PX_W = 425   # 상점 방 도트 칸: 방 680칸 ÷ 캐릭터 1.6배 = 425칸 (색 줄이기는 불빛이 죽어서 안 함)
+
+def px_shop(im=None):
+    """상점 배경을 대장간 방처럼 굵은 도트로: 425×125로 줄여서 → img/shop/room_px.png
+    (게임은 이걸 칸 그대로 키워서 그려요. 캐릭터 도트(1.6배) 크기와 같아요)"""
+    im = (im or Image.open(os.path.join(ROOT, 'img', 'shop', 'room.webp'))).convert('RGB')
+    gh = round(PX_W * 200 / 680)
+    q = im.resize((PX_W, gh), Image.LANCZOS)
+    f = os.path.join(ROOT, 'img', 'shop', 'room_px.png'); q.save(f, optimize=True); print('→', f, q.size)
+
 def shop():
     """상점 방 배경: 제미나이 shop_clean.png(바닥 망치대 지운 판)에서
     ① 창문 밑 작은 공구 탁자를 왼쪽 벽 판자·바닥으로 덮고 ② 망치 진열장(hammer_wall.png)에 다리를 붙여 창문 앞 바닥 가운데에 세우고
@@ -171,6 +181,7 @@ def shop():
     out.paste(im, (X(bx0), X(by0)), im)
     out = out.resize((2000, 588), Image.LANCZOS)
     f = os.path.join(ROOT, 'img', 'shop', 'room.webp'); out.save(f, quality=88, method=6)
+    px_shop(out)
     peg_px = [(((c - L) / ww), ((cy - T) / tot.shape[0])) for c in (610, 923, 1247, 1571, 1884) for cy in (601, 1013)]
     U = 680 / 2000                                # 방 칸 = 배경 2000폭 × 0.34
     print('배경', f)
@@ -180,4 +191,4 @@ def shop():
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
      'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
-     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop}[sys.argv[1]]()
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop}[sys.argv[1]]()
