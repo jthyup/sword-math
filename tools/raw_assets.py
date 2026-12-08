@@ -245,6 +245,8 @@ def hero2():
                     if 0 <= sy < H and 0 <= sx < W and y0 <= sy < y1 and x0 <= sx < x1 and not bg[sy, sx]:
                         out[yy, i * fw + xx] = (*a[sy, sx], 255)
         os.makedirs(os.path.join(ROOT, 'img', 'hero'), exist_ok=True)
+        if n == 'male':   # 남자 서 있기 그림만 머리가 납작한 모자처럼 그려져 있어서, 걷기 1번의 머리(목 위 26줄)를 옮겨 붙여요
+            out[:26, 0:fw] = out[:26, fw:2 * fw]
         f = os.path.join(ROOT, 'img', 'hero', f'{n}.png'); Image.fromarray(out, 'RGBA').save(f, optimize=True); print('→', f, out.shape[1], 'x', out.shape[0])
 
 def keeper():
