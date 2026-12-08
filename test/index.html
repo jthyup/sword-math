@@ -2944,7 +2944,7 @@ function layout(){
     {id:'rank',x:L_.board,y:fy,rx:13,ry:9,top:wallH-36,label:'🏆 랭킹',go:()=>{if($('tabRank').hidden){hint.textContent='랭킹은 선생님이 열어 주시면 볼 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('rank')}}];
   {const sy=178,st=126,SH=(id,x,label,k)=>({id,x,y:sy,rx:32,ry:40,top:st,label,go:()=>shopOpen(k)});
    shopSpots=[{id:'exit',x:40,y:sy,rx:28,ry:40,top:st,label:'🚪 대장간으로 나가기',go:()=>shopExit()},
-    SH('s_bg',122,'🖼 강화대 배경 사기','bg'),Object.assign(SH('s_ham',218,'🔨 망치 사기','ham'),{top:66}),SH('s_cos',340,'🧔 주인에게 꾸미기 사기','cos'),
+    SH('s_bg',122,'🖼 강화대 배경 사기','bg'),Object.assign(SH('s_ham',246,'🔨 망치 사기','ham'),{top:70}),SH('s_cos',340,'🧔 주인에게 꾸미기 사기','cos'),
     SH('s_sw',446,'🗡 검 사기','sword'),SH('s_frag',548,'💎 검 조각 쓰기','frag'),SH('s_etc',640,'🎒 기타 물건 사기','etc')]}
   spots=scene==='shop'?shopSpots:forgeSpots;
   if(!pc)pc={x:A.x-40,y:Math.min(H-10,A.y+26)};
@@ -3111,38 +3111,17 @@ const SPD=85;
 let shopA=null;
 /* 상점 방 망치 진열장: 상점에서 파는 망치 10개를 위아래 5개씩(그림 속 망치 자리를 덮어요). 가진 망치는 아래에 초록 표시 */
 const shopHm={};
-/* 상점 망치 진열대: 배경 그림의 나무 걸이대와 같은 모양(굵은 갈색 테두리·따뜻한 나무색)으로, 걸이대 2개에 상점 망치 10개를 손잡이가 아래로 가게 걸어요.
-   방 1칸=3점이라 거칠어지지 않게 6배 크기 캔버스에 한 번 그려 두고(가진 망치가 바뀌면 다시) 붙여요. 가진 망치는 손잡이 밑에 초록 표 */
-const HR={x0:180,x1:260,y0:80,y1:160,K:6};let hrCv=null,hrKey='';
-function shopHams(c){const hs=HAM.filter(h=>h.price),own=(S&&S.hams)||[];
-  hs.forEach(h=>{if(!shopHm[h.id]){const im=shopHm[h.id]=new Image();im.src=`../img/hm-${h.id}.webp`}});
-  const k=own.join()+'|'+hs.filter(h=>shopHm[h.id].complete&&shopHm[h.id].naturalWidth).length;
-  if(k!==hrKey||!hrCv){hrKey=k;hrCv=hrDraw(hs,own)}
-  c.imageSmoothingEnabled=true;c.drawImage(hrCv,HR.x0,HR.y0,HR.x1-HR.x0,HR.y1-HR.y0);c.imageSmoothingEnabled=false}
-function hrDraw(hs,own){const K=HR.K,W=(HR.x1-HR.x0)*K,H=(HR.y1-HR.y0)*K,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  x.scale(K,K);x.lineJoin='round';const OL='#3b2412';
-  const wood=(px,py,w,h,rad,light)=>{x.beginPath();x.roundRect(px,py,w,h,rad);const g=x.createLinearGradient(px,py,px+w,py+h);g.addColorStop(0,light?'#c89058':'#b47a42');g.addColorStop(1,'#7a4a22');x.fillStyle=g;x.fill();
-    x.lineWidth=.9;x.strokeStyle=OL;x.stroke();x.fillStyle='rgba(255,220,160,.35)';x.fillRect(px+.8,py+.7,Math.max(0,w-1.6),.7)};
-  /* 서 있는 나무 진열판 하나: 판자 뒤판+양쪽 기둥+위 지붕 판+선반 2줄(줄마다 망치 5개) */
-  const L=184-HR.x0,R=258-HR.x0,T=78-HR.y0,B=158-HR.y0;
-  x.fillStyle='rgba(30,15,5,.4)';x.beginPath();x.ellipse((L+R)/2,B,(R-L)/2+4,3,0,0,Math.PI*2);x.fill();
-  x.beginPath();x.rect(L+3,T+5,R-L-6,B-T-8);const g=x.createLinearGradient(0,T,0,B);g.addColorStop(0,'#8e5c2e');g.addColorStop(1,'#6e4220');x.fillStyle=g;x.fill();
-  x.strokeStyle='rgba(50,28,12,.75)';x.lineWidth=.6;for(let px=L+3+7.4;px<R-4;px+=7.4){x.beginPath();x.moveTo(px,T+5);x.lineTo(px,B-3);x.stroke()}
-  x.fillStyle='rgba(255,220,160,.12)';for(let px=L+3;px<R-4;px+=7.4)x.fillRect(px+.6,T+5,1,B-T-8);
-  x.lineWidth=.9;x.strokeStyle=OL;x.strokeRect(L+3,T+5,R-L-6,B-T-8);
-  const rows=[[T+9,T+44],[T+45,B-4]];
-  rows.forEach(([rt,rb],ri)=>{
-    x.fillStyle='rgba(20,10,4,.35)';x.fillRect(L+4,rb-3,R-L-8,3);                 // 선반 밑 그늘
-    hs.slice(ri*5,ri*5+5).forEach((h,i)=>{const cx=L+12+i*(R-L-24)/4,im=shopHm[h.id];
-      x.fillStyle='#d8c08a';x.beginPath();x.arc(cx,rt+1.5,1,0,Math.PI*2);x.fill();x.strokeStyle=OL;x.lineWidth=.4;x.stroke();   // 걸이 못
-      if(im&&im.complete&&im.naturalWidth){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=1.5;x.shadowOffsetY=.8;x.drawImage(im,cx-13,rt-1,26,26);x.restore()}
-    });
-    wood(L+2,rb-.5,R-L-4,3.4,1.2,true);                                          // 선반 앞 판
-    hs.slice(ri*5,ri*5+5).forEach((h,i)=>{const cx=L+12+i*(R-L-24)/4;if(own.includes(h.id)){x.beginPath();x.roundRect(cx-3.5,rb+.2,7,2,1);x.fillStyle='#5fd068';x.fill();x.lineWidth=.45;x.strokeStyle='#1d4d22';x.stroke()}})});
-  wood(L,T+2,5,B-T-2,2,true);wood(R-5,T+2,5,B-T-2,2);                            // 양쪽 기둥
-  wood(L-2,T,R-L+4,5,2,true);                                                    // 위 지붕 판
-  wood(L-1,B-3,7,3.5,1);wood(R-6,B-3,7,3.5,1);                                   // 발
-  return cv}
+/* 상점 망치 걸이: 창문 밑 벽 망치걸이는 배경 그림에 들어 있어요(tools/raw_assets.py shop). 그 못 10개(위·아래 5개씩)에 상점 망치를 걸어요.
+   가진 망치는 손잡이 밑에 초록 표 */
+const HPEG={xs:[218.8,232.2,246.2,260.1,273.6],ys:[91.2,101.3]};
+function shopHams(c){const hs=HAM.filter(h=>h.price),own=(S&&S.hams)||[];c.imageSmoothingEnabled=true;
+  hs.forEach((h,i)=>{let im=shopHm[h.id];if(!im){im=shopHm[h.id]=new Image();im.src=`../img/hm-${h.id}.webp`}
+    const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1],z=12;
+    if(im.complete&&im.naturalWidth){c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=2;c.shadowOffsetY=1;c.drawImage(im,x-z/2,y-z*.28,z,z);c.restore()}
+  });
+  hs.forEach((h,i)=>{if(!own.includes(h.id))return;const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1]-4.2;   /* 가진 망치: 못 위 초록 표 */
+    c.fillStyle='#1d4d22';c.fillRect(x-2.8,y,5.6,2);c.fillStyle='#5fd068';c.fillRect(x-2.4,y+.35,4.8,1.3)});
+  c.imageSmoothingEnabled=false}
 function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(b)b.click()}
 function sceneGo(s){scene=s;spots=s==='shop'?shopSpots:forgeSpots;cur=null;goB.hidden=true;walking=false;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;
   if(s==='shop'){pc.x=48;pc.y=182;face=1}else{pc.x=L_.door+14;pc.y=wallH+14;face=1}
@@ -6615,7 +6594,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test42';
+const APP_VER='1.8.5-test43';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
