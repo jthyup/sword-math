@@ -1309,6 +1309,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 @media(max-width:600px){.card:not(.towercard){padding:8px}.tabs button{padding:6px 10px;font-size:14px}.btn{font-size:17px}.wxcard,.hcard,.fcard{padding:6px!important}}
 .gi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .08em;object-fit:contain;pointer-events:none}
 .btg div{justify-content:flex-start!important;align-items:center}.btg div b{margin-left:auto}
+.shopcard.one .shopcat{display:none}
 </style>
 </head>
 <body>
@@ -1420,7 +1421,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   <div id="eqBody"></div>
 </section>
 <section class="card shelfcard shopcard" data-panel="shop">
-  <div class="shelfhead"><h2><i class="pi big" style="--i:url(img/ui/ic_bag.png)" aria-hidden="true"></i> 상점</h2><span class="goldpill">가진 골드 <b id="shopGold">0</b></span><button class="ghost eqx pex" type="button" aria-label="닫기">✕ 닫기</button></div>
+  <div class="shelfhead"><h2><i class="pi big" style="--i:url(img/ui/ic_bag.png)" aria-hidden="true"></i> <span id="shopTitle">상점</span></h2><span class="goldpill">가진 골드 <b id="shopGold">0</b></span><button class="ghost eqx pex" type="button" aria-label="닫기">✕ 닫기</button></div>
   <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true"><i class="pi" style="--i:url(img/ui/ic2_pic.png)" aria-hidden="true"></i>강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_hammer.png)" aria-hidden="true"></i>망치</button><button class="chip" data-stab="sword" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_sword.png)" aria-hidden="true"></i>검</button><button class="chip" data-stab="frag" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_puzzle.png)" aria-hidden="true"></i>검 조각·복구</button><button class="chip" data-stab="cos" aria-pressed="false"><i class="pi" style="--i:url(img/ui/co_hat_wizard.png)" aria-hidden="true"></i>꾸미기</button><button class="chip" data-stab="etc" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_gift.png)" aria-hidden="true"></i>기타</button></div>
   <div class="shoppv" id="shopPv"><canvas class="wxcv" id="pvWxCv" aria-hidden="true"></canvas><span id="shopPvName"></span></div>
   <div id="wxBox" hidden></div>
@@ -2843,7 +2844,7 @@ function peCard(k){return document.querySelector(k==='equip'?'.eqcard':k==='shop
 function openPE(k){if(!peCur)eqLast=document.activeElement;['prof','equip','shop','shelf'].forEach(x=>{const c=peCard(x);if(!c)return;const on=x===k;c.classList.toggle('pepop',on);c.classList.toggle('tabhide',!on);if(on){c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label',x==='equip'?'장비':x==='shop'?'상점':x==='shelf'?'보관함':'프로필')}else{c.removeAttribute('role');c.removeAttribute('aria-modal')}});
   peCur=k;document.querySelectorAll('[data-pe]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pe===k));$('eqBack').hidden=false;document.body.classList.add('eqopen');try{render()}catch(e){}
   if(k==='prof'&&typeof renderProf==='function')try{renderProf()}catch(e){}
-  if(k==='shop'){try{renderShop()}catch(e){}if(typeof pvWxStart==='function')pvWxStart()}
+  if(k==='shop'){const sc=peCard('shop');if(sc)sc.classList.remove('one');$('shopTitle').textContent='상점';try{renderShop()}catch(e){}if(typeof pvWxStart==='function')pvWxStart()}
   setTimeout(()=>{const x=peCard(k).querySelector('.pex');x&&x.focus()},0)}
 function openEq(){openPE('equip')}
 function closeEq(){if(!peCur)return;['prof','equip','shop','shelf'].forEach(x=>{const c=peCard(x);if(!c)return;c.classList.remove('pepop');c.removeAttribute('role');c.removeAttribute('aria-modal');c.classList.toggle('tabhide',(x==='shelf'?'forge':x)!==tab)});peCur='';$('eqBack').hidden=true;document.body.classList.remove('eqopen');if(eqLast&&eqLast.isConnected)eqLast.focus()}
@@ -3122,7 +3123,8 @@ function shopHams(c){const hs=HAM.filter(h=>h.price),own=(S&&S.hams)||[];c.image
   hs.forEach((h,i)=>{if(!own.includes(h.id))return;const x=HPEG.xs[i%5],y=HPEG.ys[i<5?0:1]-5.5;   /* 가진 망치: 못 위 초록 표 */
     c.fillStyle='#1d4d22';c.fillRect(x-2.8,y,5.6,2);c.fillStyle='#5fd068';c.fillRect(x-2.4,y+.35,4.8,1.3)});
   c.imageSmoothingEnabled=false}
-function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(b)b.click()}
+/* 상점 방 진열대로 열면 그 칸만 보여요(위 칸 고르기 줄은 숨김) */
+function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(!b)return;b.click();const c=peCard('shop');if(c)c.classList.add('one');$('shopTitle').textContent=b.textContent.trim()}
 function sceneGo(s){scene=s;spots=s==='shop'?shopSpots:forgeSpots;cur=null;goB.hidden=true;walking=false;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;
   if(s==='shop'){pc.x=48;pc.y=182;face=1}else{pc.x=L_.door+14;pc.y=wallH+14;face=1}
   camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));fadeA={t0:performance.now(),d:RM?150:450};start()}
