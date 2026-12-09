@@ -1038,6 +1038,8 @@ body.dng{background:#050302}
 .twdg.running .twshop,.twdg.running .twstats,.twdg.running .twms{max-height:0;opacity:0;margin:0;padding-top:0;padding-bottom:0;overflow:hidden;pointer-events:none}
 .twdg.running .twfl button{opacity:.3;pointer-events:none}
 .twshop.flash{animation:twflash 1.2s ease}@keyframes twflash{0%,60%{box-shadow:0 0 0 3px #ffd43b,0 0 24px rgba(255,212,59,.6);border-radius:16px}100%{box-shadow:none}}
+.twauto{font:400 15px "Black Han Sans",sans-serif;min-height:50px;padding:0 16px;border-radius:14px;border:2px solid #6b5aa0;background:#241a3a;color:#cfc4f0;cursor:pointer}.twauto b{font-weight:400;color:#8f86b0}.twauto.on{background:linear-gradient(180deg,#3ad07a,#16924a);border-color:#0d5a2d;color:#062b14;box-shadow:0 4px 0 #0b4a25}.twauto.on b{color:#fff}.twauto.lock{opacity:.6;cursor:default;font-size:13px}.twauto.lock small{display:block;font:11px var(--body,inherit)}
+.twautobar{margin:0 auto 6px;padding:5px 12px;border-radius:10px;background:rgba(40,190,100,.22);border:1px solid #3ad07a;color:#d9ffe6;font-size:15px;display:inline-flex;gap:6px;align-items:center}.twautobar.stop{background:rgba(255,160,60,.16);border-color:#ff9f43;color:#ffe2bf}.twautobar button{font:inherit;font-size:13px;padding:2px 10px;border-radius:8px;border:0;background:#fff;color:#222;cursor:pointer}
 .twgo.gray{background:linear-gradient(180deg,#ced4da,#868e96);box-shadow:0 5px 0 #343a40}
 .twhint{flex:1 1 260px;font-size:13.5px;color:#ffe8a3}
 .twshop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
@@ -6769,7 +6771,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test67';
+const APP_VER='1.8.5-test68';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
@@ -7195,7 +7197,11 @@ const twCost=u=>Math.round(u.c0*Math.pow(1.25,TW().lv[u.k]));
 function twStat(){const lv=TW().lv,L=S.w.L||0;return {dmg:(10+L/3)*(L>=100?1.2:1)*(1+.1*lv.atk),aps:1+.1*lv.aps,mvT:.8*Math.pow(.92,lv.mv),crit:.03*lv.crit,time:TW_T+lv.time,pierce:lv.pierce}}
 const twHp=(f,i)=>Math.round(20*Math.pow(1.06,f-1)*(f%10===0&&i===TW_N-1?4:1));
 const twMed=(f,win)=>win?2+Math.floor(f/5):1;
-function twRw(f){const n=f/10;return {tk:2+n,fr:10+10*n,g:1000+1000*n,sp:f===50?'🏅 「탑 중턱」 배지':f===100?'👑 「탑 정복자」 칭호':''}}
+function twRw(f){const n=f/10;return {tk:2+n,fr:10+10*n,g:1000+1000*n,sp:f===30?'🔁 자동 도전 열림':f===50?'🏅 「탑 중턱」 배지':f===100?'👑 「탑 정복자」 칭호':''}}
+/* 30층 돌파 보상: 자동 도전 — 켜 두면 층을 깰 때마다 3초 뒤 다음 층에 저절로 도전(실패·입장권 없음·100층이면 멈춤). 켜짐은 기기에 저장 */
+const TW_AUTO=30,twAutoOk=()=>!!TW().got[TW_AUTO]||twFree();let twAuto=localStorage.getItem('sm-twauto')==='1',twAutoIv=0;
+function twAutoClr(){clearInterval(twAutoIv);twAutoIv=0}
+function twAutoBtn(){return twAutoOk()?`<button class="twauto${twAuto?' on':''}" id="twAuto" type="button" aria-pressed="${twAuto}">🔁 자동 도전 <b>${twAuto?'켜짐':'꺼짐'}</b></button>`:`<button class="twauto lock" type="button" disabled title="${TW_AUTO}층을 처음 깨면 열려요">🔒 자동 도전 <small>${TW_AUTO}층 돌파 보상</small></button>`}
 function twRwTxt(r){return `강화권 ${r.tk} · 조각 ${r.fr} · 골드 ${fmtN(r.g)}${r.sp?' · '+r.sp:''}`}
 const TW_MOBC=[['#69db7c','#2b8a3e'],['#b197fc','#5f3dc4'],['#dee2e6','#495057'],['#ffa94d','#d9480f'],['#ff6b6b','#a61e4d'],['#74c0fc','#1864ab'],['#ffd43b','#e67700'],['#f783ac','#a61e4d'],['#63e6be','#087f5b'],['#e599f7','#862e9c']];
 const TW_TH=[['forest',['forest0','forest2']],['cave',['cave0','cave1','cave2']],['crypt',['crypt0','crypt1','crypt2']],['lava',['lava0','lava1','lava2']],['ice',['ice0','ice1','ice2']]];
@@ -7222,7 +7228,7 @@ function renderTower(){const box=$('towerBody');if(!box)return;const t=TW();twTo
      <div class="twhud"><div class="twtbar" id="twTbar"><i id="twTfill" style="width:100%"></i><span id="twTtxt">${twStat().time.toFixed(1)}초</span></div><div class="twkills" id="twKills">0 / ${TW_N}</div><button class="twspd" id="twSpd" type="button" aria-label="빠르기">${tw3.spd>1?'▶▶ 2배':'▶ 1배'}</button></div>
      <div class="twmini" id="twMini"></div><div class="twcd" id="twCd"></div><div class="twres" id="twRes"><div id="twResIn"></div></div></div>
    <div class="twctl"><div class="twfl">${twFree()?`<button type="button" id="twPrev10" aria-label="10층 아래" ${f<=1?'disabled':''}>«</button>`:''}<button type="button" id="twPrev" aria-label="아래층" ${f<=1?'disabled':''}>◀</button><b>${f}층</b><button type="button" id="twNext" aria-label="위층" ${f>=twTop()?'disabled':''}>▶</button>${twFree()?`<button type="button" id="twNext10" aria-label="10층 위" ${f>=twTop()?'disabled':''}>»</button>`:''}</div>
-     <button class="twgo" id="twGo" type="button" ${twNoTk(t)?'disabled':''}>${pi('sword')} 도전! <small>입장권 1장</small></button>
+     <button class="twgo" id="twGo" type="button" ${twNoTk(t)?'disabled':''}>${pi('sword')} 도전! <small>입장권 1장</small></button>${twAutoBtn()}
      <span class="twhint" id="twHint"></span></div>
    <div class="twshop" id="twShop"></div>
    <div class="twstats" id="twStats"></div>
@@ -7355,7 +7361,7 @@ if(window.__smTest)window.__smTest.tw3=o=>{Object.assign(tw3,o||{});tw3Draw(0);r
 function twEnd(win){twRun=false;twRunUI(false);twExitLbl();twHero.classList.remove('run','atk');const t=TW(),f=t.f,med=twMed(f,win);t.med+=med;let ms='';
   if(win&&f>t.best)t.best=f;
   if(win&&f%10===0&&!t.got[f]){t.got[f]=1;const r=twRw(f);S.tk+=r.tk;S.frag+=r.fr;S.fragTotal+=r.fr;fragLog(r.fr,'tower',`${f}층`);S.gold+=r.g;
-    ms=`<div class="twrw big"><span class="twchest">${pi('gift',1)}</span> ${f}층 돌파 보상! ${twRwTxt(r)}<small>강화권·조각·골드는 본게임에서 바로 쓸 수 있어요</small></div>`}
+    ms=`<div class="twrw big"><span class="twchest">${pi('gift',1)}</span> ${f}층 돌파 보상! ${twRwTxt(r)}<small>강화권·조각·골드는 본게임에서 바로 쓸 수 있어요${f===TW_AUTO?' · 「🔁 자동 도전」을 켜면 다음 층으로 저절로 올라가요!':''}</small></div>`;if(f===TW_AUTO){const a=$('twAuto')||document.querySelector('.twauto.lock');if(a)a.outerHTML=twAutoBtn()}}
   save();render();
   const tot=twMvS+twAtS||1,st=twStat(),rem=twMobs.reduce((a,m)=>a+Math.max(0,m.hp),0),dps=st.dmg*(1+st.crit)*st.aps,need=rem/dps,
     tip=!win&&twMvS>twAtS*.6?'👟 이동에 시간을 많이 썼어요. 이동 속도를 올려 보세요!':!win?'🗡️ 공격력이나 ⚡ 공격 속도를 올려 보세요!':'',
@@ -7365,6 +7371,13 @@ function twEnd(win){twRun=false;twRunUI(false);twExitLbl();twHero.classList.remo
    <div class="twrws">${ms}<div class="twrw">${pi('coin')} 탑 메달 +${med}</div></div>${tip?`<div class="twtip">${tip}</div>`:''}
    <div class="btns">${win&&f<TW_MAX?`<button class="twgo hot" id="twResGo" type="button" ${twNoTk(t)?'disabled':''}>${pi('sword')} ${f+1}층 바로 도전!<small>입장권 ${twFree()?'시험판 무제한':`1장 · 남은 ${t.tk}장`}</small></button>`:''}<button class="twgo shop" id="twResShop" type="button">${pi('bag')} 상점으로</button><button class="twgo gray" id="twResOk" type="button">${win?'이 층 다시':'다시 도전'}</button></div>`;
   $('twRes').classList.toggle('win',!!win);if(win){tw3.win=0;tw3.cf=[]}
+  twAutoClr();if(twAuto&&twAutoOk()){const why=!win?'못 깨서 멈췄어요. 능력을 올리고 다시 도전해 보세요!':f>=TW_MAX?'100층까지 다 올랐어요!':twNoTk(t)?'입장권이 없어서 멈췄어요.':'';
+    const bx=document.createElement('div');bx.className='twautobar'+(why?' stop':'');
+    if(why)bx.innerHTML=`🔁 자동 도전 · ${why}`;
+    else{let n=3;bx.innerHTML=`🔁 <b id="twAutoN">${n}</b>초 뒤 <b>${f+1}층</b> 자동 도전 <button type="button" id="twAutoStop">멈추기</button>`;
+      twAutoIv=setInterval(()=>{const r=$('twRes');if(!r||!r.classList.contains('on')||twRun){twAutoClr();return}n--;const e=$('twAutoN');if(e)e.textContent=n;
+        if(n<=0){twAutoClr();const tt=TW();if(twNoTk(tt))return;r.classList.remove('on');tt.f=Math.min(TW_MAX,tt.f+1);save();renderTower();twStart()}},1000)}
+    $('twResIn').prepend(bx)}
   $('twRes').classList.add('on');twPaint()}
 function twExitLbl(){const b=$('twExit');if(!b)return;b.innerHTML=twRun?`${pi('close')} 도전 그만두기`:`${pi('door')} 탑에서 나가기`;b.classList.toggle('quit',twRun)}
 function twAbort(){cancelAnimationFrame(twRaf);clearInterval(twCdIv);twRun=false;twRunUI(false);twExitLbl();twSetup();twPaint();const h=$('twHint');if(h)h.innerHTML='🏳️ 도전을 그만뒀어요. 입장권 1장은 사용됐어요.'}
@@ -7377,6 +7390,9 @@ document.addEventListener('click',e=>{if(e.target.id==='twUnLater'||e.target.id=
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.closest('#towerCard'))return;const t=TW();
   if(b.id==='twEnter'&&!twLocked()){const go=()=>{twView='dg';document.body.classList.add('dng');renderTower()};if(RM)go();else twGoFx(go);return}
   if(b.id==='twExit'){if(twRun){twAbort();return}const back=()=>{twView='gate';renderTower()};if(RM)back();else twGoFx(back,true);return}
+  if(b.id==='twAuto'){twAuto=!twAuto;localStorage.setItem('sm-twauto',twAuto?'1':'0');if(!twAuto){twAutoClr();const x=document.querySelector('.twautobar');if(x)x.remove()}b.outerHTML=twAutoBtn();return}
+  if(b.id==='twAutoStop'){twAuto=false;localStorage.setItem('sm-twauto','0');twAutoClr();const x=document.querySelector('.twautobar');if(x)x.remove();const a=$('twAuto');if(a)a.outerHTML=twAutoBtn();return}
+  if(/^twRes|^twExit$/.test(b.id))twAutoClr();
   if(twRun&&b.id!=='twSpd')return;
   if(b.id==='twPrev'&&t.f>1){t.f--;renderTower()}
   if(b.id==='twNext'&&t.f<twTop()){t.f++;renderTower()}
