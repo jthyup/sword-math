@@ -43,7 +43,7 @@ with sync_playwright() as p:
     pg.evaluate("__smTest.warp('tower')"); pg.wait_for_timeout(500)
     check('시험의 탑 문 앞에서 버튼이 떠요', pg.is_visible('#roomGo') and '시험의 탑' in pg.inner_text('#roomGo'))
     pg.keyboard.press('Space'); pg.wait_for_timeout(400)
-    check('닫혀 있으면 팝업으로 알려요', pg.is_visible('#ntModal') and '시험의 탑' in pg.inner_text('#ntTitle') and pg.inner_text('#ntIc') == '🗼')
+    check('닫혀 있으면 팝업으로 알려요', pg.is_visible('#ntModal') and '시험의 탑' in pg.inner_text('#ntTitle') and (pg.inner_text('#ntIc') == '🗼' or pg.locator('#ntIc img[alt="🗼"]').count() == 1))
     pg.keyboard.press('Space'); pg.wait_for_timeout(300)
     check('스페이스바로 팝업을 닫아요(아이콘은 원래대로)', not pg.is_visible('#ntModal') and pg.inner_text('#ntIc') == '⏳')
     one = "(()=>{const c=document.querySelector('.shopcard');return c.classList.contains('pepop')&&c.classList.contains('one')?(document.querySelector('.shopcat [aria-pressed=true]')||{}).dataset.stab:''})()"

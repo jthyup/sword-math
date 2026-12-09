@@ -1326,7 +1326,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 .qcard.bossq .choices button{background:rgba(80,8,8,.75)!important;background-clip:padding-box!important}
 /* 휴대폰 */
 @media(max-width:600px){.card:not(.towercard){padding:8px}.tabs button{padding:6px 10px;font-size:14px}.btn{font-size:17px}.wxcard,.hcard,.fcard{padding:6px!important}}
-.gi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .08em;object-fit:contain;pointer-events:none}
+.gi.px{image-rendering:pixelated}img.gi{display:inline-block;width:1.3em!important;height:1.3em!important;max-width:none;vertical-align:-.3em;margin:0 .08em;object-fit:contain;pointer-events:none}
 .btg div{justify-content:flex-start!important;align-items:center}.btg div b{margin-left:auto}
 .shopcard.one .shopcat{display:none}
 </style>
@@ -8104,12 +8104,15 @@ async function startFirebase(){
 /* 도트 아이콘(제미나이 그림 → tools/raw_assets.py icons, img/ui/gi_*.png): 화면 글자 속 이모지를 자동으로 그림으로 바꿔요.
    입력칸·고르기 칸·그림(svg)·.nogi 안은 그대로. 새 이모지를 넣고 싶으면 GI_MAP에 더하면 돼요 */
 const GI_MAP={'🎟':'ticket','🎫':'ticket','🪙':'gold','💰':'gold','💎':'frag','🧩':'frag','🛡':'shield','📜':'scroll','🧿':'ward','⚔':'swords','♻':'revive','🏆':'trophy','💡':'tip','⚠':'warn','💥':'boom',
-  '🧑‍🏫':'teach','🏠':'home','📦':'chest','👤':'prof','🔨':'hammer','👹':'boss','📖':'book','❓':'help','🔑':'key','🎯':'target','🔊':'snd','🔇':'mute','⛶':'fs','🔄':'refresh','👑':'crown','💌':'letter'};
+  '🧑‍🏫':'teach','🏠':'home','📦':'chest','👤':'prof','🔨':'hammer','👹':'boss','📖':'book','❓':'help','🔑':'key','🎯':'target','🔊':'snd','🔇':'mute','⛶':'fs','🔄':'refresh','👑':'crown','💌':'letter',
+  /* v1.8.6 예시: 제미나이 아이콘 12개(icon3.png) + 직접 그린 도트 아이콘(ic:이름 → img/ui/ic4_이름.png) */
+  '💠':'ess','🥇':'m1','🥈':'m2','🥉':'m3','🔥':'fire','❄':'ice','🌳':'tree','🌋':'volcano','🌊':'wave','🏁':'flag','✨':'spark','✅':'check',
+  '🗡':'ic:sword','⚡':'ic:bolt','🎁':'ic:gift','🗼':'ic:tower','🔒':'ic:lock2','🚪':'ic:door','🛒':'ic:bag','🎒':'ic:bag','🖼':'ic:pic','👟':'ic:boot'};
 const GI_RE=new RegExp('('+Object.keys(GI_MAP).sort((a,b)=>b.length-a.length).join('|')+')\uFE0F?','gu'),GI_SKIP=/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|CANVAS|TITLE|svg|text|tspan)$/;
 function giNode(t){if(!t.parentNode)return;const v=t.nodeValue;GI_RE.lastIndex=0;if(!v||!GI_RE.test(v))return;
   for(let e=t.parentNode;e&&e!==document.body;e=e.parentNode){if(GI_SKIP.test(e.nodeName)||(e.classList&&e.classList.contains('nogi')))return}
   const f=document.createDocumentFragment();let i=0;GI_RE.lastIndex=0;
-  v.replace(GI_RE,(m,k,at)=>{if(at>i)f.appendChild(document.createTextNode(v.slice(i,at)));const im=document.createElement('img');im.className='gi';im.alt=k;im.src=`img/ui/gi_${GI_MAP[k]}.png`;im.draggable=false;f.appendChild(im);i=at+m.length;return m});
+  v.replace(GI_RE,(m,k,at)=>{if(at>i)f.appendChild(document.createTextNode(v.slice(i,at)));const im=document.createElement('img');const gv=GI_MAP[k];im.className=gv.startsWith('ic:')?'gi px':'gi';im.alt=k;im.src=gv.startsWith('ic:')?`img/ui/ic4_${gv.slice(3)}.png`:`img/ui/gi_${gv}.png`;im.draggable=false;f.appendChild(im);i=at+m.length;return m});
   if(i<v.length)f.appendChild(document.createTextNode(v.slice(i)));t.parentNode.replaceChild(f,t)}
 function giScan(root){if(!root)return;if(root.nodeType===3){giNode(root);return}if(root.nodeType!==1||GI_SKIP.test(root.nodeName))return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(giNode)}

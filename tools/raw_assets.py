@@ -13,6 +13,7 @@
 #   python tools/raw_assets.py slash   → img/hero/slash_m.png·slash_f.png (뒷모습 베기 6칸, 검은 지우고 손 위치·각도는 출력되는 TW3_SL로)
 #   python tools/raw_assets.py cheer   → img/hero/cheer_m.png·cheer_f.png (앞모습 환호 4칸, 칸 64×64·발바닥 62줄, 뛰어오른 칸은 떠 있게)
 #   python tools/raw_assets.py towerbg → img/tower/bg_*.webp (뒤에서 보는 통로 배경 5장, 소실점 위치 출력)
+#   python tools/raw_assets.py icons3  → img/ui/gi_*.png (정수·메달·불·얼음·나무·화산·물결·깃발·반짝·체크, icon3.png 4×3)
 #   python tools/raw_assets.py mob     → img/tower/mob/forest1.webp (버섯 몬스터, mob_mushroom.png 자홍 배경 → 진짜 도트로 줄였다가 높이 180에 맞춰 키움)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
@@ -73,6 +74,7 @@ NAMES3 = ['hat_straw', 'hat_knight', 'hat_wizard', 'hat_viking', 'hat_pirate',
           'acc_cape', 'acc_goggle', 'acc_scarf', 'acc_halo', 'acc_devil']
 
 
+NAMES4 = ['ess', 'm1', 'm2', 'm3', 'fire', 'ice', 'tree', 'volcano', 'wave', 'flag', 'spark', 'check']
 NAMES2 = ['home', 'chest', 'prof', 'hammer', 'boss', 'book', 'help', 'teach', 'key', 'target', 'snd', 'mute', 'fs', 'refresh', 'crown', 'letter']
 
 
@@ -506,4 +508,4 @@ def cheer():
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
      'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
-     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2, 'keeper': keeper, 'counter': counter, 'slash': slash, 'cheer': cheer, 'towerbg': towerbg, 'mob': mob}[sys.argv[1]]()
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2, 'keeper': keeper, 'counter': counter, 'slash': slash, 'cheer': cheer, 'towerbg': towerbg, 'mob': mob, 'icons3': lambda: icons('icon3.png', 4, 3, NAMES4)}[sys.argv[1]]()
