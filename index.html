@@ -1597,7 +1597,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[]};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,btw:'',brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[]};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -1837,7 +1837,7 @@ function fromRaw(raw){
   o.nick=typeof o.nick==='string'?o.nick.slice(0,8):'';o.wk=typeof o.wk==='string'?o.wk:'';
   if(!o.jail||typeof o.jail!=='object'||!o.jail.u)o.jail=null;if(!o.wr||typeof o.wr!=='object'||Array.isArray(o.wr))o.wr={};o.jfr=typeof o.jfr==='string'?o.jfr.slice(0,40):'';o.bq=o.bq===true;o.tw=twNorm(o.tw);o.tipBoom=o.tipBoom===true;
   if(typeof raw.jfree==='string'&&raw.jfree&&raw.jfree!==o.jfr){o.jail=null;o.jfr=raw.jfree;o.wr={}}
-  for(const k of ['bt','btn','bslN'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
+  for(const k of ['bt','btn','bslN'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl','btw'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
   for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
   return o;
 }
@@ -6246,7 +6246,22 @@ function kstDay(d=new Date()){return new Date(d.getTime()+9*3600e3).toISOString(
 function bossWeek(){return weekKey(new Date(Date.now()-8*3600e3))}
 function bossNum(wk){const t=Date.UTC(+wk.slice(1,5),+wk.slice(5,7)-1,+wk.slice(7,9));return Math.max(0,Math.round((t-BOSS_EPOCH)/(7*864e5)))}
 function bossInfo(){const wk=bossWeek(),i=bossNum(wk),b=BOSSES[i%4],round=Math.floor(i/4);return {wk,i,b,round,mult:Math.pow(1.2,i%4)*(1+.2*round)}}
-function bossHp(){const f=bossInfo();return Math.round(Math.max(10,clsN||25)*BOSS_HP1*f.mult/1000)*1000}
+const bossMult=i=>Math.pow(1.2,i%4)*(1+.2*Math.floor(i/4));
+function bossHpBase(){const f=bossInfo();return Math.round(Math.max(10,clsN||25)*BOSS_HP1*f.mult/1000)*1000}
+/* 지난주 기록으로 이번 주 체력 맞추기(v1.8.7): 목표는 금요일 낮(월 8시부터 100시간)쯤 잡히는 것.
+   지난주에 h시간 만에 잡았으면 지난주 체력 × (100/h, 1~3배) × 보스 배수 차이, 기본 체력보다 적어지지는 않아요.
+   못 잡았으면 지난주 체력 × (넣은 피해 비율, 최소 0.6) × 보스 배수 차이로 줄여요. 첫 공격 때 보스 문서에 저장돼서 그 주 동안 그대로예요 */
+let bossPrevV=null,bossPrevFor='',bossPrevP=null;
+function bossAdapt(){const v=bossPrevFor===bossKey?bossPrevV:null;if(!v||!(+v.hp>0))return null;const f=bossInfo(),ratio=bossMult(f.i)/bossMult(Math.max(0,f.i-1)),start=nextBossAt()-14*864e5;
+  const dead=!!(v.killedAt||(+v.dmg||0)>=+v.hp);
+  if(dead){const t=Date.parse(v.killedAt||'')||start+168*3600e3,h=Math.max(1,(t-start)/3600e3),k=Math.min(3,Math.max(1,100/h));return {dead,h,k,hp:+v.hp*k*ratio}}
+  const k=Math.max(.6,Math.min(1,(+v.dmg||0)/+v.hp));return {dead,h:0,k,hp:+v.hp*k*ratio}}
+function bossHp(){const b=bossHpBase(),a=bossAdapt();let hp=a?(a.dead?Math.max(b,a.hp):a.hp):b;return Math.min(20000000,Math.max(600000,Math.round(hp/1000)*1000))}
+function bossPrevKey(){const c=me?clsDoc(mySchool,myGrade,me.cls):(()=>{const t=bossTCls();return t?clsDoc(t.school,t.grade,t.cls):''})();return c?c+'_'+weekKey(new Date(Date.now()-8*3600e3-7*864e5)):''}
+function bossPrevLoad(){const ck=bossKey,pk=bossPrevKey();if(!pk||mode!=='fb')return Promise.resolve();if(bossPrevFor===ck)return Promise.resolve();
+  if(bossPrevP&&bossPrevP.k===ck)return bossPrevP.p;
+  const p=FF.getDoc(FF.doc(fs,COL_BOSS,pk)).then(d=>{if(bossKey!==ck)return;bossPrevV=d.exists()?d.data():null;bossPrevFor=ck;if(tab==='boss')renderBoss()}).catch(()=>{if(bossKey===ck){bossPrevV=null;bossPrevFor=ck}});
+  bossPrevP={k:ck,p};return p}
 function bossDmgOf(L){L=Math.max(0,Math.floor(+L||0));return Math.round((3000+L*100)*(L>=100?1.2:1))}
 function nextBossAt(){const k=new Date(Date.now()+9*3600e3-8*3600e3),day=(k.getUTCDay()+6)%7;return Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()-day+7)-9*3600e3+8*3600e3}
 var bossPick=null;
@@ -6262,7 +6277,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bpick]');i
 function bossOn(){return (mode==='fb'&&!!me&&!tpId&&!!myGrade&&!!me.cls&&clsBossOn)||(test&&!me)||bossWatch()}
 function bossName(){return (S.nick||(me&&me.name)||'선생님').slice(0,8)}
 function bossUid(){return me?me.id:'local'}
-function btToday(){if(S.btd!==kstDay()){S.btd=kstDay();S.btn=0}return S.btn}
+/* 공격권은 그 주에만 써요(v1.8.7): 월요일 아침 8시 보스가 바뀌면 남은 공격권은 1장에 BT_GOLD 골드로 바꿔 줘요.
+   (모아 둔 공격권으로 월요일 아침에 한꺼번에 잡는 걸 막아요) 처음 이 기능을 받은 주에는 가진 공격권을 그대로 둬요 */
+const BT_GOLD=100;
+function btWeek(){if(!me||test)return;const w=bossWeek();if(S.btw===w)return;const old=S.btw;S.btw=w;
+  if(old&&S.bt>0){const n=S.bt,g=n*BT_GOLD;S.bt=0;S.gold+=g;save();setTimeout(()=>{try{render();renderBossDot();showNotice('👹 새 보스가 나왔어요!',`보스 공격권은 그 주에만 쓸 수 있어요.<br>지난주에 남은 공격권 <b>${n}장</b>을 <b>골드 ${fmtN(g)}</b>으로 바꿨어요.`)}catch(e){}},0);return}
+  save()}
+function btToday(){btWeek();if(S.btd!==kstDay()){S.btd=kstDay();S.btn=0}return S.btn}
 function bossCanEarn(){return bossOn()&&!bossWatch()&&!S.jail&&btToday()<BT_DAY}
 function bossRef(){return FF.doc(fs,COL_BOSS,bossKey)}
 function subBoss(){
@@ -6270,7 +6291,7 @@ function subBoss(){
   const tc=bossWatch()?bossTCls():null;if(bossWatch()&&!tc){$('tabBoss').hidden=false;renderBoss();return}bossKey=(me?clsDoc(mySchool,myGrade,me.cls):tc?clsDoc(tc.school,tc.grade,tc.cls):'test')+'_'+bossWeek();bossSeen=null;
   if(!me&&!tc){bossLocal=bossLocal&&bossLocal.key===bossKey?bossLocal:{key:bossKey,v:{k:bossInfo().b.k,hp:bossHp(),dmg:0,by:{},last:'',lastN:'',killedAt:''}};bossDoc=bossLocal.v;renderBoss();return}
   if(tc){bossTOff=false;FF.getDoc(FF.doc(fs,COL_SET,clsDoc(tc.school,tc.grade,tc.cls))).then(d=>{bossTOff=d.exists()&&d.data().boss===false;renderBoss()}).catch(()=>{})}
-  bossPrevChk=false;unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;bossClaim();bossFinish();if(!bossPrevChk){bossPrevChk=true;bossClaimPrev()}
+  bossPrevLoad();bossPrevChk=false;unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;bossClaim();bossFinish();if(!bossPrevChk){bossPrevChk=true;bossClaimPrev()}
     if(tab==='boss'&&bossView==='battle'&&$('bArena')){bossPaintHp();bossSideList();renderBossDot();if(bossState().killed&&!bossBusy)bossKilledFx()}else renderBoss()},()=>{});
   renderBoss();clkWarn();
 }
@@ -6437,7 +6458,7 @@ function bossGo(cb,out){bossGoing=true;const f=bossInfo(),b=f.b,o=document.creat
   setTimeout(()=>{cb();window.scrollTo({top:Math.max(0,($('tabs')?.getBoundingClientRect().top||0)+scrollY-6)});o.classList.add('fade')},mid);
   setTimeout(()=>{o.remove();bossGoing=false},mid+(out?420:700))}
 function bossCD(){const ms=Math.max(0,nextBossAt()-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}일 ${h}시간`:h?`${h}시간 ${m}분`:`${m}분`}
-function renderBossDot(){const t=$('tabBoss');if(!t)return;let dot=t.querySelector('.bdot');const st=bossState(),show=S.bt>0&&!st.killed&&bossOn();
+function renderBossDot(){btWeek();const t=$('tabBoss');if(!t)return;let dot=t.querySelector('.bdot');const st=bossState(),show=S.bt>0&&!st.killed&&bossOn();
   if(show){if(!dot){dot=document.createElement('span');dot.className='bdot';t.appendChild(dot)}dot.textContent=S.bt}else if(dot)dot.remove()}
 function bossRkHTML(rk,myR){return `${rk.length?rk.slice(0,10).map((x,i)=>`<li class="${x.u===bossUid()?'mine':''}"><span class="n">${i+1}</span><span class="nm"><button class="pcname" type="button" data-bpc="${esc(x.u)}" data-bpr="${i+1}" title="프로필 보기">${esc(x.n)}</button><span class="c">${x.c}번</span></span><span class="v">${fmtN(x.d)}</span></li>`).join(''):'<li><span class="n">-</span><span class="nm">아직 아무도 공격하지 않았어요</span><span></span></li>'}
     ${myR>=10?`<li class="mine"><span class="n">${myR+1}</span><span class="nm">${esc(rk[myR].n)}<span class="c">${rk[myR].c}번</span></span><span class="v">${fmtN(rk[myR].d)}</span></li>`:''}`}
@@ -6462,7 +6483,7 @@ function bossRwCard(tw,st,f){const R=(fr,g)=>`<span class="rv"><span class="fr">
 function bossSideList(){if($('bRwMe'))$('bRwMe').innerHTML=bossRwMe();const el=$('bRk');if(!el)return;const rk=bossRanks(bossState().by);if($('bRkN'))$('bRkN').textContent=rk.length;el.innerHTML=bossRkHTML(rk,rk.findIndex(x=>x.u===bossUid()))}
 /* 보스 방(전투) 안에서는 위쪽 제목·탭을 숨기고 던전 화면만 보여요 */
 function syncDng(){if(tab!=='boss')return;const on=tab==='boss'&&bossView==='battle'&&!!$('bArena');if(document.body.classList.contains('dng')!==on){document.body.classList.toggle('dng',on);if(on)window.scrollTo(0,0)}}
-function renderBoss(){renderBoss0();syncDng()}
+function renderBoss(){btWeek();renderBoss0();syncDng()}
 function renderBoss0(){
   renderBossDot();const box=$('bossBody');if(!box||!bossOn())return;
   if(isAdmin&&bossWatch()&&!bossTCls()){box.innerHTML=bossAdmBar()+'<p class="note">위에서 볼 반을 골라 주세요.</p>';return}
@@ -6479,7 +6500,7 @@ function renderBoss0(){
       <div class="bhero"><img src="img/boss/${b.k}.webp" alt="${esc(b.nm)}"></div>${st.killed?(()=>{const sl=bossDoc&&bossDoc.last?{n:st.by[bossDoc.last]?.n||bossDoc.lastN}:null;return `<div class="slayer${sl?'':' wait'}"><span class="sk">🗡️ 보스 슬레이어</span><b>${sl?esc(sl.n):'마무리 확인 중…'}</b>${sl&&bossDoc.last===bossUid()?'<span class="me">나!</span>':''}</div>`})():''}
       <div class="bgname">${st.killed?`${b.ic} ${esc(b.nm)} 처치 완료`:`${b.ic} ${f.i%4+1}주차 보스: ${esc(b.nm)}${f.round?` <small style="font-size:14px;color:#ffa8a8">(${f.round+1}바퀴째 · 더 강해짐)</small>`:''}`}</div>
       ${st.killed?`<div class="brest">🏆 ${bossDoc&&bossDoc.last?`<b>${esc(st.by[bossDoc.last]?.n||bossDoc.lastN||'')}</b>의 마지막 한 방으로 `:''}우리 반이 보스를 쓰러뜨렸어요!<br>다음 보스가 나올 때까지 쉬는 시간이에요. 보스 문제로 받은 공격권은 계속 모아둘 수 있어요.<span class="cd">${nx.ic} ${esc(nx.sh)}까지 ${bossCD()}</span></div>`
-      :`<div class="bpills"><span class="bpill">보스 체력 <b>${fmtN(st.hp)}</b></span><span class="bpill">남은 체력 <b>${Math.ceil(st.left/st.hp*100)}%</b></span><span class="bpill">참여 <b>${rk.length}명</b></span>${tw?`<span class="bpill">🧑‍🏫 ${tc.grade}학년 ${tc.cls}반</span>`:`<span class="bpill">내 공격권 <b>${S.bt}</b>장</span>`}</div>
+      :`<div class="bpills"><span class="bpill">보스 체력 <b>${fmtN(st.hp)}</b></span>${(a=>a?`<span class="bpill" title="지난주 기록으로 체력을 맞췄어요">📈 ${a.dead?`지난주 ${a.h<24?Math.max(1,Math.round(a.h))+'시간':Math.round(a.h/24*10)/10+'일'} 만에 처치`:`지난주 ${Math.round(a.k*100)}%까지`} → 체력 <b>×${(Math.round(a.k*10)/10).toFixed(1)}</b></span>`:'')(bossAdapt())}<span class="bpill">남은 체력 <b>${Math.ceil(st.left/st.hp*100)}%</b></span><span class="bpill">참여 <b>${rk.length}명</b></span>${tw?`<span class="bpill">🧑‍🏫 ${tc.grade}학년 ${tc.cls}반</span>`:`<span class="bpill">내 공격권 <b>${S.bt}</b>장</span>`}</div>
       ${tw&&bossTOff?'<p class="brest" style="border-color:#ff8787">⛔ 지금 이 반은 보스전이 꺼져 있어서 학생 화면에 보이지 않아요. 관리 탭 → 학생 관리의 「👹 반 협동 보스전 켜기」로 켤 수 있어요.</p>':''}
       <button class="bbtn" id="bEnter" type="button">${tw?'👀 구경하기':'⚔️ 보스전 입장하기'}</button>${tw&&bossTCls()?'<button class="ghost" id="bDiag" type="button" style="margin-left:8px">🩺 보스전 진단</button>':''}
       <p class="bnote">${tw?'🧑‍🏫 선생님은 구경 모드예요. 학생들이 공격하면 체력과 순위가 실시간으로 바뀌어요.':`문제를 풀다 나오는 <b style="color:#ff8787">👹 보스 문제</b>를 맞히면 공격권을 받아요 (오늘 ${btToday()}/${BT_DAY}장). 공격력은 지금 작업대에 있는 검의 강화 단계로 정해져요.`}</p>`}
@@ -6519,6 +6540,7 @@ function bossFinish(force){const v=bossDoc;if(!me||!v||v.killedAt||(+v.dmg||0)<(
     tx.set(ref,{...x,dmg:(+x.dmg||0)+1,killedAt:new Date().toISOString(),last:sl.u,lastN:String(sl.n).slice(0,12)})}).catch(()=>{setTimeout(()=>{bossFinT=0;bossFinish()},3000)})}
 async function bossWrite(d){
   if(!me){const v=bossLocal.v;if(v.killedAt)throw {code:'killed'};const u=bossUid(),m=v.by[u]||{n:bossName(),d:0,c:0};v.by[u]={n:bossName(),d:m.d+d,c:m.c+1};v.dmg+=d;if(v.dmg>=v.hp){v.killedAt=new Date().toISOString();v.last=u;v.lastN=bossName()}return}
+  if(!bossDoc)await bossPrevLoad();
   const ref=bossRef(),hp0=bossHp(),k=bossInfo().b.k,u=bossUid(),nm=bossName();
   // 공격은 언제나 '더하기'만 보내요. 반 친구들이 마지막에 한꺼번에 때려도 부딪히지 않아요.
   // 체력이 0 아래로 내려가면 bossFinish가 '처치' 표시를 따로 붙여요. 첫 공격(보스 문서가 없을 때)만 트랜잭션으로 만들어요.
@@ -6535,7 +6557,7 @@ async function bossWrite(d){
     tx.set(ref,o)});
 }
 async function bossAttack(){
-  const st=bossState();if(bossBusy||S.bt<1||st.killed)return;bossBusy=true;S.bt--;save();
+  btWeek();const st=bossState();if(bossBusy||S.bt<1||st.killed){if(tab==='boss')renderBoss();return}bossBusy=true;S.bt--;save();
   const me1=$('bMe'),ar=$('bArena').getBoundingClientRect(),mr=me1.getBoundingClientRect();
   me1.style.setProperty('--dx',(mr.left+mr.width/2-(ar.left+ar.width/2))+'px');me1.style.setProperty('--dy',(mr.top-(ar.top+(ar.width<500?140:110)))+'px');
   me1.classList.remove('go');void me1.offsetWidth;me1.classList.add('go');bossPaintHp();
