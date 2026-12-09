@@ -3166,7 +3166,13 @@ function heroPrep(im){if(im._m)return im._m;const W=im.naturalWidth,H=im.natural
     else if(mx>=60&&!skin){k=gold?3:blue?1:red?0:2}
     if(k){cls[y*W+X]=k;sum[k]+=R*.3+G*.59+B*.11;cnt[k]++}}
   const ref=sum.map((v,i)=>cnt[i]?v/cnt[i]:100);ref[8]=ref[4]||ref[8];
-  return im._m={W,H,d,ht,cls,ref,hair:hn?hs.map(v=>v/hn):[80,45,22]}}
+  /* 앞손 덮개(서 있기·걷기 5칸): 손 자리 둘레의 살색과 그 테두리만 */
+  let hand=null;try{hand=document.createElement('canvas');hand.width=W;hand.height=H;const hx=hand.getContext('2d'),hd=hx.createImageData(W,H),o=hd.data;
+    const sk=(X,Y)=>{const q=(Y*W+X)*4;return d[q+3]&&d[q]>190&&d[q+1]>130&&d[q+2]>80};
+    HHAND.forEach(([cx,cy],f)=>{for(let y=Math.floor(cy-4);y<=cy+4;y++)for(let x=Math.floor(cx-4);x<=cx+4;x++){if(x<0||x>=HERO.w||y<0||y>=H||Math.hypot(x-cx,y-cy)>3.6)continue;const X=f*HERO.w+x,q=(y*W+X)*4;if(!d[q+3])continue;
+      const nb=sk(X,y)||[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>x+a>=0&&x+a<HERO.w&&y+b>=0&&y+b<H&&sk(X+a,y+b))&&Math.max(d[q],d[q+1],d[q+2])<110;if(nb)for(let i=0;i<4;i++)o[q+i]=d[q+i]}});
+    hx.putImageData(hd,0,0)}catch(e){hand=null}
+  return im._m={W,H,d,ht,cls,ref,hand,hair:hn?hs.map(v=>v/hn):[80,45,22]}}
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),heroSh=new Map(),heroOv=new Map();
 function heroSheet(wr){wr=wr||S.wear||{};const im=heroCur(),bd=COS_PX[wr.body],sh=COS_PX[wr.shoe],hat=COS_PX[wr.hat],band=hat&&hat.band;
   if(!bd&&!sh&&!band)return im;const k=im.src+'|'+(wr.body||'')+'|'+(wr.shoe||'')+'|'+(band?1:0);if(heroSh.has(k))return heroSh.get(k);
@@ -3199,11 +3205,14 @@ function heroOvDraw(c,cv,fi,flip,sc){if(!cv)return;const u=sc*HERO.u,m=heroPrep(
 function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u,bk=fi>=5&&fi<=9,ov=heroOverlay();if(!bk)heroOvDraw(c,ov[0],fi,flip,sc);
   c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
   c.drawImage(heroSheet(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore();heroOvDraw(c,bk?ov[2]:ov[1],fi,flip,sc)}
+/* 망치 든 손: 서 있기·걷기 1~4 그림마다 앞손(도트 칸) 자리와 망치 기울기. 망치를 그린 뒤 손가락만 다시 덮어 쥔 것처럼 보여요 */
+const HHAND=[[32,37],[34,35.6],[24.5,37.3],[35.4,35.4],[32.6,35.5]],HANG=[.4,.6,1.05,.65,.45];
 function heroDraw(c){const fr=walking?1+((walkT/7|0)%4):0;
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(pc.x,pc.y,11,2.6,0,0,Math.PI*2);c.fill();
   if(hmBack){c.save();c.translate(pc.x-face*6,pc.y-30);c.scale(-face,1);c.rotate(.55);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-20,20,20);c.restore()}
   heroNew(c,fr,face<0);
-  if(hmHand){const sw=walking?Math.sin(walkT*.25)*.3:.1;c.save();c.translate(pc.x+face*7,pc.y-17);c.scale(face,1);c.rotate(.35+sw);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-11,-19,22,22);c.restore()}}
+  if(hmHand){const [hx,hy]=HHAND[fr]||HHAND[0],u=HERO.u;c.save();c.translate(Math.round(pc.x*3)/3+face*(hx+.5-HERO.w/2)*u,Math.round(pc.y*3)/3+(hy+.5-HERO.b)*u);c.scale(face,1);c.rotate(HANG[fr]||.3);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-11,-19,22,22);c.restore();
+    const m=heroPrep(heroCur());if(m.hand){c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(face<0)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(m.hand,fr*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}}}
 function hero(c){
   if(HNEW()){heroDraw(c);return}
   /* 그림 방(대장간·상점)은 그림 도트 한 칸 ≈ 방 2.3칸이라 캐릭터도 HK배 */
@@ -6722,7 +6731,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test57';
+const APP_VER='1.8.5-test58';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
