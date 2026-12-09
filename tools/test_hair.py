@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('[data-tab=\"shop\"]').click()"); pg.wait_for_timeout(400)
     pg.click('[data-stab="cos"]'); pg.wait_for_timeout(300)
     check('남자·여자 버튼', pg.locator('[data-cossex]').count() == 2)
-    check('머리 그림 11개(직접 그림)', pg.evaluate("[...document.querySelectorAll('img.cohead')].filter(i=>i.src.startsWith('data:')).length") == 11)
+    check('머리 그림 15개(직접 그림)', pg.evaluate("[...document.querySelectorAll('img.cohead')].filter(i=>i.src.startsWith('data:')).length") >= 15, pg.evaluate("[...document.querySelectorAll('img.cohead')].map(i=>i.src.slice(0,12))"))
     pg.click('[data-cossex="f"]'); pg.wait_for_timeout(300)
     check('여자 누르면 기록에 f', pg.evaluate("__smTest.cosSt().sex") == 'f')
     for id in ('hair_long', 'dye_pink'):
