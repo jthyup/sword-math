@@ -3211,7 +3211,26 @@ function heroCard(wr,flip){const im=heroCur(),m=heroPrep(im),ov=heroOverlay(wr),
   if(flip){x.translate(44,0);x.scale(-1,1)}if(ov[0])x.drawImage(ov[0],1,1);x.drawImage(heroSheet(wr),0,0,HERO.w,HERO.h,-2,14-m.ht[0],HERO.w,HERO.h);if(ov[1])x.drawImage(ov[1],1,1);return c}
 const heroReady=()=>{const im=heroCur();return HERO_ON&&im.complete&&im.naturalWidth>0};
 /* 시험의 탑(뒤에서 보는 통로)도 같은 캐릭터를 써요 */
-window.__hero={sex:()=>heroCur()===heroIm.f?'f':'m',get HERO(){return HERO},ready:()=>heroReady(),sheet:()=>heroSheet(),ov:()=>heroOverlay(),prep:()=>heroPrep(heroCur())};
+/* 다른 그림판(탑의 베기·환호 그림)에도 꾸미기 옷 색을 입혀요: 지금 캐릭터 그림의 색 → 부위(셔츠·앞치마·바지·신발·머리띠…) 짝을 만들고,
+   그림판의 점마다 가장 가까운 색의 부위로 정해 heroSheet와 같은 방법으로 칠해요. cw = 칸 너비(옷 무늬 위치용) */
+const heroPal=new Map(),heroAny=new Map();
+function heroPalette(){const im=heroCur();if(heroPal.has(im.src))return heroPal.get(im.src);const m=heroPrep(im),cnt=new Map();
+  for(let p=0;p<m.W*m.H;p++){const q=p*4;if(!m.d[q+3])continue;const k=(m.d[q]>>3)<<10|(m.d[q+1]>>3)<<5|(m.d[q+2]>>3);let c=cnt.get(k);if(!c){c=new Uint16Array(9);cnt.set(k,c)}c[m.cls[p]]++}
+  const L=[];cnt.forEach((c,k)=>{let b=0;for(let i=1;i<9;i++)if(c[i]>c[b])b=i;L.push([(k>>10&31)*8+4,(k>>5&31)*8+4,(k&31)*8+4,b])});heroPal.set(im.src,L);return L}
+function heroRecolor(img,cw,wr){wr=wr||S.wear||{};if(!img||!img.naturalWidth)return img;const bd=COS_PX[wr.body],sh=COS_PX[wr.shoe],hat=COS_PX[wr.hat],band=hat&&hat.band;
+  if(!bd&&!sh&&!band)return img;const k=img.src+'|'+heroCur().src+'|'+(wr.body||'')+'|'+(wr.shoe||'')+'|'+(band?1:0);if(heroAny.has(k))return heroAny.get(k);
+  const m=heroPrep(heroCur()),L=heroPalette(),W=img.naturalWidth,H=img.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0);
+  const id=x.getImageData(0,0,W,H),o=id.data,memo=new Map();
+  for(let p=0;p<W*H;p++){const q=p*4;if(!o[q+3])continue;const key=(o[q]>>2)<<12|(o[q+1]>>2)<<6|(o[q+2]>>2);let kk=memo.get(key);
+    if(kk===undefined&&o[q]>150&&o[q+1]>95&&o[q+2]>60&&o[q]-o[q+2]>45&&o[q]>o[q+1]+12&&o[q+1]>o[q+2]+8&&!(o[q]>180&&o[q+1]>130&&o[q+2]<110&&o[q]-o[q+2]>90)){kk=0;memo.set(key,0)}/* 살색은 그대로 */
+    if(kk===undefined){let bd2=1e9;kk=0;for(const [r,g,b,cl] of L){const d=(r-o[q])**2+(g-o[q+1])**2+(b-o[q+2])**2;if(d<bd2){bd2=d;kk=cl}}if(bd2>2400)kk=0;memo.set(key,kk)}
+    if(!kk)continue;const ch=HCL[kk];let col=null;
+    if(bd&&bd.m&&'baGp'.includes(ch))col=bd.m[ch]||null;
+    if(bd&&bd.pat&&bd.pat[ch]){const X=p%W%cw,Y=p/W|0;if(bd.pf(X>>1,Y>>1))col=bd.pat[ch]}
+    if(ch==='o'&&sh)col=sh.o;if(ch==='c')col=sh?sh.cuff:bd&&bd.m&&bd.m.p||null;if(ch==='r'&&band)col=m.hair;if(!col)continue;
+    const rgb=typeof col==='string'?hexRgb(col):col,lum=o[q]*.3+o[q+1]*.59+o[q+2]*.11,t=Math.min(1.5,Math.max(.55,lum/m.ref[kk]));for(let i=0;i<3;i++)o[q+i]=Math.min(255,rgb[i]*t)}
+  x.putImageData(id,0,0);heroAny.set(k,c);return c}
+window.__hero={recolor:(im,cw)=>heroRecolor(im,cw),sex:()=>heroCur()===heroIm.f?'f':'m',get HERO(){return HERO},ready:()=>heroReady(),sheet:()=>heroSheet(),ov:wr=>heroOverlay(wr),prep:()=>heroPrep(heroCur())};
 const heroRedo=()=>{try{smithKey='';for(const k in HERO_URL)delete HERO_URL[k];const sm=$('smith');if(sm&&!sm.hidden)smithUp();if($('cosCv'))renderCos()}catch(e){}};heroIm.m.addEventListener('load',heroRedo);heroIm.f.addEventListener('load',heroRedo);
 function heroOvDraw(c,cv,fi,flip,sc){if(!cv)return;const u=sc*HERO.u,m=heroPrep(heroCur());c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3-(HERO.b-m.ht[fi])*u);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
   c.drawImage(cv,-21*u,-13*u,cv.width*u,cv.height*u);c.restore()}
@@ -7280,13 +7299,19 @@ function tw3Draw(dt){const cv=$('twCv');if(!cv)return;const dpr=Math.min(2,devic
   c.restore();if(tw3.fl>0){tw3.fl-=dt;c.fillStyle=`rgba(255,250,220,${Math.max(0,tw3.fl/.12*.35)})`;c.fillRect(0,0,W,H)}
   if(tw3.win>=0)tw3Cheer(c,W,H,dt)}
 /* 층 클리어: 캐릭터가 앞을 보며 환호(제미나이 그림 4칸: 웅크림 0 · 점프 1 · 주먹 2 · 만세 3) + 색종이. 결과 글은 오른쪽(.twres.win) */
+const tw3HT=new Map();function tw3HeadTop(im,fi){const k=im.src;if(!tw3HT.has(k)){const W=im.naturalWidth,H=im.naturalHeight,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data,r=[];
+  for(let f=0;f*64<W;f++){let t=0;a:for(let y=0;y<H;y++)for(let i=24;i<40;i++)if(d[(y*W+f*64+i)*4+3]){t=y;break a}r.push(t)}tw3HT.set(k,r)}return tw3HT.get(k)[fi]||0}
 function tw3Cheer(c,W,H,dt){const t=tw3.win+=dt,HR=window.__hero,sx=HR?HR.sex():'m',im=tw3Img(`img/hero/cheer_${sx}.png?v=65`);
   const g=c.createLinearGradient(0,0,W*.45,0);g.addColorStop(0,'rgba(10,6,20,.55)');g.addColorStop(1,'rgba(10,6,20,0)');c.fillStyle=g;c.fillRect(0,0,W*.45,H);
   const cx=W*(W<600?.17:.2),fy=H*.9,u=Math.min(H*.5/46,W*.3/42);
   const lt=g=>{const r=c.createRadialGradient(cx,fy-22*u,0,cx,fy-22*u,34*u);r.addColorStop(0,'rgba(255,214,90,'+g+')');r.addColorStop(1,'rgba(255,214,90,0)');c.fillStyle=r;c.fillRect(cx-40*u,fy-60*u,80*u,70*u)};lt(.35+.1*Math.sin(t*4));
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(cx,fy,15*u,3.5*u,0,0,7);c.fill();
   if(im){let fi,hop=0;if(t<.25)fi=0;else if(t<.65){fi=1;hop=Math.sin((t-.25)/.4*Math.PI)*6}else if(t<1)fi=2;else{const k=(t-1)%1.5;if(k<.4){fi=1;hop=Math.sin(k/.4*Math.PI)*5}else fi=k<.55?0:3}
-    c.save();c.imageSmoothingEnabled=false;c.drawImage(im,fi*64,0,64,64,cx-32*u,fy-(62+hop)*u,64*u,64*u);c.restore()}
+    /* 꾸미기: 옷 색은 다시 칠하고, 모자·장신구 덧그림은 칸마다 머리 꼭대기에 맞춰요 */
+    const ht=tw3HeadTop(im,fi),ov=HR&&HR.ready()?HR.ov({...(S.wear||{}),body:undefined}):[],/* 옷 앞 무늬는 환호 그림(머리가 큼)과 자리가 안 맞아서 빼고 색만 */oy=fy-(62+hop-ht)*u-13*u,ox=cx-21*u;
+    c.save();c.imageSmoothingEnabled=false;if(ov[0])c.drawImage(ov[0],ox,oy,ov[0].width*u,ov[0].height*u);
+    c.drawImage(HR&&HR.recolor?HR.recolor(im,64):im,fi*64,0,64,64,cx-32*u,fy-(62+hop)*u,64*u,64*u);
+    if(ov[1])c.drawImage(ov[1],ox,oy,ov[1].width*u,ov[1].height*u);c.restore()}
   if(!tw3.cf.length&&t<.1)for(let i=0;i<70;i++)tw3.cf.push({x:cx+(Math.random()-.5)*W*.5,y:-Math.random()*H*.6,vx:(Math.random()-.5)*40,vy:60+Math.random()*90,r:Math.random()*6,w:3+Math.random()*4,c:['#ffd43b','#ff6b6b','#74c0fc','#69db7c','#e599f7','#fff'][i%6]});
   for(const p of tw3.cf){p.y+=p.vy*dt;p.x+=p.vx*dt+Math.sin(t*3+p.r)*.6;p.r+=dt*6;if(p.y>H+10&&t<4){p.y=-10;p.x=cx+(Math.random()-.5)*W*.5}c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);c.restore()}}
 /* 캐릭터(뒷모습) + 오른손 검. 공격할 때 검을 들어 올렸다가 왼쪽 아래로 크게 베어요 */
@@ -7298,7 +7323,7 @@ function tw3Hero(c,P,dt){const HR=window.__hero,HERO=HR?HR.HERO:{w:48,h:52,b:50}
   if(sl&&!tw3.run){const fi=q>=1?0:q<.15?1:q<.32?2:q<.6?3:q<.8?4:5,[gx,gy,a,front]=TW3_SL[sx][fi],hx=X+(gx-32)*u,hy=Y-(50-gy)*u;
     if(q>.15&&q<.45){c.save();c.globalAlpha=.6*(1-(q-.15)/.3);c.strokeStyle='#fff';c.lineWidth=Math.max(3,hh*.06);c.lineCap='round';c.shadowColor='#9fe0ff';c.shadowBlur=12;c.beginPath();c.arc(X,Y-hh*.55,hh*.75,-.3-Math.PI/2+0,-Math.PI*1.25,true);c.stroke();c.restore()}
     if(!front)swAt(hx,hy,a);
-    c.save();c.imageSmoothingEnabled=false;c.drawImage(sl,fi*64,0,64,52,X-32*u,Y-50*u,64*u,52*u);
+    c.save();c.imageSmoothingEnabled=false;c.drawImage(HR&&HR.recolor?HR.recolor(sl,64):sl,fi*64,0,64,52,X-32*u,Y-50*u,64*u,52*u);
     const ov=HR&&HR.ready()?HR.ov():null;if(ov&&ov[2]){const ht=TW3_SL[sx][fi][5];c.drawImage(ov[2],X-21*u,Y-(50-ht)*u-13*u,ov[2].width*u,ov[2].height*u)}c.restore();
     if(front)swAt(hx,hy,a);return}
   /* 달릴 때(그림이 아직 없을 때도): 뒷모습 걷기 + 오른손 검 */
