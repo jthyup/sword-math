@@ -733,6 +733,11 @@ body.stuView #hAdm,body.stuView #hTac,body.stuView #tabAdmin,body.stuView #tabTA
 .ghud .hs i{font-style:normal;opacity:.75;font-size:13px}
 .ghud button{cursor:pointer;font-size:15px;padding:6px 12px;border-radius:9px;border:2px solid #6b3a1a;background:#2a1408;color:#ffe2b0;font-weight:700}
 .ghud .sp{flex:1}
+.ghud>*{flex:none}.ghud button{white-space:nowrap}
+/* 휴대폰: 버튼 글자는 빼고 그림만, 숫자 칸은 좁게(글자가 세로로 눌리지 않게) */
+@media (max-width:760px){body.gameUI .ghud .ht{display:none}body.gameUI .ghud button{padding:5px 9px}}
+@media (max-width:640px){body.gameUI .ghud{gap:3px;padding:0 5px}body.gameUI .ghud button{padding:5px 7px;font-size:14px}body.gameUI .ghud .hs{gap:2px;padding:3px 5px;border-width:1px}body.gameUI .ghud .hs b{font-size:14px;letter-spacing:0}body.gameUI .ghud .hs img{width:13px;height:13px}body.gameUI #hSnd{display:none}}
+@media (max-width:480px){body.gameUI .ghud .hs{padding:2px 3px;border:0;background:none;min-width:0}body.gameUI .ghud .hsex button{padding:4px 5px}body.gameUI .ghud .sp{display:none}}
 .hsex{display:flex;gap:0;border:2px solid #6b3a1a;border-radius:9px;overflow:hidden;flex:none}.hsex[hidden]{display:none}.ghud .hsex button{border:0;border-radius:0;padding:6px 10px;background:#140a06;color:#a8805a}.ghud .hsex button.on{background:#ff9a3c;color:#2a1408}@media (max-width:640px){.ghud .hsex button{padding:4px 6px}.ghud .hsex button span{display:none}}
 body.roomMode section.game:not(.tabhide) .qfab{display:block}
 .qfab{position:absolute;right:18px;bottom:18px;z-index:9;font-family:"DNF Blade","Warhaven",sans-serif;font-weight:700;font-size:22px;line-height:1.15;padding:6px 18px 8px;border:9px solid transparent;border-width:9px 6px;border-image:url(../img/ui/f_btn_normal.png) 9 6 fill/9px 6px stretch;border-radius:0;background:none;color:#fff3dc;text-shadow:0 2px 0 #5a1e04;box-shadow:0 5px 0 #120b07,0 0 22px rgba(255,150,60,.45);cursor:pointer;animation:qfabGlow 2.4s ease-in-out infinite}
@@ -1315,7 +1320,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </head>
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
-<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰ 메뉴</button><button id="hHome" type="button">🏠 대장간</button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침">🔄 새로고침</button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><button id="hTac" type="button" hidden>🔑 교사 관리</button><button id="hStu" type="button" hidden>👀 학생 화면 보기</button><span id="hSex" class="hsex" hidden><button type="button" data-sex="m">👦<span> 남</span></button><button type="button" data-sex="f">👧<span> 여</span></button></span><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
+<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰<span class="ht"> 메뉴</span></button><button id="hHome" type="button">🏠<span class="ht"> 대장간</span></button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침" aria-label="새로고침">🔄<span class="ht"> 새로고침</span></button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><button id="hTac" type="button" hidden>🔑 교사 관리</button><button id="hStu" type="button" hidden>👀 학생 화면 보기</button><span id="hSex" class="hsex" hidden><button type="button" data-sex="m">👦<span> 남</span></button><button type="button" data-sex="f">👧<span> 여</span></button></span><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
 <header class="band wrap">
   <div class="brand"><span class="bmark"><img src="../img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(../img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(../img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
@@ -3379,7 +3384,9 @@ function gameUI(){const g=$('gate'),on=!uiOff&&!!g&&g.hidden&&(!!me||isTeacher||
     if(on){$('gmWho').appendChild(who);if(st)$('gmStats').appendChild(st)}else{const h=document.querySelector('header.band');h.appendChild(who);if(st)h.appendChild(st)}gmMoved=on}}
 /* 상태창: 골드·조각·강화권·최고 무기 */
 const hSet=(id,v)=>{const el=$(id);if(el&&el.dataset.v!==v){el.dataset.v=v;el.textContent=v}};
-setInterval(()=>{gameUI();if(!document.body.classList.contains('gameUI'))return;try{if(Date.now()>goldLock)hSet('hGold',S.gold.toLocaleString('ko-KR'));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊');const ad=$('tabAdmin').hidden;if($('hAdm').hidden!==ad)$('hAdm').hidden=ad;$('hAdm').classList.toggle('on',!ad&&tab==='admin');const ta=$('tabTAcct').hidden;if($('hTac').hidden!==ta)$('hTac').hidden=ta;$('hTac').classList.toggle('on',!ta&&tab==='tacct');const sv=!canStuView();if($('hStu').hidden!==sv)$('hStu').hidden=sv;if(sv&&stuView)stuViewSet(false)}catch(e){}},300);
+/* 휴대폰처럼 좁은 화면은 큰 골드를 「12.3만」처럼 줄여 보여요 */
+const hudN=n=>{n=+n||0;return innerWidth<=760&&n>=10000?(n>=1e6?Math.floor(n/1e4).toLocaleString('ko-KR'):(Math.floor(n/1e3)/10).toLocaleString('ko-KR'))+'만':n.toLocaleString('ko-KR')};
+setInterval(()=>{gameUI();if(!document.body.classList.contains('gameUI'))return;try{if(Date.now()>goldLock)hSet('hGold',hudN(S.gold));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊');const ad=$('tabAdmin').hidden;if($('hAdm').hidden!==ad)$('hAdm').hidden=ad;$('hAdm').classList.toggle('on',!ad&&tab==='admin');const ta=$('tabTAcct').hidden;if($('hTac').hidden!==ta)$('hTac').hidden=ta;$('hTac').classList.toggle('on',!ta&&tab==='tacct');const sv=!canStuView();if($('hStu').hidden!==sv)$('hStu').hidden=sv;if(sv&&stuView)stuViewSet(false)}catch(e){}},300);
 $('hSnd').addEventListener('click',()=>$('sndBtn').click());$('hRe').addEventListener('click',()=>$('hardRe').click());$('hAdm').addEventListener('click',()=>setTab('admin'));$('hTac').addEventListener('click',()=>setTab('tacct'));$('hStu').addEventListener('click',()=>stuViewSet(!stuView));
 /* 문제 팝업 */
 function qShow(on){document.body.classList.toggle('qOpen',on);if(on)setTimeout(()=>{const a=$('ans');if(a&&a.offsetParent&&!matchMedia('(pointer: coarse)').matches)a.focus()},50)}
@@ -3901,7 +3908,7 @@ async function wbKeepGo(){const M=$('invMsg');
   M.textContent=`${nm}을(를) 보관함 ${i+1}번 칸에 넣었어요. 새 나무 검으로 시작!`}
 function goldCount(from,to){const el=$('hGold');if(!el||RM||!el.getBoundingClientRect().width)return;goldLock=Date.now()+900;const t0=performance.now();
   const hs=el.closest('.hs');if(hs)replay(hs,'bump');
-  const step=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(from+(to-from)*(1-(1-k)**3)).toLocaleString('ko-KR');if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  const step=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=hudN(Math.round(from+(to-from)*(1-(1-k)**3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 const canTest=()=>isTeacher&&canManage;
 function renderWho(){
   const w=$('who'),tb=canTest()&&!test?'<button class="ghost testbtn" id="testOn">테스트 모드</button>':'';
@@ -6731,7 +6738,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test60';
+const APP_VER='1.8.5-test61';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
