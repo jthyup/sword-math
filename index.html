@@ -7253,7 +7253,7 @@ function twAutoClr(){clearInterval(twAutoIv);twAutoIv=0}
 function twAutoBtn(){return twAutoOk()?`<button class="twauto${twAuto?' on':''}" id="twAuto" type="button" aria-pressed="${twAuto}">🔁 자동 도전 <b>${twAuto?'켜짐':'꺼짐'}</b></button>`:`<button class="twauto lock" type="button" disabled title="${TW_AUTO}층을 처음 깨면 열려요">🔒 자동 도전 <small>${TW_AUTO}층 돌파 보상</small></button>`}
 function twRwTxt(r){return `강화권 ${r.tk} · 조각 ${r.fr} · 골드 ${fmtN(r.g)}${r.sp?' · '+r.sp:''}`}
 const TW_MOBC=[['#69db7c','#2b8a3e'],['#b197fc','#5f3dc4'],['#dee2e6','#495057'],['#ffa94d','#d9480f'],['#ff6b6b','#a61e4d'],['#74c0fc','#1864ab'],['#ffd43b','#e67700'],['#f783ac','#a61e4d'],['#63e6be','#087f5b'],['#e599f7','#862e9c']];
-const TW_TH=[['forest',['forest0','forest2']],['cave',['cave0','cave1','cave2']],['crypt',['crypt0','crypt1','crypt2']],['lava',['lava0','lava1','lava2']],['ice',['ice0','ice1','ice2']]];
+const TW_TH=[['forest',['forest0','forest1','forest2']],['cave',['cave0','cave1','cave2']],['crypt',['crypt0','crypt1','crypt2']],['lava',['lava0','lava1','lava2']],['ice',['ice0','ice1','ice2']]];
 function twMobImg(f,i){const band=Math.floor((f-1)/10),th=TW_TH[band%5][1],cyc=Math.floor(band/5),k=th[(i+band)%th.length];
   return `<img class="mi" src="img/tower/mob/${k}.webp" alt=""${cyc?` style="filter:hue-rotate(${cyc*70}deg) saturate(1.2)"`:''}>`}
 function twMobSVG(f,i){const [c1,c2]=TW_MOBC[Math.floor((f-1)/10)%10],t=(Math.floor((f-1)/10)+i)%3;

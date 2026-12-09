@@ -13,6 +13,7 @@
 #   python tools/raw_assets.py slash   → img/hero/slash_m.png·slash_f.png (뒷모습 베기 6칸, 검은 지우고 손 위치·각도는 출력되는 TW3_SL로)
 #   python tools/raw_assets.py cheer   → img/hero/cheer_m.png·cheer_f.png (앞모습 환호 4칸, 칸 64×64·발바닥 62줄, 뛰어오른 칸은 떠 있게)
 #   python tools/raw_assets.py towerbg → img/tower/bg_*.webp (뒤에서 보는 통로 배경 5장, 소실점 위치 출력)
+#   python tools/raw_assets.py mob     → img/tower/mob/forest1.webp (버섯 몬스터, mob_mushroom.png 자홍 배경 → 진짜 도트로 줄였다가 높이 180에 맞춰 키움)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
 import numpy as np
@@ -353,6 +354,27 @@ def towerbg():
 
 SL_CELL = (64, 52, 50)   # 칸 너비·높이·발바닥 줄
 
+def mob():
+    a = np.asarray(Image.open(os.path.join(RAW, 'mob_mushroom.png')).convert('RGB')).astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    H, W = r.shape
+    bg = (r > 170) & (b > 170) & (g < 110)
+    bg[int(H * .85):, int(W * .9):] = True                       # 오른쪽 아래 제미나이 표시
+    ys, xs = np.where(~bg)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    c = a[y0:y1, x0:x1].astype(np.uint8)
+    px = (grid_size(c, 0) * 0 + grid_size(c, 1))
+    px = (c.shape[1] / round(c.shape[1] / px) + c.shape[0] / round(c.shape[0] / grid_size(c, 0))) / 2
+    nw, nh = round(c.shape[1] / px), round(c.shape[0] / px)
+    sm = sample(c, nw, nh)
+    m = sample((~bg[y0:y1, x0:x1]).astype(np.uint8)[..., None].repeat(3, 2), nw, nh)[..., 0] > 0
+    rgba = np.dstack([sm, (m * 255).astype(np.uint8)])
+    im = Image.fromarray(rgba, 'RGBA')
+    k = max(1, round(180 / nh)); im = im.resize((nw * k, nh * k), Image.NEAREST)
+    if im.height != 180: im = im.resize((round(im.width * 180 / im.height), 180), Image.NEAREST)
+    im.save(os.path.join(ROOT, 'img', 'tower', 'mob', 'forest1.webp'), lossless=True)
+    print('cell', round(px, 2), 'dots', nw, nh, '->', im.size)
+
 def slash():
     """img/raw/slash_m.png·slash_f.png(제미나이: 뒷모습 베기 6칸, 자홍 배경, 은색 검)
     → img/hero/slash_*.png(칸 64×52, 도트 1칸 = 1px, 검은 지움) + 칸마다 [손x, 손y, 검 각도, 몸 앞이면 1, 검 길이, 머리 꼭대기 줄]"""
@@ -484,4 +506,4 @@ def cheer():
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
      'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
-     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2, 'keeper': keeper, 'counter': counter, 'slash': slash, 'cheer': cheer, 'towerbg': towerbg}[sys.argv[1]]()
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2, 'keeper': keeper, 'counter': counter, 'slash': slash, 'cheer': cheer, 'towerbg': towerbg, 'mob': mob}[sys.argv[1]]()
