@@ -11,6 +11,7 @@
 #   python tools/raw_assets.py keeper  → img/shop/keeper.png (도트 상점 주인 4칸)
 #   python tools/raw_assets.py pxshop  → img/shop/room_px.png (제미나이 도트 shop_px.png를 340×100 진짜 도트로, 게임은 이걸 씀) (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 망치 진열장에 다리 붙여 바닥에 세움)
 #   python tools/raw_assets.py slash   → img/hero/slash_m.png·slash_f.png (뒷모습 베기 6칸, 검은 지우고 손 위치·각도는 출력되는 TW3_SL로)
+#   python tools/raw_assets.py cheer   → img/hero/cheer_m.png·cheer_f.png (앞모습 환호 4칸, 칸 64×64·발바닥 62줄, 뛰어오른 칸은 떠 있게)
 #   python tools/raw_assets.py towerbg → img/tower/bg_*.webp (뒤에서 보는 통로 배경 5장, 소실점 위치 출력)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
@@ -441,7 +442,46 @@ def slash():
     import json; print('const TW3_SL=' + json.dumps(res, separators=(',', ':')) + ';')
 
 
+def cheer():
+    """img/raw/cheer_m.png·cheer_f.png(제미나이: 앞모습 환호 4칸, 자홍 배경) → img/hero/cheer_*.png(칸 64×64, 발바닥 62줄, 도트 1칸 = 1px).
+    네 칸 모두 같은 땅(가장 낮은 발)을 기준으로 잘라서 점프 칸은 그만큼 떠 있어요"""
+    fw, fh, fb = 64, 64, 62
+    for n in ('m', 'f'):
+        a = np.asarray(Image.open(os.path.join(RAW, f'cheer_{n}.png')).convert('RGB')).astype(int)
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]; H, W = r.shape
+        bg = ((r > 140) & (b > 140) & (g < 120) & (abs(r - b) < 90)) | ((r > g + 40) & (b > g + 40))
+        bg[int(H * .8):, int(W * .93):] = True
+        colc = (~bg).sum(0) > 40
+        runs, st = [], None
+        for x in range(W):
+            if colc[x] and st is None: st = x
+            if not colc[x] and st is not None:
+                if x - st > 60: runs.append((st, x))
+                st = None
+        if st is not None: runs.append((st, W))
+        mg = [runs[0]]
+        for q in runs[1:]:
+            if q[0] - mg[-1][1] < 40: mg[-1] = (mg[-1][0], q[1])
+            else: mg.append(q)
+        runs = mg; assert len(runs) == 4, runs
+        bots, hts = [], []
+        for x0, x1 in runs:
+            ys, xs = np.nonzero(~bg[:, x0:x1]); bots.append(ys.max()); hts.append(ys.max() - ys.min())
+        ground = max(bots); D = float(np.median(hts)) / 44
+        out = np.zeros((fh, fw * 4, 4), np.uint8)
+        for i, (x0, x1) in enumerate(runs):
+            ys, xs = np.nonzero(~bg[:, x0:x1]); cx = (xs.min() + xs.max()) / 2 + x0
+            Y = (ground + 1 - (fb - np.arange(fh) - .5) * D).astype(int); X = (cx + (np.arange(fw) - fw / 2 + .5) * D).astype(int)
+            ok = (Y[:, None] >= 0) & (Y[:, None] < H) & (X[None] >= x0) & (X[None] < x1)
+            Yc, Xc = np.clip(Y, 0, H - 1), np.clip(X, 0, W - 1)
+            m = ~bg[Yc][:, Xc] & ok
+            nb = sum(np.roll(np.roll(m, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) - m
+            m &= nb >= 2
+            out[:, i * fw:(i + 1) * fw, :3] = a[Yc][:, Xc]; out[:, i * fw:(i + 1) * fw, 3] = m * 255
+        f = os.path.join(ROOT, 'img', 'hero', f'cheer_{n}.png'); Image.fromarray(out, 'RGBA').save(f, optimize=True); print('→', f, 'D=%.1f' % D)
+
+
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
      'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
-     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2, 'keeper': keeper, 'counter': counter, 'slash': slash, 'towerbg': towerbg}[sys.argv[1]]()
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2, 'keeper': keeper, 'counter': counter, 'slash': slash, 'cheer': cheer, 'towerbg': towerbg}[sys.argv[1]]()

@@ -990,6 +990,9 @@ body.dng{background:#050302}
 .twarena{position:relative;height:clamp(300px,52vh,440px);margin-top:8px;border-radius:16px;overflow:hidden;border:2px solid #5f3dc4;background:#0b0710}
 .tw3cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .twspd{margin-left:auto;flex:none;font:400 14px "DNF Blade",sans-serif;padding:5px 10px;border-radius:8px;border:2px solid #6b3a1a;background:#2a1408;color:#ffe2b0;cursor:pointer}
+.twres.win{background:linear-gradient(90deg,rgba(8,5,16,0) 0,rgba(8,5,16,0) 36%,rgba(8,5,16,.84) 46%);padding-left:42%}
+.twres.win .tt{animation:twwin .5s cubic-bezier(.3,1.6,.5,1) both}@keyframes twwin{from{transform:scale(.4);opacity:0}}
+@media(max-width:600px){.twres.win{padding:6px 6px 6px 33%;font-size:12px}.twres.win .tt{font-size:21px!important;gap:4px;white-space:nowrap}.twres.win .tt .pi{display:none}.twres.win .bars{width:100%;font-size:11px}.twres.win .twgo{font-size:13px;padding:6px 8px}}
 .twmiss{margin:6px 0;color:#ffd0a0;font-size:14px}.twmiss b{color:#fff}
 .twbg{position:absolute;inset:0;background:url(img/tower/hall.webp) 0 100%/auto 100% repeat-x}
 .twarena.bossfl .twbg{background-image:url(img/tower/boss.webp);background-size:cover;background-repeat:no-repeat;background-position:50% 70%!important}
@@ -7223,7 +7226,7 @@ const TW3_GAP=.55,TW3_TH=[ /* 숲·동굴·지하묘지·용암·얼음성: 바�
    통로 배경 5장은 소실점이 가운데·위에서 45%. 달리면 배경을 소실점 쪽으로 키워 앞으로 가는 느낌 */
 const TW3_SL={"m":[[44.6,33.7,0.23,1,22.3,8],[43.8,18.2,-0.75,1,21.9,8],[22.0,32.5,-2.15,1,19.1,8],[20.5,37.1,-2.07,1,18.8,9],[19.4,20.3,0.69,0,21.3,5],[44.2,33.6,0.27,1,22.4,8]],"f":[[45.2,33.4,0.33,0,21.8,7],[44.0,20.7,-0.59,0,22.2,7],[25.9,29.3,-2.15,0,18.6,8],[21.0,37.7,-2.0,1,20.7,8],[24.9,36.7,-2.0,1,17.5,8],[45.3,33.4,0.33,0,21.8,7]]},TW3_BG=['forest','cave','crypt','lava','ice'],TW3_VY=.45,tw3Im={};
 const tw3Img=src=>{if(!tw3Im[src]){const im=new Image();im.onload=()=>{if(!twRun)tw3Draw(0)};im.src=src;tw3Im[src]=im}const im=tw3Im[src];return im.complete&&im.naturalWidth?im:null};
-const tw3={cv:null,z:.15,x:0,lw:.3,run:0,wt:0,atk:9,atkD:.4,fx:[],sw:null,swL:-1,shk:0,fl:0,spd:localStorage.getItem('sm-twspd')==='2'?2:1,idle:0};
+const tw3={win:-1,cf:[],cv:null,z:.15,x:0,lw:.3,run:0,wt:0,atk:9,atkD:.4,fx:[],sw:null,swL:-1,shk:0,fl:0,spd:localStorage.getItem('sm-twspd')==='2'?2:1,idle:0};
 const twRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),twMix=(a,b,t)=>{const A=twRgb(a),B=twRgb(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
 function tw3Sword(){const L=S.w.L||0;if(tw3.swL===L)return;tw3.swL=L;tw3.sw=null;const im=new Image();im.onload=()=>{tw3.sw=im;if(!twRun)tw3Draw(0)};
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="352" height="352">${swordSVG(gOf(L),0,'tw3',L,false)}</svg>`)}
@@ -7231,7 +7234,7 @@ function twSetup(){const ar=$('twArena');if(!ar)return;const t=TW(),f=t.f,band=M
   for(let i=0;i<TW_N;i++){const boss=f%10===0&&i===TW_N-1,hp=twHp(f,i),im=new Image();
     if(boss)im.src=`img/boss/${BOSSES[Math.floor(f/10-1)%4].k}.webp`;else{const th=TW_TH[band%5][1];im.src=`img/tower/mob/${th[(i+band)%th.length]}.webp`}
     im.onload=()=>{if(!twRun)tw3Draw(0)};twMobs.push({hp,max:hp,boss,im,z:i+1,lane:boss?0:((f+i*2)%3)-1,hit:0,dead:-1,hue:cyc*70,ph:Math.random()*6})}
-  tw3.z=.15;tw3.x=0;tw3.run=0;tw3.atk=9;tw3.shk=0;tw3.fl=0;tw3Sword();
+  tw3.z=.15;tw3.x=0;tw3.run=0;tw3.atk=9;tw3.shk=0;tw3.fl=0;tw3.win=-1;tw3.cf=[];{const r=$('twRes');if(r)r.classList.remove('win')}tw3Sword();
   $('twMini').innerHTML=twMobs.map(m=>`<i class="${m.boss?'b':''}"></i>`).join('');
   const s=twStat();twLeft=s.time;twTgt=0;$('twTtxt').textContent=twLeft.toFixed(1)+'초';$('twTfill').style.width='100%';$('twTbar').classList.remove('low');$('twKills').textContent='0 / '+TW_N;
   tw3Draw(0);if(!tw3.idle){const lp=()=>{if(!$('twCv')){tw3.idle=0;return}if(!twRun)tw3Draw(1/60);tw3.idle=requestAnimationFrame(lp)};tw3.idle=requestAnimationFrame(lp)}}
@@ -7270,7 +7273,18 @@ function tw3Draw(dt){const cv=$('twCv');if(!cv)return;const dpr=Math.min(2,devic
   tw3.fx=tw3.fx.filter(q=>(q.t+=dt)<q.d);for(const q of tw3.fx){const [X,Y,k]=P(q.x,q.z,q.y),a=1-q.t/q.d;c.save();c.globalAlpha=a;
     if(q.k==='sl'){c.translate(X,Y);c.rotate(-.5);c.strokeStyle=q.cr?'#fff3b0':'#ffffff';c.lineWidth=Math.max(3,k*.03)*(1-q.t/q.d*.6);c.shadowColor=q.cr?'#ffb300':'#9fe0ff';c.shadowBlur=14;c.beginPath();c.arc(0,0,k*.28,-2.6+q.t/q.d*.6,-.4+q.t/q.d*.9);c.stroke()}
     else{const sz=Math.round(Math.max(20,Math.min(40,k*.13))*(q.cr?1.35:1));c.font=`${sz}px "DNF Blade",sans-serif`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='#1a0d06';c.fillStyle=q.cr?'#ffd84d':'#fff';const yy=Y-q.t*60;c.strokeText(q.s,X,yy);c.fillText(q.s,X,yy)}c.restore()}
-  c.restore();if(tw3.fl>0){tw3.fl-=dt;c.fillStyle=`rgba(255,250,220,${Math.max(0,tw3.fl/.12*.35)})`;c.fillRect(0,0,W,H)}}
+  c.restore();if(tw3.fl>0){tw3.fl-=dt;c.fillStyle=`rgba(255,250,220,${Math.max(0,tw3.fl/.12*.35)})`;c.fillRect(0,0,W,H)}
+  if(tw3.win>=0)tw3Cheer(c,W,H,dt)}
+/* 층 클리어: 캐릭터가 앞을 보며 환호(제미나이 그림 4칸: 웅크림 0 · 점프 1 · 주먹 2 · 만세 3) + 색종이. 결과 글은 오른쪽(.twres.win) */
+function tw3Cheer(c,W,H,dt){const t=tw3.win+=dt,HR=window.__hero,sx=HR?HR.sex():'m',im=tw3Img(`img/hero/cheer_${sx}.png?v=65`);
+  const g=c.createLinearGradient(0,0,W*.45,0);g.addColorStop(0,'rgba(10,6,20,.55)');g.addColorStop(1,'rgba(10,6,20,0)');c.fillStyle=g;c.fillRect(0,0,W*.45,H);
+  const cx=W*(W<600?.17:.2),fy=H*.9,u=Math.min(H*.5/46,W*.3/42);
+  const lt=g=>{const r=c.createRadialGradient(cx,fy-22*u,0,cx,fy-22*u,34*u);r.addColorStop(0,'rgba(255,214,90,'+g+')');r.addColorStop(1,'rgba(255,214,90,0)');c.fillStyle=r;c.fillRect(cx-40*u,fy-60*u,80*u,70*u)};lt(.35+.1*Math.sin(t*4));
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(cx,fy,15*u,3.5*u,0,0,7);c.fill();
+  if(im){let fi,hop=0;if(t<.25)fi=0;else if(t<.65){fi=1;hop=Math.sin((t-.25)/.4*Math.PI)*6}else if(t<1)fi=2;else{const k=(t-1)%1.5;if(k<.4){fi=1;hop=Math.sin(k/.4*Math.PI)*5}else fi=k<.55?0:3}
+    c.save();c.imageSmoothingEnabled=false;c.drawImage(im,fi*64,0,64,64,cx-32*u,fy-(62+hop)*u,64*u,64*u);c.restore()}
+  if(!tw3.cf.length&&t<.1)for(let i=0;i<70;i++)tw3.cf.push({x:cx+(Math.random()-.5)*W*.5,y:-Math.random()*H*.6,vx:(Math.random()-.5)*40,vy:60+Math.random()*90,r:Math.random()*6,w:3+Math.random()*4,c:['#ffd43b','#ff6b6b','#74c0fc','#69db7c','#e599f7','#fff'][i%6]});
+  for(const p of tw3.cf){p.y+=p.vy*dt;p.x+=p.vx*dt+Math.sin(t*3+p.r)*.6;p.r+=dt*6;if(p.y>H+10&&t<4){p.y=-10;p.x=cx+(Math.random()-.5)*W*.5}c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);c.restore()}}
 /* 캐릭터(뒷모습) + 오른손 검. 공격할 때 검을 들어 올렸다가 왼쪽 아래로 크게 베어요 */
 function tw3Hero(c,P,dt){const HR=window.__hero,HERO=HR?HR.HERO:{w:48,h:52,b:50};const [X,Y,k]=P(tw3.x,tw3.z),hh=.6*k,u=hh/HERO.h;tw3.atk+=dt;if(tw3.run)tw3.wt+=dt;
   c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(X,Y,hh*.2,hh*.05,0,0,7);c.fill();
@@ -7321,6 +7335,7 @@ function twEnd(win){twRun=false;twRunUI(false);twExitLbl();twHero.classList.remo
    <div class="bars"><div><span class="m" style="width:${twMvS/tot*100}%"></span><span class="a" style="width:${twAtS/tot*100}%"></span></div><i class="lg m"></i>이동 ${twMvS.toFixed(1)}초 · <i class="lg a"></i>공격 ${twAtS.toFixed(1)}초</div>
    <div class="twrws">${ms}<div class="twrw">${pi('coin')} 탑 메달 +${med}</div></div>${tip?`<div class="twtip">${tip}</div>`:''}
    <div class="btns">${win&&f<TW_MAX?`<button class="twgo hot" id="twResGo" type="button" ${twNoTk(t)?'disabled':''}>${pi('sword')} ${f+1}층 바로 도전!<small>입장권 ${twFree()?'시험판 무제한':`1장 · 남은 ${t.tk}장`}</small></button>`:''}<button class="twgo shop" id="twResShop" type="button">${pi('bag')} 상점으로</button><button class="twgo gray" id="twResOk" type="button">${win?'이 층 다시':'다시 도전'}</button></div>`;
+  $('twRes').classList.toggle('win',!!win);if(win){tw3.win=0;tw3.cf=[]}
   $('twRes').classList.add('on');twPaint()}
 function twExitLbl(){const b=$('twExit');if(!b)return;b.innerHTML=twRun?`${pi('close')} 도전 그만두기`:`${pi('door')} 탑에서 나가기`;b.classList.toggle('quit',twRun)}
 function twAbort(){cancelAnimationFrame(twRaf);clearInterval(twCdIv);twRun=false;twRunUI(false);twExitLbl();twSetup();twPaint();const h=$('twHint');if(h)h.innerHTML='🏳️ 도전을 그만뒀어요. 입장권 1장은 사용됐어요.'}
@@ -7341,7 +7356,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.id==='twGo')twStart();
   if(b.id==='twSpd'){tw3.spd=tw3.spd>1?1:2;localStorage.setItem('sm-twspd',String(tw3.spd));b.textContent=tw3.spd>1?'▶▶ 2배':'▶ 1배'}
   if(b.id==='twResOk'){$('twRes').classList.remove('on');twSetup();twPaint()}
-  if(b.id==='twResGo'&&t.tk>0){$('twRes').classList.remove('on');t.f=Math.min(TW_MAX,t.f+1);save();renderTower();twStart();return}
+  if(b.id==='twResGo'&&!twNoTk(t)){$('twRes').classList.remove('on');t.f=Math.min(TW_MAX,t.f+1);save();renderTower();twStart();return}
   if(b.id==='twResShop'){const win=t.f<=t.best;$('twRes').classList.remove('on');if(win&&t.f<TW_MAX&&t.f===t.best)t.f++;save();renderTower();const sh=$('twShop');if(sh){sh.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});sh.classList.remove('flash');void sh.offsetWidth;sh.classList.add('flash')}}
   if(b.dataset.twup){const u=TW_UP.find(x=>x.k===b.dataset.twup),c=twCost(u);
     if(t.med>=c&&t.lv[u.k]<u.max){t.med-=c;t.lv[u.k]++;save();twPaint();const n=document.querySelector(`[data-twup="${u.k}"]`);n&&n.classList.add('buy')}
