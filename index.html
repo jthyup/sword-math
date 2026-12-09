@@ -1041,6 +1041,9 @@ body.dng{background:#050302}
 .twauto{font:400 15px "Black Han Sans",sans-serif;min-height:50px;padding:0 16px;border-radius:14px;border:2px solid #6b5aa0;background:#241a3a;color:#cfc4f0;cursor:pointer}.twauto b{font-weight:400;color:#8f86b0}.twauto.on{background:linear-gradient(180deg,#3ad07a,#16924a);border-color:#0d5a2d;color:#062b14;box-shadow:0 4px 0 #0b4a25}.twauto.on b{color:#fff}.twauto.lock{opacity:.6;cursor:default;font-size:13px}.twauto.lock small{display:block;font:11px var(--body,inherit)}
 .twautobar{margin:0 auto 6px;padding:5px 12px;border-radius:10px;background:rgba(40,190,100,.22);border:1px solid #3ad07a;color:#d9ffe6;font-size:15px;display:inline-flex;gap:6px;align-items:center}.twautobar.stop{background:rgba(255,160,60,.16);border-color:#ff9f43;color:#ffe2bf}.twautobar button{font:inherit;font-size:13px;padding:2px 10px;border-radius:8px;border:0;background:#fff;color:#222;cursor:pointer}
 .cossex{display:flex;gap:6px;margin:2px 0 4px}.cossex .bt{min-height:34px;padding:0 12px}img.cohead{image-rendering:pixelated;width:100%;height:100%;object-fit:contain}
+.essbox{margin:16px 0 4px;padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(40,120,140,.18),rgba(20,30,50,.5));border:1px solid rgba(110,220,230,.35)}.esshd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.esshd h3{margin:0;font-size:19px;color:#aef4ff}.essme{margin-left:auto;font-size:15px}.essme b{font-size:20px;color:#aef4ff}
+.esssub{margin:4px 0 10px;font-size:13px;opacity:.8}.essgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.essit{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;gap:0 8px;align-items:center;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid rgba(110,220,230,.4);background:rgba(10,20,30,.6);color:inherit;font:inherit;cursor:pointer}
+.essit .ic{grid-row:1/3;font-size:26px;text-align:center;width:40px;height:40px;display:grid;place-items:center}.essit .nm{font-size:14px;font-weight:700}.essit .nm small{display:block;font-weight:400;font-size:11px;opacity:.7}.essit .pr{font-size:13px;color:#aef4ff}.essit:disabled{opacity:.5;cursor:default}.essit.own{opacity:.75}.essmsg{margin:8px 0 0;min-height:1.2em;color:#aef4ff}
 .twgo.gray{background:linear-gradient(180deg,#ced4da,#868e96);box-shadow:0 5px 0 #343a40}
 .twhint{flex:1 1 260px;font-size:13.5px;color:#ffe8a3}
 .twshop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
@@ -1787,12 +1790,13 @@ const COS=[
  {id:'shoe_leather',name:'가죽 장화',price:2000},{id:'shoe_fur',name:'털 부츠',price:5000},{id:'shoe_steel',name:'강철 각반',price:8000},{id:'shoe_wing',name:'날개 신발',price:15000},{id:'shoe_flame',name:'불꽃 신발',price:20000},
  {id:'hair_spike',name:'뾰족 머리',price:4000},{id:'hair_bun',name:'똥머리',price:6000},{id:'hair_twin',name:'양갈래',price:9000},{id:'hair_long',name:'긴 생머리',price:12000},{id:'hair_afro',name:'뽀글 머리',price:16000},
  {id:'dye_black',name:'검은 머리',price:3000},{id:'dye_gold',name:'금발',price:8000},{id:'dye_red',name:'빨간 머리',price:10000},{id:'dye_blue',name:'파란 머리',price:14000},{id:'dye_pink',name:'분홍 머리',price:14000},{id:'dye_silver',name:'은발',price:20000},
+ {id:'dye_wood',name:'수호목 초록 머리',price:0,ess:15},{id:'dye_lava',name:'화산 불꽃 머리',price:0,ess:15},{id:'dye_abyss',name:'심해 물빛 머리',price:0,ess:15},{id:'dye_frost',name:'빙결 서리 머리',price:0,ess:15},
  {id:'acc_scarf',name:'줄무늬 목도리',price:4000},{id:'acc_goggle',name:'대장장이 고글',price:6000},{id:'acc_cape',name:'붉은 망토',price:12000},{id:'acc_halo',name:'천사 고리',price:20000},{id:'acc_devil',name:'악마 날개',price:25000}
 ].map(c=>({...c,slot:c.id.split('_')[0]}));
 /* 도트 옷: y=캐릭터 줄(0=머리 꼭대기), x=칸, px=그림(글자→c 색), m=원래 색 바꾸기, band=머리띠 숨김, back=몸 뒤에 */
 const COS_PX={
  hair_spike:{hs:'spike'},hair_bun:{hs:'bun'},hair_twin:{hs:'twin'},hair_long:{hs:'long'},hair_afro:{hs:'afro'},
- dye_black:{dye:'#3a3340'},dye_gold:{dye:'#e8c04a'},dye_red:{dye:'#d4402a'},dye_blue:{dye:'#3e72d8'},dye_pink:{dye:'#f08ab8'},dye_silver:{dye:'#d4dae4'},
+ dye_black:{dye:'#3a3340'},dye_gold:{dye:'#e8c04a'},dye_red:{dye:'#d4402a'},dye_blue:{dye:'#3e72d8'},dye_pink:{dye:'#f08ab8'},dye_silver:{dye:'#d4dae4'},dye_wood:{dye:'#5fbf3e'},dye_lava:{dye:'#ff6a1a'},dye_abyss:{dye:'#22c4c8'},dye_frost:{dye:'#b8e6ff'},
  hat_straw:{y:-2,band:1,px:['.....yyyy.....','....yyyyyy....','....kkkkkk....','YyyyyyyyyyyyyY'],c:{y:'#e8c25a',Y:'#a87e2c',k:'#8a2a1a'}},
  hat_pirate:{y:-2,band:1,px:['.....qqqq.....','...qqqqqqqq...','..qqqqqxqqqq..','GqqqqqqqqqqqqG'],c:{q:'#2a2630',x:'#f0ece0',G:'#e0b040'}},
  hat_viking:{y:-3,band:1,px:['.n..........n.','.n..........n.','.nn..iiiii.nn.','..nNiiiiiiNn..','...iiiiiiiii..','..IIIIIIIIIII.'],c:{n:'#ece0c4',N:'#b9a988',i:'#7a7f88',I:'#4a4d55'}},
@@ -1817,7 +1821,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[]};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',ess:0,ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[]};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -2066,7 +2070,7 @@ function fromRaw(raw){
   o.nick=typeof o.nick==='string'?o.nick.slice(0,8):'';o.wk=typeof o.wk==='string'?o.wk:'';
   if(!o.jail||typeof o.jail!=='object'||!o.jail.u)o.jail=null;if(!o.wr||typeof o.wr!=='object'||Array.isArray(o.wr))o.wr={};o.jfr=typeof o.jfr==='string'?o.jfr.slice(0,40):'';o.bq=o.bq===true;o.tw=twNorm(o.tw);o.tipBoom=o.tipBoom===true;
   if(typeof raw.jfree==='string'&&raw.jfree&&raw.jfree!==o.jfr){o.jail=null;o.jfr=raw.jfree;o.wr={}}
-  for(const k of ['bt','btn','bslN'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
+  for(const k of ['bt','btn','bslN','ess'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
   for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
   return o;
 }
@@ -2900,7 +2904,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>exFr(explain(q,a,my)),exfr:h=>exFr(h),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex,p.wx)]},wp:id=>{const p=WP[id]();return {q:plainQ(p.q),ans:plainQ(p.ans),ch:p.choices.map(plainQ),hard:!!p.hard,wp:!!p.wp,ex:explain(plainQ(p.q),plainQ(p.ans),'0',p.ex,p.wx)}},wpIds:()=>Object.keys(WP),wpGen:id=>!!GEN[id]().wp,jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},fl:()=>JSON.parse(JSON.stringify(S.fl||[])),st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},cosSt:()=>({sex:S.sex,cos:[...S.cos],wear:{...S.wear},gold:S.gold}),setGold:n=>{S.gold=n;save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>exFr(explain(q,a,my)),exfr:h=>exFr(h),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex,p.wx)]},wp:id=>{const p=WP[id]();return {q:plainQ(p.q),ans:plainQ(p.ans),ch:p.choices.map(plainQ),hard:!!p.hard,wp:!!p.wp,ex:explain(plainQ(p.q),plainQ(p.ans),'0',p.ex,p.wx)}},wpIds:()=>Object.keys(WP),wpGen:id=>!!GEN[id]().wp,jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},fl:()=>JSON.parse(JSON.stringify(S.fl||[])),st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},cosSt:()=>({sex:S.sex,ess:S.ess,tk:S.tk,cos:[...S.cos],wear:{...S.wear},gold:S.gold}),setGold:n=>{S.gold=n;save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
 // ---- 걸어 다니는 대장간 방(예시): 바닥을 누르면 걸어가고, 가까이 가면 버튼이 떠요 ----
 {
 const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),backB=$('roomBack'),hint=$('roomHint');
@@ -3861,8 +3865,8 @@ function renderCos(){
   const fmt=n=>n.toLocaleString('ko-KR'),W=S.wear||(S.wear={}),pv=cosOf(cosPv);
   $('cosBox').innerHTML=`<div class="coshead"><canvas id="cosCv" width="22" height="30"></canvas><div><b>내 캐릭터</b><span class="cossex">${[['m','👦 남자'],['f','👧 여자']].map(([x,n])=>`<button type="button" class="bt${mySex()===x?'':' use'}" data-cossex="${x}" aria-pressed="${mySex()===x}">${n}</button>`).join('')}</span><span>대장간 방을 걸어 다니는 캐릭터에 입혀져요.</span><span>그림을 누르면 미리 입어 볼 수 있어요.</span>${pv?`<span style="color:#7fc8ff">미리 보기: ${esc(pv.name)}</span><button class="bt" data-cospv="">미리 보기 끄기</button>`:''}</div></div>`+
   COS_SLOT.map(([k,nm])=>`<h3 class="fsub">${nm}</h3><div class="cosgrid">${COS.filter(c=>c.slot===k).map(c=>{const own=S.cos.includes(c.id),on=W[k]===c.id;
-    const btn=on?`<button class="bt use" data-cosoff="${k}">벗기</button>`:own?`<button class="bt" data-coswear="${c.id}">입기</button>`:S.gold>=c.price?`<button class="bt" data-cosbuy="${c.id}">사기</button>`:`<button class="bt" disabled>${fmt(c.price-S.gold)} 골드 부족</button>`;
-    return `<div class="hcard${on?' on':''}${cosPv===c.id?' pv':''}"><button class="cosic" data-cospv="${c.id}" aria-label="${esc(c.name)} 미리 입어 보기"><img src="${cosIcon(c)}" alt=""${/^(hair|dye)$/.test(c.slot)?' class="cohead"':''}></button><span class="nm">${esc(c.name)}</span><span class="pr">${on?'입는 중':own?'보유':fmt(c.price)+' 골드'}</span>${btn}</div>`}).join('')}</div>`).join('');
+    const btn=on?`<button class="bt use" data-cosoff="${k}">벗기</button>`:own?`<button class="bt" data-coswear="${c.id}">입기</button>`:c.ess?`<button class="bt" disabled>보스 정수 상점에서</button>`:S.gold>=c.price?`<button class="bt" data-cosbuy="${c.id}">사기</button>`:`<button class="bt" disabled>${fmt(c.price-S.gold)} 골드 부족</button>`;
+    return `<div class="hcard${on?' on':''}${cosPv===c.id?' pv':''}"><button class="cosic" data-cospv="${c.id}" aria-label="${esc(c.name)} 미리 입어 보기"><img src="${cosIcon(c)}" alt=""${/^(hair|dye)$/.test(c.slot)?' class="cohead"':''}></button><span class="nm">${esc(c.name)}</span><span class="pr">${on?'입는 중':own?'보유':c.ess?`💠 정수 ${c.ess}`:fmt(c.price)+' 골드'}</span>${btn}</div>`}).join('')}</div>`).join('');
   const cv=$('cosCv');if(cv&&window.smHero){const w={...W};if(pv)w[pv.slot]=pv.id;const sp=smHero(w);cv.width=sp.width;cv.height=sp.height;cv.getContext('2d').drawImage(sp,0,0)}
 }
 function renderShop(){
@@ -7159,6 +7163,19 @@ const BOSSES=[
  {k:'ice',nm:'빙결 거인 프로스트가드',sh:'빙결 거인',ic:'❄️'}];
 const BOSS_EPOCH=Date.UTC(2026,10,30),BT_DAY=10,BOSS_HP1=60000;
 const B_RW={all:[20,5000],r1:[30,10000],r23:[15,5000]};
+/* 💠 보스 정수(보스 전용 재화, v1.8.6 예시): 처치 보상 때 참여 3 · 딜 1등 +3 · 2~3등 +2 · 마지막 한 방 +2. 보스 입구의 「정수 상점」에서 써요 */
+const ESS_RW={all:3,r1:3,r23:2,slay:2},essOf=(i,slay)=>ESS_RW.all+(i===0?ESS_RW.r1:i<3?ESS_RW.r23:0)+(slay?ESS_RW.slay:0);
+const ESS_SHOP=[{id:'tk',ic:'🎫',nm:'강화권 5장',c:4,give:()=>{S.tk+=5}},{id:'fr',ic:'🧩',nm:'검 조각 40개',c:5,give:()=>{S.frag+=40;S.fragTotal+=40;fragLog(40,'shop','보스 정수 상점')}},
+  {id:'wd',ic:'🧿',nm:'파괴 방지 부적 1개',c:8,give:()=>{S.ward=(+S.ward||0)+1}},{id:'gd',ic:'💰',nm:'골드 2만',c:6,give:()=>{S.gold+=20000}}];
+function essShopHTML(){const own=c=>S.cos.includes(c.id),dy=COS.filter(c=>c.ess);
+  return `<div class="essbox"><div class="esshd"><h3>💠 보스 정수 상점</h3><span class="essme">내 정수 <b>${S.ess||0}</b>개</span></div>
+   <p class="esssub">보스를 쓰러뜨리면 받아요: 참여 ${ESS_RW.all} · 딜 1등 +${ESS_RW.r1} · 2~3등 +${ESS_RW.r23} · 마지막 한 방 +${ESS_RW.slay}</p>
+   <div class="essgrid">${ESS_SHOP.map(x=>`<button type="button" class="essit" data-essbuy="${x.id}" ${(S.ess||0)<x.c?'disabled':''}><span class="ic">${x.ic}</span><span class="nm">${x.nm}</span><span class="pr">💠 ${x.c}</span></button>`).join('')}
+   ${dy.map(c=>`<button type="button" class="essit${own(c)?' own':''}" data-essbuy="${c.id}" ${own(c)||(S.ess||0)<c.ess?'disabled':''}><span class="ic"><img class="cohead" src="${cosIcon(c)}" alt=""></span><span class="nm">${esc(c.name)}<small>보스 전용 염색</small></span><span class="pr">${own(c)?'보유 · 꾸미기에서 입기':`💠 ${c.ess}`}</span></button>`).join('')}</div>
+   <p class="essmsg" id="essMsg" role="status"></p></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-essbuy]');if(!b||b.disabled)return;const id=b.dataset.essbuy,it=ESS_SHOP.find(x=>x.id===id),co=COS.find(c=>c.id===id&&c.ess);
+  if(it){if((S.ess||0)<it.c)return;S.ess-=it.c;it.give();save();render();renderBoss();const m=$('essMsg');if(m)m.textContent=`${it.nm}을(를) 받았어요!`;return}
+  if(co){if((S.ess||0)<co.ess||S.cos.includes(co.id))return;S.ess-=co.ess;S.cos.push(co.id);(S.wear||(S.wear={})).dye=co.id;window.__heroRedo&&window.__heroRedo();save();render();renderBoss();const m=$('essMsg');if(m)m.textContent=`'${co.name}'을(를) 샀어요! 바로 물들였어요.`}});
 let bossErr=null,bossTOff=false,clsBossOn=true,clsN=0,bossDoc=null,bossKey='',unsubBoss=null,bossView='gate',bossBusy=false,bossLeft=10+Math.floor(Math.random()*11),bossSeen=null,bossLocal=null,bossPrevChk=false;
 function kstDay(d=new Date()){return new Date(d.getTime()+9*3600e3).toISOString().slice(0,10).replace(/-/g,'')}
 function bossWeek(){return weekKey(new Date(Date.now()-8*3600e3))}
@@ -7470,20 +7487,20 @@ function bossRkHTML(rk,myR){return `${rk.length?rk.slice(0,10).map((x,i)=>`<li c
     ${myR>=10?`<li class="mine"><span class="n">${myR+1}</span><span class="nm">${esc(rk[myR].n)}<span class="c">${rk[myR].c}번</span></span><span class="v">${fmtN(rk[myR].d)}</span></li>`:''}`}
 function bossRwMe(){if(bossWatch()||!bossOn())return '';const st=bossState(),rk=bossRanks(st.by),i=rk.findIndex(x=>x.u===bossUid()),c=i<0?0:rk[i].c;
   if(st.killed){
-    if(S.brw===bossKey){const r=bossRwCalc();return `<div class="rwme done">✅ <b>지급 완료</b>${r&&!r.none&&!r.few?`<br><span class="big">🧩 조각 ${r.fr} · 💰 ${fmtN(r.g)}골드</span>`:''}</div>`}
+    if(S.brw===bossKey){const r=bossRwCalc();return `<div class="rwme done">✅ <b>지급 완료</b>${r&&!r.none&&!r.few?`<br><span class="big">🧩 조각 ${r.fr} · 💰 ${fmtN(r.g)}골드 · 💠 ${r.ess}</span>`:''}</div>`}
     if(i<0)return '<div class="rwme need">이번 보스에는 공격하지 않아서 보상이 없어요.</div>';
     if(c<2)return `<div class="rwme need">공격을 ${c}번 했어요. 보상은 2번 이상 공격한 친구만 받아요.</div>`;
     return '<button class="bbtn rwget" id="bRwGet" type="button">🎁 처치 보상 받기</button>'}
   if(c<2)return `<div class="rwme need">⚔️ 공격 <b>${2-c}번</b> 더 하면 보상을 받아요!</div>`;
   const fr=B_RW.all[0]+(i===0?B_RW.r1[0]:i<3?B_RW.r23[0]:0),g=B_RW.all[1]+(i===0?B_RW.r1[1]:i<3?B_RW.r23[1]:0);
-  return `<div class="rwme">지금 내 순위 <b>${i+1}등</b> → 잡으면<br><span class="big">🧩 조각 ${fr}<br>💰 ${fmtN(g)}골드</span></div>`}
+  return `<div class="rwme">지금 내 순위 <b>${i+1}등</b> → 잡으면<br><span class="big">🧩 조각 ${fr}<br>💰 ${fmtN(g)}골드<br>💠 정수 ${essOf(i,false)}+</span></div>`}
 function bossRwCard(tw,st,f){const R=(fr,g)=>`<span class="rv"><span class="fr">🧩 조각 ${fr}</span><span class="gd">💰 ${fmtN(g)}골드</span></span>`;
   return `<aside class="bside brwc"><h3>🎁 처치 보상</h3><div class="sub">보스를 쓰러뜨리면 자동으로 받아요</div>
    <ul class="rwl">
-    <li><span class="rl">🙋 참여한 친구 모두<small>공격 2번 이상</small></span>${R(B_RW.all[0],B_RW.all[1])}</li>
+    <li><span class="rl">🙋 참여한 친구 모두<small>공격 2번 이상 · 💠 정수 ${ESS_RW.all}+</small></span>${R(B_RW.all[0],B_RW.all[1])}</li>
     <li class="r1"><span class="rl">🥇 딜 1등</span>${R(B_RW.all[0]+B_RW.r1[0],B_RW.all[1]+B_RW.r1[1])}</li>
     <li class="r2"><span class="rl">🥈🥉 딜 2~3등</span>${R(B_RW.all[0]+B_RW.r23[0],B_RW.all[1]+B_RW.r23[1])}</li>
-    <li class="r4"><span class="rl">🗡️ 마지막 한 방</span><span class="rv"><span class="ttl">보스 슬레이어 배지</span></span></li></ul>
+    <li class="r4"><span class="rl">🗡️ 마지막 한 방</span><span class="rv"><span class="ttl">보스 슬레이어 배지 · 💠 +${ESS_RW.slay}</span></span></li></ul>
    <div class="rwnote">1~3등 보상은 참여 보상을 합친 값이에요</div>
    ${tw?'':`<div id="bRwMe">${bossRwMe()}</div>`}${S.bsl===f.wk&&!tw?'<div class="rwme slay">🗡️ 이번 주 <b>보스 슬레이어</b>는 나!</div>':''}</aside>`}
 function bossSideList(){if($('bRwMe'))$('bRwMe').innerHTML=bossRwMe();const el=$('bRk');if(!el)return;const rk=bossRanks(bossState().by);if($('bRkN'))$('bRkN').textContent=rk.length;el.innerHTML=bossRkHTML(rk,rk.findIndex(x=>x.u===bossUid()))}
@@ -7510,7 +7527,7 @@ function renderBoss0(){
       ${tw&&bossTOff?'<p class="brest" style="border-color:#ff8787">⛔ 지금 이 반은 보스전이 꺼져 있어서 학생 화면에 보이지 않아요. 관리 탭 → 학생 관리의 「👹 반 협동 보스전 켜기」로 켤 수 있어요.</p>':''}
       <button class="bbtn" id="bEnter" type="button">${tw?'👀 구경하기':'⚔️ 보스전 입장하기'}</button>${tw&&bossTCls()?'<button class="ghost" id="bDiag" type="button" style="margin-left:8px">🩺 보스전 진단</button>':''}
       <p class="bnote">${tw?'🧑‍🏫 선생님은 구경 모드예요. 학생들이 공격하면 체력과 순위가 실시간으로 바뀌어요.':`문제를 풀다 나오는 <b style="color:#ff8787">👹 보스 문제</b>를 맞히면 공격권을 받아요 (오늘 ${btToday()}/${BT_DAY}장). 공격력은 지금 작업대에 있는 검의 강화 단계로 정해져요.`}</p>`}
-    </div></div>${side}</div>`;
+    </div></div>${side}</div>${tw?'':essShopHTML()}`;
     return;
   }
   const L=S.w.L,dm=bossDmgOf(L),p=st.left/st.hp*100;
@@ -7598,9 +7615,9 @@ function bossKilledFx(){const b=$('bBoss'),ar=$('bArena');if(!b||b.classList.con
 function bossRwCalc(){const st=bossState();if(!st.killed)return null;const rk=bossRanks(st.by),i=rk.findIndex(x=>x.u===bossUid());if(i<0)return {none:true};const r=rk[i];
   if(r.c<2)return {few:true,c:r.c};let fr=B_RW.all[0],g=B_RW.all[1];const tags=[];
   if(i===0){fr+=B_RW.r1[0];g+=B_RW.r1[1];tags.push('🥇 딜 1등')}else if(i<3){fr+=B_RW.r23[0];g+=B_RW.r23[1];tags.push(i===1?'🥈 딜 2등':'🥉 딜 3등')}
-  if(bossDoc.last===bossUid())tags.push('🗡️ 보스 슬레이어');return {fr,g,tags,rank:i+1}}
+  if(bossDoc.last===bossUid())tags.push('🗡️ 보스 슬레이어');return {fr,g,tags,rank:i+1,ess:essOf(i,bossDoc.last===bossUid())}}
 function bossRwHTML(){const r=bossRwCalc();if(!r)return'';if(r.none)return '<p>이번 보스에는 공격하지 않아서 보상이 없어요.</p>';if(r.few)return `<p>공격을 ${r.c}번 했어요. 보상은 2번 이상 공격한 친구만 받아요.</p>`;
-  return `<table><tr><td>내 순위</td><td><b>${r.rank}등</b></td></tr><tr><td>받은 보상</td><td><b>검 조각 +${r.fr} · 골드 +${fmtN(r.g)}</b></td></tr>${r.tags.length?`<tr><td>칭호</td><td><b>${r.tags.join(' · ')}</b></td></tr>`:''}</table>`}
+  return `<table><tr><td>내 순위</td><td><b>${r.rank}등</b></td></tr><tr><td>받은 보상</td><td><b>검 조각 +${r.fr} · 골드 +${fmtN(r.g)} · 💠 정수 +${r.ess}</b></td></tr>${r.tags.length?`<tr><td>칭호</td><td><b>${r.tags.join(' · ')}</b></td></tr>`:''}</table>`}
 /* 지난주 보스를 처치했는데 보상을 못 받고 주가 넘어갔으면 다음 접속 때 챙겨 줘요 */
 function bossClaimPrev(){
   if(!me||test||!bossKey||!myGrade||!me.cls)return;const pk=clsDoc(mySchool,myGrade,me.cls)+'_'+weekKey(new Date(Date.now()-8*3600e3-7*864e5)),ck=bossKey;
@@ -7608,16 +7625,16 @@ function bossClaimPrev(){
   FF.getDoc(FF.doc(fs,COL_BOSS,pk)).then(d=>{if(!d.exists()||S.brw===pk||S.brw===ck||bossKey!==ck)return;const v=d.data();
     if(!(v.killedAt||(+v.dmg||0)>=(+v.hp||1)))return;const rk=bossRanks(v.by||{}),i=rk.findIndex(x=>x.u===bossUid());S.brw=pk;
     if(i>=0&&rk[i].c>=2){let fr=B_RW.all[0],g=B_RW.all[1];if(i===0){fr+=B_RW.r1[0];g+=B_RW.r1[1]}else if(i<3){fr+=B_RW.r23[0];g+=B_RW.r23[1]}
-      S.frag+=fr;S.fragTotal+=fr;fragLog(fr,'boss','지난주 보스');S.gold+=g;const sl=v.last||(bossSlayer(v)||{}).u;if(sl===bossUid()){S.bsl=pk.split('_').pop();S.bslN++}render();
-      const m=$('fb');m.className='feedback good';m.textContent=`🏆 지난주 보스 처치 보상을 받았어요! 검 조각 +${fr} · 골드 +${fmtN(g)}`}
+      S.frag+=fr;S.fragTotal+=fr;fragLog(fr,'boss','지난주 보스');S.gold+=g;const sl=v.last||(bossSlayer(v)||{}).u;if(sl===bossUid()){S.bsl=pk.split('_').pop();S.bslN++}const es=essOf(i,sl===bossUid());S.ess=(S.ess||0)+es;render();
+      const m=$('fb');m.className='feedback good';m.textContent=`🏆 지난주 보스 처치 보상을 받았어요! 검 조각 +${fr} · 골드 +${fmtN(g)} · 💠 정수 +${es}`}
     save()}).catch(()=>{})}
 /* 처치 보상은 한 번만 받아요 (S.brw = 받은 보스 문서) */
 function bossClaim(manual){
   if(!me||!bossDoc||S.brw===bossKey||test)return;
   if(!bossDoc.killedAt){if(!(manual&&bossState().killed))return;bossFinish(true)}
   const r=bossRwCalc();S.brw=bossKey;
-  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;fragLog(r.fr,'boss',`딜 ${r.rank}등`);S.gold+=r.g;if(bossDoc.last===bossUid()){S.bsl=bossInfo().wk;S.bslN++}render();
-    if(!(tab==='boss'&&bossView==='battle')){const m=$('fb');m.className='feedback good';m.textContent=`🏆 우리 반이 보스를 쓰러뜨렸어요! 검 조각 +${r.fr} · 골드 +${fmtN(r.g)}`}}
+  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;fragLog(r.fr,'boss',`딜 ${r.rank}등`);S.gold+=r.g;S.ess=(S.ess||0)+r.ess;if(bossDoc.last===bossUid()){S.bsl=bossInfo().wk;S.bslN++}render();
+    if(!(tab==='boss'&&bossView==='battle')){const m=$('fb');m.className='feedback good';m.textContent=`🏆 우리 반이 보스를 쓰러뜨렸어요! 검 조각 +${r.fr} · 골드 +${fmtN(r.g)} · 💠 정수 +${r.ess}`}}
   save();
 }
 document.addEventListener('click',e=>{
