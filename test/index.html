@@ -2959,7 +2959,7 @@ function layout(){
     {id:'ham',x:L_.hm,y:fy,rx:11,ry:9,top:wallH-42,label:'🔨 망치 바꾸기',go:()=>setTab('equip')},
     {id:'boss',x:L_.portal,y:fy,rx:14,ry:10,top:wallH-52,label:'👹 보스전',go:()=>{if($('tabBoss').hidden){hint.textContent='보스전은 선생님이 열어 주시면 갈 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else bossEnter()}},
     {id:'rank',x:L_.board,y:fy,rx:13,ry:9,top:wallH-36,label:'🏆 랭킹',go:()=>{if($('tabRank').hidden){hint.textContent='랭킹은 선생님이 열어 주시면 볼 수 있어요';hint.classList.remove('off');setTimeout(()=>hint.classList.add('off'),2200)}else setTab('rank')}}];
-  if(FG){const P={anvil:[A.x,A.y+4,32,12,A.y-50],shop:[L_.door+4,L_.doorY,18,10,66],shelf:[L_.rack,fy,30,10,62],hams:[L_.hrack,fy,24,10,62],sword:[L_.sw,fy,15,10,58],ham:[L_.hm,fy,15,10,58],boss:[L_.portal,fy,20,10,58],rank:[L_.board,fy,18,10,70]};
+  if(FG){const P={anvil:[A.x,A.y-3,32,23,A.y-50],/* 강화대 뒤(벽 쪽, y 158~)에 서 있어도 「강화하기」가 떠요 */shop:[L_.door+4,L_.doorY,18,10,66],shelf:[L_.rack,fy,30,10,62],hams:[L_.hrack,fy,24,10,62],sword:[L_.sw,fy,15,10,58],ham:[L_.hm,fy,15,10,58],boss:[L_.portal,fy,20,10,58],rank:[L_.board,fy,18,10,70]};
     forgeSpots.forEach(s=>{const q=P[s.id];if(!q)return;[s.x,s.y,s.rx,s.ry,s.top]=q;delete s.side;delete s.edge});
     /* 걸이대 버튼은 명패를 가리지 않게 걸이대 옆에 띄워요 */
     Object.assign(forgeSpots.find(s=>s.id==='shelf'),{side:-1,edge:L_.rack-37,sideY:92});Object.assign(forgeSpots.find(s=>s.id==='hams'),{side:1,edge:L_.hrack+27,sideY:92});
@@ -3211,7 +3211,7 @@ function heroDraw(c){const fr=walking?1+((walkT/7|0)%4):0;
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(pc.x,pc.y,11,2.6,0,0,Math.PI*2);c.fill();
   if(hmBack){c.save();c.translate(pc.x-face*6,pc.y-30);c.scale(-face,1);c.rotate(.55);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-20,20,20);c.restore()}
   heroNew(c,fr,face<0);
-  if(hmHand){const [hx,hy]=HHAND[fr]||HHAND[0],u=HERO.u;c.save();c.translate(Math.round(pc.x*3)/3+face*(hx+.5-HERO.w/2)*u,Math.round(pc.y*3)/3+(hy+.5-HERO.b)*u);c.scale(face,1);c.rotate(HANG[fr]||.3);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-11,-19,22,22);c.restore();
+  if(hmHand){const [hx,hy]=HHAND[fr]||HHAND[0],u=HERO.u;c.save();c.translate(Math.round(pc.x*3)/3+face*(hx+.5-HERO.w/2)*u,Math.round(pc.y*3)/3+(hy+.5-HERO.b)*u);c.scale(face,1);c.rotate(HANG[fr]||.3);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-14,-24,28,28);/* 망치 크기 28(손잡이 아래쪽을 쥐어요) */c.restore();
     const m=heroPrep(heroCur());if(m.hand){c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(face<0)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(m.hand,fr*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}}}
 function hero(c){
   if(HNEW()){heroDraw(c);return}
@@ -3316,7 +3316,7 @@ function step(now){
   if(scene==='shop')room.querySelectorAll('.rplate').forEach(p=>p.style.display='none');else if(FG){plate($('plSw'),L_.rack,54);plate($('plHm'),L_.hrack,54);plate($('plShop'),30,61);plate($('plFrS'),L_.sw,50);plate($('plFrH'),L_.hm,50);plate($('plBoss'),L_.portal,48);plate($('plRank'),L_.board,61);plate($('plTower'),L_.tower,34)}else{$('plTower').style.display='none';plate($('plSw'),F.x-79);plate($('plHm'),F.x+80.5);plate($('plShop'),L_.door,wallH-52);
   plate($('plFrS'),L_.sw,wallH-50);plate($('plFrH'),L_.hm,wallH-50);plate($('plBoss'),L_.portal,wallH-57);plate($('plRank'),L_.board,wallH-50)}
   if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(cur.sideY||wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
-    else{goB.style.translate='';const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
+    else{goB.style.translate='';if(FG&&cur.id==='anvil')goB.style.top=Math.min(cur.top,pc.y-66)*S2+'px';/* 강화대 뒤에 서면 버튼이 머리를 가리지 않게 위로 */const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
   if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shopImg,0,0,WW,H)}else r(ctx,0,0,WW,H,'#1c0f09');shopBgs(ctx);shopHams(ctx);keeperDraw(ctx,t);ctx.imageSmoothingEnabled=false;hero(ctx);ctx.restore();edges(ctx,t)}else{
   ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
@@ -6731,7 +6731,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test58';
+const APP_VER='1.8.5-test59';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
