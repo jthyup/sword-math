@@ -3967,6 +3967,7 @@ $('rateTbl').innerHTML=[0,5,10,15,20,30,40].map((a,i,arr)=>{
 /* ---------- 로그인 화면 ---------- */
 function showGate(msg){
   const g=$('gbox');$('gate').hidden=false;
+  if(TEST_ONLY_OWNER()){g.innerHTML=`<h2>🔒 시험판</h2><p class="note" style="margin:0">새 기능을 미리 보는 곳이라 <b>창조주 계정</b>으로만 들어올 수 있어요.<br>학생·선생님은 <a href="../">본 사이트</a>를 이용해 주세요.</p>${msg?`<p class="err" id="liErr" role="alert">${esc(msg)}</p>`:'<p class="err" id="liErr" role="alert"></p>'}<div class="actions" style="margin-top:16px"><button class="btn" id="teacherLogin" type="button">창조주 로그인 (구글)</button></div>`;return}
   if(joining){
     g.innerHTML=`<h2>처음 왔어요</h2><p class="note" style="margin:0">이름과 비밀번호를 정하면 바로 시작해요. 다음부터는 이 이름과 비밀번호로 들어와요.</p>
       <form class="signup" id="signupForm" autocomplete="off">
@@ -4068,6 +4069,7 @@ async function logout(){
   clearTimeout(wTimer);if(dirty)await flush();
   try{await FA.signOut(auth)}catch(e){}
 }
+function TEST_ONLY_OWNER(){return /\/test\/(index\.html)?$/.test(location.pathname)}/* 시험판 주소(…/test/)일 때만 */
 async function onAuth(u){
   if(signingUp||mode!=='fb')return;
   if(!u){
@@ -4077,6 +4079,8 @@ async function onAuth(u){
     S=fresh();render();renderWho();showGate(gateMsg);gateMsg='';return;
   }
   const google=(u.providerData||[]).some(x=>x.providerId==='google.com');
+  /* 시험판(test/ 주소)은 창조주 구글 계정만 들어올 수 있어요(화면에서만 막는 것, 데이터베이스 규칙은 그대로) */
+  if(TEST_ONLY_OWNER()&&!(google&&u.email===TEACHER_EMAIL)){gateMsg='🔒 시험판은 창조주 계정(구글 로그인)으로만 들어올 수 있어요. 학생·선생님은 본 사이트를 이용해 주세요.';try{await FA.signOut(auth)}catch(e){}return}
   if(google){
     if(u.email===TEACHER_EMAIL){setTimeout(()=>{try{blogClean()}catch(e){}},8000);isAdmin=true;tClass=null;tInfo={name:'창조주'};adminHome=null;try{const d=await FF.getDoc(FF.doc(fs,COL_T,u.uid));if(d.exists()&&d.data().school)adminHome={school:d.data().school,grade:+d.data().grade||0,cls:+d.data().cls||0}}catch(e){}enterStaff();return}
     let td=null;try{const d=await FF.getDoc(FF.doc(fs,COL_T,u.uid));td=d.exists()?d.data():null}catch(e){}
@@ -6746,7 +6750,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test65';
+const APP_VER='1.8.5-test66';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
