@@ -3208,7 +3208,7 @@ function heroCard(wr,flip){const im=heroCur(),m=heroPrep(im),ov=heroOverlay(wr),
   if(flip){x.translate(44,0);x.scale(-1,1)}if(ov[0])x.drawImage(ov[0],1,1);x.drawImage(heroSheet(wr),0,0,HERO.w,HERO.h,-2,14-m.ht[0],HERO.w,HERO.h);if(ov[1])x.drawImage(ov[1],1,1);return c}
 const heroReady=()=>{const im=heroCur();return HERO_ON&&im.complete&&im.naturalWidth>0};
 /* 시험의 탑(뒤에서 보는 통로)도 같은 캐릭터를 써요 */
-window.__hero={get HERO(){return HERO},ready:()=>heroReady(),sheet:()=>heroSheet(),ov:()=>heroOverlay(),prep:()=>heroPrep(heroCur())};
+window.__hero={sex:()=>heroCur()===heroIm.f?'f':'m',get HERO(){return HERO},ready:()=>heroReady(),sheet:()=>heroSheet(),ov:()=>heroOverlay(),prep:()=>heroPrep(heroCur())};
 const heroRedo=()=>{try{smithKey='';for(const k in HERO_URL)delete HERO_URL[k];const sm=$('smith');if(sm&&!sm.hidden)smithUp();if($('cosCv'))renderCos()}catch(e){}};heroIm.m.addEventListener('load',heroRedo);heroIm.f.addEventListener('load',heroRedo);
 function heroOvDraw(c,cv,fi,flip,sc){if(!cv)return;const u=sc*HERO.u,m=heroPrep(heroCur());c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3-(HERO.b-m.ht[fi])*u);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
   c.drawImage(cv,-21*u,-13*u,cv.width*u,cv.height*u);c.restore()}
@@ -6743,7 +6743,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test62';
+const APP_VER='1.8.5-test63';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
@@ -7216,6 +7216,10 @@ const TW3_GAP=.55,TW3_TH=[ /* 숲·동굴·지하묘지·용암·얼음성: 바�
  {f:['#3c3346','#463c52'],w:['#241d2c','#2c2436'],fog:'#0b0810',t:'#9fe0ff'},
  {f:['#4a2a20','#5a3326'],w:['#2c1612','#381c16'],fog:'#1a0604',t:'#ff7a2e'},
  {f:['#5b7690','#6a87a3'],w:['#33475c','#3d546b'],fog:'#0d1622',t:'#bfe8ff'}];
+/* 제미나이 그림(tools/raw_assets.py slash·towerbg): 뒷모습 베기 6칸(64×52, 발바닥 50줄) — 칸마다 [손x, 손y, 검 각도, 몸 앞이면 1, 원래 검 길이, 머리 꼭대기]
+   통로 배경 5장은 소실점이 가운데·위에서 45%. 달리면 배경을 소실점 쪽으로 키워 앞으로 가는 느낌 */
+const TW3_SL={"m":[[44.6,33.7,0.23,1,22.3,8],[43.8,18.2,-0.75,1,21.9,8],[22.0,32.5,-2.15,1,19.1,8],[20.5,37.1,-2.07,1,18.8,9],[19.4,20.3,0.69,0,21.3,5],[44.2,33.6,0.27,1,22.4,8]],"f":[[45.2,33.4,0.33,0,21.8,7],[44.0,20.7,-0.59,0,22.2,7],[25.9,29.3,-2.15,0,18.6,8],[21.0,37.7,-2.0,1,20.7,8],[24.9,36.7,-2.0,1,17.5,8],[45.3,33.4,0.33,0,21.8,7]]},TW3_BG=['forest','cave','crypt','lava','ice'],TW3_VY=.45,tw3Im={};
+const tw3Img=src=>{if(!tw3Im[src]){const im=new Image();im.onload=()=>{if(!twRun)tw3Draw(0)};im.src=src;tw3Im[src]=im}const im=tw3Im[src];return im.complete&&im.naturalWidth?im:null};
 const tw3={cv:null,z:.15,x:0,lw:.3,run:0,wt:0,atk:9,atkD:.4,fx:[],sw:null,swL:-1,shk:0,fl:0,spd:localStorage.getItem('sm-twspd')==='2'?2:1,idle:0};
 const twRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),twMix=(a,b,t)=>{const A=twRgb(a),B=twRgb(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
 function tw3Sword(){const L=S.w.L||0;if(tw3.swL===L)return;tw3.swL=L;tw3.sw=null;const im=new Image();im.onload=()=>{tw3.sw=im;if(!twRun)tw3Draw(0)};
@@ -7232,17 +7236,21 @@ function twSetup(){const ar=$('twArena');if(!ar)return;const t=TW(),f=t.f,band=M
 function tw3Draw(dt){const cv=$('twCv');if(!cv)return;const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const f=TW().f,th=TW3_TH[Math.floor((f-1)/10)%5],boss=f%10===0;
-  tw3.lw=Math.min(.75,W/H*.3);const lw=tw3.lw,hw=lw*2.3,WH=1.5,F=.62*H,hor=H*.3,camZ=tw3.z-1.15,camX=tw3.x*.55;
+  tw3.lw=Math.min(.75,W/H*.3);const lw=tw3.lw,hw=lw*2.3,WH=1.5,F=.62*H,hor=H*.34,camZ=tw3.z-1.15,camX=tw3.x*.55;
   tw3.shk=Math.max(0,tw3.shk-dt);const sx=tw3.shk?(Math.random()-.5)*8*tw3.shk/.2:0,sy=tw3.shk?(Math.random()-.5)*6*tw3.shk/.2:0;c.save();c.translate(sx,sy);
   const P=(x,z,y=0)=>{const d=Math.max(.05,z-camZ),k=F/d;return [W/2+(x-camX)*k,hor+(1-y)*k,k]};
   c.fillStyle=th.fog;c.fillRect(-10,-10,W+20,H+20);
+  const bgi=tw3Img(`../img/tower/bg_${TW3_BG[Math.floor((f-1)/10)%5]}.webp`);
+  if(bgi){const iw=bgi.naturalWidth,ih=bgi.naturalHeight,cov=Math.max(W/iw,hor/(ih*TW3_VY),(H-hor)/(ih*(1-TW3_VY))),K=1.35,p=((tw3.z*.7)%1+1)%1;
+    c.save();c.imageSmoothingEnabled=true;const dr=(sc,al)=>{c.globalAlpha=al;c.drawImage(bgi,W/2-iw*.5*sc,hor-ih*TW3_VY*sc,iw*sc,ih*sc)};
+    dr(cov*Math.pow(K,p),1);dr(cov*Math.pow(K,1+p),1-p);c.restore()}
   const z0=Math.floor(camZ*2)/2+.5,far=camZ+11,fogT=z=>Math.min(1,Math.max(0,(z-camZ-1.2)/9));
-  for(let z=far;z>=z0-.5;z-=.5){const a=Math.max(z,camZ+.25),b=z+.5,k=Math.round(z*2),ft=fogT(z);
+  if(!bgi)for(let z=far;z>=z0-.5;z-=.5){const a=Math.max(z,camZ+.25),b=z+.5,k=Math.round(z*2),ft=fogT(z);
     for(let j=-3;j<3;j++){const x1=j*hw/3,x2=(j+1)*hw/3,p1=P(x1,a),p2=P(x2,a),p3=P(x2,b),p4=P(x1,b);c.fillStyle=twMix(th.f[(k+j+9)%2],th.fog,ft);c.beginPath();c.moveTo(...p1);c.lineTo(...p2);c.lineTo(...p3);c.lineTo(...p4);c.fill()}
     for(const sd of [-1,1]){const q1=P(sd*hw,a),q2=P(sd*hw,b),q3=P(sd*hw,b,WH),q4=P(sd*hw,a,WH);c.fillStyle=twMix(th.w[(k+9)%2],th.fog,Math.min(1,ft+.1));c.beginPath();c.moveTo(q1[0],q1[1]);c.lineTo(q2[0],q2[1]);c.lineTo(q3[0],q3[1]);c.lineTo(q4[0],q4[1]);c.fill();
       if(k%4===0&&ft<.95){const tp=P(sd*hw*.97,z+.25,.95),r=Math.max(2,tp[2]*.05),fl=1+Math.sin(performance.now()/90+k)*.15;const g=c.createRadialGradient(tp[0],tp[1],0,tp[0],tp[1],r*6*fl);g.addColorStop(0,th.t+'88');g.addColorStop(1,th.t+'00');c.fillStyle=g;c.fillRect(tp[0]-r*6,tp[1]-r*6,r*12,r*12);
         c.globalAlpha=1-ft;c.fillStyle='#3b2414';c.fillRect(tp[0]-r*.4,tp[1],r*.8,r*2.2);c.fillStyle=th.t;c.beginPath();c.ellipse(tp[0],tp[1]-r*.4*fl,r*.6,r*1.1*fl,0,0,7);c.fill();c.globalAlpha=1}}}
-  /* 천장 쪽 어둠 */const tg=c.createLinearGradient(0,0,0,hor+H*.1);tg.addColorStop(0,th.fog);tg.addColorStop(1,th.fog+'00');c.fillStyle=tg;c.fillRect(0,0,W,hor+H*.1);
+  /* 천장 쪽 어둠 */const tg=c.createLinearGradient(0,0,0,hor+H*.1);tg.addColorStop(0,bgi?'rgba(0,0,0,.45)':th.fog);tg.addColorStop(1,bgi?'rgba(0,0,0,0)':th.fog+'00');c.fillStyle=tg;c.fillRect(0,0,W,hor+H*.1);
   if(boss){c.fillStyle='rgba(120,0,20,.12)';c.fillRect(0,0,W,H)}
   /* 몹·캐릭터를 먼 것부터 */
   const ents=twMobs.map((m,i)=>({z:m.z,m,i}));ents.push({z:tw3.z,h:1});ents.sort((a,b)=>b.z-a.z);
@@ -7263,15 +7271,23 @@ function tw3Draw(dt){const cv=$('twCv');if(!cv)return;const dpr=Math.min(2,devic
 /* 캐릭터(뒷모습) + 오른손 검. 공격할 때 검을 들어 올렸다가 왼쪽 아래로 크게 베어요 */
 function tw3Hero(c,P,dt){const HR=window.__hero,HERO=HR?HR.HERO:{w:48,h:52,b:50};const [X,Y,k]=P(tw3.x,tw3.z),hh=.6*k,u=hh/HERO.h;tw3.atk+=dt;if(tw3.run)tw3.wt+=dt;
   c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(X,Y,hh*.2,hh*.05,0,0,7);c.fill();
-  const fi=tw3.run?6+(Math.floor(tw3.wt*9)%4):5,bob=tw3.run&&fi%2?-u:0,q=Math.min(1,tw3.atk/tw3.atkD);
+  const q=Math.min(1,tw3.atk/tw3.atkD),sx=HR?HR.sex():'m',sl=tw3Img(`../img/hero/slash_${sx}.png?v=63`),L=hh*.95;
+  const swAt=(hx,hy,a)=>{if(!tw3.sw)return;c.save();c.translate(hx,hy);c.rotate(a);c.imageSmoothingEnabled=true;c.drawImage(tw3.sw,-L*.5,-L*.79,L,L);c.restore()};
+  /* 베기 그림(6칸): 서 있기 0 · 들어 올리기 1 · 베기 2 · 마무리 3 · 돌아오기 4·5 */
+  if(sl&&!tw3.run){const fi=q>=1?0:q<.15?1:q<.32?2:q<.6?3:q<.8?4:5,[gx,gy,a,front]=TW3_SL[sx][fi],hx=X+(gx-32)*u,hy=Y-(50-gy)*u;
+    if(q>.15&&q<.45){c.save();c.globalAlpha=.6*(1-(q-.15)/.3);c.strokeStyle='#fff';c.lineWidth=Math.max(3,hh*.06);c.lineCap='round';c.shadowColor='#9fe0ff';c.shadowBlur=12;c.beginPath();c.arc(X,Y-hh*.55,hh*.75,-.3-Math.PI/2+0,-Math.PI*1.25,true);c.stroke();c.restore()}
+    if(!front)swAt(hx,hy,a);
+    c.save();c.imageSmoothingEnabled=false;c.drawImage(sl,fi*64,0,64,52,X-32*u,Y-50*u,64*u,52*u);
+    const ov=HR&&HR.ready()?HR.ov():null;if(ov&&ov[2]){const ht=TW3_SL[sx][fi][5];c.drawImage(ov[2],X-21*u,Y-(50-ht)*u-13*u,ov[2].width*u,ov[2].height*u)}c.restore();
+    if(front)swAt(hx,hy,a);return}
+  /* 달릴 때(그림이 아직 없을 때도): 뒷모습 걷기 + 오른손 검 */
+  const fi=tw3.run?6+(Math.floor(tw3.wt*9)%4):5,bob=tw3.run&&fi%2?-u:0;
   let a=tw3.run?.9:.45;if(q<1){const e=t=>1-(1-t)*(1-t);a=q<.12?.45-e(q/.12)*.45:q<.3?-e((q-.12)/.18)*1.85:q<.7?-1.85:-1.85+(q-.7)/.3*2.3}
-  const lean=q<1&&q>.12&&q<.7?-u*2:0,hx=X+(33.5-HERO.w/2)*u+lean,hy=Y-(HERO.b-37)*u+bob;
-  const sw=()=>{if(!tw3.sw)return;const L=hh*1.15;c.save();c.translate(hx,hy);c.rotate(a);c.imageSmoothingEnabled=true;c.drawImage(tw3.sw,-L*.5,-L*.79,L,L);c.restore()};
-  if(q>.12&&q<.45&&tw3.sw){const L=hh*1.15*.79;c.save();c.globalAlpha=.55*(1-(q-.12)/.33);c.strokeStyle='#fff';c.lineWidth=Math.max(3,hh*.06);c.lineCap='round';c.shadowColor='#9fe0ff';c.shadowBlur=10;c.beginPath();c.arc(hx,hy,L*.85,a-Math.PI/2,-Math.PI/2,false);c.stroke();c.restore()}
-  if(a<-.15)sw();/* 앞으로 베는 동안은 몸에 가려 칼날만 삐져나와 보여요 */
-  if(HR&&HR.ready()){const ov=HR.ov();c.save();c.translate(X+lean,Y+bob);c.imageSmoothingEnabled=false;c.drawImage(HR.sheet(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);
+  const hx=X+(33.5-HERO.w/2)*u,hy=Y-(HERO.b-37)*u+bob;
+  if(a<-.15)swAt(hx,hy,a);
+  if(HR&&HR.ready()){const ov=HR.ov();c.save();c.translate(X,Y+bob);c.imageSmoothingEnabled=false;c.drawImage(HR.sheet(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);
     if(ov[2]){const m=HR.prep();c.drawImage(ov[2],-21*u,-(HERO.b-m.ht[fi])*u-13*u,ov[2].width*u,ov[2].height*u)}c.restore()}
-  if(a>=-.15)sw()}
+  if(a>=-.15)swAt(hx,hy,a)}
 function tw3Slash(m,cr){const x=m.lane*tw3.lw;tw3.fx.push({k:'sl',x,z:m.z,y:m.boss?.5:.25,t:0,d:.25,cr});if(cr){tw3.shk=.2;tw3.fl=.12}}
 function twRunUI(on){const d=document.querySelector('.twdg');if(d)d.classList.toggle('running',on)}
 function twStart(){const t=TW();if(twRun||t.tk<1)return;t.tk--;save();twRun=true;twRunUI(true);twPaint();twExitLbl();let n=3;$('twCd').textContent=n;
@@ -7289,6 +7305,7 @@ function twTick(now){if(!$('twCv')){twRun=false;return}const dt=Math.min(.05,(no
       if(twCdA<=0&&!twPend){twCdA+=1/s.aps;const cr=Math.random()<s.crit,dur=Math.max(.2,.9/s.aps);tw3.atk=0;tw3.atkD=dur;twPend={at:dur*.16,d:s.dmg*(cr?2:1),cr}}}}
   tw3Draw(dt);$('twTfill').style.width=Math.max(0,twLeft/s.time*100)+'%';$('twTtxt').textContent=Math.max(0,twLeft).toFixed(1)+'초';$('twTbar').classList.toggle('low',twLeft<8);
   if(twTgt>=TW_N||twLeft<=0){tw3.run=0;twEnd(twTgt>=TW_N);return}twRaf=requestAnimationFrame(twTick)}
+if(window.__smTest)window.__smTest.tw3=o=>{Object.assign(tw3,o||{});tw3Draw(0);return {z:tw3.z,x:tw3.x,n:twMobs.length}};
 function twEnd(win){twRun=false;twRunUI(false);twExitLbl();twHero.classList.remove('run','atk');const t=TW(),f=t.f,med=twMed(f,win);t.med+=med;let ms='';
   if(win&&f>t.best)t.best=f;
   if(win&&f%10===0&&!t.got[f]){t.got[f]=1;const r=twRw(f);S.tk+=r.tk;S.frag+=r.fr;S.fragTotal+=r.fr;fragLog(r.fr,'tower',`${f}층`);S.gold+=r.g;
