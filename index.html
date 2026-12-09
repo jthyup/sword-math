@@ -1711,9 +1711,10 @@ const HAM=[
   {id:'dragon',name:'용군주의 망치', price:100000, up:5,   spark:'#7ee8ff', eff:'용의 일격', desc:'성공할 때 5% 확률로 +2강', double:.05}];
 /* 🔨 망치 강화(v1.7.1): 망치마다 +1~+5. 실패 없음. 골드(망치 값의 10%×단계), +4·+5는 검 조각도 써요.
    단계마다 효과가 조금씩 세져요. 최대 단계는 HAM_MAX로 나중에 풀어요. */
-const HAM_MAX=5,HAM_LVB={up:.1,boomCut:.01,sellBonus:.015,pity:.1,free:.005,double:.003,fragMul:.05};
+/* v1.8.6 예시: +10까지 풀었어요. +6부터 조각이 단계마다 더 들어요(+5의 1.5·2·2.5·3·3.5배) */
+const HAM_MAX=10,HAM_LVB={up:.1,boomCut:.01,sellBonus:.015,pity:.1,free:.005,double:.003,fragMul:.05};
 const hamLvOf=id=>Math.max(0,Math.min(HAM_MAX,Math.floor(+((S.hamLv||{})[id])||0)));
-const hamUpCost=(h,n)=>{const i=HAM.findIndex(x=>x.id===h.id),base=Math.max(h.price,1000);return {g:Math.round(base*.1*n),f:n>=5?10+i*4:n>=4?5+i*2:0}};
+const hamUpCost=(h,n)=>{const i=HAM.findIndex(x=>x.id===h.id),base=Math.max(h.price,1000);return {g:Math.round(base*.1*n),f:n>=6?Math.round((10+i*4)*(n-3)/2):n>=5?10+i*4:n>=4?5+i*2:0}};
 function hamDesc(o){const pc=v=>Math.round(v*1000)/10;
   if(o.ruin)return `파괴 확률 3배 (+10부터 최소 3%) · 부서지면 조각 ${o.fragMul}배 · 부적 작동 안 함`;
   if(o.boomCut)return `파괴 확률 ${pc(o.boomCut)}% 감소`;if(o.sellBonus)return `무기 판매 골드 +${pc(o.sellBonus)}%`;
@@ -3748,9 +3749,9 @@ function pvLoop(){const cv=$('pvWxCv'),box=$('shopPv'),k=pvKind();if(!k||!cv||RM
   pvP=pvP.filter(p=>wxStep(cx,p,W,H));requestAnimationFrame(pvLoop)}
 let eqSel=null;
 /* 고른 망치의 강화 칸: 지금 → 다음 단계 효과, 비용, 강화 버튼 */
-function hamUpBox(h){const lv=hamLvOf(h.id),base=HAM.find(x=>x.id===h.id),st='★'.repeat(lv)+'☆'.repeat(HAM_MAX-lv);
+function hamUpBox(h){const lv=hamLvOf(h.id),base=HAM.find(x=>x.id===h.id),st=('★'.repeat(lv)+'☆'.repeat(HAM_MAX-lv)).replace(/(.{5})(?=.)/,'$1 ');
   const eff=o=>[o.up?`강화 확률 +${o.up}%p`:'',o.eff?o.desc:''].filter(Boolean).join(' · ')||'특수 효과 없음';
-  if(lv>=HAM_MAX)return `<div class="hamup max"><div class="hu1"><b>🔨 망치 강화</b><span class="hst">${st}</span><b class="hmx">최대 단계!</b></div><div class="note">${esc(eff(h))}</div><div class="note">다음 업데이트에서 더 높은 단계가 열려요.</div></div>`;
+  if(lv>=HAM_MAX)return `<div class="hamup max"><div class="hu1"><b>🔨 망치 강화</b><span class="hst">${st}</span><b class="hmx">최대 단계!</b></div><div class="note">${esc(eff(h))}</div><div class="note">이 망치를 끝까지 강화했어요! 👑</div></div>`;
   const nx=hamAt(base,lv+1),c=hamUpCost(base,lv+1),okG=S.gold>=c.g,okF=S.frag>=c.f;
   return `<div class="hamup"><div class="hu1"><b>🔨 망치 강화</b><span class="hst">${st}</span><span class="note">+${lv} → +${lv+1}</span></div>
    <div class="hu2"><div><small>지금</small>${esc(eff(h))}</div><div class="arr">▶</div><div class="nx"><small>+${lv+1}</small>${esc(eff(nx))}</div></div>
