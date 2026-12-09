@@ -6743,7 +6743,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test63';
+const APP_VER='1.8.5-test64';
 const PATCH=[
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
@@ -7142,6 +7142,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('bpModal')&&!$('b
    문제 10개 맞히면 입장권 1장(하루 10장, 최대 20장). 탑에서는 문제 없이 장착한 검이 자동으로 달리며 30초 안에 몹 10마리를 베어요.
    메달로 탑 전용 능력을 사고(탑 안에서만 효과), 10층마다 처음 돌파하면 본게임 보상(강화권·조각·골드)을 받아요. */
 const TW_MAX=100,TW_DAY=10,TW_HOLD=20,TW_N=5,TW_T=15;
+/* 시험판(test)·내 컴퓨터에서는 입장권 무제한(남/여 탭과 같은 조건) */
+const twFree=()=>/test/.test(APP_VER)||/^(127\.0\.0\.1|localhost)$/.test(location.hostname),twNoTk=t=>t.tk<1&&!twFree();
 const pi=(n,big)=>`<i class="pi${big===2?' huge':big?' big':''}" style="--i:url(../img/ui/${big===2?'ic4_':big?'ic_':'ic2_'}${n}.png)" aria-hidden="true"></i>`;
 const TW_UP=[
  {k:'atk',ic:'sword',nm:'공격력',d:'데미지 +10%',max:30,c0:5},
@@ -7176,7 +7178,7 @@ function twMobSVG(f,i){const [c1,c2]=TW_MOBC[Math.floor((f-1)/10)%10],t=(Math.fl
  if(t===0)return `<svg viewBox="0 0 16 16"><path d="M3 14h10v-1h1v-4h-1v-2h-1v-1h-1v-1h-6v1h-1v1h-1v2h-1v4h1z" fill="${c1}"/><path d="M3 14h10v-1h1v-2h-12v2h1z" fill="${c2}"/><rect x="5" y="8" width="2" height="2" fill="#111"/><rect x="9" y="8" width="2" height="2" fill="#111"/><rect x="5" y="8" width="1" height="1" fill="#fff"/><rect x="9" y="8" width="1" height="1" fill="#fff"/></svg>`;
  if(t===1)return `<svg viewBox="0 0 16 16"><path d="M1 6h2v1h2v-1h1v-1h4v1h1v1h2v-1h2v3h-1v1h-2v1h-2v1h-4v-1h-2v-1h-2v-1h-1z" fill="${c2}"/><path d="M6 5h4v1h1v4h-6v-4h1z" fill="${c1}"/><rect x="6" y="7" width="1" height="1" fill="#ff0"/><rect x="9" y="7" width="1" height="1" fill="#ff0"/></svg>`;
  return `<svg viewBox="0 0 16 16"><path d="M4 2h8v1h1v6h-1v1h-1v2h-6v-2h-1v-1h-1v-6h1z" fill="${c1}"/><path d="M4 9h8v1h-1v2h-6v-2h-1z" fill="${c2}"/><rect x="5" y="5" width="2" height="2" fill="#111"/><rect x="9" y="5" width="2" height="2" fill="#111"/><rect x="7" y="7" width="2" height="1" fill="#111"/><rect x="5" y="12" width="1" height="2" fill="${c2}"/><rect x="10" y="12" width="1" height="2" fill="${c2}"/></svg>`}
-function twPills(){const t=TW();twToday();return `<span class="twpill">${pi('coin')} 메달 <b>${fmtN(t.med)}</b></span><span class="twpill">${pi('ticket')} 입장권 <b>${t.tk}</b>/${TW_HOLD}</span><span class="twpill">${pi('trophy')} 최고 <b>${t.best}</b>층</span>`}
+function twPills(){const t=TW();twToday();return `<span class="twpill">${pi('coin')} 메달 <b>${fmtN(t.med)}</b></span><span class="twpill">${pi('ticket')} 입장권 <b>${twFree()?'∞':t.tk}</b>${twFree()?' <small>시험판</small>':'/'+TW_HOLD}</span><span class="twpill">${pi('trophy')} 최고 <b>${t.best}</b>층</span>`}
 function renderTower(){const box=$('towerBody');if(!box)return;const t=TW();twToday();
   if(twView==='gate'){document.body.classList.remove('dng');
     const nf=Math.min(TW_MAX,Math.ceil((t.best+1)/10)*10);
@@ -7193,7 +7195,7 @@ function renderTower(){const box=$('towerBody');if(!box)return;const t=TW();twTo
      <div class="twhud"><div class="twtbar" id="twTbar"><i id="twTfill" style="width:100%"></i><span id="twTtxt">${twStat().time.toFixed(1)}초</span></div><div class="twkills" id="twKills">0 / ${TW_N}</div><button class="twspd" id="twSpd" type="button" aria-label="빠르기">${tw3.spd>1?'▶▶ 2배':'▶ 1배'}</button></div>
      <div class="twmini" id="twMini"></div><div class="twcd" id="twCd"></div><div class="twres" id="twRes"><div id="twResIn"></div></div></div>
    <div class="twctl"><div class="twfl"><button type="button" id="twPrev" aria-label="아래층" ${f<=1?'disabled':''}>◀</button><b>${f}층</b><button type="button" id="twNext" aria-label="위층" ${f>=Math.min(TW_MAX,t.best+1)?'disabled':''}>▶</button></div>
-     <button class="twgo" id="twGo" type="button" ${t.tk<1?'disabled':''}>${pi('sword')} 도전! <small>입장권 1장</small></button>
+     <button class="twgo" id="twGo" type="button" ${twNoTk(t)?'disabled':''}>${pi('sword')} 도전! <small>입장권 1장</small></button>
      <span class="twhint" id="twHint"></span></div>
    <div class="twshop" id="twShop"></div>
    <div class="twstats" id="twStats"></div>
@@ -7204,8 +7206,8 @@ function twPaint(){const t=TW(),s=twStat(),f=t.f;
   const sh=$('twShop');if(sh)sh.innerHTML=TW_UP.map(u=>{const lv=t.lv[u.k],mx=lv>=u.max,c=twCost(u),off=mx||t.med<c||twRun;return `<button class="twcard${mx?' mx':''}" type="button" data-twup="${u.k}" ${off?'aria-disabled="true"':''}><span class="ic">${pi(u.ic,2)}</span><span class="nm">${u.nm}</span><span class="lv">Lv.${lv}/${u.max}</span><span class="d">${u.d}</span><span class="pr">${mx?'최대':`${pi('coin')} ${fmtN(c)}`}</span></button>`}).join('');
   const hp=[...Array(TW_N)].reduce((a,_,i)=>a+twHp(f,i),0),move=TW_N*s.mvT,est=s.dmg*(1+s.crit)*s.aps*Math.max(0,s.time-move);
   const st=$('twStats');if(st)st.innerHTML=`<span>${pi('sword')} 한 번 <b>${s.dmg.toFixed(1)}</b></span><span>${pi('bolt')} 초당 <b>${s.aps.toFixed(1)}</b>번</span><span>${pi('boot')} 한 칸 <b>${s.mvT.toFixed(2)}</b>초</span><span>${pi('crit')} 치명타 <b>${Math.round(s.crit*100)}%</b></span><span>${pi('clock')} <b>${s.time}</b>초</span><span>${pi('pierce')} 관통 <b>${s.pierce}</b>마리</span><span class="w">이 층 몹 체력 합계 <b>${fmtN(hp)}</b> · 내 예상 총 데미지 ≈ <b>${fmtN(est)}</b> ${est>=hp?'<em class="ok">해볼 만해요!</em>':'<em class="no">조금 부족해요. 능력을 올려 보세요</em>'}</span>`;
-  const g=$('twGo');if(g)g.disabled=t.tk<1||twRun;
-  const h=$('twHint');if(h){const nf=Math.min(TW_MAX,Math.ceil((t.best+1)/10)*10);h.innerHTML=t.tk<1?`${pi('ticket')} 입장권이 없어요. 문제를 풀면 받아요!`:t.best>=TW_MAX?'👑 100층 정복!':`${pi('gift')} <b>${nf}층</b> 돌파 보상: ${twRwTxt(twRw(nf))}`}
+  const g=$('twGo');if(g)g.disabled=twNoTk(t)||twRun;
+  const h=$('twHint');if(h){const nf=Math.min(TW_MAX,Math.ceil((t.best+1)/10)*10);h.innerHTML=twNoTk(t)?`${pi('ticket')} 입장권이 없어요. 문제를 풀면 받아요!`:t.best>=TW_MAX?'👑 100층 정복!':`${pi('gift')} <b>${nf}층</b> 돌파 보상: ${twRwTxt(twRw(nf))}`}
   const pills=document.querySelector('.twdg .twpills');if(pills)pills.innerHTML=twPills()}
 /* 전투 — 뒤에서 보는 통로(예시): 캐릭터가 앞으로 달리며 몹이 있는 자리(왼쪽·가운데·오른쪽)로 옮겨 가 알아서 베어요.
    계산(체력·데미지·공속·이동 시간·관통·치명타)은 예전 그대로이고 그림만 바뀌었어요. 몹 사이 거리 1칸 = 이동 시간 mvT초 */
@@ -7290,7 +7292,7 @@ function tw3Hero(c,P,dt){const HR=window.__hero,HERO=HR?HR.HERO:{w:48,h:52,b:50}
   if(a>=-.15)swAt(hx,hy,a)}
 function tw3Slash(m,cr){const x=m.lane*tw3.lw;tw3.fx.push({k:'sl',x,z:m.z,y:m.boss?.5:.25,t:0,d:.25,cr});if(cr){tw3.shk=.2;tw3.fl=.12}}
 function twRunUI(on){const d=document.querySelector('.twdg');if(d)d.classList.toggle('running',on)}
-function twStart(){const t=TW();if(twRun||t.tk<1)return;t.tk--;save();twRun=true;twRunUI(true);twPaint();twExitLbl();let n=3;$('twCd').textContent=n;
+function twStart(){const t=TW();if(twRun||twNoTk(t))return;if(!twFree()){t.tk--;save()}twRun=true;twRunUI(true);twPaint();twExitLbl();let n=3;$('twCd').textContent=n;
   twCdIv=setInterval(()=>{n--;if(n>0)$('twCd').textContent=n;else{clearInterval(twCdIv);$('twCd').textContent='GO!';setTimeout(()=>{const c=$('twCd');if(c)c.textContent=''},500);twGo2()}},700)}
 function twGo2(){const s=twStat();twLeft=s.time;twCdA=0;twPend=null;twMvS=0;twAtS=0;twLast=performance.now();twRaf=requestAnimationFrame(twTick)}
 function twHit(i,d,crit){const m=twMobs[i];if(!m||m.hp<=0)return;m.hp-=d;m.hit=.18;
@@ -7317,7 +7319,7 @@ function twEnd(win){twRun=false;twRunUI(false);twExitLbl();twHero.classList.remo
   $('twResIn').innerHTML=`<div class="tt${win?'':' f'}">${win?`${pi('trophy',2)} ${f}층 클리어!`:`${pi('clock',2)} 시간 끝!`}</div><div>${win?`남은 시간 ${twLeft.toFixed(1)}초`:`${TW_N}마리 중 ${twTgt}마리 잡았어요`}</div>${miss}
    <div class="bars"><div><span class="m" style="width:${twMvS/tot*100}%"></span><span class="a" style="width:${twAtS/tot*100}%"></span></div><i class="lg m"></i>이동 ${twMvS.toFixed(1)}초 · <i class="lg a"></i>공격 ${twAtS.toFixed(1)}초</div>
    <div class="twrws">${ms}<div class="twrw">${pi('coin')} 탑 메달 +${med}</div></div>${tip?`<div class="twtip">${tip}</div>`:''}
-   <div class="btns">${win&&f<TW_MAX?`<button class="twgo hot" id="twResGo" type="button" ${t.tk<1?'disabled':''}>${pi('sword')} ${f+1}층 바로 도전!<small>입장권 1장 · 남은 ${t.tk}장</small></button>`:''}<button class="twgo shop" id="twResShop" type="button">${pi('bag')} 상점으로</button><button class="twgo gray" id="twResOk" type="button">${win?'이 층 다시':'다시 도전'}</button></div>`;
+   <div class="btns">${win&&f<TW_MAX?`<button class="twgo hot" id="twResGo" type="button" ${twNoTk(t)?'disabled':''}>${pi('sword')} ${f+1}층 바로 도전!<small>입장권 ${twFree()?'시험판 무제한':`1장 · 남은 ${t.tk}장`}</small></button>`:''}<button class="twgo shop" id="twResShop" type="button">${pi('bag')} 상점으로</button><button class="twgo gray" id="twResOk" type="button">${win?'이 층 다시':'다시 도전'}</button></div>`;
   $('twRes').classList.add('on');twPaint()}
 function twExitLbl(){const b=$('twExit');if(!b)return;b.innerHTML=twRun?`${pi('close')} 도전 그만두기`:`${pi('door')} 탑에서 나가기`;b.classList.toggle('quit',twRun)}
 function twAbort(){cancelAnimationFrame(twRaf);clearInterval(twCdIv);twRun=false;twRunUI(false);twExitLbl();twSetup();twPaint();const h=$('twHint');if(h)h.innerHTML='🏳️ 도전을 그만뒀어요. 입장권 1장은 사용됐어요.'}
