@@ -29,7 +29,7 @@ with sync_playwright() as p:
     pg.evaluate("__smTest.setGold(20000)")
     pg.evaluate("document.querySelector('[data-tab=\"shop\"]').click()"); pg.wait_for_timeout(400)
     pg.click('[data-stab="cos"]'); pg.wait_for_timeout(300)
-    check('꾸미기 탭에 20개', pg.locator('#cosBox .hcard').count() == 20)
+    check('꾸미기 탭에 31개(머리 모양 5·염색 6 포함)', pg.locator('#cosBox .hcard').count() == 31)
     check('미리 보기 캐릭터', pg.evaluate("document.getElementById('cosCv').width") > 16)
     pg.click('[data-cospv="hat_wizard"]'); pg.wait_for_timeout(200)
     check('미리 보기 표시', '마법사 모자' in pg.inner_text('.coshead'))
