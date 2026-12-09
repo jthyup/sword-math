@@ -10,6 +10,8 @@
 #   python tools/raw_assets.py hero2   → img/hero/male.png·female.png (예전 캐릭터 2배 도트, 남·여)
 #   python tools/raw_assets.py keeper  → img/shop/keeper.png (도트 상점 주인 4칸)
 #   python tools/raw_assets.py pxshop  → img/shop/room_px.png (제미나이 도트 shop_px.png를 340×100 진짜 도트로, 게임은 이걸 씀) (shop_clean.png 배경 + 작은 탁자 지우기 + hammer_wall.png 망치 진열장에 다리 붙여 바닥에 세움)
+#   python tools/raw_assets.py slash   → img/hero/slash_m.png·slash_f.png (뒷모습 베기 6칸, 검은 지우고 손 위치·각도는 출력되는 TW3_SL로)
+#   python tools/raw_assets.py towerbg → img/tower/bg_*.webp (뒤에서 보는 통로 배경 5장, 소실점 위치 출력)
 #   python tools/raw_assets.py anvil   → img/anvil.png (모루+나무 받침, 배경 투명)
 import sys, os
 import numpy as np
@@ -338,7 +340,108 @@ def shop():
     print('못 자리(방 칸):', [(round((bx0 + px * tw) * U, 1), round((by0 + py * th) * U, 1)) for px, py in peg_px], '진열장 가운데', round(cx * U, 1))
 
 
+TW_BG = ('forest', 'cave', 'crypt', 'lava', 'ice')
+
+def towerbg():
+    """img/raw/tw_*.png(제미나이 통로 16:9) → img/tower/bg_*.webp(1280×720). 오른쪽 아래 ✦ 표시는 왼쪽 아래를 뒤집어 덮어요. 소실점은 모두 가운데·위에서 45% 쯤(게임의 TW3_VY)"""
+    for n in TW_BG:
+        im = Image.open(os.path.join(RAW, f'tw_{n}.png')).convert('RGB').resize((1280, 720), Image.LANCZOS)
+        w, h = im.size; pw, ph = 110, 90
+        patch = im.crop((0, h - ph, pw, h)).transpose(Image.FLIP_LEFT_RIGHT); im.paste(patch, (w - pw, h - ph))
+        f = os.path.join(ROOT, 'img', 'tower', f'bg_{n}.webp'); im.save(f, quality=80, method=6); print('→', f, os.path.getsize(f) // 1024, 'KB')
+
+SL_CELL = (64, 52, 50)   # 칸 너비·높이·발바닥 줄
+
+def slash():
+    """img/raw/slash_m.png·slash_f.png(제미나이: 뒷모습 베기 6칸, 자홍 배경, 은색 검)
+    → img/hero/slash_*.png(칸 64×52, 도트 1칸 = 1px, 검은 지움) + 칸마다 [손x, 손y, 검 각도, 몸 앞이면 1, 검 길이, 머리 꼭대기 줄]"""
+    fw, fh, fb = SL_CELL; res = {}
+    for n in ('m', 'f'):
+        a = np.asarray(Image.open(os.path.join(RAW, f'slash_{n}.png')).convert('RGB')).astype(int)
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        H, W = r.shape
+        bg = ((r > 140) & (b > 140) & (g < 120) & (abs(r - b) < 90)) | ((r > g + 40) & (b > g + 40))
+        bg[int(H * .82):, int(W * .93):] = True                       # 오른쪽 아래 제미나이 표시
+        mx, mn = a.max(2), a.min(2)
+        loose = ~bg & (mx - mn < 34) & (mx > 45)                       # 회색 계열(칼날 테두리는 바지 색과 비슷)
+        bright = loose & (mx > 115)                                    # 은색 칼날 속
+        sword = bright                      # 은색 칼날·회색 테두리·손잡이 쇠
+        skin = ~bg & (r > 190) & (g > 120) & (b > 70) & (r - b > 50)
+        body = ~bg & ~sword
+        colc = (~bg & ~loose).sum(0) > 60
+        runs, st = [], None
+        for x in range(W):
+            if colc[x] and st is None: st = x
+            if not colc[x] and st is not None:
+                if x - st > 80: runs.append((st, x))
+                st = None
+        if st is not None: runs.append((st, W))
+        mg = [runs[0]]
+        for q in runs[1:]:
+            if q[0] - mg[-1][1] < 60: mg[-1] = (mg[-1][0], q[1])
+            else: mg.append(q)
+        runs = mg
+        assert len(runs) == 6, runs
+        hts = []
+        for x0, x1 in runs:
+            ys, xs = np.nonzero(body[:, x0:x1]); hts.append(ys.max() - ys.min())
+        D = float(np.median(hts)) / 42                                 # 캐릭터 키 42도트(지금 뒷모습과 같게)
+        out = np.zeros((fh, fw * 6, 4), np.uint8); info = []
+        GW, GH = fw * 2, fh + 30                                       # 검 찾기용 넓은 격자(칸 기준)
+        for i, (x0, x1) in enumerate(runs):
+            ys, xs = np.nonzero(body[:, x0:x1]); xs = xs + x0
+            bot = ys.max(); low = ys > bot - (bot - ys.min()) * .15; cx = xs[low].mean()
+            gy0 = fb + 30 - GH                                         # 격자 맨 위 줄의 칸 좌표
+            Y = (bot + 1 - (fb - (np.arange(GH) + gy0) - .5) * D).astype(int)
+            X = (cx + (np.arange(GW) - GW / 2 + .5) * D).astype(int)
+            ok = (Y[:, None] >= 0) & (Y[:, None] < H) & (X[None] >= 0) & (X[None] < W)
+            Yc, Xc = np.clip(Y, 0, H - 1), np.clip(X, 0, W - 1)
+            gBr, gL, gK = bright[Yc][:, Xc] & ok, loose[Yc][:, Xc] & ok, skin[Yc][:, Xc] & ok
+            dil = sum(np.roll(np.roll(gBr, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) > 0
+            gS = gBr | (gL & dil)                                       # 칼날 + 칼날에 붙은 테두리 한 칸
+            gB = ~bg[Yc][:, Xc] & ok & ~gS
+            inrun = (X[None] >= x0) & (X[None] < x1)
+            gB &= inrun
+            # 혼자 떨어진 점 지우기
+            nb = sum(np.roll(np.roll(gB, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) - gB
+            gB &= nb >= 2
+            ox = GW // 2 - fw // 2
+            out[:, i * fw:(i + 1) * fw, :3] = a[Yc][:, Xc][-gy0:-gy0 + fh, ox:ox + fw]
+            out[:, i * fw:(i + 1) * fw, 3] = gB[-gy0:-gy0 + fh, ox:ox + fw] * 255
+            # 검 덩어리(이웃 8칸으로 이어진 것) 중 이 칸 손에 가장 가까운 것
+            lab = -np.ones(gS.shape, int); comps = []
+            for sy0, sx0 in zip(*np.nonzero(gS)):
+                if lab[sy0, sx0] >= 0: continue
+                st_ = [(sy0, sx0)]; lab[sy0, sx0] = len(comps); pts = []
+                while st_:
+                    y, x = st_.pop(); pts.append((x, y))
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            yy, xx = y + dy, x + dx
+                            if 0 <= yy < GH and 0 <= xx < GW and gS[yy, xx] and lab[yy, xx] < 0: lab[yy, xx] = len(comps); st_.append((yy, xx))
+                comps.append(np.array(pts, float))
+            K = np.array([(x, y) for y, x in zip(*np.nonzero(gK & inrun))], float)
+            best = None
+            for P in comps:
+                if len(P) < 6: continue
+                d = np.min(np.hypot(P[:, None, 0] - K[None, :, 0], P[:, None, 1] - K[None, :, 1]))
+                sc = (0 if d <= 4 else 1, -len(P) if d <= 4 else d)       # 손에 닿은 것 중 가장 큰 덩어리
+                if best is None or sc < best[0]: best = (sc, P)
+            P = best[1]; m = P.mean(0); vt = np.linalg.svd(P - m, full_matrices=False)[2]; ax = vt[0]
+            t = (P - m) @ ax; e1, e2 = m + ax * t.min(), m + ax * t.max()
+            d1, d2 = [np.min(np.hypot(*(K - e).T)) for e in (e1, e2)]
+            grip, tip = (e1, e2) if d1 < d2 else (e2, e1)
+            ang = float(np.arctan2(tip[0] - grip[0], -(tip[1] - grip[1])))
+            gx, gy = grip[0] - ox, grip[1] + gy0
+            front = int(min(d1, d2) < 2.5); ln = float(np.hypot(*(tip - grip)))
+            col = out[:, i * fw + fw // 2 - 8:i * fw + fw // 2 + 8, 3]; ht = int(np.nonzero(col.sum(1))[0].min())
+            info.append([round(gx, 1), round(gy, 1), round(ang, 2), front, round(ln, 1), ht])
+        f = os.path.join(ROOT, 'img', 'hero', f'slash_{n}.png'); Image.fromarray(out, 'RGBA').save(f, optimize=True)
+        print('→', f, 'D=%.1f' % D); res[n] = info
+    import json; print('const TW3_SL=' + json.dumps(res, separators=(',', ':')) + ';')
+
+
 if __name__ == '__main__':
     {'floor': floor, 'icons': icons, 'anvil': anvil,
      'icons2': lambda: icons('icon2.png', 4, 4, NAMES2),
-     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2, 'keeper': keeper, 'counter': counter}[sys.argv[1]]()
+     'outfit': lambda: icons('outfit.png', 5, 4, NAMES3, 'co_'), 'shop': shop, 'pxshop': px_shop, 'forge': forge, 'shop2': shop2, 'hero': hero, 'hero2': hero2, 'keeper': keeper, 'counter': counter, 'slash': slash, 'towerbg': towerbg}[sys.argv[1]]()
