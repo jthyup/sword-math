@@ -7143,6 +7143,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('bpModal')&&!$('b
    메달로 탑 전용 능력을 사고(탑 안에서만 효과), 10층마다 처음 돌파하면 본게임 보상(강화권·조각·골드)을 받아요. */
 const TW_MAX=100,TW_DAY=10,TW_HOLD=20,TW_N=5,TW_T=15;
 /* 시험판(test)·내 컴퓨터에서는 입장권 무제한(남/여 탭과 같은 조건) */
+const twTop=()=>twFree()?TW_MAX:Math.min(TW_MAX,TW().best+1);/* 갈 수 있는 가장 높은 층(시험판은 100층까지) */
 const twFree=()=>/test/.test(APP_VER)||/^(127\.0\.0\.1|localhost)$/.test(location.hostname),twNoTk=t=>t.tk<1&&!twFree();
 const pi=(n,big)=>`<i class="pi${big===2?' huge':big?' big':''}" style="--i:url(img/ui/${big===2?'ic4_':big?'ic_':'ic2_'}${n}.png)" aria-hidden="true"></i>`;
 const TW_UP=[
@@ -7194,7 +7195,7 @@ function renderTower(){const box=$('towerBody');if(!box)return;const t=TW();twTo
    <div class="twarena tw3${boss?' bossfl':''}" id="twArena"><canvas class="tw3cv" id="twCv"></canvas>
      <div class="twhud"><div class="twtbar" id="twTbar"><i id="twTfill" style="width:100%"></i><span id="twTtxt">${twStat().time.toFixed(1)}초</span></div><div class="twkills" id="twKills">0 / ${TW_N}</div><button class="twspd" id="twSpd" type="button" aria-label="빠르기">${tw3.spd>1?'▶▶ 2배':'▶ 1배'}</button></div>
      <div class="twmini" id="twMini"></div><div class="twcd" id="twCd"></div><div class="twres" id="twRes"><div id="twResIn"></div></div></div>
-   <div class="twctl"><div class="twfl"><button type="button" id="twPrev" aria-label="아래층" ${f<=1?'disabled':''}>◀</button><b>${f}층</b><button type="button" id="twNext" aria-label="위층" ${f>=Math.min(TW_MAX,t.best+1)?'disabled':''}>▶</button></div>
+   <div class="twctl"><div class="twfl">${twFree()?`<button type="button" id="twPrev10" aria-label="10층 아래" ${f<=1?'disabled':''}>«</button>`:''}<button type="button" id="twPrev" aria-label="아래층" ${f<=1?'disabled':''}>◀</button><b>${f}층</b><button type="button" id="twNext" aria-label="위층" ${f>=twTop()?'disabled':''}>▶</button>${twFree()?`<button type="button" id="twNext10" aria-label="10층 위" ${f>=twTop()?'disabled':''}>»</button>`:''}</div>
      <button class="twgo" id="twGo" type="button" ${twNoTk(t)?'disabled':''}>${pi('sword')} 도전! <small>입장권 1장</small></button>
      <span class="twhint" id="twHint"></span></div>
    <div class="twshop" id="twShop"></div>
@@ -7334,7 +7335,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.id==='twExit'){if(twRun){twAbort();return}const back=()=>{twView='gate';renderTower()};if(RM)back();else twGoFx(back,true);return}
   if(twRun&&b.id!=='twSpd')return;
   if(b.id==='twPrev'&&t.f>1){t.f--;renderTower()}
-  if(b.id==='twNext'&&t.f<Math.min(TW_MAX,t.best+1)){t.f++;renderTower()}
+  if(b.id==='twNext'&&t.f<twTop()){t.f++;renderTower()}
+  if(b.id==='twPrev10'&&t.f>1){t.f=Math.max(1,t.f-10);renderTower()}
+  if(b.id==='twNext10'&&t.f<twTop()){t.f=Math.min(twTop(),t.f+10);renderTower()}
   if(b.id==='twGo')twStart();
   if(b.id==='twSpd'){tw3.spd=tw3.spd>1?1:2;localStorage.setItem('sm-twspd',String(tw3.spd));b.textContent=tw3.spd>1?'▶▶ 2배':'▶ 1배'}
   if(b.id==='twResOk'){$('twRes').classList.remove('on');twSetup();twPaint()}
