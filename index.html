@@ -3070,10 +3070,16 @@ function loadDisp(){
   if(key===dispKey)return;dispKey=key;const [L,hid,wl,sid]=key.split('|');
   if(sid){const bi=new Image();bi.onload=()=>{hmBack=shrink(bi,13*Q*(FG?HK:1))};bi.src=`img/hm-${sid}.webp`}else hmBack=null;
   try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(+wl),+wl%STEP,'av',+wl,false)}</svg>`;
-    const im=new Image();im.onload=()=>{anvImg=shrink(im,44*Q)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){}
+    svgImg(svg,im=>{anvImg=shrink(im,44*Q)})}catch(e){}
   try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(+L),+L%STEP,'rm',+L,false)}</svg>`;
-    const im=new Image();im.onload=()=>{swImg=shrink(im,(FG?57:40)*Q)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){}
+    svgImg(svg,im=>{swImg=shrink(im,(FG?57:40)*Q)})}catch(e){}
   const hi=new Image();hi.onload=()=>{hmImg=shrink(hi,(FG?26:18)*Q);hmHand=shrink(hi,15*Q*(FG?HK:1))};hi.src=`img/hm-${hid||'wood'}.webp`}
+/* +100 이상 신화 검(img/sw/m*.png·webp)과 날개(img/wing*.webp)는 바깥 그림 파일이라, SVG를 data URL 그림으로 바꿔 캔버스에 그릴 때는 안 보여요.
+   그래서 그 파일들을 먼저 data URL로 바꿔 SVG 안에 넣은 뒤 그림으로 만들어요(한 번 읽은 건 IMG_DU에 저장). */
+const IMG_DU={};
+function imgDU(u){return IMG_DU[u]||(IMG_DU[u]=fetch(u).then(r=>r.ok?r.blob():null).then(b=>b?new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ok(u);fr.readAsDataURL(b)}):u).catch(()=>u))}
+function svgImg(svg,cb){const us=[...new Set([...svg.matchAll(/href="(img\/[^"]+)"/g)].map(m=>m[1]))];
+  Promise.all(us.map(imgDU)).then(ds=>{us.forEach((u,i)=>{svg=svg.split(`href="${u}"`).join(`href="${ds[i]}"`)});const im=new Image();im.onload=()=>cb(im);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
 function shrink(im,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,n,n);return c}
 /* 걸이대: 화로 왼쪽 = 보관함 검 10칸(5×2), 오른쪽 = 망치 전부(6+5). 비었거나 안 산 건 빈칸 */
 const swSlot=i=>FG?{x:[129,143,157,171,185][i%5]-5.5,top:i<5?75:99,w:11,h:21}:{x:F.x-108+(i%5)*12,top:i<5?wallH-50:wallH-27,w:11,h:21};
@@ -3094,7 +3100,7 @@ function loadRacks(){
   HAM.forEach((h,i)=>{if(!FG)slot(x,hmSlot(i),owned[i],owned[i]&&h.id===cur0);else if(owned[i]&&h.id===cur0){const q=hmSlot(i),hx=q.x+q.w/2;r(x,hx-3,q.top+q.h+1,7,2,'#0b0807');r(x,hx-2,q.top+q.h+1,5,1,'#ffc95a')}});
   rackCv=c;
   inv.forEach((L,i)=>{try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(L),L%STEP,'rk'+i,L,false)}</svg>`;
-    const im=new Image();im.onload=()=>{if(rackKey!==key)return;const q=swSlot(i);x.save();x.beginPath();x.rect(q.x-1,q.top+2,q.w+2,q.h);x.clip();x.translate(q.x+q.w/2,q.top+1);x.scale(1,-1);x.drawImage(im,-16,-30,32,32);x.restore()};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){}});
+    svgImg(svg,im=>{if(rackKey!==key)return;const q=swSlot(i);x.save();x.beginPath();x.rect(q.x-1,q.top+2,q.w+2,q.h);x.clip();x.translate(q.x+q.w/2,q.top+1);x.scale(1,-1);x.drawImage(im,-16,-30,32,32);x.restore()})}catch(e){}});
   /* 지금 손에 든 망치(주)와 등에 멘 망치(보조)는 걸이에서 빠져요(고리 + 금색/은색 표시만) */
   HAM.forEach((h,i)=>{if(h.id===sub0){const q=hmSlot(i),hx=q.x+Math.floor(q.w/2);r(x,hx-3,q.top+q.h+1,7,2,'#0b0807');r(x,hx-2,q.top+q.h+1,5,1,'#c3ccd6')}});
   HAM.forEach((h,i)=>{if(!owned[i]||h.id===cur0||h.id===sub0)return;const im=new Image();im.onload=()=>{if(rackKey!==key)return;const q=hmSlot(i),z=13;x.drawImage(im,q.x+q.w/2-z/2,q.top+3,z,z)};im.src=`img/hm-${h.id}.webp`})}
@@ -3467,7 +3473,7 @@ function gameUI(){const g=$('gate'),on=!uiOff&&!!g&&g.hidden&&(!!me||isTeacher||
 /* 상태창: 골드·조각·강화권·최고 무기 */
 const hSet=(id,v)=>{const el=$(id);if(el&&el.dataset.v!==v){el.dataset.v=v;el.textContent=v}};
 /* 휴대폰처럼 좁은 화면은 큰 골드를 「12.3만」처럼 줄여 보여요 */
-const hudN=n=>{n=+n||0;return innerWidth<=760&&n>=10000?(n>=1e6?Math.floor(n/1e4).toLocaleString('ko-KR'):(Math.floor(n/1e3)/10).toLocaleString('ko-KR'))+'만':n.toLocaleString('ko-KR')};
+var hudN=n=>{n=+n||0;return innerWidth<=760&&n>=10000?(n>=1e6?Math.floor(n/1e4).toLocaleString('ko-KR'):(Math.floor(n/1e3)/10).toLocaleString('ko-KR'))+'만':n.toLocaleString('ko-KR')};
 setInterval(()=>{gameUI();try{rngHud()}catch(e){}if(!document.body.classList.contains('gameUI'))return;try{if(Date.now()>goldLock)hSet('hGold',hudN(S.gold));hSet('hFrag',(S.frag||0).toLocaleString('ko-KR'));hSet('hTk',String(S.tk));hSet('hBest','+'+S.best);hSet('hBestN',gname(gOf(S.best)));hSet('hSnd',$('sndBtn').textContent.includes('꺼짐')?'🔇':'🔊');const ad=$('tabAdmin').hidden;if($('hAdm').hidden!==ad)$('hAdm').hidden=ad;$('hAdm').classList.toggle('on',!ad&&tab==='admin');const ta=$('tabTAcct').hidden;if($('hTac').hidden!==ta)$('hTac').hidden=ta;$('hTac').classList.toggle('on',!ta&&tab==='tacct');const sv=!canStuView();if($('hStu').hidden!==sv)$('hStu').hidden=sv;if(sv&&stuView)stuViewSet(false)}catch(e){}},300);
 $('hSnd').addEventListener('click',()=>$('sndBtn').click());$('hRe').addEventListener('click',()=>$('hardRe').click());$('hAdm').addEventListener('click',()=>setTab('admin'));$('hTac').addEventListener('click',()=>setTab('tacct'));$('hStu').addEventListener('click',()=>stuViewSet(!stuView));
 /* 문제 팝업 */
@@ -7384,8 +7390,8 @@ const TW3_SL={"m":[[44.6,33.7,0.23,1,22.3,8],[43.8,18.2,-0.75,1,21.9,8],[22.0,32
 const tw3Img=src=>{if(!tw3Im[src]){const im=new Image();im.onload=()=>{if(!twRun)tw3Draw(0)};im.src=src;tw3Im[src]=im}const im=tw3Im[src];return im.complete&&im.naturalWidth?im:null};
 const tw3={win:-1,cf:[],cv:null,z:.15,x:0,lw:.3,run:0,wt:0,atk:9,atkD:.4,fx:[],sw:null,swL:-1,shk:0,fl:0,spd:localStorage.getItem('sm-twspd')==='2'?2:1,idle:0};
 const twRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),twMix=(a,b,t)=>{const A=twRgb(a),B=twRgb(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
-function tw3Sword(){const L=S.w.L||0;if(tw3.swL===L)return;tw3.swL=L;tw3.sw=null;const im=new Image();im.onload=()=>{tw3.sw=im;if(!twRun)tw3Draw(0)};
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="352" height="352">${swordSVG(gOf(L),0,'tw3',L,false)}</svg>`)}
+function tw3Sword(){const L=S.w.L||0;if(tw3.swL===L)return;tw3.swL=L;tw3.sw=null;
+  svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="352" height="352">${swordSVG(gOf(L),0,'tw3',L,false)}</svg>`,im=>{if(tw3.swL!==L)return;tw3.sw=im;if(!twRun)tw3Draw(0)})}
 function twSetup(){const ar=$('twArena');if(!ar)return;const t=TW(),f=t.f,band=Math.floor((f-1)/10),cyc=Math.floor(band/5);twMobs=[];tw3.fx=[];
   for(let i=0;i<TW_N;i++){const boss=f%10===0&&i===TW_N-1,hp=twHp(f,i),im=new Image();
     if(boss)im.src=`img/boss/${BOSSES[Math.floor(f/10-1)%4].k}.webp`;else{const th=TW_TH[band%5][1];im.src=`img/tower/mob/${th[(i+band)%th.length]}.webp`}
