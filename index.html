@@ -1156,12 +1156,19 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 @media(max-width:600px){.card:not(.towercard){padding:8px}.tabs button{padding:6px 10px;font-size:14px}.btn{font-size:17px}.wxcard,.hcard,.fcard{padding:6px!important}}
 .gi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;margin:0 .08em;object-fit:contain;pointer-events:none}
 .btg div{justify-content:flex-start!important;align-items:center}.btg div b{margin-left:auto}
+.onlbox{max-width:760px;width:94vw;position:relative;text-align:left}.onlx{position:absolute;right:10px;top:8px;background:none;border:0;color:inherit;font-size:20px;cursor:pointer}
+.onlbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 10px}#onlSum{font-weight:700}#onlSum b{font-size:1.15em}
+.onlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;max-height:60vh;overflow:auto}
+.onlc{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:14px}
+.onlc .dot{width:12px;height:12px;border-radius:50%;flex:none;background:#777}.onlc.now{border-color:#3ecf6e;background:rgba(62,207,110,.14)}.onlc.now .dot{background:#3ecf6e;box-shadow:0 0 6px #3ecf6e}
+.onlc.today .dot{background:#f2c84b}.onlc.off{opacity:.62}.onlc .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.onlc .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.onlc small{opacity:.8;font-size:12px;white-space:nowrap}.onlk{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:3px}.onlk.now{background:#3ecf6e}.onlk.today{background:#f2c84b}.onlk.off{background:#777}
+.onlnote{font-size:12px;opacity:.75;margin:10px 0 0}
 </style>
 </head>
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
 <header class="band wrap">
-  <div class="brand"><span class="bmark"><img src="img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button><button class="ghost pnbtn rngchip" id="rngTop" data-rngopen type="button" title="문제 범위 바꾸기" hidden></button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
+  <div class="brand"><span class="bmark"><img src="img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button><button class="ghost pnbtn rngchip" id="rngTop" data-rngopen type="button" title="문제 범위 바꾸기" hidden></button><button class="ghost pnbtn onlchip" id="onlTop" type="button" title="학생 접속 현황" hidden>🟢 접속 현황</button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
   <div class="stats"><span>푼 문제 <b id="sSolved">0</b></span><span>정답률 <b id="sAcc">0%</b></span><span>연속 정답 <b id="sCombo">0</b></span><span>최고 무기 <b id="sBest">나무 검</b></span><span>파괴 <b id="sBoom">0</b>번</span></div>
 </header>
@@ -1384,6 +1391,10 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </div>
 </section>
 
+<div class="gate" id="onlModal" hidden><div class="gbox onlbox" role="dialog" aria-modal="true" aria-labelledby="onlT"><button class="onlx" id="onlClose" type="button" aria-label="닫기">✕</button>
+  <h2 id="onlT">🟢 접속 현황</h2><div class="onlbar"><select id="onlCls" hidden></select><span id="onlSum"></span></div>
+  <div class="onlgrid" id="onlGrid"></div>
+  <p class="onlnote"><i class="onlk now"></i>지금 접속 중 = 5분 안에 문제를 풀거나 강화한 학생 · <i class="onlk today"></i>오늘 들어옴 · <i class="onlk off"></i>오늘 안 들어옴. 학생 기록이 저장된 시각으로 보여요(5초마다 새로 고침).</p></div></div>
 <div class="gate" id="ntModal" hidden><div class="gbox" style="text-align:center;max-width:420px"><div style="font-size:44px;line-height:1">⏳</div><h2 id="ntTitle" style="margin:8px 0 6px"></h2><p id="ntText" style="margin:0 0 16px;line-height:1.6"></p><div class="actions" style="justify-content:center"><button class="btn" id="ntOk">확인</button></div></div></div>
 <div class="gate" id="grModal" hidden><div class="gbox">
   <h2>몇 학년 몇 반 몇 번이에요?</h2>
@@ -4629,6 +4640,26 @@ function rngSum(){if(!tClass)return '';const L=(Array.isArray(clsCfg.units)?clsC
   if(eq('now'))return `${g}학년 ${semNow()}학기까지`;if(eq('grade'))return `${g}학년 전체`;if(eq('upto'))return `1~${g}학년 전체`;
   {const sems=[...new Set(L.map(x=>U[x].sem))].sort(),full=sems.every(m=>UNITS.filter(u=>u.sem===m).every(u=>set.has(u.id)));if(full&&sems.length<=3)return sems.map(m=>`${m[0]}학년 ${m[2]||1}학기`).join(' · ')}
   if(L.length<=2)return L.map(x=>U[x].name).join(' · ');const mine=L.filter(x=>U[x].sem[0]==String(g));return mine.length&&mine.length<=2?`${mine.map(x=>U[x].name).join(' · ')} 외 ${L.length-mine.length}개`:`${L.length}개 단원`}
+/* 🟢 접속 현황(v1.8.11): 학생 기록이 저장된 시각(last)으로 지금 접속 중(5분)·오늘 들어옴·안 들어옴을 한눈에 */
+let onlSel='';
+const onlKey=x=>`${x.school||'main'}|${+x.grade||0}|${+x.cls||0}`;
+function onlState(s){const t=Date.parse(s.last||'')||0,now=Date.now();if(!t)return ['off',0];if(now-t<5*60e3)return ['now',t];
+  const kd=d=>new Date(d+9*3600e3).toISOString().slice(0,10);return [kd(t)===kd(now)?'today':'off',t]}
+function onlAgo(t){if(!t)return '기록 없음';const m=Math.floor((Date.now()-t)/60e3);if(m<1)return '방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';const d=Math.floor(h/24);return d+'일 전'}
+function onlList(){const k=tClass?onlKey(tClass):onlSel;return students.filter(s=>!s.blk&&onlKey(s)===k).sort((a,b)=>(+a.no||0)-(+b.no||0))}
+function onlRender(){const m=$('onlModal');if(!m||m.hidden)return;const sel=$('onlCls');
+  if(!tClass){const ks=[...new Set(students.map(onlKey))].filter(k=>!k.endsWith('|0|0')).sort();if(!onlSel||!ks.includes(onlSel))onlSel=adminHome&&adminHome.grade&&ks.includes(onlKey(adminHome))?onlKey(adminHome):ks[0]||'';
+    const h=ks.map(k=>{const [sc,g,c]=k.split('|');return `<option value="${esc(k)}"${k===onlSel?' selected':''}>${esc(schName(sc))} ${g}-${c}반</option>`}).join('');if(sel.dataset.h!==h){sel.dataset.h=h;sel.innerHTML=h}sel.value=onlSel;sel.hidden=false}else sel.hidden=true;
+  const L=onlList(),st=L.map(s=>[s,...onlState(s)]),n={now:0,today:0,off:0};st.forEach(x=>n[x[1]]++);
+  const [sc,g,c]=(tClass?onlKey(tClass):onlSel||'||').split('|');$('onlT').textContent=g?`🟢 접속 현황 · ${g}-${c}반`:'🟢 접속 현황';
+  $('onlSum').innerHTML=`<i class="onlk now"></i>지금 <b>${n.now}</b>명 · <i class="onlk today"></i>오늘 <b>${n.today}</b>명 · <i class="onlk off"></i>오늘 안 들어옴 <b>${n.off}</b>명 <small>(전체 ${L.length}명)</small>`;
+  $('onlGrid').innerHTML=st.map(([s,k,t])=>`<div class="onlc ${k}"><span class="dot"></span><span class="tx"><span class="nm">${+s.no||''}. ${esc(s.name||'')}</span><small>${k==='now'?'지금 접속 중':onlAgo(t)}</small></span></div>`).join('')||'<p>이 반 학생이 없어요.</p>'}
+function onlHud(){const on=mode==='fb'&&isTeacher&&!(typeof stuView!=='undefined'&&stuView)&&!!(tClass||isAdmin);['onlTop','hOnl'].forEach(id=>{const b=$(id);if(b)b.hidden=!on});
+  if(on&&tClass){const L=onlList(),n=L.filter(s=>onlState(s)[0]==='now').length,h=`🟢 접속 ${n}/${L.length}`;const b=$('onlTop');if(b&&b.textContent!==h)b.textContent=h}onlRender()}
+setInterval(()=>{try{onlHud()}catch(e){}},5000);
+document.addEventListener('click',e=>{if(e.target.closest('#onlTop,#hOnl')){$('onlModal').hidden=false;onlRender()}if(e.target.id==='onlClose'||e.target.id==='onlModal')$('onlModal').hidden=true});
+document.addEventListener('change',e=>{if(e.target.id==='onlCls'){onlSel=e.target.value;onlRender()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('onlModal')&&!$('onlModal').hidden)$('onlModal').hidden=true});
 function rngHud(){const ch=tClass?`📚 ${tClass.grade}-${tClass.cls}반 범위: <b>${esc(rngSum())}</b> ✏️`:isAdmin?'📚 출제 범위 ✏️':'';{const t=$('rngTop');if(t)t.hidden=!(mode==='fb'&&isTeacher&&(tClass||isAdmin))}document.querySelectorAll('.rngchip').forEach(c=>{if(c.dataset.h!==ch){c.dataset.h=ch;c.innerHTML=ch}})}
 setInterval(()=>{try{rngHud()}catch(e){}},1000);
 function rngOpen(){if(tClass){showTRange(true);return}if(isAdmin){setTab('admin');const t=document.querySelector('[data-asub="range"]');if(t)t.click();const r=$('saveRange');(r||$('tabs')).scrollIntoView({behavior:'smooth',block:'center'})}}
@@ -5916,8 +5947,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.10';
+const APP_VER='1.8.11';
 const PATCH=[
+ {v:'1.8.11',d:'2026-12-10',items:[
+  ['🟢 맨 위 「출제 범위」 옆에 「접속 현황」 버튼: 우리 반 학생이 지금 접속 중인지·오늘 들어왔는지 한눈에 보여요.',true]]},
  {v:'1.8.10',d:'2026-12-10',items:[
   ['👹 보스 체력이 0이 되면 「마무리 확인 중」이어도 처치 보상이 바로 들어와요(2번 이상 공격한 친구).']]},
  {v:'1.8.9',d:'2026-12-10',items:[
