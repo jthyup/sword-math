@@ -880,6 +880,8 @@ body.dng{background:#050302}
 .twdg.running .twshop,.twdg.running .twstats,.twdg.running .twms{max-height:0;opacity:0;margin:0;padding-top:0;padding-bottom:0;overflow:hidden;pointer-events:none}
 .twdg.running .twfl button{opacity:.3;pointer-events:none}
 .twshop.flash{animation:twflash 1.2s ease}@keyframes twflash{0%,60%{box-shadow:0 0 0 3px #ffd43b,0 0 24px rgba(255,212,59,.6);border-radius:16px}100%{box-shadow:none}}
+.rngchip{border-color:#d8a03a!important;color:#ffe6b0!important;background:#2a1d08!important;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rngchip b{color:#fff}
+.rngq{font:inherit;color:inherit;background:rgba(255,200,90,.12);border:1px dashed rgba(255,200,90,.6);border-radius:8px;padding:1px 8px;cursor:pointer}.rngq i{font-style:normal;color:#ffd27a;font-size:.9em}.rngq:hover{background:rgba(255,200,90,.25)}
 .twgo.gray{background:linear-gradient(180deg,#ced4da,#868e96);box-shadow:0 5px 0 #343a40}
 .twhint{flex:1 1 260px;font-size:13.5px;color:#ffe8a3}
 .twshop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
@@ -1406,9 +1408,9 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   <div class="actions" style="justify-content:space-between;align-items:center"><button class="linkbtn" id="pnOld" type="button">지난 패치노트 보기</button><button class="btn" id="pnOk" type="button" style="margin-left:auto">확인했어요</button></div></div></div>
 <div class="gate" id="trModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="trT">
   <div class="obsteps"><span class="done">✓ 1 가입 방식</span><span class="now">2 문제 범위 (꼭 정해요)</span><span>3 기초학력 도움</span></div>
-  <h2 id="trT"></h2><p class="note" style="margin-top:0">학생들은 여기서 고른 단원 안에서만 문제를 풀어요. 학생에게는 자기 학년까지의 단원만 나와요. 나중에 관리 탭 '출제 범위'에서 언제든 바꿀 수 있어요.</p>
+  <h2 id="trT"></h2><p class="note" style="margin-top:0">학생들은 여기서 고른 단원 안에서만 문제를 풀어요. 학생에게는 자기 학년까지의 단원만 나와요. 나중에 맨 위 「📚 범위」나 관리 탭 「출제 범위」에서 언제든 바꿀 수 있어요.</p>
   <div class="trquick" id="trQuick"></div><div id="trOps"></div>
-  <div class="trfoot"><span id="trSum" class="note" style="margin:0"></span><button class="btn" id="trSave" type="button">이 범위로 정하기</button></div><div class="err" id="trErr"></div></div></div>
+  <div class="trfoot"><span id="trSum" class="note" style="margin:0"></span><button class="ghost" id="trClose" type="button" hidden>닫기</button><button class="btn" id="trSave" type="button">이 범위로 정하기</button></div><div class="err" id="trErr"></div></div></div>
 <div class="gate" id="bsModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="bsT">
   <div class="obsteps" id="bsSteps"><span class="done">✓ 1 가입 방식</span><span class="done">✓ 2 문제 범위</span><span class="now">3 기초학력 도움</span></div>
   <h2 id="bsT">💗 기초학력이 부족한 학생 도와주기</h2><p class="note" style="margin-top:0">반 범위와 따로, <b>한 학생에게만</b> 쉬운 문제를 더 줄 수 있어요. 관리 탭에서 이렇게 해 주세요.</p>
@@ -2603,7 +2605,7 @@ function renderQ(){
   if(cur.none){q.className='q long';q.textContent=cur.q;$('f').hidden=true;$('nkOpt').hidden=true;$('choices').hidden=true;$('choices').innerHTML='';return}
   q.className='q'+(cur.long||cur.choices?' long':'');
   document.querySelector('.qcard').classList.toggle('bossq',!!cur.boss);jailRender();
-  q.innerHTML=`${cur.boss?'<span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span><br>':''}<span class="unitlbl">${u.sem} ${u.name}${cur.wp?' · 📝 문장제':''}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
+  q.innerHTML=`${cur.boss?'<span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span><br>':''}<span class="unitlbl">${tClass&&isTeacher?`<button type="button" class="rngq" data-rngopen title="우리 반 문제 범위 바꾸기">📚 ${u.sem} ${u.name} <i>범위 ✏️</i></button>`:`${u.sem} ${u.name}`}${cur.wp?' · 📝 문장제':''}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
   const ch=$('choices'),f=$('f');
   if(cur.choices){ch.hidden=false;f.hidden=true;$('nkOpt').hidden=true;ch.innerHTML=cur.choices.map((c,i)=>`<button data-ch="${i}"><span class="key" aria-hidden="true">${i+1}</span>${c}</button>`).join('')}
   else{ch.hidden=true;f.hidden=false;$('nkOpt').hidden=false;ch.innerHTML=''}
@@ -3110,7 +3112,7 @@ function renderWho(){
   const mnb='<button class="ghost mnbtn" id="mnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_book.png)" aria-hidden="true"></i> 설명서</button>';
   const chb=mode==='fb'&&me&&myMsg?`<button class="ghost mbtn" id="chatOpen" type="button">💬 선생님${myMsg.su>0?`<span class="reqdot">${myMsg.su}</span>`:''}</button>`:'';
   if(mode==='fb'&&me)w.innerHTML=mnb+chb+'<button class="ghost mbtn bugbtn" id="bugOpen" type="button" title="이상한 점을 선생님께 알려요">🐞 버그 신고</button>'+`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
-  else if(mode==='fb'&&isTeacher)w.innerHTML=mnb+`<span><b>${isAdmin?'👑 창조주':'선생님'}</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
+  else if(mode==='fb'&&isTeacher)w.innerHTML=mnb+`<span><b>${isAdmin?'👑 창조주':'선생님'}</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button>${tClass?'<button class="ghost rngchip" data-rngopen type="button" title="우리 반 문제 범위 바꾸기"></button>':''}<button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
   else if(mode==='local')w.innerHTML=mnb+`<span>체험 모드 · 기록은 이 기기에만 저장돼요</span>${tb}${fbReady?'<button class="ghost" id="toLogin">로그인하기</button>':''}`;
   else w.innerHTML=test?'<span>선생님 테스트 중</span>':tb;
   $('testbar').hidden=!test;
@@ -4621,7 +4623,20 @@ const needTRange=()=>!!tClass&&!isAdmin&&!(Array.isArray(clsCfg.units)&&clsCfg.u
 const semNow=()=>{const m=new Date().getMonth()+1;return m>=3&&m<=8?1:2};
 function trPreset(k){const g=tClass.grade,s=semNow();return new Set(UNITS.map(u=>u.id).filter(id=>{const ug=+U[id].sem[0],us=+U[id].sem[2]||1;
   return k==='now'?(ug<g||(ug===g&&us<=s)):k==='grade'?ug===g:ug<=g}))}
-function showTRange(){$('trT').textContent=`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 학생에게 낼 문제를 골라 주세요`;trSel=trPreset('now');
+/* 📚 우리 반 문제 범위를 언제든(v1.8.8): 맨 위 줄 「📚 3-2반 범위」 버튼·문제 창 단원 이름 → 범위 고르기 창(trModal, 지금 범위로 시작) */
+let trHud=false;
+function rngSum(){if(!tClass)return '';const L=(Array.isArray(clsCfg.units)?clsCfg.units:[]).filter(x=>U[x]);if(!L.length)return '아직 안 정함';const g=tClass.grade,set=new Set(L),eq=k=>{const p=trPreset(k);return p.size===set.size&&[...p].every(x=>set.has(x))};
+  if(eq('now'))return `${g}학년 ${semNow()}학기까지`;if(eq('grade'))return `${g}학년 전체`;if(eq('upto'))return `1~${g}학년 전체`;
+  {const sems=[...new Set(L.map(x=>U[x].sem))].sort(),full=sems.every(m=>UNITS.filter(u=>u.sem===m).every(u=>set.has(u.id)));if(full&&sems.length<=3)return sems.map(m=>`${m[0]}학년 ${m[2]||1}학기`).join(' · ')}
+  if(L.length<=2)return L.map(x=>U[x].name).join(' · ');const mine=L.filter(x=>U[x].sem[0]==String(g));return mine.length&&mine.length<=2?`${mine.map(x=>U[x].name).join(' · ')} 외 ${L.length-mine.length}개`:`${L.length}개 단원`}
+function rngHud(){const ch=tClass?`📚 ${tClass.grade}-${tClass.cls}반 범위: <b>${esc(rngSum())}</b> ✏️`:'';document.querySelectorAll('.rngchip').forEach(c=>{if(c.dataset.h!==ch){c.dataset.h=ch;c.innerHTML=ch}})}
+setInterval(()=>{try{rngHud()}catch(e){}},1000);
+function rngOpen(){if(tClass)showTRange(true)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rngopen]')){e.preventDefault();rngOpen()}if(e.target.id==='trClose'||(e.target.id==='trModal'&&trHud)){$('trModal').hidden=true;trHud=false}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&trHud&&!$('trModal').hidden){$('trModal').hidden=true;trHud=false}});
+function showTRange(hud){trHud=!!hud;$('trT').textContent=`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 학생에게 낼 문제를 골라 주세요`;trSel=trPreset('now');if(trHud){const L=(Array.isArray(clsCfg.units)?clsCfg.units:[]).filter(x=>U[x]);if(L.length)trSel=new Set(L);$('trT').textContent=`📚 ${tClass.grade}학년 ${tClass.cls}반 문제 범위 바꾸기`}
+  {const st=document.querySelector('#trModal .obsteps');if(st)st.hidden=trHud;const nt=document.querySelector('#trModal h2+.note');if(nt)nt.textContent=trHud?'고른 단원 안에서만 문제가 나와요. 바꾸면 학생들은 다음 문제부터 새 범위로 풀어요. 맨 위 「📚 범위」에서 언제든 다시 바꿀 수 있어요.':'학생들은 여기서 고른 단원 안에서만 문제를 풀어요. 학생에게는 자기 학년까지의 단원만 나와요. 나중에 맨 위 「📚 범위」나 관리 탭 「출제 범위」에서 언제든 바꿀 수 있어요.';
+   const cb=$('trClose');if(cb)cb.hidden=!trHud;$('trSave').textContent=trHud?'이 범위로 바꾸기':'이 범위로 정하기'}
   const g=tClass.grade;$('trQuick').innerHTML=`<button data-trq="now" class="rec">${g}학년 ${semNow()}학기까지</button><button data-trq="grade">${g}학년 전체</button><button data-trq="upto">1~${g}학년 전체</button><button data-trq="none">모두 지우기</button>`;
   renderTR();$('trErr').textContent='';$('trModal').hidden=false}
 function renderTR(){const g=tClass.grade;
@@ -4635,7 +4650,8 @@ document.addEventListener('click',async e=>{
   const gb=e.target.closest('[data-trg]');if(gb){const ids=UNITS.filter(x=>x.sem[0]===gb.dataset.trg).map(x=>x.id),all=ids.every(i=>trSel.has(i));ids.forEach(i=>all?trSel.delete(i):trSel.add(i));renderTR();return}
   if(e.target.id==='trSave'){if(!trSel.size){$('trErr').textContent='단원을 하나 이상 골라 주세요.';return}
     const units=UNITS.map(x=>x.id).filter(id=>trSel.has(id));await saveClsCfg({units});$('trModal').hidden=true;
-    $('tMsg').textContent=`우리 반 문제 범위를 ${units.length}개 단원으로 정했어요.`;try{loadRangeTarget()}catch(x){}
+    $('tMsg').textContent=`우리 반 문제 범위를 ${units.length}개 단원으로 정했어요.`;try{loadRangeTarget()}catch(x){}rngHud();
+    if(trHud){trHud=false;try{if(typeof applyRange==='function')applyRange()}catch(x){}const fb=$('fb');if(fb){fb.className='feedback good';fb.textContent=`📚 우리 반 문제 범위를 바꿨어요: ${rngSum()}`}return}
     if(!clsCfg.bsSeen){$('bsSteps').hidden=false;$('bsModal').hidden=false}else if(obNext){const v=obNext;obNext=null;obAfter(v)}return}
   if(e.target.id==='bsOk'||e.target.id==='bsModal'){$('bsModal').hidden=true;if(!clsCfg.bsSeen&&tClass)saveClsCfg({bsSeen:true});if(obNext){const v=obNext;obNext=null;obAfter(v)}return}
   if(e.target.id==='bsHelp'){$('bsSteps').hidden=true;$('bsModal').hidden=false}
@@ -5900,8 +5916,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.7';
+const APP_VER='1.8.8';
 const PATCH=[
+ {v:'1.8.8',d:'2026-12-10',items:[
+  ['📚 맨 위 줄 「📚 3-2반 범위」 버튼이나 문제 위 단원 이름을 누르면 언제든 우리 반 문제 범위를 바꿀 수 있어요. 버튼에 지금 범위가 늘 보여요.',true]]},
  {v:'1.8.7',d:'2026-12-09',items:[
   ['👹 보스 공격권은 그 주에만 쓸 수 있어요. 월요일 아침 새 보스가 나오면 지난주에 남은 공격권은 1장에 골드 100으로 바꿔 줘요.'],
   ['📈 보스 체력이 우리 반 실력에 맞춰져요. 지난주 보스를 빨리 잡을수록 이번 주 보스가 더 튼튼해지고, 못 잡았으면 조금 약해져요.'],
