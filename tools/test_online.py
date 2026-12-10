@@ -36,9 +36,10 @@ def go(b, U, email):
 with sync_playwright() as p:
     b = browser(p); U = serve(8875)
     pg = go(b, U, EM)
-    check('[담임] 게임 화면 상태창에 「접속 현황」 버튼', pg.is_visible('#hOnl'))
+    B = '#hOnl' if pg.is_visible('#hOnl') else '#onlTop'
+    check('[담임] 「접속 현황」 버튼(게임 상태창 또는 맨 위 줄)', pg.is_visible(B))
     pg.screenshot(path=os.path.join(OUT, 'onl_hud.png'), clip={'x': 0, 'y': 0, 'width': 1280, 'height': 60})
-    pg.click('#hOnl'); pg.wait_for_timeout(500)
+    pg.click(B); pg.wait_for_timeout(500)
     t = pg.inner_text('#onlSum')
     check('[담임] 창에 우리 반만, 지금 접속 수가 맞아요', pg.is_visible('#onlModal') and f'지금 {want_now}명' in t and f'전체 {len(names)}명' in t and '3-2반' in pg.inner_text('#onlT'), t)
     check('[담임] 반 고르기는 안 보여요', not pg.is_visible('#onlCls'))
@@ -46,8 +47,9 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300); check('[담임] Esc로 닫혀요', not pg.is_visible('#onlModal'))
     check('[담임] 오류 없음', not pg.errs, pg.errs[:2])
     pg = go(b, U, 'donnie05124@gmail.com')
-    check('[창조주] 상태창에 「접속 현황」 버튼', pg.is_visible('#hOnl'))
-    pg.click('#hOnl'); pg.wait_for_timeout(500)
+    B = '#hOnl' if pg.is_visible('#hOnl') else '#onlTop'
+    check('[창조주] 「접속 현황」 버튼', pg.is_visible(B))
+    pg.click(B); pg.wait_for_timeout(500)
     check('[창조주] 반 고르기가 보여요', pg.is_visible('#onlCls') and pg.locator('#onlCls option').count() == 2)
     pg.select_option('#onlCls', 'main|5|1'); pg.wait_for_timeout(300)
     check('[창조주] 5-1반으로 바꾸면 8명', '전체 8명' in pg.inner_text('#onlSum') and '5-1반' in pg.inner_text('#onlT'), pg.inner_text('#onlSum'))
