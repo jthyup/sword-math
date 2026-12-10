@@ -2932,7 +2932,7 @@ function keeperDraw(c,t){if(!kpIm.complete||!kpIm.naturalWidth)return;
   if(t>kpBlink+3200+((t/977|0)%3)*900)kpBlink=t;
   const fi=t<kpLaugh?3:t<kpWave?2:t-kpBlink<140?1:0,bob=fi===3?((t/120|0)%2):0;
   c.save();c.imageSmoothingEnabled=false;c.drawImage(kpIm,fi*KP.w,0,KP.w,KP.w,KP.x-KP.w/2*KP.u,KP.b-KP.w*KP.u-bob,KP.w*KP.u,KP.w*KP.u);
-  if(ctIm.complete&&ctIm.naturalWidth)c.drawImage(ctIm,290,108,ctIm.naturalWidth/3,ctIm.naturalHeight/3);c.restore()}let scene='forge',shopSpots=[],forgeSpots=[],fadeA=null,exA=null;const yMin=()=>scene==='shop'?158:wallH+8,xMin=()=>scene==='shop'?48:8,xMax=()=>WW-(scene==='shop'?14:8);/* 상점 방은 왼쪽 문 앞(48)에서 멈춰요 */
+  if(ctIm.complete&&ctIm.naturalWidth)c.drawImage(ctIm,290,108,ctIm.naturalWidth/3,ctIm.naturalHeight/3);c.restore()}let scene='forge',shopSpots=[],forgeSpots=[],fadeA=null,exA=null;const yMin=()=>scene==='shop'?158:wallH+8,xMin=()=>scene==='shop'?48:FG?L_.door:8,xMax=()=>scene==='shop'?WW-14:FG?L_.tower:WW-8;/* 상점 방은 왼쪽 문 앞(48), 대장간 방은 상점 문(왼쪽)·시험의 탑 문(오른쪽) 앞에서 멈춰요 */
 let swImg=null,hmImg=null,hmHand=null,hmBack=null,anvImg=null,dispKey='',rackKey='',rackCv=null;
 const hsh=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
 const r=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
