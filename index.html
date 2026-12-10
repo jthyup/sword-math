@@ -1338,7 +1338,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
 <div class="ghud" id="gHud"><button id="roomMenu" type="button">☰<span class="ht"> 메뉴</span></button><button id="hHome" type="button">🏠<span class="ht"> 대장간</span></button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침" aria-label="새로고침">🔄<span class="ht"> 새로고침</span></button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><button id="hTac" type="button" hidden>🔑 교사 관리</button><button id="hStu" type="button" hidden>👀 학생 화면 보기</button><button id="hRng" type="button" hidden title="우리 반 문제 범위 바꾸기">📚<span class="ht"> 범위</span></button><span id="hSex" class="hsex" hidden><button type="button" data-sex="m">👦<span> 남</span></button><button type="button" data-sex="f">👧<span> 여</span></button></span><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
 <header class="band wrap">
-  <div class="brand"><span class="bmark"><img src="img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
+  <div class="brand"><span class="bmark"><img src="img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button><button class="ghost pnbtn rngchip" id="rngTop" data-rngopen type="button" title="문제 범위 바꾸기" hidden></button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
   <div class="stats"><span>푼 문제 <b id="sSolved">0</b></span><span>정답률 <b id="sAcc">0%</b></span><span>연속 정답 <b id="sCombo">0</b></span><span>최고 무기 <b id="sBest">나무 검</b></span><span>파괴 <b id="sBoom">0</b>번</span></div>
 </header>
@@ -1596,7 +1596,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   <div class="actions" style="justify-content:space-between;align-items:center"><button class="linkbtn" id="pnOld" type="button">지난 패치노트 보기</button><button class="btn" id="pnOk" type="button" style="margin-left:auto">확인했어요</button></div></div></div>
 <div class="gate" id="trModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="trT">
   <div class="obsteps"><span class="done">✓ 1 가입 방식</span><span class="now">2 문제 범위 (꼭 정해요)</span><span>3 기초학력 도움</span></div>
-  <h2 id="trT"></h2><p class="note" style="margin-top:0">학생들은 여기서 고른 단원 안에서만 문제를 풀어요. 학생에게는 자기 학년까지의 단원만 나와요. 나중에 관리 탭 '출제 범위'에서 언제든 바꿀 수 있어요.</p>
+  <h2 id="trT"></h2><p class="note" style="margin-top:0">학생들은 여기서 고른 단원 안에서만 문제를 풀어요. 학생에게는 자기 학년까지의 단원만 나와요. 나중에 맨 위 「📚 범위」나 관리 탭 「출제 범위」에서 언제든 바꿀 수 있어요.</p>
   <div class="trquick" id="trQuick"></div><div id="trOps"></div>
   <div class="trfoot"><span id="trSum" class="note" style="margin:0"></span><button class="ghost" id="trClose" type="button" hidden>닫기</button><button class="btn" id="trSave" type="button">이 범위로 정하기</button></div><div class="err" id="trErr"></div></div></div>
 <div class="gate" id="bsModal" hidden><div class="gbox obbox" role="dialog" aria-modal="true" aria-labelledby="bsT">
@@ -1825,7 +1825,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',ess:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[]};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',ess:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[]};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -2074,7 +2074,7 @@ function fromRaw(raw){
   o.nick=typeof o.nick==='string'?o.nick.slice(0,8):'';o.wk=typeof o.wk==='string'?o.wk:'';
   if(!o.jail||typeof o.jail!=='object'||!o.jail.u)o.jail=null;if(!o.wr||typeof o.wr!=='object'||Array.isArray(o.wr))o.wr={};o.jfr=typeof o.jfr==='string'?o.jfr.slice(0,40):'';o.bq=o.bq===true;o.tw=twNorm(o.tw);o.tipBoom=o.tipBoom===true;
   if(typeof raw.jfree==='string'&&raw.jfree&&raw.jfree!==o.jfr){o.jail=null;o.jfr=raw.jfree;o.wr={}}
-  for(const k of ['bt','btn','bslN','ess','sn','sp'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl','sk','spk','srw','sbd'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
+  for(const k of ['bt','btn','bslN','ess','sn','sp'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl','btw','sk','spk','srw','sbd'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
   for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
   return o;
 }
@@ -2813,7 +2813,7 @@ function chips(){
   $('ops').innerHTML=`<div class="rp"><div><button class="rp-grade" data-unit="all" aria-pressed="${all}">전체</button></div>${grades.map(g=>{const ids=list.filter(id=>U[id].sem[0]===g),on=ids.filter(i=>c.includes(i)).length;
     return `<div class="rp-row"><button class="rp-grade" data-unit="g${g}" aria-pressed="${on===ids.length}">${g}학년 <small>${on}/${ids.length}</small></button><div class="rp-units">${unitChips(ids,new Set(c),'data-unit')}</div></div>`}).join('')}</div>`;
   $('rangeSum').textContent=none?'아직 고르지 않았어요':all?`${grades.map(g=>g+'학년').join('·')} 전체 (${c.length}개 단원)`:c.length<=2?c.map(id=>`${U[id].sem[0]}학년 ${U[id].name}`).join(', '):`${U[c[0]].sem[0]}학년 ${U[c[0]].name} 외 ${c.length-1}개 단원`;
-  {const ex=list.find(id=>!c.includes(id));if(freeRange()){$('rangeNote').textContent='선생님 계정은 마음대로 고를 수 있어요. 흰 버튼(전체·학년)을 한 번 더 누르면 선택이 풀려요.'}else $('rangeNote').textContent=(ex?`「${U[ex].name}」만 빼고 ${c.length}개 단원에서 문제가 섞여 나와요. 꺼진 단원을 다시 누르면 켜져요.`:`모든 단원에서 문제가 섞여 나와요.`)+(list.length>1?' 싫은 단원 1개만 눌러서 뺄 수 있어요.':'')+(mode==='fb'?(me&&myRange?` (선생님이 정해 준 나만의 범위 ${list.length}개 단원)`:` (선생님이 연 범위 ${list.length}개 단원)`):'');}
+  {const ex=list.find(id=>!c.includes(id));if(freeRange()){$('rangeNote').textContent='선생님 계정은 단원을 누를 때마다 빼고 넣을 수 있어요. 흰 버튼(전체·학년)은 한꺼번에 빼고 넣어요.'}else $('rangeNote').textContent=(ex?`「${U[ex].name}」만 빼고 ${c.length}개 단원에서 문제가 섞여 나와요. 꺼진 단원을 다시 누르면 켜져요.`:`모든 단원에서 문제가 섞여 나와요.`)+(list.length>1?' 싫은 단원 1개만 눌러서 뺄 수 있어요.':'')+(mode==='fb'?(me&&myRange?` (선생님이 정해 준 나만의 범위 ${list.length}개 단원)`:` (선생님이 연 범위 ${list.length}개 단원)`):'');}
 }
 function openRangePicker(first){
   $('urErr').textContent=first?'처음이네요! 먼저 풀고 싶은 단원을 골라 주세요.':'';$('urErr').style.color=first?'var(--ember)':'';
@@ -2842,7 +2842,7 @@ function renderQ(){
   if(cur.none){q.className='q long';q.textContent=cur.q;$('f').hidden=true;$('nkOpt').hidden=true;$('choices').hidden=true;$('choices').innerHTML='';return}
   q.className='q'+(cur.long||cur.choices?' long':'');
   document.querySelector('.qcard').classList.toggle('bossq',!!cur.boss);jailRender();
-  q.innerHTML=`${cur.boss?'<span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span><br>':''}<span class="unitlbl">${tClass&&isTeacher&&!stuView?`<button type="button" class="rngq" data-rngopen title="우리 반 문제 범위 바꾸기">📚 ${u.sem} ${u.name} <i>범위 ✏️</i></button>`:`${u.sem} ${u.name}`}${cur.wp?' · 📝 문장제':''}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
+  q.innerHTML=`${cur.boss?'<span class="bqtag">👹 보스 공격 문제! 맞히면 공격권 +1</span><br>':''}<span class="unitlbl">${(tClass||isAdmin)&&isTeacher&&!stuView?`<button type="button" class="rngq" data-rngopen title="우리 반 문제 범위 바꾸기">📚 ${u.sem} ${u.name} <i>범위 ✏️</i></button>`:`${u.sem} ${u.name}`}${cur.wp?' · 📝 문장제':''}${cur.hard?' · ★ 어려운 문제':''}${cur.ls?` · <span class="lslbl">📘 ${cur.ls}</span>`:''}</span><br>${cur.q}`;
   const ch=$('choices'),f=$('f');
   if(cur.choices){ch.hidden=false;f.hidden=true;$('nkOpt').hidden=true;ch.innerHTML=cur.choices.map((c,i)=>`<button data-ch="${i}"><span class="key" aria-hidden="true">${i+1}</span>${c}</button>`).join('')}
   else{ch.hidden=true;f.hidden=false;$('nkOpt').hidden=false;ch.innerHTML=''}
@@ -4001,7 +4001,7 @@ function renderWho(){
   const mnb='<button class="ghost mnbtn" id="mnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_book.png)" aria-hidden="true"></i> 설명서</button>';
   const chb=mode==='fb'&&me&&myMsg?`<button class="ghost mbtn" id="chatOpen" type="button">💬 선생님${myMsg.su>0?`<span class="reqdot">${myMsg.su}</span>`:''}</button>`:'';
   if(mode==='fb'&&me)w.innerHTML=mnb+chb+'<button class="ghost mbtn bugbtn" id="bugOpen" type="button" title="이상한 점을 선생님께 알려요">🐞 버그 신고</button>'+`<span>${schools.some(x=>x.id===mySchool)?`<small class="note">${esc(schName(mySchool))}</small> `:''}${myGrade?`${myGrade}-${me.cls||'?'}-${me.no||'?'} `:''}<b>${esc(me.name)}</b> 대장장이</span>${myGrade?'<button class="ghost" id="chgGrade">학년·반 변경</button>':''}${tb}<button class="ghost" id="logout">로그아웃</button>`;
-  else if(mode==='fb'&&isTeacher)w.innerHTML=mnb+`<span><b>${isAdmin?'👑 창조주':'선생님'}</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button>${tClass&&!stuView?'<button class="ghost rngchip" data-rngopen type="button" title="우리 반 문제 범위 바꾸기"></button>':''}<button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
+  else if(mode==='fb'&&isTeacher)w.innerHTML=mnb+`<span><b>${isAdmin?'👑 창조주':'선생님'}</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
   else if(mode==='local')w.innerHTML=mnb+`<span>체험 모드 · 기록은 이 기기에만 저장돼요</span>${tb}${fbReady?'<button class="ghost" id="toLogin">로그인하기</button>':''}`;
   else w.innerHTML=test?'<span>선생님 테스트 중</span>':tb;
   $('testbar').hidden=!test;
@@ -5530,15 +5530,16 @@ const needTRange=()=>!!tClass&&!isAdmin&&!(Array.isArray(clsCfg.units)&&clsCfg.u
 const semNow=()=>{const m=new Date().getMonth()+1;return m>=3&&m<=8?1:2};
 function trPreset(k){const g=tClass.grade,s=semNow();return new Set(UNITS.map(u=>u.id).filter(id=>{const ug=+U[id].sem[0],us=+U[id].sem[2]||1;
   return k==='now'?(ug<g||(ug===g&&us<=s)):k==='grade'?ug===g:ug<=g}))}
-/* 📚 우리 반 문제 범위를 언제든: 맨 위 상태창 칩(지금 범위가 보임)·문제 창 단원 이름 → 범위 고르기 창(trModal, 지금 범위로 시작) */
+/* 📚 우리 반 문제 범위를 언제든(v1.8.8~9): 맨 위 전체화면 버튼 옆 「📚 3-2반 범위」(#rngTop)·게임 화면 상태창(#hRng)·문제 창 단원 이름 → 범위 고르기 창(trModal, 지금 범위로 시작) */
 let trHud=false;
 function rngSum(){if(!tClass)return '';const L=(Array.isArray(clsCfg.units)?clsCfg.units:[]).filter(x=>U[x]);if(!L.length)return '아직 안 정함';const g=tClass.grade,set=new Set(L),eq=k=>{const p=trPreset(k);return p.size===set.size&&[...p].every(x=>set.has(x))};
   if(eq('now'))return `${g}학년 ${semNow()}학기까지`;if(eq('grade'))return `${g}학년 전체`;if(eq('upto'))return `1~${g}학년 전체`;
   {const sems=[...new Set(L.map(x=>U[x].sem))].sort(),full=sems.every(m=>UNITS.filter(u=>u.sem===m).every(u=>set.has(u.id)));if(full&&sems.length<=3)return sems.map(m=>`${m[0]}학년 ${m[2]||1}학기`).join(' · ')}
   if(L.length<=2)return L.map(x=>U[x].name).join(' · ');const mine=L.filter(x=>U[x].sem[0]==String(g));return mine.length&&mine.length<=2?`${mine.map(x=>U[x].name).join(' · ')} 외 ${L.length-mine.length}개`:`${L.length}개 단원`}
-function rngHud(){const ch=tClass?`📚 ${tClass.grade}-${tClass.cls}반 범위: <b>${esc(rngSum())}</b> ✏️`:'';document.querySelectorAll('.rngchip').forEach(c=>{if(c.dataset.h!==ch){c.dataset.h=ch;c.innerHTML=ch}});const b=$('hRng');if(!b)return;const on=!!(tClass&&isTeacher&&!stuView)||!!(isAdmin&&!stuView);b.hidden=!on;if(!on)return;
+function rngHud(){const sv=typeof stuView!=='undefined'&&stuView,ch=tClass?`📚 ${tClass.grade}-${tClass.cls}반 범위: <b>${esc(rngSum())}</b> ✏️`:isAdmin?'📚 출제 범위 ✏️':'';{const t=$('rngTop');if(t)t.hidden=sv||!(mode==='fb'&&isTeacher&&(tClass||isAdmin))}document.querySelectorAll('.rngchip').forEach(c=>{if(c.dataset.h!==ch){c.dataset.h=ch;c.innerHTML=ch}});const b=$('hRng');if(!b)return;const on=!sv&&!!(tClass&&isTeacher||isAdmin);b.hidden=!on;if(!on)return;
   const h=isAdmin&&!tClass?'📚<span class="ht"> 출제 범위</span>':`📚<span class="ht"> ${tClass.grade}-${tClass.cls}반 범위: <b>${esc(rngSum())}</b> ✏️</span>`;if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
-function rngOpen(){if(tClass){showTRange(true);return}if(isAdmin){setTab('admin');const t=document.querySelector('[data-asub="range"]');if(t)t.click()}}
+setInterval(()=>{try{rngHud()}catch(e){}},1000);
+function rngOpen(){if(tClass){showTRange(true);return}if(isAdmin){setTab('admin');const t=document.querySelector('[data-asub="range"]');if(t)t.click();const r=$('saveRange');(r||$('tabs')).scrollIntoView({behavior:'smooth',block:'center'})}}
 document.addEventListener('click',e=>{if(e.target.closest('#hRng')||e.target.closest('[data-rngopen]')){e.preventDefault();rngOpen()}if(e.target.id==='trClose'||(e.target.id==='trModal'&&trHud)){$('trModal').hidden=true;trHud=false}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&trHud&&!$('trModal').hidden){$('trModal').hidden=true;trHud=false}});
 function showTRange(hud){trHud=!!hud;$('trT').textContent=`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 학생에게 낼 문제를 골라 주세요`;trSel=trPreset('now');if(trHud){const L=(Array.isArray(clsCfg.units)?clsCfg.units:[]).filter(x=>U[x]);if(L.length)trSel=new Set(L);$('trT').textContent=`📚 ${tClass.grade}학년 ${tClass.cls}반 문제 범위 바꾸기`}
@@ -6850,8 +6851,19 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5';
+const APP_VER='1.8.9';
 const PATCH=[
+ {v:'1.8.9',d:'2026-12-10',items:[
+  ['📚 「우리 반 범위」 버튼을 맨 위 전체화면 버튼 옆으로 옮겼어요.',true],
+  ['📚 창조주 화면에도 「📚 출제 범위」 버튼이 생겼어요. 누르면 관리 탭 출제 범위로 바로 가요.','a']]},
+ {v:'1.8.8',d:'2026-12-10',items:[
+  ['📚 맨 위 전체화면 버튼 옆 「📚 3-2반 범위」 버튼이나 문제 위 단원 이름을 누르면 언제든 우리 반 문제 범위를 바꿀 수 있어요. 버튼에 지금 범위가 늘 보여요.',true]]},
+ {v:'1.8.7',d:'2026-12-09',items:[
+  ['👹 보스 공격권은 그 주에만 쓸 수 있어요. 월요일 아침 새 보스가 나오면 지난주에 남은 공격권은 1장에 골드 100으로 바꿔 줘요.'],
+  ['📈 보스 체력이 우리 반 실력에 맞춰져요. 지난주 보스를 빨리 잡을수록 이번 주 보스가 더 튼튼해지고, 못 잡았으면 조금 약해져요.'],
+  ['🎯 보스 체력은 금요일 낮쯤 잡히도록 맞춰요: 지난주 처치 시간 h시간이면 지난주 체력 × (100/h, 1~3배) × 보스 배수, 못 잡았으면 넣은 피해 비율(최소 0.6배). 그 주 첫 공격 때 정해져요.',true]]},
+ {v:'1.8.6',d:'2026-12-09',items:[
+  ['🎯 선생님 계정은 문제 범위에서 단원 버튼을 누를 때마다 그 단원이 빠지고, 다시 누르면 들어와요. 여러 단원을 뺄 수 있어요(전체·학년 버튼은 한꺼번에). 학생은 그대로 1개 단원만 뺄 수 있어요.',true]]},
  {v:'1.8.5',d:'2026-12-08',items:[
   ['🎯 문제 범위는 다시 예전처럼 싫은 단원 1개만 뺄 수 있어요. 켜진 단원을 누르면 그 단원이 빠지고, 꺼진 단원을 누르면 다시 켜져요.']]},
  {v:'1.8.4',d:'2026-12-08',items:[
@@ -7207,7 +7219,22 @@ function kstDay(d=new Date()){return new Date(d.getTime()+9*3600e3).toISOString(
 function bossWeek(){return weekKey(new Date(Date.now()-8*3600e3))}
 function bossNum(wk){const t=Date.UTC(+wk.slice(1,5),+wk.slice(5,7)-1,+wk.slice(7,9));return Math.max(0,Math.round((t-BOSS_EPOCH)/(7*864e5)))}
 function bossInfo(){const wk=bossWeek(),i=bossNum(wk),b=BOSSES[i%4],round=Math.floor(i/4);return {wk,i,b,round,mult:Math.pow(1.2,i%4)*(1+.2*round)}}
-function bossHp(){const f=bossInfo();return Math.round(Math.max(10,clsN||25)*BOSS_HP1*f.mult/1000)*1000}
+const bossMult=i=>Math.pow(1.2,i%4)*(1+.2*Math.floor(i/4));
+function bossHpBase(){const f=bossInfo();return Math.round(Math.max(10,clsN||25)*BOSS_HP1*f.mult/1000)*1000}
+/* 지난주 기록으로 이번 주 체력 맞추기(v1.8.7): 목표는 금요일 낮(월 8시부터 100시간)쯤 잡히는 것.
+   지난주에 h시간 만에 잡았으면 지난주 체력 × (100/h, 1~3배) × 보스 배수 차이, 기본 체력보다 적어지지는 않아요.
+   못 잡았으면 지난주 체력 × (넣은 피해 비율, 최소 0.6) × 보스 배수 차이로 줄여요. 첫 공격 때 보스 문서에 저장돼서 그 주 동안 그대로예요 */
+let bossPrevV=null,bossPrevFor='',bossPrevP=null;
+function bossAdapt(){const v=bossPrevFor===bossKey?bossPrevV:null;if(!v||!(+v.hp>0))return null;const f=bossInfo(),ratio=bossMult(f.i)/bossMult(Math.max(0,f.i-1)),start=nextBossAt()-14*864e5;
+  const dead=!!(v.killedAt||(+v.dmg||0)>=+v.hp);
+  if(dead){const t=Date.parse(v.killedAt||'')||start+168*3600e3,h=Math.max(1,(t-start)/3600e3),k=Math.min(3,Math.max(1,100/h));return {dead,h,k,hp:+v.hp*k*ratio}}
+  const k=Math.max(.6,Math.min(1,(+v.dmg||0)/+v.hp));return {dead,h:0,k,hp:+v.hp*k*ratio}}
+function bossHp(){const b=bossHpBase(),a=bossAdapt();let hp=a?(a.dead?Math.max(b,a.hp):a.hp):b;return Math.min(20000000,Math.max(600000,Math.round(hp/1000)*1000))}
+function bossPrevKey(){const c=me?clsDoc(mySchool,myGrade,me.cls):(()=>{const t=bossTCls();return t?clsDoc(t.school,t.grade,t.cls):''})();return c?c+'_'+weekKey(new Date(Date.now()-8*3600e3-7*864e5)):''}
+function bossPrevLoad(){const ck=bossKey,pk=bossPrevKey();if(!pk||mode!=='fb')return Promise.resolve();if(bossPrevFor===ck)return Promise.resolve();
+  if(bossPrevP&&bossPrevP.k===ck)return bossPrevP.p;
+  const p=FF.getDoc(FF.doc(fs,COL_BOSS,pk)).then(d=>{if(bossKey!==ck)return;bossPrevV=d.exists()?d.data():null;bossPrevFor=ck;if(tab==='boss')renderBoss()}).catch(()=>{if(bossKey===ck){bossPrevV=null;bossPrevFor=ck}});
+  bossPrevP={k:ck,p};return p}
 function bossDmgOf(L){L=Math.max(0,Math.floor(+L||0));return Math.round((3000+L*100)*(L>=100?1.2:1))}
 function nextBossAt(){const k=new Date(Date.now()+9*3600e3-8*3600e3),day=(k.getUTCDay()+6)%7;return Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()-day+7)-9*3600e3+8*3600e3}
 var bossPick=null;
@@ -7223,7 +7250,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bpick]');i
 function bossOn(){return (mode==='fb'&&!!me&&!tpId&&!!myGrade&&!!me.cls&&clsBossOn)||(test&&!me)||(bossWatch()&&(!stuView||svBoss))}
 function bossName(){return (S.nick||(me&&me.name)||'선생님').slice(0,8)}
 function bossUid(){return me?me.id:'local'}
-function btToday(){if(S.btd!==kstDay()){S.btd=kstDay();S.btn=0}return S.btn}
+/* 공격권은 그 주에만 써요(v1.8.7): 월요일 아침 8시 보스가 바뀌면 남은 공격권은 1장에 BT_GOLD 골드로 바꿔 줘요.
+   (모아 둔 공격권으로 월요일 아침에 한꺼번에 잡는 걸 막아요) 처음 이 기능을 받은 주에는 가진 공격권을 그대로 둬요 */
+const BT_GOLD=100;
+function btWeek(){if(!me||test)return;const w=bossWeek();if(S.btw===w)return;const old=S.btw;S.btw=w;
+  if(old&&S.bt>0){const n=S.bt,g=n*BT_GOLD;S.bt=0;S.gold+=g;save();setTimeout(()=>{try{render();renderBossDot();showNotice('👹 새 보스가 나왔어요!',`보스 공격권은 그 주에만 쓸 수 있어요.<br>지난주에 남은 공격권 <b>${n}장</b>을 <b>골드 ${fmtN(g)}</b>으로 바꿨어요.`)}catch(e){}},0);return}
+  save()}
+function btToday(){btWeek();if(S.btd!==kstDay()){S.btd=kstDay();S.btn=0}return S.btn}
 function bossCanEarn(){return bossOn()&&!bossWatch()&&!S.jail&&btToday()<BT_DAY}
 function bossRef(){return FF.doc(fs,COL_BOSS,bossKey)}
 function subBoss(){
@@ -7231,7 +7264,7 @@ function subBoss(){
   const tc=bossWatch()?bossTCls():null;if(bossWatch()&&!tc){$('tabBoss').hidden=false;renderBoss();return}bossKey=(me?clsDoc(mySchool,myGrade,me.cls):tc?clsDoc(tc.school,tc.grade,tc.cls):'test')+'_'+bossWeek();bossSeen=null;
   if(!me&&!tc){bossLocal=bossLocal&&bossLocal.key===bossKey?bossLocal:{key:bossKey,v:{k:bossInfo().b.k,hp:bossHp(),dmg:0,by:{},last:'',lastN:'',killedAt:''}};bossDoc=bossLocal.v;renderBoss();return}
   if(tc){bossTOff=false;FF.getDoc(FF.doc(fs,COL_SET,clsDoc(tc.school,tc.grade,tc.cls))).then(d=>{bossTOff=d.exists()&&d.data().boss===false;renderBoss()}).catch(()=>{})}
-  bossPrevChk=false;unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;bossClaim();bossFinish();if(!bossPrevChk){bossPrevChk=true;bossClaimPrev();seasonClaim()}
+  bossPrevLoad();bossPrevChk=false;unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;bossClaim();bossFinish();if(!bossPrevChk){bossPrevChk=true;bossClaimPrev();seasonClaim()}
     if(tab==='boss'&&bossView==='battle'&&$('bArena')){bossPaintHp();bossSideList();renderBossDot();if(bossState().killed&&!bossBusy)bossKilledFx()}else renderBoss()},()=>{});
   renderBoss();clkWarn();
 }
@@ -7507,7 +7540,7 @@ function bossGo(cb,out){bossGoing=true;const f=bossInfo(),b=f.b,o=document.creat
   setTimeout(()=>{cb();window.scrollTo({top:Math.max(0,($('tabs')?.getBoundingClientRect().top||0)+scrollY-6)});o.classList.add('fade')},mid);
   setTimeout(()=>{o.remove();bossGoing=false},mid+(out?420:700))}
 function bossCD(){const ms=Math.max(0,nextBossAt()-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}일 ${h}시간`:h?`${h}시간 ${m}분`:`${m}분`}
-function renderBossDot(){const t=$('tabBoss');if(!t)return;let dot=t.querySelector('.bdot');const st=bossState(),show=S.bt>0&&!st.killed&&bossOn();
+function renderBossDot(){btWeek();const t=$('tabBoss');if(!t)return;let dot=t.querySelector('.bdot');const st=bossState(),show=S.bt>0&&!st.killed&&bossOn();
   if(show){if(!dot){dot=document.createElement('span');dot.className='bdot';t.appendChild(dot)}dot.textContent=S.bt}else if(dot)dot.remove()}
 function bossRkHTML(rk,myR){return `${rk.length?rk.slice(0,10).map((x,i)=>`<li class="${x.u===bossUid()?'mine':''}"><span class="n">${i+1}</span><span class="nm"><button class="pcname" type="button" data-bpc="${esc(x.u)}" data-bpr="${i+1}" title="프로필 보기">${esc(x.n)}</button><span class="c">${x.c}번</span></span><span class="v">${fmtN(x.d)}</span></li>`).join(''):'<li><span class="n">-</span><span class="nm">아직 아무도 공격하지 않았어요</span><span></span></li>'}
     ${myR>=10?`<li class="mine"><span class="n">${myR+1}</span><span class="nm">${esc(rk[myR].n)}<span class="c">${rk[myR].c}번</span></span><span class="v">${fmtN(rk[myR].d)}</span></li>`:''}`}
@@ -7532,7 +7565,7 @@ function bossRwCard(tw,st,f){const R=(fr,g)=>`<span class="rv"><span class="fr">
 function bossSideList(){if($('bRwMe'))$('bRwMe').innerHTML=bossRwMe();const el=$('bRk');if(!el)return;const rk=bossRanks(bossState().by);if($('bRkN'))$('bRkN').textContent=rk.length;el.innerHTML=bossRkHTML(rk,rk.findIndex(x=>x.u===bossUid()))}
 /* 보스 방(전투) 안에서는 위쪽 제목·탭을 숨기고 던전 화면만 보여요 */
 function syncDng(){if(tab!=='boss')return;const on=tab==='boss'&&bossView==='battle'&&!!$('bArena');if(document.body.classList.contains('dng')!==on){document.body.classList.toggle('dng',on);if(on)window.scrollTo(0,0)}}
-function renderBoss(){renderBoss0();syncDng()}
+function renderBoss(){btWeek();renderBoss0();syncDng()}
 function renderBoss0(){
   renderBossDot();const box=$('bossBody');if(!box||!bossOn())return;
   if(isAdmin&&bossWatch()&&!bossTCls()){box.innerHTML=bossAdmBar()+'<p class="note">위에서 볼 반을 골라 주세요.</p>';return}
@@ -7549,7 +7582,7 @@ function renderBoss0(){
       <div class="bhero"><img src="img/boss/${b.k}.webp" alt="${esc(b.nm)}"></div>${st.killed?(()=>{const sl=bossDoc&&bossDoc.last?{n:st.by[bossDoc.last]?.n||bossDoc.lastN}:null;return `<div class="slayer${sl?'':' wait'}"><span class="sk">🗡️ 보스 슬레이어</span><b>${sl?esc(sl.n):'마무리 확인 중…'}</b>${sl&&bossDoc.last===bossUid()?'<span class="me">나!</span>':''}</div>`})():''}
       <div class="bgname">${st.killed?`${b.ic} ${esc(b.nm)} 처치 완료`:`${b.ic} ${f.i%4+1}주차 보스: ${esc(b.nm)}${f.round?` <small style="font-size:14px;color:#ffa8a8">(${f.round+1}바퀴째 · 더 강해짐)</small>`:''}`}</div>
       ${st.killed?`<div class="brest">🏆 ${bossDoc&&bossDoc.last?`<b>${esc(st.by[bossDoc.last]?.n||bossDoc.lastN||'')}</b>의 마지막 한 방으로 `:''}우리 반이 보스를 쓰러뜨렸어요!<br>다음 보스가 나올 때까지 쉬는 시간이에요. 보스 문제로 받은 공격권은 계속 모아둘 수 있어요.<span class="cd">${nx.ic} ${esc(nx.sh)}까지 ${bossCD()}</span></div>`
-      :`<div class="bpills"><span class="bpill">보스 체력 <b>${fmtN(st.hp)}</b></span><span class="bpill">남은 체력 <b>${Math.ceil(st.left/st.hp*100)}%</b></span><span class="bpill">참여 <b>${rk.length}명</b></span>${tw?`<span class="bpill">🧑‍🏫 ${tc.grade}학년 ${tc.cls}반</span>`:`<span class="bpill">내 공격권 <b>${S.bt}</b>장</span>`}</div>
+      :`<div class="bpills"><span class="bpill">보스 체력 <b>${fmtN(st.hp)}</b></span>${(a=>a?`<span class="bpill" title="지난주 기록으로 체력을 맞췄어요">📈 ${a.dead?`지난주 ${a.h<24?Math.max(1,Math.round(a.h))+'시간':Math.round(a.h/24*10)/10+'일'} 만에 처치`:`지난주 ${Math.round(a.k*100)}%까지`} → 체력 <b>×${(Math.round(a.k*10)/10).toFixed(1)}</b></span>`:'')(bossAdapt())}<span class="bpill">남은 체력 <b>${Math.ceil(st.left/st.hp*100)}%</b></span><span class="bpill">참여 <b>${rk.length}명</b></span>${tw?`<span class="bpill">🧑‍🏫 ${tc.grade}학년 ${tc.cls}반</span>`:`<span class="bpill">내 공격권 <b>${S.bt}</b>장</span>`}</div>
       ${tw&&bossTOff?'<p class="brest" style="border-color:#ff8787">⛔ 지금 이 반은 보스전이 꺼져 있어서 학생 화면에 보이지 않아요. 관리 탭 → 학생 관리의 「👹 반 협동 보스전 켜기」로 켤 수 있어요.</p>':''}
       <button class="bbtn" id="bEnter" type="button">${tw?'👀 구경하기':'⚔️ 보스전 입장하기'}</button>${tw&&bossTCls()?'<button class="ghost" id="bDiag" type="button" style="margin-left:8px">🩺 보스전 진단</button>':''}
       <p class="bnote">${tw?'🧑‍🏫 선생님은 구경 모드예요. 학생들이 공격하면 체력과 순위가 실시간으로 바뀌어요.':`문제를 풀다 나오는 <b style="color:#ff8787">👹 보스 문제</b>를 맞히면 공격권을 받아요 (오늘 ${btToday()}/${BT_DAY}장). 공격력은 지금 작업대에 있는 검의 강화 단계로 정해져요.`}</p>`}
@@ -7589,6 +7622,7 @@ function bossFinish(force){const v=bossDoc;if(!me||!v||v.killedAt||(+v.dmg||0)<(
     tx.set(ref,{...x,dmg:(+x.dmg||0)+1,killedAt:new Date().toISOString(),last:sl.u,lastN:String(sl.n).slice(0,12)})}).catch(()=>{setTimeout(()=>{bossFinT=0;bossFinish()},3000)})}
 async function bossWrite(d){
   if(!me){const v=bossLocal.v;if(v.killedAt)throw {code:'killed'};const u=bossUid(),m=v.by[u]||{n:bossName(),d:0,c:0};v.by[u]={n:bossName(),d:m.d+d,c:m.c+1};v.dmg+=d;if(v.dmg>=v.hp){v.killedAt=new Date().toISOString();v.last=u;v.lastN=bossName()}return}
+  if(!bossDoc)await bossPrevLoad();
   const ref=bossRef(),hp0=bossHp(),k=bossInfo().b.k,u=bossUid(),nm=bossName();
   // 공격은 언제나 '더하기'만 보내요. 반 친구들이 마지막에 한꺼번에 때려도 부딪히지 않아요.
   // 체력이 0 아래로 내려가면 bossFinish가 '처치' 표시를 따로 붙여요. 첫 공격(보스 문서가 없을 때)만 트랜잭션으로 만들어요.
@@ -7605,7 +7639,7 @@ async function bossWrite(d){
     tx.set(ref,o)});
 }
 async function bossAttack(){
-  const st=bossState();if(bossBusy||S.bt<1||st.killed)return;bossBusy=true;S.bt--;save();
+  btWeek();const st=bossState();if(bossBusy||S.bt<1||st.killed){if(tab==='boss')renderBoss();return}bossBusy=true;S.bt--;save();
   const me1=$('bMe'),ar=$('bArena').getBoundingClientRect(),mr=me1.getBoundingClientRect();
   me1.style.setProperty('--dx',(mr.left+mr.width/2-(ar.left+ar.width/2))+'px');me1.style.setProperty('--dy',(mr.top-(ar.top+(ar.width<500?140:110)))+'px');
   me1.classList.remove('go');void me1.offsetWidth;me1.classList.add('go');bossPaintHp();
