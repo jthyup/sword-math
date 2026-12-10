@@ -12,7 +12,7 @@ def serve(port=8840):
     return f'http://127.0.0.1:{port}/index.html'
 # 가짜 Firebase + 처음 뜨는 안내창(튜토리얼·패치노트 등) 자동으로 닫기
 MOCK = open(os.path.join(HERE, 'fbmock.js'), encoding='utf-8').read() + \
-  "\nsetInterval(()=>{try{for(const id of ['obModal','trModal','bsModal','pnModal']){const m=document.getElementById(id);if(m&&!m.hidden)m.hidden=true}}catch(e){}},200);" + \
+  "\nsetInterval(()=>{try{for(const id of ['obModal','trModal','bsModal','pnModal']){if(id==='trModal'&&window.__trKeep)continue;const m=document.getElementById(id);if(m&&!m.hidden)m.hidden=true}}catch(e){}},200);" + \
   "\ntry{if(!window.__roomOn)localStorage.setItem('sm-room','off')}catch(e){}" + \
   "\nif(!window.__newsOn)window.__noNews=1;" + \
   "\nif(!window.__touchOn)try{Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>0})}catch(e){}"  # 시험 브라우저가 터치 기기로 잡혀도 PC처럼(2026-12-07부터 headless가 터치 10점으로 나옴)
