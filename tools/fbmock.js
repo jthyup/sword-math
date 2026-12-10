@@ -100,7 +100,7 @@
     updateDoc:async(r,d)=>{st=load();const old=st.docs[r.path];if(!old)throw err('not-found');const nd=JSON.parse(JSON.stringify(old));
       for(const k in d){const ps=k.split('.');let o=nd;for(let i=0;i<ps.length-1;i++){o[ps[i]]=o[ps[i]]&&typeof o[ps[i]]==='object'?o[ps[i]]:{};o=o[ps[i]]}const last=ps[ps.length-1],v=d[k];o[last]=v&&v.__inc!==undefined?(+o[last]||0)+v.__inc:v}
       if(!allowed(r.path,'update',nd))throw err('permission-denied');st.docs[r.path]=nd;persist(st);fire()},
-    runTransaction:async(db,fn)=>{const tx={get:async r=>FF.getDoc(r),set:(r,d,o)=>{tx._w.push([r,d,o])},_w:[]};const out=await fn(tx);for(const [r,d,o] of tx._w)await FF.setDoc(r,d,o);return out},
+    runTransaction:async(db,fn)=>{if(window.__txFail)throw Object.assign(new Error('unavailable'),{code:'unavailable'});const tx={get:async r=>FF.getDoc(r),set:(r,d,o)=>{tx._w.push([r,d,o])},_w:[]};const out=await fn(tx);for(const [r,d,o] of tx._w)await FF.setDoc(r,d,o);return out},
     deleteDoc:async r=>{st=load();if(!allowed(r.path,'delete'))throw err('permission-denied');delete st.docs[r.path];persist(st);fire()},
     onSnapshot:(ref,next,onErr)=>{
       const f=()=>{st=load();
