@@ -1866,7 +1866,7 @@ function schField(id){
   if(schLock&&(lockOK()||!schools.length))return `<div class="schlock" id="${id}W"><span>🏫</span><b id="${id}Name">${esc(schools.length?schName(schLock):'학교 불러오는 중…')}</b></div><input type="hidden" id="${id}" value="${esc(schLock)}">`;
   const v=lastSch();return `<label for="${id}">학교</label><select id="${id}" required style="${SEL_ST}"><option value="" ${v?'':'selected'} disabled>학교를 골라 주세요</option>${schOpts(v)}</select>`} // 이 게임의 데이터는 sm_ 로 시작하는 곳에만 저장
 let FAPP=null,FA=null,FF=null,fbApp=null,auth=null,fs=null,fbApp2=null,unsubRoster=null,fbReady=false,signingUp=false;
-let unsubMe=null,lastRankJ='',gateMsg='',me=null,mode='loading',students=[],canManage=false,isTeacher=false,isAdmin=false,tClass=null,tInfo=null,unsubReq=null,unsubCls=null,myClassUnits=null,cfg={tower:false,signup:true,ranking:true},joining=false;
+let unsubMe=null,lastRankJ='',gateMsg='',me=null,mode='loading',students=[],canManage=false,isTeacher=false,isAdmin=false,tClass=null,tInfo=null,unsubReq=null,unsubCls=null,myClassUnits=null,cfg={tower:true,signup:true,ranking:true},joining=false;
 let lastRankCore='',lastRankT=0,rankPend=false,rankForce=false;
 let writing=false,dirty=false,wTimer=null,hist=[],histT=0,denyRetry=0;
 /* 같은 계정을 두 창·두 기기에서 열면, 오래된 창이 저장하면서 새 기록(검 조각 등)을 덮어써요.
@@ -4253,7 +4253,7 @@ function renderRange(){
   if(!canManage)return;const sel=new Set(rangeDraft||rgUnits||enabled);
   $('range').innerHTML=rangePicker(sel,'r');
 }
-async function saveSettings(over){return FF.setDoc(FF.doc(fs,COL_SET,'class'),{units:enabled,signup:cfg.signup!==false,ranking:cfg.ranking!==false,tower:cfg.tower===true,...over})}
+async function saveSettings(over){return FF.setDoc(FF.doc(fs,COL_SET,'class'),{units:enabled,signup:cfg.signup!==false,ranking:cfg.ranking!==false,tower:cfg.tower===true,towerOff:cfg.tower!==true,...over})}
 async function saveRange(){
   const units=rangeDraft||rgUnits||enabled;
   if(!units.length){$('rMsg').textContent='단원을 하나 이상 골라 주세요.';return}
@@ -5587,7 +5587,7 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='bsHelp'){$('bsSteps').hidden=true;$('bsModal').hidden=false}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bsModal').hidden){$('bsModal').hidden=true}});
-document.addEventListener('change',e=>{if(e.target.id==='allowTower'&&isAdmin){const v=e.target.checked;saveSettings({tower:v}).then(()=>{cfg.tower=v;twTab();$('tMsg').textContent=v?'🗼 시험의 탑을 모든 반에 공개했어요. 선생님 화면에 「시험의 탑 켜기」가 생겨요.':'🗼 시험의 탑을 닫았어요. 이제 창조주만 볼 수 있어요.'}).catch(()=>{e.target.checked=!v;$('tMsg').textContent='저장하지 못했어요.'})}});
+document.addEventListener('change',e=>{if(e.target.id==='allowTower'&&isAdmin){const v=e.target.checked;saveSettings({tower:v,towerOff:!v}).then(()=>{cfg.tower=v;twTab();$('tMsg').textContent=v?'🗼 시험의 탑을 모든 반에 공개했어요. 선생님 화면에 「시험의 탑 켜기」가 생겨요.':'🗼 시험의 탑을 닫았어요. 이제 창조주만 볼 수 있어요.'}).catch(()=>{e.target.checked=!v;$('tMsg').textContent='저장하지 못했어요.'})}});
 document.addEventListener('change',e=>{if(e.target.id==='clsTower')saveClsCfg({tower:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 시험의 탑을 켰어요.':'우리 반 시험의 탑을 껐어요. 학생 화면에서 탭이 사라져요.'})});
 document.addEventListener('change',e=>{if(e.target.id==='clsBoss')saveClsCfg({boss:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 보스전을 켰어요. 학생 화면에 👹 보스전 탭이 생겨요.':'우리 반 보스전을 껐어요.';tBossInfo();if(bossWatch())subBoss()})});
 document.addEventListener('change',e=>{if(e.target.id==='clsTop')saveClsCfg({topNews:e.target.checked}).then(()=>{$('tMsg').textContent=e.target.checked?'우리 반 학생에게 학교 1등 공지가 보여요.':'우리 반 학생에게 학교 1등 공지를 숨겼어요.'})});
@@ -8172,7 +8172,7 @@ async function startFirebase(){
   fbReady=true;mode='fb';
   FF.onSnapshot(FF.doc(fs,COL_SET,'class'),d=>{
     const dd=d.exists()?d.data():{},v=dd.units,u=Array.isArray(v)?v.filter(x=>U[x]):[];
-    const wasSignup=cfg.signup,wasRank=cfg.ranking,wasTw=cfg.tower;cfg={signup:dd.signup!==false,ranking:dd.ranking!==false,tower:dd.tower===true};$('allowSignup').checked=cfg.signup;$('allowRank').checked=cfg.ranking;$('allowTower').checked=cfg.tower;
+    const wasSignup=cfg.signup,wasRank=cfg.ranking,wasTw=cfg.tower;cfg={signup:dd.signup!==false,ranking:dd.ranking!==false,tower:dd.towerOff!==true};/* v1.9.0부터 탑은 기본 공개(창조주가 끄면 towerOff) */$('allowSignup').checked=cfg.signup;$('allowRank').checked=cfg.ranking;$('allowTower').checked=cfg.tower;
     if(wasTw!==cfg.tower){twTab();renderRank();if(!$('clsBossW').hidden)$('clsTowerW').hidden=!cfg.tower}
     if(wasRank!==cfg.ranking)subRank();
     if(wasSignup!==cfg.signup&&!me&&!isTeacher&&!$('gate').hidden&&!joining&&mode==='fb')showGate();
