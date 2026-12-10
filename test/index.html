@@ -3199,7 +3199,9 @@ function heroPrep(im){if(im._m)return im._m;const W=im.naturalWidth,H=im.natural
   for(let y=0;y<H;y++)for(let X=0;X<W;X++){const q=(y*W+X)*4;if(!d[q+3])continue;const R=d[q],G=d[q+1],B=d[q+2],mx=Math.max(R,G,B),fx=X%HERO.w,X0=X-fx;
     const inner=A(X-1,y)&&A(X+1,y)&&A(X,y-1)&&A(X,y+1)&&(fx>0&&fx<HERO.w-1);let k=0;
     const skin=R>200&&G>140&&B>90,gold=R>180&&G>130&&B<110&&R-B>90,red=R>150&&G<90&&B<80,blue=B>R+12;
-    if(y<26){if(red)k=6;else if(mx>=60&&!skin&&!gold&&!blue&&!(R>80&&G<R*.42)){k=9;hs[0]+=R;hs[1]+=G;hs[2]+=B;hn++}}
+    const SK=(X2,Y2)=>{if(X2<X0||X2>=X0+HERO.w||Y2<0||Y2>=H)return false;const q2=(Y2*W+X2)*4;return d[q2+3]&&d[q2]>200&&d[q2+1]>140&&d[q2+2]>90},
+      face=y<26&&[1,2,3].some(i=>SK(X-i,y))&&[1,2,3].some(i=>SK(X+i,y))&&[1,2,3].some(i=>SK(X,y+i));
+    if(y<26){if(red)k=6;else if(mx>=60&&!skin&&!gold&&!blue&&!face&&!(R>80&&G<R*.42)){k=9;hs[0]+=R;hs[1]+=G;hs[2]+=B;hn++}}
     else if(y>=47){if(inner)k=5}
     else if(y>=44){if(blue)k=y>=45&&inner?8:4}
     else if(mx>=60&&!skin){k=gold?3:blue?1:red?0:2}
@@ -3215,14 +3217,22 @@ function heroPrep(im){if(im._m)return im._m;const W=im.naturalWidth,H=im.natural
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),heroSh=new Map(),heroOv=new Map();
 /* 머리 모양: 그림 속 머리카락 자리(칸마다)를 찾아 거기서 머리를 자라게 그려요 — 걷기·점프·뒷모습 모든 칸에서 머리를 따라가요.
    o=RGBA 배열, W·H=그림 크기, cw=칸 너비, isH(p)=머리카락 점인지, md(f)='side'(얼굴 오른쪽)|'back'|'front', rgb=머리색 */
-function hairPaint(o,W,H,cw,isH,md,rgb,st){const nf=Math.floor(W/cw),col=f=>rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*f)))),SH={L:col(1.3),h:col(1),H:col(.68),D:col(.42),O:[34,20,14],r:[200,50,30],R:[140,30,20]};
+function hairPaint(o,W,H,cw,isH,md,rgb,st,hb){/* hb = 2배 캐릭터 그림일 때 머리 상자 쓰기(0 남자, 1 여자) */const nf=Math.floor(W/cw),col=f=>rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*f)))),SH={L:col(1.3),h:col(1),H:col(.68),D:col(.42),O:[34,20,14],r:[200,50,30],R:[140,30,20]};
   for(let f=0;f<nf;f++){const x0=f*cw;let L=1e9,R=-1,T=1e9,B=-1;const top=new Map();
     /* 머리카락 점 중 가장 큰 덩어리만(머리띠 끝·옷 그림자 같은 떨어진 점은 빼요) */
     const cm=new Int32Array(cw*H).fill(-1);let best=-1,bn=0,id=0;for(let y=0;y<H;y++)for(let x=0;x<cw;x++){if(cm[y*cw+x]>=0||!isH(y*W+x0+x))continue;let n=0;const st2=[[x,y]];cm[y*cw+x]=id;
       while(st2.length){const [a,b]=st2.pop();n++;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const X=a+dx,Y=b+dy;if(X<0||X>=cw||Y<0||Y>=H||cm[Y*cw+X]>=0||!isH(Y*W+x0+X))continue;cm[Y*cw+X]=id;st2.push([X,Y])}}
       if(n>bn){bn=n;best=id}id++}
     const isM=p=>{const X=p%W-x0,Y=p/W|0;return X>=0&&X<cw&&cm[Y*cw+X]===best};
-    for(let y=0;y<H;y++)for(let x=0;x<cw;x++){const p=y*W+x0+x;if(!isM(p))continue;if(x<L)L=x;if(x>R)R=x;if(y<T)T=y;if(y>B)B=y;if(!top.has(x))top.set(x,y)}
+    /* 얼굴(살색) 자리로 머리 상자: 옆모습은 얼굴 왼쪽 9칸·위 8칸, 뒷모습은 아래에서 16칸 */
+    let sL=1e9,sR=-1,sT=1e9;for(let y=0;y<26&&y<H;y++)for(let x=0;x<cw;x++){const q=(y*W+x0+x)*4;if(o[q+3]&&o[q]>200&&o[q+1]>140&&o[q+2]>90){if(x<sL)sL=x;if(x>sR)sR=x;if(y<sT)sT=y}}
+    let hB=-1;for(let y=0;y<H;y++)for(let x=0;x<cw;x++)if(isM(y*W+x0+x)&&y>hB)hB=y;
+    const box=hb==null?{l:-99,r:999,t:-99}:sR>=0?{l:sL-(hb?6:9),r:sR+1,t:sT-8}:{l:hb?14:0,r:cw-1,t:hB-16},inB=(x,y)=>x>=box.l&&x<=box.r&&y>=box.t;
+    {const gone=new Set();for(let y=0;y<H;y++)for(let x=0;x<cw;x++){const p=y*W+x0+x;if(isH(p)&&!inB(x,y)&&y<(sR>=0?sT+8:hB)){o[p*4+3]=0;gone.add(y*cw+x)}}
+      for(let it=0;it<2;it++){const add=[];for(let y=0;y<H;y++)for(let x=0;x<cw;x++){const p=y*W+x0+x,q=p*4;if(!o[q+3]||inB(x,y)||Math.max(o[q],o[q+1],o[q+2])>90)continue;
+        if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>gone.has((y+b)*cw+x+a)||x+a<0||x+a>=cw||y+b<0||!o[((y+b)*W+x0+x+a)*4+3]))add.push([x,y,q])}
+        add.forEach(([x,y,q])=>{o[q+3]=0;gone.add(y*cw+x)})}}
+    for(let y=0;y<H;y++)for(let x=0;x<cw;x++){const p=y*W+x0+x;if(!isM(p)||!inB(x,y))continue;if(x<L)L=x;if(x>R)R=x;if(y<T)T=y;if(y>B)B=y;if(!top.has(x))top.set(x,y)}
     if(R<0)continue;const m=md(f),w=R-L+1,sc=w/22,nw=new Map(),A=(x,y)=>x>=0&&x<cw&&y>=0&&y<H&&o[(y*W+x0+x)*4+3]>0,
       put=(x,y,k,over)=>{x=Math.round(x);y=Math.round(y);if(x<0||x>=cw||y<0||y>=H)return;const q=y*W+x0+x;if(!over&&o[q*4+3]>0&&!isH(q))return;nw.set(y*cw+x,k)},
       ty=x=>{for(let d=0;d<6;d++){if(top.has(x+d))return top.get(x+d);if(top.has(x-d))return top.get(x-d)}return T},
@@ -3253,7 +3263,11 @@ function heroSheet(wr){wr=wr||S.wear||{};const im=heroOf(wr),bd=COS_PX[wr.body],
     if(ch==='r'&&band)col=dy||m.hair;if(ch==='y'&&dy)col=dy;if(!col)continue;
     const rgb=typeof col==='string'?hexRgb(col):col,q=p*4,lum=o[q]*.3+o[q+1]*.59+o[q+2]*.11,t=Math.min(1.5,Math.max(.55,lum/m.ref[kk]));
     for(let i=0;i<3;i++)o[q+i]=Math.min(255,rgb[i]*t)}
-  if(hs)hairPaint(o,m.W,m.H,HERO.w,p=>m.cls[p]===9,f=>f>=5&&f<=9?'back':'side',dy||m.hair,hs);
+  if(hs){const fem=im===heroIm.f;
+    /* 여자 캐릭터에 머리 모양을 씌우면 원래 포니테일을 지워요: 같은 자리 남자 그림이 빈 곳의 머리카락·테두리만(얼굴·몸은 두 그림이 같아요) */
+    if(fem&&heroIm.m.complete&&heroIm.m.naturalWidth){const mm=heroPrep(heroIm.m);if(mm.W===m.W&&mm.H===m.H)for(let y=0;y<27&&y<m.H;y++)for(let X=0;X<m.W;X++){const p=y*m.W+X,q=p*4;
+      if(o[q+3]&&!mm.d[q+3]&&(m.cls[p]===9||m.cls[p]===6||Math.max(o[q],o[q+1],o[q+2])<100))o[q+3]=0}}
+    hairPaint(o,m.W,m.H,HERO.w,p=>m.cls[p]===9&&o[p*4+3]>0,f=>f>=5&&f<=9?'back':'side',dy||m.hair,hs,fem?1:0)}
   x.putImageData(id,0,0);heroSh.set(k,c);return c}
 /* 덧그림 판: 예전 도트 격자(가로 20·세로 28칸, 머리 꼭대기 = 6번째 줄)를 칸마다 2×2로 키우고 둘레 1칸 테두리 → [몸 뒤(망토·날개), 몸 앞, 뒷모습용(옷 앞 무늬는 빼요)] */
 function heroOverlay(wr){wr=wr||S.wear||{};const im=heroOf(wr),k=im.src+JSON.stringify(wr);if(heroOv.has(k))return heroOv.get(k);
@@ -6861,7 +6875,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test75';
+const APP_VER='1.8.5-test76';
 const PATCH=[
  {v:'1.8.9',d:'2026-12-10',items:[
   ['📚 「우리 반 범위」 버튼을 맨 위 전체화면 버튼 옆으로 옮겼어요.',true],
