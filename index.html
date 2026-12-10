@@ -7696,10 +7696,11 @@ function bossKilledFx(){const b=$('bBoss'),ar=$('bArena');if(!b||b.classList.con
   setTimeout(()=>{b.classList.add('dead');ar.classList.add('quake');bossBurst(ar.clientWidth/2,280,40);
    $('bWinMsg').innerHTML=`우리 반이 <b style="color:var(--c2)">${esc(bossInfo().b.nm)}</b>을(를) 쓰러뜨렸어요!`;$('bWinRw').innerHTML=bossRwHTML();
    setTimeout(()=>$('bWin').classList.add('on'),1200)},250)}
+const bossLastU=()=>bossDoc?(bossDoc.last||(bossSlayer(bossDoc)||{}).u||''):'';
 function bossRwCalc(){const st=bossState();if(!st.killed)return null;const rk=bossRanks(st.by),i=rk.findIndex(x=>x.u===bossUid());if(i<0)return {none:true};const r=rk[i];
   if(r.c<2)return {few:true,c:r.c};let fr=B_RW.all[0],g=B_RW.all[1];const tags=[];
   if(i===0){fr+=B_RW.r1[0];g+=B_RW.r1[1];tags.push('🥇 딜 1등')}else if(i<3){fr+=B_RW.r23[0];g+=B_RW.r23[1];tags.push(i===1?'🥈 딜 2등':'🥉 딜 3등')}
-  if(bossDoc.last===bossUid())tags.push('🗡️ 보스 슬레이어');return {fr,g,tags,rank:i+1,ess:essOf(i,bossDoc.last===bossUid())}}
+  if(bossLastU()===bossUid())tags.push('🗡️ 보스 슬레이어');return {fr,g,tags,rank:i+1,ess:essOf(i,bossLastU()===bossUid())}}
 function bossRwHTML(){const r=bossRwCalc();if(!r)return'';if(r.none)return '<p>이번 보스에는 공격하지 않아서 보상이 없어요.</p>';if(r.few)return `<p>공격을 ${r.c}번 했어요. 보상은 2번 이상 공격한 친구만 받아요.</p>`;
   return `<table><tr><td>내 순위</td><td><b>${r.rank}등</b></td></tr><tr><td>받은 보상</td><td><b>검 조각 +${r.fr} · 골드 +${fmtN(r.g)} · 💠 정수 +${r.ess}</b></td></tr>${r.tags.length?`<tr><td>칭호</td><td><b>${r.tags.join(' · ')}</b></td></tr>`:''}</table>`}
 /* 지난주 보스를 처치했는데 보상을 못 받고 주가 넘어갔으면 다음 접속 때 챙겨 줘요 */
@@ -7724,9 +7725,9 @@ function bossClaimPrev(){
 /* 처치 보상은 한 번만 받아요 (S.brw = 받은 보스 문서) */
 function bossClaim(manual){
   if(!me||!bossDoc||S.brw===bossKey||test)return;
-  if(!bossDoc.killedAt){if(!(manual&&bossState().killed))return;bossFinish(true)}
+  if(!bossState().killed)return;if(!bossDoc.killedAt)bossFinish(true);/* 마무리 확정이 늦어져도 체력이 0이면 바로 보상(v1.8.10) */
   const r=bossRwCalc();S.brw=bossKey;
-  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;fragLog(r.fr,'boss',`딜 ${r.rank}등`);S.gold+=r.g;S.ess=(S.ess||0)+r.ess;if(bossDoc.last===bossUid()){S.bsl=bossInfo().wk;S.bslN++}render();
+  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;fragLog(r.fr,'boss',`딜 ${r.rank}등`);S.gold+=r.g;S.ess=(S.ess||0)+r.ess;if(bossLastU()===bossUid()){S.bsl=bossInfo().wk;S.bslN++}render();
     if(!(tab==='boss'&&bossView==='battle')){const m=$('fb');m.className='feedback good';m.textContent=`🏆 우리 반이 보스를 쓰러뜨렸어요! 검 조각 +${r.fr} · 골드 +${fmtN(r.g)} · 💠 정수 +${r.ess}`}}
   save();
 }
