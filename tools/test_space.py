@@ -42,6 +42,7 @@ with sync_playwright() as p:
     check('Esc로 닫으면 대장간 방 그대로', not pg.evaluate("document.getElementById('shelfCard').classList.contains('pepop')") and pg.evaluate("document.body.classList.contains('roomMode')"))
     pg.evaluate("__smTest.warp('tower')"); pg.wait_for_timeout(500)
     check('시험의 탑 문 앞에서 버튼이 떠요', pg.is_visible('#roomGo') and '시험의 탑' in pg.inner_text('#roomGo'))
+    pg.evaluate("document.getElementById('tabTower').hidden=true")  # v1.9.0부터 탑은 기본 공개 → 닫힌 반처럼 만들어 팝업 시험
     pg.keyboard.press('Space'); pg.wait_for_timeout(400)
     check('닫혀 있으면 팝업으로 알려요', pg.is_visible('#ntModal') and '시험의 탑' in pg.inner_text('#ntTitle') and (pg.inner_text('#ntIc') == '🗼' or pg.locator('#ntIc img[alt="🗼"]').count() == 1))
     pg.keyboard.press('Space'); pg.wait_for_timeout(300)
