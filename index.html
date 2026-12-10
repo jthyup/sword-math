@@ -3722,10 +3722,11 @@ const NEWS=[
 const NEWS_N=NEWS.length?NEWS[NEWS.length-1].n:0;
 let tutKind='';
 let tutI=-1,tutOn=false,tutSteps=[];
-function startTut(){if(tutOn)return;tutKind='';tutSteps=TUT.filter(s=>!s.need||s.need());tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.remove('news');showTut()}
+let tutRoomOff=false;/* 「원래 화면」을 고른 학생은 튜토리얼이 끝나면 원래 화면으로 */
+function startTut(){if(tutOn)return;try{tutRoomOff=localStorage.getItem('sm-room')==='off'}catch(e){}tutKind='';tutSteps=TUT.filter(s=>!s.need||s.need());tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.remove('news');showTut()}
 function startNews(){if(tutOn)return;const st=NEWS.filter(g=>g.n>(S.newSeen||0)).flatMap(g=>g.steps).filter(s=>!s.need||s.need());if(!st.length)return;
   tutKind='news';tutSteps=st;tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.add('news');showTut()}
-function endTut(){const k=tutKind;tutOn=false;tutKind='';$('tut').hidden=true;if(!test&&(!S.tutDone||(S.newSeen||0)<NEWS_N)){S.tutDone=true;S.newSeen=NEWS_N;save()}if(window.smRoom){smRoom(true);if(window.smRoomAt)smRoomAt('start')}else setTab('forge');focusAns()}
+function endTut(){const k=tutKind;tutOn=false;tutKind='';$('tut').hidden=true;if(!test&&(!S.tutDone||(S.newSeen||0)<NEWS_N)){S.tutDone=true;S.newSeen=NEWS_N;save()}if(k==='news'&&window.smRoom)smRoom(true);else if(tutRoomOff&&window.smRoom)smRoom(false);else setTab('forge');if(window.smRoomAt&&document.body.classList.contains('roomMode'))smRoomAt('start');focusAns()}
 function placeTut(){
   if(!tutOn)return;const s=tutSteps[tutI],hole=$('tutHole'),box=$('tutBox'),els=s.el?[...document.querySelectorAll(s.el)].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().width):[],el=els[0];
   const bw=box.offsetWidth,bh=box.offsetHeight,W=innerWidth,H=innerHeight;
