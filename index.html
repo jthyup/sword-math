@@ -215,6 +215,7 @@ body.testing .codexnote{display:inline}
 .sellbtn{box-sizing:border-box;font:inherit;font-family:"Black Han Sans";font-size:clamp(16px,3.4vw,22px);line-height:1.1;padding:6px 12px 7px;border-radius:12px;border:0;cursor:pointer;color:#3a2400;background:linear-gradient(180deg,#ffe08a,#e0a526);box-shadow:0 4px 0 #8a5a0a;text-align:center;white-space:nowrap}
 .sellbtn small{display:block;font-family:"Gowun Dodum",sans-serif;font-weight:700;font-size:12px}
 .sellbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a0a}
+.keepbtn{color:#0b2440;background:linear-gradient(180deg,#a8dcff,#3b8ad0);box-shadow:0 4px 0 #1d4a78}.keepbtn:active{box-shadow:0 1px 0 #1d4a78}.keepbtn:disabled{opacity:.55;cursor:default}
 .sellbtn.arm{background:linear-gradient(180deg,#ff8f8f,#d9480f);color:#fff;box-shadow:0 4px 0 #7c2d12}
 .sellbtn:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
 @keyframes nudge{0%,80%,100%{transform:none}88%{transform:translateY(-3px)}}
@@ -1352,7 +1353,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
     <button class="qfab" id="qFab" type="button">✏️ 문제 풀기<small>맞히면 강화권!</small></button>
     <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관걸이</div><div class="rplate" id="plHm">망치 보관걸이</div><div class="rplate" id="plShop">상점</div><div class="rplate" id="plFrS">대표 검</div><div class="rplate" id="plFrH">주 망치</div><div class="rplate" id="plBoss">보스 던전</div><div class="rplate" id="plRank">랭킹</div><div class="rplate" id="plTower">시험의 탑</div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <div class="lvl" id="lvl">+0</div>
-    <div class="actrow"><button class="roombk" id="roomBack" type="button" hidden>◀ 대장간<small>대장간으로 돌아갑니다</small></button><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
+    <div class="actrow"><button class="roombk" id="roomBack" type="button" hidden>◀ 대장간<small>대장간으로 돌아갑니다</small></button><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="sellbtn keepbtn" id="keepNow" type="button" title="작업대 검을 보관함에 넣고 새 나무 검으로 시작"><span>보관</span><small id="keepSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
     <div class="tier"><span id="tierIdx">1단계 무기</span><b id="tierName">나무 검</b></div>
     <div class="swordbox">
       <svg id="sword" viewBox="-24 -48 176 176" aria-hidden="true"></svg>
@@ -3940,6 +3941,7 @@ function render(){if(typeof twTab==='function'&&me)try{twTab()}catch(e){}
    $('sparks').style.setProperty('--spk',S.soulOn?'#9fe7ff':h.spark);
    {const s2=subHam();$('hamLine').textContent=[h.up||h.eff?`${h.name}${o.ham?` · 강화 +${o.ham}%p`:''}${h.eff&&!h.ruin?` · ${h.eff}: ${h.desc}`:''}`:'',s2?`보조 ${s2.name} · ${s2.eff} 효과 절반`:'',o.col?`망치 수집 +${o.col}%p`:'',o.scroll?`강화 주문서 사용 중 +10%p (남은 ${S.scroll}장)`:''].filter(Boolean).join(' / ')}}
   {const sb=$('sellNow'),pr=sellGold(L);sb.disabled=busy||L<1||!!S.w.lk;sb.classList.toggle('arm',sellArm&&L>=1);
+   {const kb=$('keepNow'),full=S.inv.length>=INV_MAX;if(kb){kb.disabled=busy||L<1||full;$('keepSub').textContent=L<1?'+1부터 가능':full?'보관함 가득':`보관함 ${S.inv.length}/${INV_MAX}`}}
    $('sellTxt').textContent=sellArm&&L>=1?'한 번 더!':'판매';$('sellSub').textContent=L<1?'+1부터 가능':(sellArm?'누르면 판매':`+${pr.toLocaleString('ko-KR')}골드`)}
   $('sSolved').textContent=S.solved;{const gb=document.querySelector('.goldbar');if(lastGold!==null&&S.gold>lastGold)replay(gb,'bump');lastGold=S.gold}$('sGold').textContent=S.gold.toLocaleString('ko-KR');$('sFrag').textContent=Math.max(0,S.frag-fragHold).toLocaleString('ko-KR');$('shopGold').textContent=S.gold.toLocaleString('ko-KR');
   $('sAcc').textContent=S.solved?Math.round(S.right/S.solved*100)+'%':'0%';
@@ -8022,6 +8024,14 @@ $('keepNew').addEventListener('click',()=>{
   wbKeepGo();
 });
 $('wbKeep').addEventListener('click',wbKeepGo);
+/* 강화 화면 「보관」: 작업대 검을 보관함 빈칸에 넣고 새 나무 검으로(보관함 창의 「보관하기」와 같음) */
+$('keepNow').addEventListener('click',async()=>{const L=S.w.L;if(busy||L<1)return;
+  if(S.inv.length>=INV_MAX){flash('보관함이 가득 찼어요. 합치거나 팔아서 자리를 만들어 주세요.','#ff9a8a');return}
+  busy=true;render();const i=S.inv.length,nm=wname(L),sw=$('sword');
+  if(!RM&&sw.animate)await new Promise(ok=>{sw.animate([{transform:'none',opacity:1},{transform:'translateY(-60px) scale(.35)',opacity:0}],{duration:520,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=ok});
+  S.inv.push({...S.w});S.w={L:0};S.fails=0;sel=[];sellArm=false;busy=false;render();save();
+  if(!RM&&sw.animate)sw.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:300});
+  flash(`📦 ${nm}을(를) 보관함 ${i+1}번 칸에 넣었어요! 새 나무 검으로 시작`,'#9fd3ff')});
 $('wbSell').addEventListener('click',()=>{const L=S.w.L;if(busy||L<1||S.w.lk)return;
   if(!wbSellArm){wbSellArm=true;setTimeout(()=>{wbSellArm=false;wbRender()},3000);wbRender();return}
   wbSellArm=false;const got=sellGold(L),nm=wname(L),g0=S.gold;busy=true;wbRender();
