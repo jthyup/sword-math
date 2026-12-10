@@ -3,7 +3,7 @@
 from testlib import *
 U = serve(8843); ok = True
 SHOT = os.environ.get('TEMP', HERE)
-def check(name, cond):
+def check(name, cond, info=''):
     global ok; ok &= bool(cond); print(('✅ ' if cond else '❌ ') + name)
 with sync_playwright() as p:
     b = browser(p); ctx, pg = page(b, 1100, 860)
@@ -13,6 +13,9 @@ with sync_playwright() as p:
     check('학생 화면에 🐞 버튼이 보여요', pg.is_visible('#bugOpen'))
     pg.click('#bugOpen'); pg.wait_for_timeout(300)
     check('분류를 고르기 전엔 보내기가 꺼져 있어요', pg.is_disabled('#bugSend'))
+    opts = pg.evaluate("[...document.querySelectorAll('#bugQ option')].map(o=>[o.value,o.textContent,o.selected])")
+    check('어떤 문제인지 고르는 칸: 1·2·3번 + 지금 문제 + 상관없음, 처음엔 1번', [o[0] for o in opts] == ['1', '2', '3', 'now', ''] and opts[0][2] and '번 문제' in opts[0][1])
+    pg.select_option('#bugQ', '2')
     pg.click('[data-bugcat="q"]'); pg.fill('#bugTx', '정답 12를 넣었는데 틀렸대요')
     pg.wait_for_timeout(200); pg.screenshot(path=os.path.join(SHOT, 'bug_student.png'))
     pg.click('#bugSend'); pg.wait_for_timeout(800)
@@ -21,6 +24,9 @@ with sync_playwright() as p:
     v = list(bugs.values())[0] if bugs else {}
     check('신고가 서버에 저장돼요', len(bugs) == 1)
     check('방금 푼 문제 3개가 같이 가요', len(v.get('q', [])) == 3 and all(x['q'] for x in v['q']))
+    check('고른 문제(2번)가 같이 가요', [x.get('k') for x in v.get('q', []) if x.get('p')] == ['2'])
+    lg = v.get('lg', [])
+    check('답 고른 기록이 같이 가요(3문제, 고른 2번에 표시)', len(lg) == 3 and all(x.get('q') and 'a' in x and 'm' in x for x in lg) and lg[-2].get('p') and not lg[-1].get('p'), str(lg)[:300])
     check('분류·내용·버전이 들어가요', v.get('cat') == 'q' and '12' in v.get('tx', '') and v.get('v'))
     pg.click('#bugOpen'); pg.wait_for_timeout(200); pg.click('[data-bugcat="etc"]'); pg.click('#bugSend'); pg.wait_for_timeout(500)
     check('1분 안에 또 보내면 막아요', '1분 뒤' in pg.inner_text('#bugMsg') and len(store(pg, 'sm_bug/')) == 1)
@@ -30,8 +36,11 @@ with sync_playwright() as p:
     ctx2, ad = page(b, 1280, 1000); ad.goto(U); ad.wait_for_timeout(500)
     ad.evaluate("d=>{const s=JSON.parse(d);const o=JSON.parse(localStorage.__fbmock_store||'{}');o.docs=s.docs;localStorage.__fbmock_store=JSON.stringify(o)}", data)
     ad.reload(); ad.wait_for_timeout(900); admin(ad)
-    ad.click('[data-asub="msg"]'); ad.wait_for_timeout(600)
-    check('메시지·알림에 버그 신고가 떠요', ad.is_visible('#bugBox') and '정답 12를 넣었는데' in ad.inner_text('#bugBox'))
+    check('관리 탭에 「🐞 오류 확인」 작은 탭이 있어요', ad.is_visible('[data-asub="bug"]') and ad.inner_text('#adBug') == '1')
+    ad.click('[data-asub="bug"]'); ad.wait_for_timeout(600)
+    check('목록에 고른 문제가 보여요', '고른 문제: 2번 문제' in ad.inner_text('#bugBox'))
+    check('신고마다 답 고른 기록 표가 보여요(고른 문제 강조)', ad.locator('#bugBox .bltbl tr').count() == 4 and ad.locator('#bugBox .bltbl tr.pick').count() == 1 and ad.is_visible('#bugBox .bltbl'))
+    check('오류 확인 탭에 버그 신고가 떠요', ad.is_visible('#bugBox') and '정답 12를 넣었는데' in ad.inner_text('#bugBox'))
     check('관리 탭에 숫자 배지가 떠요', ad.locator('#tabAdmin .bugdot').count() == 1)
     ad.click('#bugBox details summary'); ad.wait_for_timeout(200)
     ad.screenshot(path=os.path.join(SHOT, 'bug_admin.png'))
@@ -39,6 +48,7 @@ with sync_playwright() as p:
     ad.click('[data-bugcopy]'); ad.wait_for_timeout(300)
     rep = ad.evaluate("navigator.clipboard.readText()")
     check('클로드용 복사에 이름이 없어요', '김가람' not in rep and '[소드매스 버그 신고]' in rep and '정답' in rep)
+    check('클로드용 복사에 답 고른 기록이 들어가요', '답 고른 기록' in rep and rep.count('/ 학생 답 ') >= 6)
     print('--- 복사 미리보기 ---\n' + rep + '\n---')
     ad.click('[data-bugst]'); ad.wait_for_timeout(500)
     check('✅ 해결을 누르면 목록에서 빠져요', '새 신고가 없어요' in ad.inner_text('#bugBox') and ad.locator('#tabAdmin .bugdot').count() == 0)

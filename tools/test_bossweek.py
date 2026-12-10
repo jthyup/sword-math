@@ -54,7 +54,7 @@ with sync_playwright() as p:
     check('저장된 공격권 0장·이번 주 표시', any(x.get('bt') == 0 and x.get('btw') == cur_w for x in dd), [{k: x.get(k) for k in ('bt', 'btw')} for x in dd])
     # ③ 같은 주에는 공격권이 그대로예요
     pg.evaluate("__smTest.hm({bt:4})");  # hm은 저장까지 해요
-    pg.click('[data-tab="forge"]') if pg.is_visible('[data-tab="forge"]') else None; pg.wait_for_timeout(200); pg.click('#tabBoss'); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelector('[data-tab=\"prof\"]').click()"); pg.wait_for_timeout(200); pg.evaluate("document.getElementById('tabBoss').click()"); pg.wait_for_timeout(500)
     dd = saved(pg, lambda x: x.get('bt') == 4)
     check('같은 주에는 공격권이 그대로 남아요', any(x.get('bt') == 4 for x in dd), [x.get('bt') for x in dd])
     check('화면 오류 없음 ①②③', not pg.errs, pg.errs)

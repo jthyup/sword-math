@@ -53,7 +53,7 @@ with sync_playwright() as p:
     # 문제 도중 상점 탭에 3초 다녀와도 그 시간은 빼요 (1초 + 상점 3초 + 1초 ≈ 2초)
     pg.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'visible'});document.dispatchEvent(new Event('visibilitychange'))}")
     pg.wait_for_timeout(1000)
-    pg.evaluate("document.querySelector('[data-tab=shop]').click()"); pg.wait_for_timeout(3000); pg.evaluate("document.querySelector('[data-tab=forge]').click()"); pg.wait_for_timeout(1000)
+    pg.evaluate("document.querySelector('[data-tab=shop]').click()"); pg.wait_for_timeout(3000); pg.evaluate("window.smRoom?smRoom(0):document.querySelector('[data-tab=forge]').click()"); pg.wait_for_timeout(1000)  # 예시판은 대장간 탭이 방을 띄워서 방 끄고 돌아와요
     solve(pg)
     pg.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});document.dispatchEvent(new Event('visibilitychange'))}")
     pg.wait_for_timeout(1500)
@@ -72,7 +72,8 @@ with sync_playwright() as p:
     check('O/X 칸이 5개 보여요', cells.count() == 5, cells.count())
     txt = [cells.nth(i).inner_text().replace('\n', ' ') for i in range(cells.count())]
     check('맞은 건 O, 틀린 건 X', [t.split()[0] for t in txt] == ['O', 'X', 'X', 'X', 'O'], txt)
-    check('빨리 틀린 2개만 ⚡ (천천히 틀린 건 아님)', ['⚡' in t for t in txt] == [False, True, True, False, False], txt)
+    fast = [('⚡' in cells.nth(i).inner_text()) or cells.nth(i).locator('img[alt="⚡"]').count() > 0 for i in range(cells.count())]  # ⚡는 도트 아이콘 그림으로 바뀔 수 있어요
+    check('빨리 틀린 2개만 ⚡ (천천히 틀린 건 아님)', fast == [False, True, True, False, False], txt)
     check('평균 시간과 ⚡ 횟수 요약', '평균' in body and '너무 빨리 틀림 2번' in body)
     cells.nth(1).click(); ad.wait_for_timeout(300)
     check('칸을 누르면 문제와 학생 답·정답이 보여요', ad.locator('#sdBody .rqinfo').count() == 1 and '정답' in ad.inner_text('#sdBody .rqinfo'))

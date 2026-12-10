@@ -1,0 +1,38 @@
+# 보관함 밑 「현재 작업대」 시험: python tools/test_wbench.py
+from testlib import *
+U = serve(8855); ok = True
+SHOT = os.environ.get('TEMP', HERE)
+def check(name, cond, info=''):
+    global ok; ok &= bool(cond); print(('✅ ' if cond else '❌ ') + name + ('' if cond or not info else ' → ' + info))
+with sync_playwright() as p:
+    b = browser(p)
+    for name, vp in (('pc', {'width': 1280, 'height': 860}), ('phone', {'width': 390, 'height': 800})):
+        ctx = b.new_context(viewport=vp); ctx.add_init_script('window.__roomOn=1'); ctx.add_init_script(MOCK); pg = ctx.new_page()
+        pg.errs = []; pg.on('pageerror', lambda e, pg=pg: pg.errs.append(str(e)))
+        pg.goto(U); pg.wait_for_timeout(800); signup(pg, '김가람' if name == 'pc' else '이나래', '1', '1111' if name == 'pc' else '2222'); pg.wait_for_timeout(900)
+        pg.evaluate("__smTest.setBest(12)")
+        pg.evaluate("document.getElementById('roomMenu').click()"); pg.wait_for_timeout(300); pg.click('[data-gm="shelf"]'); pg.wait_for_timeout(1000)
+        check(f'[{name}] 보관함 밑에 「현재 작업대」가 보여요', pg.is_visible('#wbench') and '현재 작업대' in pg.inner_text('#wbench'))
+        check(f'[{name}] 작업대 검 이름 +12', pg.inner_text('#wbName').startswith('+12'), pg.inner_text('#wbName'))
+        check(f'[{name}] 모루 위에 검 그림', pg.evaluate("!!document.querySelector('#wbSw svg')"))
+        pg.locator('#shelfCard').screenshot(path=os.path.join(SHOT, f'wb_{name}_1.png'))
+        pg.click('#wbKeep'); pg.wait_for_timeout(420)
+        check(f'[{name}] 보관하면 검이 날아가요', pg.evaluate("[...document.body.children].some(e=>e.classList&&e.classList.contains('wbsw')&&e.style.position==='fixed')"))
+        pg.screenshot(path=os.path.join(SHOT, f'wb_{name}_keep.png'))
+        pg.wait_for_timeout(900)
+        check(f'[{name}] 보관함 1번 칸에 +12가 들어가요', '+12' in pg.inner_text('[data-slot="0"]'))
+        check(f'[{name}] 작업대는 +0 새 검', pg.inner_text('#wbName').startswith('+0'))
+        check(f'[{name}] +0이면 보관·팔기 버튼 잠김', pg.is_disabled('#wbKeep') and pg.is_disabled('#wbSell'))
+        pg.evaluate("__smTest.setBest(20)"); pg.wait_for_timeout(200)
+        g0 = pg.evaluate("__smTest.st().gold")
+        pg.click('#wbSell'); pg.wait_for_timeout(100)
+        check(f'[{name}] 팔기는 한 번 더 물어봐요', '정말' in pg.inner_text('#wbSell'))
+        pg.click('#wbSell'); pg.wait_for_timeout(500)
+        pg.screenshot(path=os.path.join(SHOT, f'wb_{name}_sell.png'))
+        pg.wait_for_timeout(2000)
+        g1 = pg.evaluate("__smTest.st().gold")
+        check(f'[{name}] 팔면 골드가 늘어요', g1 > g0, f'{g0}->{g1}')
+        check(f'[{name}] 위 골드 숫자도 맞아요', pg.inner_text('#hGold').replace(',', '') == str(g1), pg.inner_text('#hGold'))
+        check(f'[{name}] 화면 오류 없음', not pg.errs, '; '.join(pg.errs))
+        ctx.close()
+print('\n모두 통과!' if ok else '\n실패한 시험이 있어요'); sys.exit(0 if ok else 1)

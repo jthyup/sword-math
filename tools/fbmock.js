@@ -50,7 +50,7 @@
     if(col==='sm_blog'){if(isT())return true;if(op==='create')return !!u&&data.u===u.uid;return false}
     if(col==='sm_bug'){if(isT())return true;if(op!=='create'||!u)return false;const me=st.docs['sm_students/'+u.uid];
       return !!me&&!me.blk&&data.u===u.uid&&new RegExp('^'+u.uid+'_[0-9]+$').test(id)&&data.st==='new'&&['q','forge','boss','tower','screen','etc'].includes(data.cat)
-        &&Object.keys(data).every(k=>['u','n','sc','g','c','no','cat','tx','tab','v','t','sk','ua','q','err','bl','st'].includes(k))
+        &&Object.keys(data).every(k=>['u','n','sc','g','c','no','cat','tx','tab','v','t','sk','ua','q','err','bl','st','lg'].includes(k))&&(data.lg===undefined||(Array.isArray(data.lg)&&data.lg.length<=20))
         &&String(data.tx).length<=100&&String(data.n).length<=20&&String(data.ua).length<=120&&String(data.bl).length<=80&&Array.isArray(data.q)&&data.q.length<=3&&Array.isArray(data.err)&&data.err.length<=5}
     if(col==='sm_boss'){if(isT())return true;const sid=d=>{const sc=d.school||'main';return (sc==='main'?'':`s${sc}_`)+`c${d.grade}_${d.cls}`};
       const s=staff();if(s){return op==='read'&&id.startsWith(sid(s)+'_w')}
@@ -93,7 +93,7 @@
     collection:(db,col)=>({col}),
     query:(c,...cs)=>({col:c.col,cs}),orderBy:(f,d)=>({t:'o',f,d}),limit:n=>({t:'l',n}),where:(f,op,v)=>({t:'w',f,op,v}),
     getCountFromServer:async q=>{st=load();if(!allowed(q.col+'/x','read'))throw err('permission-denied');return {data:()=>({count:runQ(q).length})}},
-    getDocs:async q=>{st=load();if(!isT()&&!allowed(q.col+'/x','read'))throw err('permission-denied');return {docs:runQ(q).map(([k,v])=>snap(k,v))}},
+    getDocs:async q=>{st=load();window.__mockQSchool=((q.cs||[]).find(c=>c.t==='w'&&c.f==='school')||{}).v;const ok0=isT()||allowed(q.col+'/x','read');window.__mockQSchool=undefined;if(!ok0)throw err('permission-denied');return {docs:runQ(q).map(([k,v])=>snap(k,v))}},
     getDoc:async r=>{st=load();if(!allowed(r.path,'read'))throw err('permission-denied');return snap(r.path,st.docs[r.path])},
     setDoc:async(r,d,o)=>{st=load();const op=st.docs[r.path]?'update':'create';if(!allowed(r.path,op,d))throw err('permission-denied');const dm=(x,y)=>{const out={...(x&&typeof x==='object'&&!Array.isArray(x)?x:{})};for(const k in y){const v=y[k];out[k]=v&&typeof v==='object'&&!Array.isArray(v)&&out[k]&&typeof out[k]==='object'&&!Array.isArray(out[k])?dm(out[k],v):v}return out};st.docs[r.path]=o&&o.merge?dm(st.docs[r.path]||{},JSON.parse(JSON.stringify(d))):JSON.parse(JSON.stringify(d));persist(st);fire()},
     increment:n=>({__inc:n}),

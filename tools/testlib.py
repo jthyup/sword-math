@@ -13,6 +13,8 @@ def serve(port=8840):
 # 가짜 Firebase + 처음 뜨는 안내창(튜토리얼·패치노트 등) 자동으로 닫기
 MOCK = open(os.path.join(HERE, 'fbmock.js'), encoding='utf-8').read() + \
   "\nsetInterval(()=>{try{for(const id of ['obModal','trModal','bsModal','pnModal']){if(id==='trModal'&&window.__trKeep)continue;const m=document.getElementById(id);if(m&&!m.hidden)m.hidden=true}}catch(e){}},200);" + \
+  "\ntry{if(!window.__roomOn)localStorage.setItem('sm-room','off')}catch(e){}" + \
+  "\nif(!window.__newsOn)window.__noNews=1;" + \
   "\nif(!window.__touchOn)try{Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>0})}catch(e){}"  # 시험 브라우저가 터치 기기로 잡혀도 PC처럼(2026-12-07부터 headless가 터치 10점으로 나옴)
 def browser(p):
     exe = os.environ.get('CHROME')  # 설치된 크롬을 쓰려면 CHROME 환경변수에 경로
@@ -41,3 +43,8 @@ def solve(pg):
 def store(pg, prefix):
     """가짜 서버에 저장된 문서들 (예: store(pg,'sm_boss/'))"""
     return pg.evaluate("p=>{const d=JSON.parse(localStorage.__fbmock_store).docs;return Object.fromEntries(Object.entries(d).filter(([k])=>k.startsWith(p)))}", prefix)
+def stage(pg):
+    """예시판: 대장간 방이 떠 있으면 「강화하기」로 강화 화면 열기 (본 서버엔 방이 없어 그냥 지나감)"""
+    if pg.evaluate("(()=>{const r=document.getElementById('room');return !!(r&&!r.hidden&&r.offsetParent)})()"):
+        pg.evaluate("__smTest.warp('anvil')"); pg.wait_for_timeout(400)
+        pg.evaluate("document.getElementById('roomGo').click()"); pg.wait_for_timeout(300)

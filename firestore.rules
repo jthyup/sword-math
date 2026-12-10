@@ -235,7 +235,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.u == request.auth.uid
         && id.matches(request.auth.uid + '_[0-9]+')
         && exists(/databases/$(database)/documents/sm_students/$(request.auth.uid)) && notBlk()
-        && request.resource.data.keys().hasOnly(['u','n','sc','g','c','no','cat','tx','tab','v','t','sk','ua','q','err','bl','st'])
+        && request.resource.data.keys().hasOnly(['u','n','sc','g','c','no','cat','tx','tab','v','t','sk','ua','q','err','bl','st','lg'])
         && request.resource.data.st == 'new'
         && request.resource.data.cat in ['q','forge','boss','tower','screen','etc']
         && request.resource.data.tx is string && request.resource.data.tx.size() <= 100
@@ -243,7 +243,8 @@ service cloud.firestore {
         && request.resource.data.ua is string && request.resource.data.ua.size() <= 120
         && request.resource.data.bl is string && request.resource.data.bl.size() <= 80
         && request.resource.data.q is list && request.resource.data.q.size() <= 3
-        && request.resource.data.err is list && request.resource.data.err.size() <= 5;
+        && request.resource.data.err is list && request.resource.data.err.size() <= 5
+        && (!('lg' in request.resource.data) || (request.resource.data.lg is list && request.resource.data.lg.size() <= 20));
       allow read, update, delete: if isTeacher();
     }
 
