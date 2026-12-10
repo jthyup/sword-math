@@ -3079,7 +3079,7 @@ function loadDisp(){
    그래서 그 파일들을 먼저 data URL로 바꿔 SVG 안에 넣은 뒤 그림으로 만들어요(한 번 읽은 건 IMG_DU에 저장). */
 const IMG_DU={};
 function imgDU(u){return IMG_DU[u]||(IMG_DU[u]=fetch(u).then(r=>r.ok?r.blob():null).then(b=>b?new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ok(u);fr.readAsDataURL(b)}):u).catch(()=>u))}
-function svgImg(svg,cb){const us=[...new Set([...svg.matchAll(/href="(img\/[^"]+)"/g)].map(m=>m[1]))];
+function svgImg(svg,cb){const us=[...new Set([...svg.matchAll(/href="((?:\.\.\/)?img\/[^"]+)"/g)].map(m=>m[1]))];
   Promise.all(us.map(imgDU)).then(ds=>{us.forEach((u,i)=>{svg=svg.split(`href="${u}"`).join(`href="${ds[i]}"`)});const im=new Image();im.onload=()=>cb(im);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
 function shrink(im,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,n,n);return c}
 /* 걸이대: 화로 왼쪽 = 보관함 검 10칸(5×2), 오른쪽 = 망치 전부(6+5). 비었거나 안 산 건 빈칸 */
@@ -6861,7 +6861,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test74';
+const APP_VER='1.8.5-test75';
 const PATCH=[
  {v:'1.8.9',d:'2026-12-10',items:[
   ['📚 「우리 반 범위」 버튼을 맨 위 전체화면 버튼 옆으로 옮겼어요.',true],
