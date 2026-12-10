@@ -3466,6 +3466,13 @@ window.addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 /* 강화 탭 = 게임 화면. 「☰ 메뉴」를 누르면 원래 화면, 강화 탭을 직접 누르거나 「🎮 게임 화면」을 누르면 다시 게임 화면 */
 let roomOff=false;try{roomOff=localStorage.getItem('sm-room')==='off'}catch(e){}
 window.smRoom=on=>{roomOff=!on;setTab('forge')};
+/* 튜토리얼용: 대장장이를 그 자리로 옮겨요. 'in'=강화대 안, 'start'=처음 자리, ''=그대로 */
+window.smRoomAt=id=>{if(scene!=='forge'){scene='forge';spots=forgeSpots;fadeA=null;exA=null;shopA=null}
+  if(id==='in'){room.hidden=true;backB.hidden=false;return}
+  room.hidden=false;backB.hidden=true;joy=null;for(const k in keys)keys[k]=0;layout();
+  if(id&&pc){const s=forgeSpots.find(s=>s.id===id);if(id==='start'){pc.x=A.x-40;pc.y=Math.min(H-10,A.y+26)}else if(s){pc.x=s.x+(id==='anvil'?-22:0);pc.y=s.y}
+    pc.x=Math.min(Math.max(pc.x,xMin()),xMax());pc.y=Math.min(Math.max(pc.y,yMin()),H-3);camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));cur=null;goB.hidden=true}
+  start()};
 const roomSet=()=>{const on=!roomOff&&tab==='forge';document.body.classList.toggle('roomMode',on);if(on)start()};
 {const st0=setTab;setTab=function(t){st0(t);if(!['equip','prof','shop'].includes(t))roomSet()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab="forge"]');if(b&&b.closest('#tabs')){roomOff=false;roomSet()}});
@@ -3683,20 +3690,26 @@ function sfxBoom(){
   const buf=AC.createBuffer(1,n,SR);buf.copyToChannel(out,0);const src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);src.start();
 }
 /* 처음 들어오면 튜토리얼 */
+/* 처음 온 학생 튜토리얼(v1.9.1, 대장간 방 기준). go:'room'이면 게임 화면으로, at=대장장이를 그 자리로 옮김
+   (start=처음 자리, in=강화대 안, 그 밖은 forgeSpots id). el은 쉼표로 여러 곳을 한꺼번에 빛낼 수 있어요 */
 const TUT=[
- {t:'소드매스 마스터에 온 걸 환영해요!',x:'문제를 풀어 강화권을 모으고, 망치로 두드려 전설의 검을 만드는 곳이에요. 어떻게 하는지 하나씩 알려 줄게요.'},
- {tab:'forge',el:'.qcard',t:'1. 문제 풀기',x:'정답을 맞히면 강화권을 받아요. 연속으로 맞히면 COMBO! 5콤보마다 보너스, 11콤보부터는 강화권을 더 받아요. 객관식은 키보드 숫자 1~4로도 골라요.'},
- {tab:'forge',el:'.rangebar',t:'2. 문제 범위',x:'어떤 단원 문제를 풀지 여기서 골라요. 선생님이 정해 줄 수도 있어요.'},
- {tab:'forge',el:'#hammer',t:'3. 강화!',x:'강화권 1장으로 검을 한 번 두드려요. 5강마다 더 멋진 검으로 변신하고, +30부터는 날개가 생겨요.'},
- {tab:'forge',el:'.odds',t:'4. 강화 확률',x:'성공하면 +1, 유지면 그대로, 파괴되면 나무 검 +0으로 돌아가요. 실패할수록 다음 확률이 조금씩 올라가요. 높은 단계일수록 어려워요!'},
- {tab:'forge',el:'#sellNow',t:'5. 판매',x:'지금 검을 팔아 골드를 받아요. 높은 검일수록 훨씬 비싸요. 두 번 눌러야 팔려요.'},
- {tab:'forge',el:'.goldbar',t:'6. 골드와 검 조각',x:'판 골드가 여기 모여요. 검이 부서지면 그 단계만큼 검 조각도 받아요.'},
- {tab:'forge',el:'#shelfCard',t:'7. 보관함',x:'파괴가 걱정되면 검을 보관하고 새로 시작해요. 같은 단계 검 두 자루를 합치면 다음 단계로 100% 강화돼요.'},
- {tab:'shop',el:'.shopcard',t:'8. 상점',x:'골드로 강화대 배경, 망치, 검(+10·+15·+20)을 살 수 있어요. 좋은 망치는 강화 확률을 올려 주고 특별한 효과도 있어요. 산 망치는 「장비」 탭에서 주 망치·보조 칸에 끼워요. 검 조각은 강화권·골드·주문서·검·파괴 방지 부적·콤보 방패로 바꾸고, 부서진 검을 되살릴 수도 있어요.'},
- {tab:'codex',el:'[data-panel="codex"]',t:'9. 도감',x:'지금까지 만든 검이 여기 모여요. 다음 검은 무엇일까요?'},
- {tab:'rank',el:'#rankCard',t:'10. 랭킹',x:'친구들과 최고 무기, 이번 주에 맞힌 문제 수를 겨뤄요. 별명을 정하면 참여할 수 있어요.',need:()=>!$('tabRank').hidden},
- {tab:'help',el:'[data-panel="help"]',t:'11. 설명',x:'강화 확률과 규칙이 궁금하면 언제든 여기서 봐요. 이 튜토리얼도 여기서 다시 볼 수 있어요.'},
- {tab:'forge',t:'준비 끝!',x:'자, 첫 문제부터 풀어 볼까요? 전설의 검을 만들어 봐요! ⚒️'}];
+ {go:'room',at:'start',t:'소드매스 마스터에 온 걸 환영해요!',x:'문제를 풀어 강화권을 모으고, 망치로 두드려 전설의 검을 만드는 대장간이에요. 「다음」을 눌러 하나씩 둘러봐요!'},
+ {go:'room',at:'start',el:'#roomCv',t:'1. 걸어 다니기',x:'화면을 누른 채 가고 싶은 쪽으로 끌면 대장장이가 걸어가요. 컴퓨터는 방향키로 움직여요. 물건 앞에 서면 버튼이 떠요.'},
+ {go:'room',at:'start',el:'#qFab',t:'2. 문제 풀기',x:'「문제 풀기」를 누르면 문제가 나와요. 맞히면 강화권을 받아요! 연속으로 맞히면 콤보 보너스도 있어요.'},
+ {go:'room',at:'start',el:'#gHud .hs.tk, #gHud .hs.gd, #gHud .hs.fg',t:'3. 강화권·골드·검 조각',x:'내가 가진 강화권·골드·검 조각이 여기 보여요. 골드는 검을 팔아서, 검 조각은 검이 부서지면 받아요.'},
+ {go:'room',at:'anvil',el:'#roomGo',t:'4. 강화대',x:'가운데 모루 앞에 서면 「⚒ 강화하기」 버튼이 떠요. 누르면 강화대로 들어가요.'},
+ {go:'room',at:'in',el:'#hammer',t:'5. 강화!',x:'강화권 1장으로 검을 한 번 두드려요. 5강마다 더 멋진 검으로 변신하고, +30부터는 날개가 생겨요.'},
+ {go:'room',at:'in',el:'.odds',t:'6. 강화 확률',x:'성공하면 +1, 유지면 그대로, 파괴되면 나무 검 +0으로 돌아가요. 실패할수록 다음 확률이 조금씩 올라가요.'},
+ {go:'room',at:'in',el:'#sellNow, #keepNow',t:'7. 팔기·보관',x:'「판매」는 지금 검을 골드로 바꿔요(두 번 눌러야 팔려요). 파괴가 걱정되면 「보관」으로 검을 넣어 두고 새 나무 검으로 시작해요.'},
+ {go:'room',at:'in',el:'#roomBack',t:'8. 방으로 나가기',x:'「◀ 대장간」을 누르면 다시 대장간 방으로 나가요.'},
+ {go:'room',at:'shelf',el:'#plSw, #roomGo',t:'9. 검 보관걸이',x:'보관한 검이 여기 걸려요. 같은 단계 검 두 자루를 합치면 다음 단계 검이 돼요.'},
+ {go:'room',at:'hams',el:'#plHm, #roomGo',t:'10. 망치 보관걸이',x:'산 망치를 바꿔 끼우고 강화하는 곳이에요. 좋은 망치는 강화 확률을 올려 주고 특별한 효과도 있어요.'},
+ {go:'room',at:'shop',el:'#plShop, #roomGo',t:'11. 상점',x:'문으로 들어가면 상점 방! 진열대 앞에서 망치·검·강화대 배경·꾸미기를 사고, 검 조각도 바꿀 수 있어요.'},
+ {go:'room',at:'boss',el:'#plBoss, #roomGo',t:'12. 보스 던전',x:'우리 반 친구들과 함께 주간 보스를 물리쳐요. 문제를 풀다 보면 보스 공격권이 나와요. 쓰러뜨리면 보스 정수를 받아요.'},
+ {go:'room',at:'rank',el:'#plRank, #roomGo',t:'13. 랭킹',x:'시즌 동안 맞힌 문제 수와 최고 무기로 친구들과 겨뤄요.'},
+ {go:'room',at:'tower',el:'#plTower, #roomGo',t:'14. 시험의 탑',x:'검 최고 기록 +30부터 도전할 수 있어요. 15초 안에 몬스터를 물리치며 100층까지 올라가요.'},
+ {go:'room',at:'start',el:'#roomMenu',t:'15. 메뉴',x:'☰ 메뉴 안에 보관함·상점·도감·설명이 있어요. 이 튜토리얼은 「설명」에서 언제든 다시 볼 수 있어요.'},
+ {go:'room',at:'start',t:'준비 끝!',x:'자, 첫 문제부터 풀어 볼까요? 전설의 검을 만들어 봐요! ⚒️'}];
 /* 새로 바뀐 곳 안내: 큰 변화가 있을 때만 NEWS 맨 뒤에 {n:다음 번호, steps:[...]} 추가.
    학생 기록 newSeen(본 번호)보다 큰 것만 튜토리얼 화면으로 보여 줘요. 처음 온 학생은 튜토리얼을 보고 지금 번호까지 본 걸로 쳐요.
    단계: el=빛낼 곳, go='room'(대장간 방)·'shelf'(보관함) 또는 tab=탭 이름 */
@@ -3712,19 +3725,19 @@ let tutI=-1,tutOn=false,tutSteps=[];
 function startTut(){if(tutOn)return;tutKind='';tutSteps=TUT.filter(s=>!s.need||s.need());tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.remove('news');showTut()}
 function startNews(){if(tutOn)return;const st=NEWS.filter(g=>g.n>(S.newSeen||0)).flatMap(g=>g.steps).filter(s=>!s.need||s.need());if(!st.length)return;
   tutKind='news';tutSteps=st;tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.add('news');showTut()}
-function endTut(){const k=tutKind;tutOn=false;tutKind='';$('tut').hidden=true;if(!test&&(!S.tutDone||(S.newSeen||0)<NEWS_N)){S.tutDone=true;S.newSeen=NEWS_N;save()}if(k==='news'&&window.smRoom)smRoom(true);else setTab('forge');focusAns()}
+function endTut(){const k=tutKind;tutOn=false;tutKind='';$('tut').hidden=true;if(!test&&(!S.tutDone||(S.newSeen||0)<NEWS_N)){S.tutDone=true;S.newSeen=NEWS_N;save()}if(window.smRoom){smRoom(true);if(window.smRoomAt)smRoomAt('start')}else setTab('forge');focusAns()}
 function placeTut(){
-  if(!tutOn)return;const s=tutSteps[tutI],hole=$('tutHole'),box=$('tutBox'),el=s.el&&document.querySelector(s.el);
+  if(!tutOn)return;const s=tutSteps[tutI],hole=$('tutHole'),box=$('tutBox'),els=s.el?[...document.querySelectorAll(s.el)].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().width):[],el=els[0];
   const bw=box.offsetWidth,bh=box.offsetHeight,W=innerWidth,H=innerHeight;
-  if(!el||!el.getClientRects().length){hole.classList.add('none');Object.assign(hole.style,{left:W/2+'px',top:H/2+'px',width:0,height:0});Object.assign(box.style,{left:(W-bw)/2+'px',top:(H-bh)/2+'px'});return}
-  hole.classList.remove('none');const r=el.getBoundingClientRect(),pad=8;
+  if(!el){hole.classList.add('none');Object.assign(hole.style,{left:W/2+'px',top:H/2+'px',width:0,height:0});Object.assign(box.style,{left:(W-bw)/2+'px',top:(H-bh)/2+'px'});return}
+  hole.classList.remove('none');const rs=els.map(e=>e.getBoundingClientRect()),r={left:Math.min(...rs.map(q=>q.left)),top:Math.min(...rs.map(q=>q.top)),right:Math.max(...rs.map(q=>q.right)),bottom:Math.max(...rs.map(q=>q.bottom))};r.width=r.right-r.left;r.height=r.bottom-r.top;const pad=8;
   const top=Math.max(4,r.top-pad),bot=Math.min(H-4,r.bottom+pad);
   Object.assign(hole.style,{left:r.left-pad+'px',top:top+'px',width:r.width+pad*2+'px',height:(bot-top)+'px'});
   let y=bot+12;if(y+bh>H-8)y=top-bh-12;if(y<8)y=Math.min(H-bh-8,Math.max(8,(H-bh)/2));
   let x=r.left+r.width/2-bw/2;x=Math.max(8,Math.min(W-bw-8,x));Object.assign(box.style,{left:x+'px',top:y+'px'});
 }
 function showTut(){
-  const s=tutSteps[tutI];if(s.go&&window.smRoom){smRoom(true);if(s.go==='shelf')openPE('shelf')}else if(s.tab)setTab(s.tab);
+  const s=tutSteps[tutI];if(s.go&&window.smRoom){smRoom(true);if(window.smRoomAt)smRoomAt(s.at||'');if(s.go==='shelf')openPE('shelf')}else if(s.tab)setTab(s.tab);
   $('tutStep').textContent=(tutKind==='news'?'✨ 새로 바뀐 곳 · ':'')+`${tutI+1} / ${tutSteps.length}`;$('tutTitle').textContent=s.t;$('tutText').textContent=s.x;
   $('tutPrev').hidden=tutI===0;$('tutNext').textContent=tutI===tutSteps.length-1?(tutKind==='news'?'알겠어요!':'시작하기!'):'다음';$('tutSkip').hidden=tutI===tutSteps.length-1;
   const el=s.el&&document.querySelector(s.el);
@@ -6906,8 +6919,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.9.0';
+const APP_VER='1.9.1';
 const PATCH=[
+ {v:'1.9.1',d:'2026-12-11',items:[
+  ['📖 처음 온 친구를 위한 튜토리얼을 새 대장간 방에 맞게 다시 만들었어요. 대장장이가 강화대·보관걸이·상점·보스 던전·랭킹·시험의 탑을 차례로 찾아가며 알려 줘요. 「설명」의 「튜토리얼 다시 보기」로 언제든 볼 수 있어요.']]},
  {v:'1.9.0',d:'2026-12-11',items:[
   ['🏠 강화 탭이 걸어 다니는 대장간 방으로 바뀌었어요! 화면을 누른 채 끌면 대장장이가 걸어가요. 모루·상점·보관걸이 앞에 서면 버튼이 떠요.'],
   ['✏️ 오른쪽 아래 「문제 풀기」로 문제를 풀어요. 보관함·상점·랭킹·도감은 ☰ 메뉴 안에 있어요.'],
