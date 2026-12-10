@@ -6829,11 +6829,13 @@ let rankAll=null,rscope='all',rtab='best',unsubRank=null,rankRows=[],editingNick
 // 한국 시간 월요일 0시 기준 주 이름 (예: w20261123)
 /* 🏁 2주 시즌(v1.8.6 예시): 랭킹만 새로 시작하는 시즌. 2026-12-14(월)부터 2주씩 1, 2, 3…(그 전 2주는 연습 시즌 0, 보상 없음) 점수 = 시즌 동안 맞힌 문제 수.
    끝나면 학교 순위로 보상(1등 강화권 10+배지, 2~3등 6+배지, 4~10등 3). 랭킹 문서에 이번 시즌 sn_키와 지난 시즌 sp·spk를 같이 올려요 */
-const SEASON0=Date.UTC(2026,11,14),SEASON_RW=[[1,10],[3,6],[10,3]];
-function seasonNo(d=new Date()){const k=new Date(d.getTime()+9*3600e3),day=(k.getUTCDay()+6)%7,mon=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()-day);return Math.floor(Math.round((mon-SEASON0)/(7*864e5))/2)+1}
+/* 시즌: 시즌 1만 길게 12/11(금)~12/27(일), 시즌 2부터 12/28(월)에서 2주씩. 날짜는 한국 시간 */
+const SEASON1=Date.UTC(2026,11,11),SEASON0=Date.UTC(2026,11,28),SEASON_RW=[[1,10],[3,6],[10,3]];
+const seasonDay=d=>{const k=new Date(d.getTime()+9*3600e3);return Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate())};
+function seasonNo(d=new Date()){const t=seasonDay(d);return t<SEASON1?0:t<SEASON0?1:2+Math.floor((t-SEASON0)/(14*864e5))}
 const seasonKey=(d)=>'s'+seasonNo(d);
-function seasonSpan(n=seasonNo()){const a=new Date(SEASON0+(n-1)*14*864e5),b=new Date(a.getTime()+13*864e5),f=x=>`${x.getUTCMonth()+1}/${x.getUTCDate()}`;
-  const end=SEASON0+n*14*864e5-9*3600e3,left=Math.max(0,end-Date.now()),dd=Math.floor(left/864e5),hh=Math.floor(left%864e5/3600e3);return {txt:`${f(a)}~${f(b)}`,left:dd?`${dd}일 ${hh}시간`:`${hh}시간`}}
+function seasonSpan(n=seasonNo()){const a=n<1?SEASON1-14*864e5:n===1?SEASON1:SEASON0+(n-2)*14*864e5,e=n<1?SEASON1:n===1?SEASON0:a+14*864e5,f=x=>{x=new Date(x);return `${x.getUTCMonth()+1}/${x.getUTCDate()}`};
+  const end=e-9*3600e3,left=Math.max(0,end-Date.now()),dd=Math.floor(left/864e5),hh=Math.floor(left%864e5/3600e3);return {txt:`${f(a)}~${f(e-864e5)}`,left:dd?`${dd}일 ${hh}시간`:`${hh}시간`}}
 function seasonRoll(){const k=seasonKey();if(S.sk!==k){if(S.sk){S.spk=S.sk;S.sp=S.sn||0}S.sk=k;S.sn=0}}
 function weekKey(d=new Date()){
   const k=new Date(d.getTime()+9*3600e3),day=(k.getUTCDay()+6)%7;
