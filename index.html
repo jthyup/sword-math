@@ -2931,19 +2931,22 @@ if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>
 // ---- 걸어 다니는 대장간 방(예시): 바닥을 누르면 걸어가고, 가까이 가면 버튼이 떠요 ----
 {
 const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),backB=$('roomBack'),hint=$('roomHint');
+/* 학교 와이파이가 느리거나 잠깐 끊기면 그림 받기가 실패할 수 있어요(v1.9.3). 실패하면 1.5초·3초·6초…(최대 20초 간격) 뒤 다시 받아요.
+   예전엔 한 번 실패하면 끝이라 배경 없이 캐릭터만 걷거나 망치·캐릭터가 안 보였어요 */
+function imgRetry(im,src,n){n=n||0;im.onerror=()=>{if(n>=10)return;setTimeout(()=>imgRetry(im,src,n+1),Math.min(20000,1500*2**n))};im.src=n?src+(src.includes('?')?'&':'?')+'r='+n:src;return im}
 const bg=document.createElement('canvas'),bx=bg.getContext('2d');
 const RW=680,RH=200,Q=3;let sizeKey='',W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},pc=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
 const keys={};const joyEl=$('roomJoy'),knob=joyEl&&joyEl.firstElementChild;
 /* 바닥 돌판(제미나이 그림 → tools/raw_assets.py floor, 200칸 이어 붙이는 타일) */
 /* 대장간 방 그림(제미나이, tools/raw_assets.py forge): 벽·화로·액자·걸이·문·포털·시험의 탑 문이 다 그림에 있고, 학생마다 다른 검·망치만 위에 그려요.
    FG=0으로 바꾸면 예전 코드 그림 방으로 돌아가요. 그림 도트 한 칸 ≈ 방 2.3칸이라 캐릭터도 2.3배(HK) */
-const FG=1,HK=2.3,forgeImg=new Image(),forgeAnv=new Image();forgeImg.onload=()=>{if(WW)drawBg()};forgeImg.src='img/forge/room.webp';forgeAnv.src='img/forge/anvil.png';
+const FG=1,HK=2.3,forgeImg=new Image(),forgeAnv=new Image();forgeImg.onload=()=>{if(WW)drawBg()};imgRetry(forgeImg,'img/forge/room.webp');imgRetry(forgeAnv,'img/forge/anvil.png');
 const FGA={box:[264,132,318,185],face:[283,314,136]};   /* 오려 낸 모루 그림 자리, 모루 윗면(x0,x1,y) */
-const floorImg=new Image();floorImg.onload=()=>{if(WW)drawBg()};floorImg.src='img/floor.png';
+const floorImg=new Image();floorImg.onload=()=>{if(WW)drawBg()};imgRetry(floorImg,'img/floor.png');
 /* 상점 방(예시): 제미나이 그림을 배경으로 깔고 그 위를 걸어 다녀요 */
-const shopImg=new Image();shopImg.src='img/shop/room2.webp';
+const shopImg=imgRetry(new Image(),'img/shop/room2.webp');
 /* 상점 주인 도트(60×60칸 4개: 서 있기·눈 감기·손 흔들기·웃기) — 카운터 뒤에 서고, 카운터 그림(counter.png)을 한 번 더 덮어 허리 아래를 가려요 */
-const kpIm=new Image(),ctIm=new Image();kpIm.src='img/shop/keeper.png';ctIm.src='img/shop/counter.png';const KP={x:352,b:137,u:1,w:60};let kpLaugh=0,kpWave=0,kpNear=false,kpMsg='',kpBlink=0;
+const kpIm=new Image(),ctIm=new Image();imgRetry(kpIm,'img/shop/keeper.png');imgRetry(ctIm,'img/shop/counter.png');const KP={x:352,b:137,u:1,w:60};let kpLaugh=0,kpWave=0,kpNear=false,kpMsg='',kpBlink=0;
 function keeperDraw(c,t){if(!kpIm.complete||!kpIm.naturalWidth)return;
   const m=($('shopMsg')||{}).textContent||'';if(m!==kpMsg){if(kpMsg!==null&&/샀어요/.test(m))kpLaugh=t+1800;kpMsg=m}
   const nr=!!pc&&Math.abs(pc.x-357)<45;if(nr&&!kpNear)kpWave=t+1600;kpNear=nr;
@@ -3087,12 +3090,12 @@ function drawBg(){
 function loadDisp(){
   let key='';try{key=repLv()+'|'+curHam().id+'|'+S.w.L+'|'+(subHam()?S.ham2:'')}catch(e){return}
   if(key===dispKey)return;dispKey=key;const [L,hid,wl,sid]=key.split('|');
-  if(sid){const bi=new Image();bi.onload=()=>{hmBack=shrink(bi,13*Q*(FG?HK:1))};bi.src=`img/hm-${sid}.webp`}else hmBack=null;
+  if(sid){const bi=new Image();bi.onload=()=>{hmBack=shrink(bi,13*Q*(FG?HK:1))};imgRetry(bi,`img/hm-${sid}.webp`)}else hmBack=null;
   try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(+wl),+wl%STEP,'av',+wl,false)}</svg>`;
     svgImg(svg,im=>{anvImg=shrink(im,44*Q)})}catch(e){}
   try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(+L),+L%STEP,'rm',+L,false)}</svg>`;
     svgImg(svg,im=>{swImg=shrink(im,(FG?57:40)*Q)})}catch(e){}
-  const hi=new Image();hi.onload=()=>{hmImg=shrink(hi,(FG?26:18)*Q);hmHand=shrink(hi,15*Q*(FG?HK:1))};hi.src=`img/hm-${hid||'wood'}.webp`}
+  const hi=new Image();hi.onload=()=>{hmImg=shrink(hi,(FG?26:18)*Q);hmHand=shrink(hi,15*Q*(FG?HK:1))};imgRetry(hi,`img/hm-${hid||'wood'}.webp`)}
 /* +100 이상 신화 검(img/sw/m*.png·webp)과 날개(img/wing*.webp)는 바깥 그림 파일이라, SVG를 data URL 그림으로 바꿔 캔버스에 그릴 때는 안 보여요.
    그래서 그 파일들을 먼저 data URL로 바꿔 SVG 안에 넣은 뒤 그림으로 만들어요(한 번 읽은 건 IMG_DU에 저장). */
 const IMG_DU={};
@@ -3133,7 +3136,7 @@ function disp(c,t){
   const tw=.5+.5*Math.sin(t*2.2);c.fillStyle=`rgba(255,240,200,${.05+.06*tw})`;c.fillRect(L_.sw-8,wallH-38,16,26);c.fillRect(L_.hm-8,wallH-38,16,26);
 }
 /* 제미나이 모루(img/anvil.png, 144×119칸 → 방에서는 1/3칸씩 48×40(화면 점 1개 = 그림 1칸이라 또렷)). 받침 가운데가 A, 윗면은 그림 y12·x55~143 */
-const anvilImg=new Image();anvilImg.src='img/anvil.png';
+const anvilImg=imgRetry(new Image(),'img/anvil.png');
 const AV={s:1/3,cx:84,face:12,fx0:55,fx1:143};
 function anvil(c,t){
   if(FG){const gl=.5+.5*Math.sin(t*3),[bx0,by0,bx1,by1]=FGA.box,[f0,f1,fy]=FGA.face,x=A.x;
@@ -3199,7 +3202,7 @@ function sparks(c,dt){
 }
 /* 2배 도트 캐릭터(img/hero/male.png·female.png 13칸, tools/raw_assets.py hero2, 예전 캐릭터를 다시 그린 것): 0 서 있기, 1~4 걷기, 5 뒷모습, 6~9 뒷모습 걷기, 10~12 점프.
    도트 1칸 = 방 4/3칸(화면 캔버스 4점) — 그림 방에서만 써요(꾸미기는 아직 안 보여요). 예시: 남·여는 localStorage 'sm-hero'='f'면 여자 */
-const HERO_ON=1,HERO={w:48,h:52,b:50,u:4/3},heroIm={m:new Image(),f:new Image()};heroIm.m.src='img/hero/male.png?v=57';heroIm.f.src='img/hero/female.png?v=57';/* 그림을 바꾸면 ?v= 숫자도 올려요(기기에 남은 예전 그림 대신 새로 받게) */
+const HERO_ON=1,HERO={w:48,h:52,b:50,u:4/3},heroIm={m:new Image(),f:new Image()};imgRetry(heroIm.m,'img/hero/male.png?v=57');imgRetry(heroIm.f,'img/hero/female.png?v=57');/* 그림을 바꾸면 ?v= 숫자도 올려요(기기에 남은 예전 그림 대신 새로 받게) */
 /* 남·여는 학생 기록(S.sex)에 저장해요. 기록에 없으면 이 기기 저장(sm-hero), 그것도 없으면 남자 */
 const heroCur=()=>heroIm[mySex()],heroOf=wr=>heroIm[wr&&(wr.sx==='m'||wr.sx==='f')?wr.sx:mySex()];
 window.__heroRedo=()=>heroRedo();
@@ -3445,7 +3448,7 @@ function step(now){
     else{goB.style.translate='';if(FG&&cur.id==='anvil')goB.style.top=Math.min(cur.top,pc.y-66)*S2+'px';/* 강화대 뒤에 서면 버튼이 머리를 가리지 않게 위로 */const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
   if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shopImg,0,0,WW,H)}else r(ctx,0,0,WW,H,'#1c0f09');shopBgs(ctx);shopHams(ctx);keeperDraw(ctx,t);ctx.imageSmoothingEnabled=false;hero(ctx);ctx.restore();edges(ctx,t)}else{
-  ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
+  if(FG&&forgeImg.complete&&forgeImg.naturalWidth){const kx=forgeImg.naturalWidth/(WW*Q),ky=forgeImg.naturalHeight/(H*Q);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(forgeImg,camX*Q*kx,0,W*Q*kx,H*Q*ky,0,0,W,H);ctx.imageSmoothingEnabled=false}else ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
   if(sa){shopDoor(ctx,sa.door);anvil(ctx,t);heroBack(ctx,sa)}
   else if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
   sparks(ctx,dt);ctx.restore();light(ctx,t);edges(ctx,t)}
@@ -3532,6 +3535,9 @@ document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;i
   const b=goB.getBoundingClientRect(),t=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);if(!t||!goB.contains(t))return;e.preventDefault();goB.click()});
 backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;joy=null;pc.x=A.x-20;pc.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(room);
+/* 느린 크롬북은 그래픽 메모리가 모자라면 캔버스를 지웠다가 돌려줘요(contextrestored). 그때 미리 그려 둔 캐릭터·망치·걸이대 그림을 다시 만들어요 */
+const roomRedo=()=>{try{heroSh.clear();heroOv.clear();heroIm.m._m=heroIm.f._m=null}catch(e){}SPR=null;dispKey='';rackKey='';rackCv=null;sizeKey='';start()};
+[cv,bg].forEach(c=>c.addEventListener('contextrestored',roomRedo));window.__roomRedo=roomRedo;
 new ResizeObserver(()=>{if(layout())start()}).observe(room);
 if(window.__smTest){window.__smTest.room=()=>({scene,W,H,WW,camX,S:S2,A:{...A},me:{...pc},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg,rack:rackKey});
   window.__smTest.maxG=()=>Math.max(...enabled.map(id=>+U[id].sem[0]));
@@ -6960,8 +6966,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.9.2';
+const APP_VER='1.9.3';
 const PATCH=[
+ {v:'1.9.3',d:'2026-12-11',items:[
+  ['🛠 인터넷이 느리거나 잠깐 끊겼을 때 대장간 배경·캐릭터·망치 그림이 사라지던 문제를 고쳤어요. 그림 받기에 실패하면 알아서 다시 받아요.']]},
  {v:'1.9.2',d:'2026-12-11',items:[
   ['🔑 학생이 비밀번호를 잊으면 선생님이 새 비밀번호를 정해 줄 수 있어요. 학생 명단에서 학생 이름 → 맨 아래 「🔑 비밀번호」. 이름·검·골드·기록은 그대로예요.',true]]},
  {v:'1.9.1',d:'2026-12-11',items:[
