@@ -1782,7 +1782,7 @@ const TITLES=[
   {id:'solve',  name:'📚 문제 사냥꾼',        how:'문제 500개 풀기',         ok:s=>s.solved>=500},
   {id:'hams',   name:'🔨 망치 수집가',        how:'망치 10개 모두 모으기',   ok:s=>HAM.every(h=>!h.price||s.hams.includes(h.id))},
   {id:'slayer', name:'🗡️ 보스 슬레이어',      how:'주간 보스에게 마지막 한 방 치기', ok:s=>s.bslN>0},
-  {id:'dealer', name:'⚔️ 최강 딜러',          how:'주간 보스 딜 1등 하기',   ok:s=>s.bdN>0}];
+  {id:'dealer', name:'⚔️ 보스 최강 딜러',    how:'주간 보스 딜 1등 하기',   ok:s=>s.bdN>0}];
 const curS=()=>S;
 const SAYS=['안녕! 👋','오늘은 +50 간다!! 🔥','같이 강화하자 ⚒️','파멸의 망치 최고 💥','내 검 멋있지? ✨','콤보 이어가는 중 🔥','조각 모으는 중 🧩','수학 문제 다 덤벼! 📚','부서져도 다시 만든다 💪','날개 달 때까지 간다 🪽'];
 const repLv=(X=S)=>{const p=X.prof;return p.rep==='best'?X.best:p.rep==='pick'?Math.min(p.repL,X.best):X.w.L};
@@ -8073,7 +8073,7 @@ function bossRankHTML(){const st=bossState(),f=st.f,k=bossRkBy,rk=bossRanks(st.b
   return sw+hd+`<ol class="ranklist bossrank">${show.map(r=>{const mine=r.u===me1,n=rk.filter(x=>x[k]>r[k]).length+1;
     return `<li class="${mine?'me':''} r${n}"><span class="rk">${n}</span><span class="nk">${esc(r.n)}${mine?' (나)':''}${r.u===sl?' <small class="bslb">🗡️ 슬레이어</small>':''}</span><span class="val">${k==='d'?`<b>${fmtN(r.d)}</b> 딜 <small>· ${r.c}번</small>`:`<b>${r.c}</b>번 <small>· ${fmtN(r.d)} 딜</small>`}</span></li>`}).join('')}</ol>`
    +(mi>=0?`<p class="note">내 순위: ${rk.filter(x=>x[k]>rk[mi][k]).length+1}등 · ${k==='d'?fmtN(rk[mi].d)+' 딜':rk[mi].c+'번 공격'}</p>`:bossWatch()?'':'<p class="note">보스를 공격하면 여기에 올라가요.</p>')
-   +'<p class="note" style="font-size:12px">딜 1등은 칭호 「⚔️ 최강 딜러」, 마지막 한 방은 「🗡️ 보스 슬레이어」를 받아요. (처치 보상을 받을 때 생겨요)</p>'}
+   +'<p class="note" style="font-size:12px">딜 1등은 칭호 「⚔️ 보스 최강 딜러」, 마지막 한 방은 「🗡️ 보스 슬레이어」를 받아요. (처치 보상을 받을 때 생겨요)</p>'}
 document.addEventListener('click',async e=>{
   {const b=e.target.closest('[data-bossrk]');if(b){bossRkBy=b.dataset.bossrk;renderRank();return}}
   if(e.target.id==='rkEditBtn'){rkEdit=!rkEdit;renderRank();return}
