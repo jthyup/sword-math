@@ -19,11 +19,11 @@ with sync_playwright() as p:
         pg.fill('#nickIn', '시즌짱'); pg.press('#nickIn', 'Enter')
     pg.wait_for_timeout(3500)
     rk = store(pg, 'sm_rank/')
-    D = ["2026-12-10T23:59:00+09:00", "2026-12-11T00:01:00+09:00", "2026-12-18T23:59:00+09:00", "2026-12-19T00:01:00+09:00", "2027-01-01T23:59:00+09:00", "2027-01-02T00:01:00+09:00"]
+    D = ["2026-12-10T23:59:00+09:00", "2026-12-11T00:01:00+09:00", "2026-12-18T23:59:00+09:00", "2026-12-21T00:01:00+09:00", "2027-01-03T23:59:00+09:00", "2027-01-04T00:01:00+09:00"]
     sn = pg.evaluate("D=>D.map(x=>seasonNo(new Date(x)))", D)
-    check('시즌 1은 12/11~12/18, 시즌 2는 12/19(토)부터 2주', sn == [0, 1, 1, 2, 2, 3], sn)
+    check('시즌 1은 12/11~12/18, 시즌 2는 12/21(월)부터 2주', sn == [0, 1, 1, 2, 2, 3], sn)
     sp = pg.evaluate("[seasonSpan(1).txt,seasonSpan(2).txt,seasonSpan(3).txt]")
-    check('시즌 기간 글', sp == ['12/11~12/18', '12/19~1/1', '1/2~1/15'], sp)
+    check('시즌 기간 글', sp == ['12/11~12/18', '12/21~1/1', '1/4~1/15'], sp)
     keys = [k for v in rk.values() for k in v if k.startswith('sn_')]
     check('랭킹 문서에 시즌 점수(sn_s..)', keys and all(v.get(keys[0], 0) >= 1 for v in rk.values()), rk)
     pg.click('[data-rtab="season"]'); pg.wait_for_timeout(1200)
