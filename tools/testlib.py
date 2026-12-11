@@ -15,6 +15,7 @@ MOCK = open(os.path.join(HERE, 'fbmock.js'), encoding='utf-8').read() + \
   "\nsetInterval(()=>{try{for(const id of ['obModal','trModal','bsModal','pnModal','twUnlock']){if(id==='trModal'&&window.__trKeep)continue;if(id==='twUnlock'&&window.__twKeep)continue;const m=document.getElementById(id);if(m&&!m.hidden)m.hidden=true}}catch(e){}},200);" + \
   "\ntry{if(!window.__roomOn)localStorage.setItem('sm-room','off')}catch(e){}" + \
   "\nif(!window.__newsOn)window.__noNews=1;" + \
+  "\nif(!window.__wkOn)window.__wkOff=1;" + \
   "\nif(!window.__touchOn)try{Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>0})}catch(e){}"  # 시험 브라우저가 터치 기기로 잡혀도 PC처럼(2026-12-07부터 headless가 터치 10점으로 나옴)
 def browser(p):
     exe = os.environ.get('CHROME')  # 설치된 크롬을 쓰려면 CHROME 환경변수에 경로

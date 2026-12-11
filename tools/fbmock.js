@@ -28,6 +28,7 @@
   const allowed=(path,op,data)=>{
     const [col,id]=path.split('/');const u=cur();
     if(col==='sm_schools'){return op==='read'||isT()}
+    if(col==='sm_pv'){return op==='read'||isT()||!!staff()}
     if(col==='sm_settings'){if(op==='read')return true;if(isT())return true;const s=staff();if(!s)return false;const sc=s.school||'main';return id===(sc==='main'?`c${s.grade}_${s.cls}`:`s${sc}_c${s.grade}_${s.cls}`)}
     if(col==='sm_teachers'){if(op==='read')return isT()||(!!u&&u.uid===id);if(op==='delete')return isT();return isT()||(!!u&&u.uid===id&&data&&data.status==='pending')}
     if(col==='sm_lessons'){if(op==='read')return !!u;if(isT())return true;const s=staff();if(!s)return false;const sc=s.school||'main';return id===(sc==='main'?`c${s.grade}_${s.cls}`:`s${sc}_c${s.grade}_${s.cls}`)}
