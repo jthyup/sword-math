@@ -1,4 +1,4 @@
-# 주간 보스 랭킹(딜·공격 횟수) + 보스 슬레이어·최강 딜러 칭호 + 대장간 방 머리 위 칭호 (v1.10.1)
+# 주간 보스 랭킹(딜·공격 횟수) + 보스 슬레이어·보스 최강 딜러 칭호 + 대장간 방 머리 위 칭호 (v1.10.1)
 # python tools/test_bossrank.py [스크린샷 폴더]
 from testlib import *
 import datetime as dt, time
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(3000)
     r = me_rec(pg)[0]
     check('막타 → 보스 슬레이어 1번', r.get('bslN') == 1, r.get('bslN'))
-    check('딜 1등 → 최강 딜러 1번', r.get('bdN') == 1, r.get('bdN'))
+    check('딜 1등 → 보스 최강 딜러 1번', r.get('bdN') == 1, r.get('bdN'))
     # 랭킹: 별명 정하고 주간 보스 탭
     pg.evaluate("setTab('rank')"); pg.wait_for_timeout(400)
     if pg.is_visible('#nickIn'): pg.fill('#nickIn', '가람이'); pg.click('#nickForm button'); pg.wait_for_timeout(800)
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     # 칭호 고르기
     pg.evaluate("openPE('prof')"); pg.wait_for_timeout(400)
     check('칭호 「보스 슬레이어」 열림', pg.is_enabled('[data-pf="title"][data-v="slayer"]'))
-    check('칭호 「최강 딜러」 열림', pg.is_enabled('[data-pf="title"][data-v="dealer"]'))
+    check('칭호 「보스 최강 딜러」 열림', pg.is_enabled('[data-pf="title"][data-v="dealer"]'))
     pg.click('[data-pf="title"][data-v="slayer"]'); pg.wait_for_timeout(300)
     pg.locator('.pfcard').screenshot(path=os.path.join(OUT, 'bossrank_prof.png'))
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
