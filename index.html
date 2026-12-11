@@ -7579,7 +7579,7 @@ function tw3Draw(dt){const cv=$('twCv');if(!cv)return;const dpr=Math.min(2,devic
   if(boss){c.fillStyle='rgba(120,0,20,.12)';c.fillRect(0,0,W,H)}
   /* 몹·캐릭터를 먼 것부터 */
   const ents=twMobs.map((m,i)=>({z:m.z,m,i}));ents.push({z:tw3.z,h:1});ents.sort((a,b)=>b.z-a.z);
-  for(const e of ents){if(e.h){tw3Hero(c,P,dt);continue}const m=e.m;if(m.dead>=0){m.dead+=dt;if(m.dead>.6)continue}m.hit=Math.max(0,m.hit-dt);
+  for(const e of ents){if(e.h){tw3Hero(c,P,dt);tw3Flame(c,P,dt);continue}const m=e.m;if(m.dead>=0){m.dead+=dt;if(m.dead>.6)continue}m.hit=Math.max(0,m.hit-dt);
     const x=m.lane*lw,ft=fogT(m.z),[X,Y,k]=P(x,m.z),bob=Math.sin(performance.now()/260+m.ph)*.012*k;if(Y<hor-4)continue;
     const ht=(m.boss?1.05:.5)*k,im=m.im,wd=im.naturalWidth?Math.min(ht*im.naturalWidth/im.naturalHeight,(m.boss?1.6:.8)*k):ht;
     if(m.dead<0){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(X,Y,wd*.38,wd*.07,0,0,7);c.fill()}
@@ -7611,6 +7611,16 @@ function tw3Cheer(c,W,H,dt){const t=tw3.win+=dt,HR=window.__hero,sx=HR?HR.sex():
   if(!tw3.cf.length&&t<.1)for(let i=0;i<70;i++)tw3.cf.push({x:cx+(Math.random()-.5)*W*.5,y:-Math.random()*H*.6,vx:(Math.random()-.5)*40,vy:60+Math.random()*90,r:Math.random()*6,w:3+Math.random()*4,c:['#ffd43b','#ff6b6b','#74c0fc','#69db7c','#e599f7','#fff'][i%6]});
   for(const p of tw3.cf){p.y+=p.vy*dt;p.x+=p.vx*dt+Math.sin(t*3+p.r)*.6;p.r+=dt*6;if(p.y>H+10&&t<4){p.y=-10;p.x=cx+(Math.random()-.5)*W*.5}c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);c.restore()}}
 /* 캐릭터(뒷모습) + 오른손 검. 공격할 때 검을 들어 올렸다가 왼쪽 아래로 크게 베어요 */
+/* 🔥 불꽃 신발(탑): 두 발밑에서 도트 불꽃이 계속 타올라요. 달리면 더 세게 */
+const tw3Fl={ps:[],acc:0},TWFLC=['#fff6c8','#ffe05a','#ffc23a','#ff9a1f','#ff6a12','#e8400c'];
+function tw3Flame(c,P,dt){const ps=tw3Fl.ps;if((S.wear||{}).shoe!=='shoe_flame'){ps.length=0;return}dt=Math.min(.05,dt||0);
+  const [X,Y,k]=P(tw3.x,tw3.z),hh=.6*k,px=Math.max(2,Math.round(hh/52*2));
+  tw3Fl.acc+=dt*(tw3.run?100:80);while(tw3Fl.acc>=1){tw3Fl.acc--;const side=Math.random()<.5?-1:1;
+    ps.push({x:side*hh*.075+(Math.random()-.5)*hh*.1,y:-Math.random()*hh*.06,vx:(Math.random()-.5)*hh*.12,vy:-hh*(tw3.run?.35+Math.random()*.3:.45+Math.random()*.45),l:0,L:.3+Math.random()*.3,s:Math.random()<.45?2:1})}
+  c.save();
+  for(let i=ps.length-1;i>=0;i--){const q=ps[i];q.l+=dt;if(q.l>=q.L){ps.splice(i,1);continue}const f=q.l/q.L;q.x+=q.vx*dt+Math.sin((q.l+i)*14)*.3;q.y+=q.vy*dt;q.vy*=.985;
+    c.globalAlpha=f<.55?1:1-(f-.55)/.45;c.fillStyle=TWFLC[Math.min(TWFLC.length-1,1+(f*(TWFLC.length-1)|0))];const z=(f<.5?q.s:1)*px;c.fillRect(Math.round((X+q.x)/px)*px-z/2,Math.round((Y+q.y)/px)*px-z/2,z,z)}
+  c.restore()}
 function tw3Hero(c,P,dt){const HR=window.__hero,HERO=HR?HR.HERO:{w:48,h:52,b:50};const [X,Y,k]=P(tw3.x,tw3.z),hh=.6*k,u=hh/HERO.h;tw3.atk+=dt;if(tw3.run)tw3.wt+=dt;
   c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(X,Y,hh*.2,hh*.05,0,0,7);c.fill();
   const q=Math.min(1,tw3.atk/tw3.atkD),sx=HR?HR.sex():'m',sl=tw3Img(`img/hero/slash_${sx}.png?v=63`),L=hh*.95;
