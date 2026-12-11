@@ -330,6 +330,7 @@ body.testing .codexnote{display:inline}
 .ranklist li.me{outline:2px solid var(--ember);background:light-dark(#fff1e0,#3a2412)}
 .ranklist .rk{font-family:"Black Han Sans";font-size:24px;text-align:center;color:var(--mute)}
 .ranklist li.r1 .rk{color:#e8a200}.ranklist li.r2 .rk{color:#9aa4ae}.ranklist li.r3 .rk{color:#c07a3a}
+.ranklist.bossrank li{grid-template-columns:44px minmax(0,1fr) auto;min-height:52px}
 .ranklist svg{width:46px;height:46px;background:#1d1511;border-radius:10px}
 .ranklist .nk{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ranklist .nk .rkgc{display:block;font-size:11.5px;font-weight:400;color:var(--mute);line-height:1.2;margin-top:1px}
@@ -712,6 +713,8 @@ legend{font-family:"Black Han Sans";font-size:18px;padding:0 6px}
 .roombk[hidden]{display:none}
 .roomjoy{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid rgba(255,210,122,.55);background:rgba(10,6,4,.35);pointer-events:none;z-index:1}
 .roomjoy[hidden]{display:none}
+.rtitle{position:absolute;translate:-50% -100%;white-space:nowrap;pointer-events:none;z-index:2;font-family:"DNF Blade",inherit;color:#ffe8a3;text-shadow:0 1px 0 #000,0 0 6px rgba(255,190,80,.7);background:rgba(20,10,4,.72);border:1px solid rgba(255,214,140,.55);border-radius:999px;line-height:1.25;letter-spacing:.5px}
+.rtitle .gi{height:1.1em!important;width:auto!important;vertical-align:-.15em}
 .rplate{position:absolute;translate:-50% 0;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none;font-family:"DNF Blade",inherit;color:#ffe2a0;text-shadow:0 2px 0 #2a1206;background:linear-gradient(#8a5226,#5a3418);border:3px solid #2a1206;border-radius:4px;box-shadow:inset 0 2px 0 #b07a45,0 3px 0 rgba(0,0,0,.45);letter-spacing:1px}
 .rplate::before,.rplate::after{content:"";position:absolute;bottom:100%;width:2px;height:40%;background:#7d8794}
 .rplate::before{left:18%}.rplate::after{right:18%}.rplate.nostr::before,.rplate.nostr::after{display:none}
@@ -1370,7 +1373,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 <section class="game" data-panel="forge">
     <div class="stage" id="stage">
     <button class="qfab" id="qFab" type="button">✏️ 문제 풀기<small>맞히면 강화권!</small></button>
-    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관걸이</div><div class="rplate" id="plHm">망치 보관걸이</div><div class="rplate" id="plShop">상점</div><div class="rplate" id="plFrS">대표 검</div><div class="rplate" id="plFrH">주 망치</div><div class="rplate" id="plBoss">보스 던전</div><div class="rplate" id="plRank">랭킹</div><div class="rplate" id="plTower">시험의 탑</div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
+    <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관걸이</div><div class="rplate" id="plHm">망치 보관걸이</div><div class="rplate" id="plShop">상점</div><div class="rplate" id="plFrS">대표 검</div><div class="rplate" id="plFrH">주 망치</div><div class="rplate" id="plBoss">보스 던전</div><div class="rplate" id="plRank">랭킹</div><div class="rplate" id="plTower">시험의 탑</div><div class="rtitle" id="roomTtl" hidden></div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <div class="lvl" id="lvl">+0</div>
     <div class="actrow"><button class="roombk" id="roomBack" type="button" hidden>◀ 대장간<small>대장간으로 돌아갑니다</small></button><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><div class="multibtns" id="multiHit"><button type="button" data-multi="5" title="강화권 5장으로 5번 연달아 강화">5장 강화</button><button type="button" data-multi="10" title="강화권 10장으로 10번 연달아 강화">10장 강화</button><button type="button" data-multi="0" title="중지하기를 누르거나 검이 부서질 때까지 계속 강화">연속 강화</button></div><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="sellbtn keepbtn" id="keepNow" type="button" title="작업대 검을 보관함에 넣고 새 나무 검으로 시작"><span>보관</span><small id="keepSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
     <div class="tier"><span id="tierIdx">1단계 무기</span><b id="tierName">나무 검</b></div>
@@ -1436,8 +1439,8 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   </div>
 </section>
 <section class="card shelfcard rankcard" id="rankCard" data-panel="rank" hidden>
-  <div class="shelfhead"><h2>랭킹</h2><div class="chips"><button class="chip" data-rtab="best" aria-pressed="true">최고 무기</button><button class="chip" data-rtab="week" aria-pressed="false">이번 주 맞힌 문제</button><button class="chip" data-rtab="season" aria-pressed="false">🏁 시즌</button><button class="chip" data-rtab="tower" aria-pressed="false">🗼 탑 최고 층</button></div><button class="ghost" id="rkEditBtn" type="button" hidden>✏️ 수정</button></div>
-  <div class="chips rscope"><button class="chip" data-rsc="all" aria-pressed="true" id="rscA">우리 학교</button><button class="chip" data-rsc="grade" aria-pressed="false" id="rscG">우리 학년</button><button class="chip" data-rsc="class" aria-pressed="false" id="rscC">우리 반</button><select id="rkS" class="tin" style="width:auto;height:36px;max-width:12em" hidden aria-label="학교"></select><span id="rscPick" hidden><select id="rkG" class="tin" style="width:auto;height:36px"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select> <input id="rkC" type="number" min="1" max="20" value="1" class="tin" style="width:3.4em;height:36px" aria-label="반"> 반</span></div>
+  <div class="shelfhead"><h2>랭킹</h2><div class="chips"><button class="chip" data-rtab="best" aria-pressed="true">최고 무기</button><button class="chip" data-rtab="week" aria-pressed="false">이번 주 맞힌 문제</button><button class="chip" data-rtab="season" aria-pressed="false">🏁 시즌</button><button class="chip" data-rtab="tower" aria-pressed="false">🗼 탑 최고 층</button><button class="chip" data-rtab="boss" aria-pressed="false" hidden>👹 주간 보스</button></div><button class="ghost" id="rkEditBtn" type="button" hidden>✏️ 수정</button></div>
+  <div class="chips rscope" id="rscBar"><button class="chip" data-rsc="all" aria-pressed="true" id="rscA">우리 학교</button><button class="chip" data-rsc="grade" aria-pressed="false" id="rscG">우리 학년</button><button class="chip" data-rsc="class" aria-pressed="false" id="rscC">우리 반</button><select id="rkS" class="tin" style="width:auto;height:36px;max-width:12em" hidden aria-label="학교"></select><span id="rscPick" hidden><select id="rkG" class="tin" style="width:auto;height:36px"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select> <input id="rkC" type="number" min="1" max="20" value="1" class="tin" style="width:3.4em;height:36px" aria-label="반"> 반</span></div>
   <div id="rankBody"></div>
   <p class="note" id="rankMe"></p>
 </section>
@@ -1777,13 +1780,15 @@ const TITLES=[
   {id:'wing',   name:'🪽 날개 달린 대장장이', how:'+30 달성',               ok:s=>s.best>=30},
   {id:'legend', name:'🏆 전설의 대장장이',    how:'+50 달성',               ok:s=>s.best>=50},
   {id:'solve',  name:'📚 문제 사냥꾼',        how:'문제 500개 풀기',         ok:s=>s.solved>=500},
-  {id:'hams',   name:'🔨 망치 수집가',        how:'망치 10개 모두 모으기',   ok:s=>HAM.every(h=>!h.price||s.hams.includes(h.id))}];
+  {id:'hams',   name:'🔨 망치 수집가',        how:'망치 10개 모두 모으기',   ok:s=>HAM.every(h=>!h.price||s.hams.includes(h.id))},
+  {id:'slayer', name:'🗡️ 보스 슬레이어',      how:'주간 보스에게 마지막 한 방 치기', ok:s=>s.bslN>0},
+  {id:'dealer', name:'⚔️ 최강 딜러',          how:'주간 보스 딜 1등 하기',   ok:s=>s.bdN>0}];
 const curS=()=>S;
 const SAYS=['안녕! 👋','오늘은 +50 간다!! 🔥','같이 강화하자 ⚒️','파멸의 망치 최고 💥','내 검 멋있지? ✨','콤보 이어가는 중 🔥','조각 모으는 중 🧩','수학 문제 다 덤벼! 📚','부서져도 다시 만든다 💪','날개 달 때까지 간다 🪽'];
 const repLv=(X=S)=>{const p=X.prof;return p.rep==='best'?X.best:p.rep==='pick'?Math.min(p.repL,X.best):X.w.L};
 function pubProf(S=window.__S0||null){if(!S)S=curS();const p=S.prof,o={L:repLv(S),cur:S.w.L,t:TITLES.some(x=>x.id===p.title&&x.ok(S))?p.title:'',bg:S.bgs.includes(p.bg)?p.bg:'',s:p.say>=0&&p.say<SAYS.length?p.say:-1};
   if(p.show.combo)o.mc=S.maxCombo;if(p.show.booms)o.bm=S.booms;if(p.show.ham){o.h=S.ham||'wood';if(S.ham2)o.h2=S.ham2}if(!p.show.best)o.nb=1;if(p.show.wk)o.sw=1;{const wr=S.wear||{},cs=COS_SLOT.map(([k])=>wr[k]).filter(x=>x&&cosOf(x));if(S.sex==='f')cs.push('f');if(cs.length)o.c=cs.join('.')}
-  o.bd=[S.sbd&&/^s\d+_[1-3]$/.test(S.sbd)?S.sbd:'',S.fragTotal>=300?'f2':S.fragTotal>=100?'f1':'',`hm${S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length}`,S.bslN>0?`bs${Math.min(99,S.bslN)}${S.bsl===bossWeek()?'w':''}`:''].filter(Boolean);return o}
+  o.bd=[S.sbd&&/^s\d+_[1-3]$/.test(S.sbd)?S.sbd:'',S.fragTotal>=300?'f2':S.fragTotal>=100?'f1':'',`hm${S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length}`,S.bslN>0?`bs${Math.min(99,S.bslN)}${S.bsl===bossWeek()?'w':''}`:'',S.bdN>0?`dk${Math.min(99,S.bdN)}`:''].filter(Boolean);return o}
 const ACH=[
   {id:'frag1',name:'조각 수집가 I', need:100, reward:'강화대 배경 「영혼의 빛 동굴」', has:s=>s.bgs.includes('soul'), give:s=>{if(!s.bgs.includes('soul'))s.bgs.push('soul')}},
   {id:'frag2',name:'조각 수집가 II',need:300, reward:'망치 불꽃 「혼불」 (푸른 영혼의 불꽃)', has:s=>s.soulFx, give:s=>{s.soulFx=true}}];
@@ -1850,7 +1855,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',ess:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[]};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',ess:0,bdN:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[]};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -2106,7 +2111,7 @@ function fromRaw(raw){
   o.nick=typeof o.nick==='string'?o.nick.slice(0,8):'';o.wk=typeof o.wk==='string'?o.wk:'';
   if(!o.jail||typeof o.jail!=='object'||!o.jail.u)o.jail=null;if(!o.wr||typeof o.wr!=='object'||Array.isArray(o.wr))o.wr={};o.jfr=typeof o.jfr==='string'?o.jfr.slice(0,40):'';o.bq=o.bq===true;o.tw=twNorm(o.tw);o.tipBoom=o.tipBoom===true;
   if(typeof raw.jfree==='string'&&raw.jfree&&raw.jfree!==o.jfr){o.jail=null;o.jfr=raw.jfree;o.wr={}}
-  for(const k of ['bt','btn','bslN','ess','sn','sp'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl','btw','sk','spk','srw','sbd'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
+  for(const k of ['bt','btn','bslN','bdN','ess','sn','sp'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl','btw','sk','spk','srw','sbd'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
   for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
   return o;
 }
@@ -3379,6 +3384,13 @@ function hero1(c){
   c.drawImage(sp,Math.round(pc.x-(sp.width>>1)),Math.round(pc.y-sp.height+1+bob));
   if(hmHand){const sw=walking?Math.sin(walkT*.35)*.35:.12;c.save();c.translate(Math.round(pc.x+face*5),Math.round(pc.y-8+bob));c.scale(face,1);c.rotate(.35+sw);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-7.5,-13,15,15);c.restore()}
 }
+/* 대장간 방 캐릭터 머리 위 칭호(v1.10.1): 프로필에서 고른 칭호(가질 조건이 맞을 때만) */
+let rtKey='';
+function roomTtlUp(){const el=$('roomTtl');if(!el)return;const tl=TITLES.find(x=>x.id===(S.prof||{}).title&&x.ok(S)),hide=!tl||!pc||shopA||exA;
+  if(hide){if(!el.hidden)el.hidden=true;return}
+  if(el.hidden)el.hidden=false;const fs=Math.round(4.2*S2);if(rtKey!==tl.id+'|'+fs){rtKey=tl.id+'|'+fs;el.textContent=tl.name;el.style.fontSize=fs+'px';el.style.padding=`${Math.round(.5*S2)}px ${Math.round(2.2*S2)}px`}
+  let top;if(HNEW()){const m=heroPrep(heroCur()),fi=walking?1+((walkT/7|0)%4):0;top=pc.y-(HERO.b-(m.ht?m.ht[fi]||m.ht[0]:0))*HERO.u-7}else{const K=FG?HK:scene==='shop'?2:1;top=pc.y-26*K}
+  el.style.left=Math.round((pc.x-camX)*S2)+'px';el.style.top=Math.round(top*S2)+'px'}
 function plate(el,wx,tp,k=1){const sx=(wx-camX)*S2,top=tp||Math.max(5,wallH-66);if(sx<-200||sx>room.clientWidth+200){el.style.display='none';return}el.style.display='';
   el.style.left=sx+'px';el.style.top=top*S2+'px';el.style.height=Math.round(8.5*k*S2)+'px';el.style.padding=`0 ${Math.round(2.5*k*S2)}px`;el.style.fontSize=Math.round(4.6*k*S2)+'px'}
 function pick(){let best=null,bd=1;for(const s of spots){const d=Math.hypot((pc.x-s.x)/s.rx,(pc.y-s.y)/s.ry);if(d<bd){bd=d;best=s}}return best}
@@ -3469,6 +3481,7 @@ function step(now){
   const sp=(shopA||exA)?null:pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px'}}
   if(scene==='shop')room.querySelectorAll('.rplate').forEach(p=>p.style.display='none');else if(FG){plate($('plSw'),L_.rack,54);plate($('plHm'),L_.hrack,54);plate($('plShop'),30,61);plate($('plFrS'),L_.sw,50);plate($('plFrH'),L_.hm,50);plate($('plBoss'),L_.portal,48);plate($('plRank'),L_.board,61);plate($('plTower'),L_.tower,34)}else{$('plTower').style.display='none';plate($('plSw'),F.x-79);plate($('plHm'),F.x+80.5);plate($('plShop'),L_.door,wallH-52);
   plate($('plFrS'),L_.sw,wallH-50);plate($('plFrH'),L_.hm,wallH-50);plate($('plBoss'),L_.portal,wallH-57);plate($('plRank'),L_.board,wallH-50)}
+  roomTtlUp();
   if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(cur.sideY||wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
     else{goB.style.translate='';if(FG&&cur.id==='anvil')goB.style.top=Math.min(cur.top,pc.y-66)*S2+'px';/* 강화대 뒤에 서면 버튼이 머리를 가리지 않게 위로 */const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
@@ -3903,7 +3916,7 @@ function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,M
   if(p.mc!=null)st.push(['최고 콤보',`${n(p.mc)}콤보`]);
   if(p.bm!=null)st.push(['부순 검',`${n(p.bm)}자루${n(p.bm)?' 💥':''}`]);
   if(p.sw&&d.wn!=null)st.push(['이번 주 맞힌 문제',`${n(d.wn)}개`]);
-  const bd=(Array.isArray(p.bd)?p.bd:[]).map(x=>/^s\d+_[1-3]$/.test(x)?`<b class="bslb">${seasonBadge(x)}</b>`:x==='f2'?'💎 조각 300개':x==='f1'?'🧩 조각 100개':/^hm\d+$/.test(x)&&+x.slice(2)>0?`🔨 망치 ${+x.slice(2)}/${HAM.length-1}`:/^bs\d+w?$/.test(x)?(x.endsWith('w')?`<b class="bslb">🗡️ 이번 주 보스 슬레이어</b>${parseInt(x.slice(2))>1?` ×${parseInt(x.slice(2))}`:''}`:`🗡️ 보스 슬레이어${parseInt(x.slice(2))>1?` ×${parseInt(x.slice(2))}`:''}`):'').filter(Boolean);
+  const bd=(Array.isArray(p.bd)?p.bd:[]).map(x=>/^s\d+_[1-3]$/.test(x)?`<b class="bslb">${seasonBadge(x)}</b>`:x==='f2'?'💎 조각 300개':x==='f1'?'🧩 조각 100개':/^hm\d+$/.test(x)&&+x.slice(2)>0?`🔨 망치 ${+x.slice(2)}/${HAM.length-1}`:/^bs\d+w?$/.test(x)?(x.endsWith('w')?`<b class="bslb">🗡️ 이번 주 보스 슬레이어</b>${parseInt(x.slice(2))>1?` ×${parseInt(x.slice(2))}`:''}`:`🗡️ 보스 슬레이어${parseInt(x.slice(2))>1?` ×${parseInt(x.slice(2))}`:''}`):/^dk\d+$/.test(x)?`⚔️ 보스 딜 1등${+x.slice(2)>1?` ×${+x.slice(2)}`:''}`:'').filter(Boolean);
   if(n(p.mc)>=21)bd.push(`🔥 ${n(p.mc)>=50?50:21}콤보 달성`);
   return `<div class="pcard"><div class="pcl" style="${bg?`background-image:${bg}`:''}"><span class="pclv">+${L}</span>${(u=>u?`<img class="pcch" src="${u}" alt="">`:'')(heroURL(p.c))}<svg viewBox="-40 -52 208 226" aria-hidden="true">${swordSVG(gOf(L),L%STEP,'pc'+(d.uid||'x'),L,true)}</svg></div>
    <div class="pcr">${tl?`<span class="pctt">${tl.name}</span>`:''}<h2 class="pcnm">${esc(d.nick||'?')}</h2>${d.who?`<span class="pcwho">${d.who}</span>`:''}${d.rk?`<span class="pcrk">${esc(d.rk)}</span>`:''}
@@ -7486,7 +7499,7 @@ function subBoss(){
   const tc=bossWatch()?bossTCls():null;if(bossWatch()&&!tc){$('tabBoss').hidden=false;renderBoss();return}bossKey=(me?clsDoc(mySchool,myGrade,me.cls):tc?clsDoc(tc.school,tc.grade,tc.cls):'test')+'_'+bossWeek();bossSeen=null;
   if(!me&&!tc){bossLocal=bossLocal&&bossLocal.key===bossKey?bossLocal:{key:bossKey,v:{k:bossInfo().b.k,hp:bossHp(),dmg:0,by:{},last:'',lastN:'',killedAt:''}};bossDoc=bossLocal.v;renderBoss();return}
   if(tc){bossTOff=false;FF.getDoc(FF.doc(fs,COL_SET,clsDoc(tc.school,tc.grade,tc.cls))).then(d=>{bossTOff=d.exists()&&d.data().boss===false;renderBoss()}).catch(()=>{})}
-  bossPrevLoad();bossPrevChk=false;unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;bossClaim();bossFinish();if(!bossPrevChk){bossPrevChk=true;bossClaimPrev();seasonClaim()}
+  bossPrevLoad();bossPrevChk=false;unsubBoss=FF.onSnapshot(bossRef(),d=>{const v=d.exists()?d.data():null;bossAllies(v);bossDoc=v;if(tab==='rank'&&rtab==='boss')renderRank();bossClaim();bossFinish();if(!bossPrevChk){bossPrevChk=true;bossClaimPrev();seasonClaim()}
     if(tab==='boss'&&bossView==='battle'&&$('bArena')){bossPaintHp();bossSideList();renderBossDot();if(bossState().killed&&!bossBusy)bossKilledFx()}else renderBoss()},()=>{});
   renderBoss();clkWarn();
 }
@@ -7927,7 +7940,7 @@ function bossClaimPrev(){
   FF.getDoc(FF.doc(fs,COL_BOSS,pk)).then(d=>{if(!d.exists()||S.brw===pk||S.brw===ck||bossKey!==ck)return;const v=d.data();
     if(!(v.killedAt||(+v.dmg||0)>=(+v.hp||1)))return;const rk=bossRanks(v.by||{}),i=rk.findIndex(x=>x.u===bossUid());S.brw=pk;
     if(i>=0&&rk[i].c>=2){let fr=B_RW.all[0],g=B_RW.all[1];if(i===0){fr+=B_RW.r1[0];g+=B_RW.r1[1]}else if(i<3){fr+=B_RW.r23[0];g+=B_RW.r23[1]}
-      S.frag+=fr;S.fragTotal+=fr;fragLog(fr,'boss','지난주 보스');S.gold+=g;const sl=v.last||(bossSlayer(v)||{}).u;if(sl===bossUid()){S.bsl=pk.split('_').pop();S.bslN++}const es=essOf(i,sl===bossUid());S.ess=(S.ess||0)+es;render();
+      S.frag+=fr;S.fragTotal+=fr;fragLog(fr,'boss','지난주 보스');S.gold+=g;const sl=v.last||(bossSlayer(v)||{}).u;if(sl===bossUid()){S.bsl=pk.split('_').pop();S.bslN++}if(i===0)S.bdN=(S.bdN||0)+1;const es=essOf(i,sl===bossUid());S.ess=(S.ess||0)+es;render();
       const m=$('fb');m.className='feedback good';m.textContent=`🏆 지난주 보스 처치 보상을 받았어요! 검 조각 +${fr} · 골드 +${fmtN(g)} · 💠 정수 +${es}`}
     save()}).catch(()=>{})}
 /* 처치 보상은 한 번만 받아요 (S.brw = 받은 보스 문서) */
@@ -7935,7 +7948,7 @@ function bossClaim(manual){
   if(!me||!bossDoc||S.brw===bossKey||test)return;
   if(!bossState().killed)return;if(!bossDoc.killedAt)bossFinish(true);/* 마무리 확정이 늦어져도 체력이 0이면 바로 보상(v1.8.10) */
   const r=bossRwCalc();S.brw=bossKey;
-  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;fragLog(r.fr,'boss',`딜 ${r.rank}등`);S.gold+=r.g;S.ess=(S.ess||0)+r.ess;if(bossLastU()===bossUid()){S.bsl=bossInfo().wk;S.bslN++}render();
+  if(r&&!r.none&&!r.few){S.frag+=r.fr;S.fragTotal+=r.fr;fragLog(r.fr,'boss',`딜 ${r.rank}등`);S.gold+=r.g;S.ess=(S.ess||0)+r.ess;if(bossLastU()===bossUid()){S.bsl=bossInfo().wk;S.bslN++}if(r.rank===1)S.bdN=(S.bdN||0)+1;render();
     if(!(tab==='boss'&&bossView==='battle')){const m=$('fb');m.className='feedback good';m.textContent=`🏆 우리 반이 보스를 쓰러뜨렸어요! 검 조각 +${r.fr} · 골드 +${fmtN(r.g)} · 💠 정수 +${r.ess}`}}
   save();
 }
@@ -7994,7 +8007,7 @@ function sfxFanfare(){if(!sndOn)return;try{AC=AC||new (window.AudioContext||wind
 function subRank(){
   if(unsubRank){unsubRank();unsubRank=null}
   rankRows=[];
-  if(!rankVisible()||(me&&!S.nick)){renderRank();return}
+  if(!rankVisible()||(me&&!S.nick)||rtab==='boss'){renderRank();return}
   const col=FF.collection(fs,COL_RANK),f=rtab==='season'?'sn_'+seasonKey():'wn_'+weekKey(),[g,c]=rkGC();
   let sc=rscope;if(sc!=='all'&&!g)sc='all';if(sc==='class'&&!c)sc='grade';
   let q;const sch=rkSch();
@@ -8008,6 +8021,7 @@ function subRank(){
 }
 async function myRank(){
   const out=$('rankMe');
+  if(rtab==='boss'){out.textContent='';return}
   if(!(me||tpId)||!S.nick){out.textContent=isTeacher?'별명을 정하면 선생님도 랭킹에 함께 올라가요.':'';return}
   const wk=weekKey(),f=rtab==='season'?'sn_'+seasonKey():'wn_'+wk;seasonRoll();const val=rtab==='best'?S.best:rtab==='tower'?(S.tw?S.tw.best:0):rtab==='season'?S.sn:(S.wk===wk?S.wn:0);
   if(rtab==='tower'&&!val){out.textContent='🗼 시험의 탑에서 1층을 깨면 랭킹에 올라가요!';return}
@@ -8017,12 +8031,14 @@ async function myRank(){
     let r;
     if(rankAll){r=rankAll.filter(x=>(rtab==='best'?(+x.best||0):rtab==='tower'?(+x.tf||0):(+x[f]||0))>val).length+1}
     else{const c=await FF.getCountFromServer(FF.query(FF.collection(fs,COL_RANK),FF.where(rtab==='best'?'best':rtab==='tower'?'tf':f,'>',val)));r=c.data().count+1}
-    out.textContent=rtab==='best'?`내 순위: ${r}등 · ${wname(S.best)}`:rtab==='tower'?`내 순위: ${r}등 · 🗼 ${val}층`:rtab==='season'?`내 순위: ${r}등 · 이번 시즌 ${val}문제`:`내 순위: ${r}등 · 이번 주 ${val}문제`;
+    if(rtab==='boss')return;out.textContent=rtab==='best'?`내 순위: ${r}등 · ${wname(S.best)}`:rtab==='tower'?`내 순위: ${r}등 · 🗼 ${val}층`:rtab==='season'?`내 순위: ${r}등 · 이번 시즌 ${val}문제`:`내 순위: ${r}등 · 이번 주 ${val}문제`;
   }catch(e){out.textContent=''}
 }
 function renderRank(){
   const card=$('rankCard');card.hidden=!rankVisible();$('tabRank').hidden=card.hidden;if(card.hidden&&tab==='rank')setTab('forge');if(card.hidden){$('rankMe').textContent='';return}
   {const tb=document.querySelector('[data-rtab="tower"]');if(tb){const on=cfg.tower===true||isAdmin;tb.hidden=!on;if(!on&&rtab==='tower'){rtab='best';subRank();return}}}
+  {const bb=document.querySelector('[data-rtab="boss"]');if(bb){const on=bossOn();bb.hidden=!on;if(!on&&rtab==='boss'){rtab='best';subRank();return}}}
+  $('rscBar').hidden=rtab==='boss';
   document.querySelectorAll('[data-rtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rtab===rtab));
   document.querySelectorAll('[data-rsc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rsc===rscope));
   {const rs=$('rkS');rs.hidden=!isAdmin;if(isAdmin){const v=rs.dataset.h?rs.value:(adminHome?adminHome.school:''),h=`<option value="">모든 학교</option>`+schOpts('');if(rs.dataset.h!==h){rs.innerHTML=h;rs.dataset.h=h;rs.value=v}}$('rscA').textContent=isAdmin?'전체':'우리 학교'}
@@ -8037,6 +8053,7 @@ function renderRank(){
     return;
   }
   const sp=seasonSpan(),off=off0+tbar+(rtab==='season'?`<div class="seasonbar"><b>🏁 ${seasonNo()<1?'연습 시즌':'시즌 '+seasonNo()}</b> <span>${sp.txt} · 끝까지 ${sp.left}</span>${seasonNo()<1?'<small>진짜 시즌 1은 12월 14일(월)에 시작해요. 연습 시즌은 보상이 없어요.</small>':''}<small>점수 = 시즌 동안 맞힌 문제 · 끝나면 학교 순위 보상: 🥇 강화권 ${SEASON_RW[0][1]}장+배지 · 2~3등 ${SEASON_RW[1][1]}장+배지 · 4~10등 ${SEASON_RW[2][1]}장</small>${S.sbd?`<small>내 지난 시즌: ${esc(seasonBadge(S.sbd))}</small>`:''}</div>`:'');
+  if(rtab==='boss'){$('rankMe').textContent='';B.innerHTML=off+bossRankHTML();return}
   if(rankRows===null){B.innerHTML=off+'<p class="note">랭킹을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';return}
   if(!rankRows.length){B.innerHTML=off+`<p class="note">${rtab==='best'?'아직 랭킹에 오른 친구가 없어요.':rtab==='tower'?'아직 탑을 오른 친구가 없어요. 첫 번째가 되어 보세요!':rtab==='season'?'이번 시즌에 문제를 맞힌 친구가 아직 없어요. 첫 번째가 되어 보세요!':'이번 주에 문제를 맞힌 친구가 아직 없어요. 첫 번째가 되어 보세요!'}</p>`;return}
   const f=rtab==='season'?'sn_'+seasonKey():'wn_'+weekKey(),val=r=>Math.max(0,Math.floor(+(rtab==='best'?r.best:rtab==='tower'?r.tf:r[f])||0));
@@ -8046,7 +8063,19 @@ function renderRank(){
     return `<li class="${mine?'me':''} r${rk}"><span class="rk">${rk}</span><svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(b),b%STEP,'r'+i,b)}</svg><span class="nk"><button class="pcname" data-pc="${esc(r.id)}" title="프로필 보기">${r.t?'<span class="tbadge" title="선생님">🧑‍🏫</span>':''}${esc(r.nick||'?')}</button>${mine?' (나)':''}${showGC&&(+r.grade||r.t)?`<small class="rkgc">${isAdmin&&!rkSch()?esc(schName(r.school||'main'))+' ':''}${r.t?'선생님':`${+r.grade}학년 ${+r.cls||'?'}반`}</small>`:''}</span><span class="val">${rtab==='best'?`${esc(gname(gOf(b)))} <b>+${b}</b>`:rtab==='tower'?`🗼 <b>${Math.max(0,Math.floor(+r.tf||0))}</b>층`:`<b>${Math.max(0,Math.floor(+r[f]||0))}</b>문제`}</span>${rkEdit&&(isAdmin||(tClass&&+r.grade===tClass.grade&&+r.cls===tClass.cls))?`<button class="linkbtn" data-rdel="${esc(r.id)}" title="랭킹에서 빼기">빼기</button>`:''}</li>`}).join('')}</ol>`
     +(TP?'':me?(S.nickTk>0?'<button class="linkbtn" id="nickEdit">내 별명 바꾸기 (변경권 1장 사용)</button>':'<button class="linkbtn" id="nickShop">별명을 바꾸려면 변경권이 필요해요 (상점 → 기타)</button>'):'');
 }
+/* 👹 주간 보스 랭킹(v1.10.1): 우리 반 보스 문서(bossDoc.by)의 딜·공격 횟수. 서버를 더 읽지 않아요 */
+let bossRkBy='d';
+function bossRankHTML(){const st=bossState(),f=st.f,k=bossRkBy,rk=bossRanks(st.by).filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]||b.d-a.d),me1=bossUid(),sl=st.killed?bossLastU():'';
+  const sw=`<div class="chips bossrk"><button class="chip" type="button" data-bossrk="d" aria-pressed="${k==='d'}">⚔️ 딜 순위</button><button class="chip" type="button" data-bossrk="c" aria-pressed="${k==='c'}">👊 공격 횟수</button></div>`;
+  const hd=`<p class="note bossrkh">우리 반 · 이번 주 보스 <b>${esc(f.b.nm)}</b> ${st.killed?'· <b style="color:var(--ok)">처치 완료!</b>':`· 남은 체력 ${Math.round(st.left/st.hp*100)}%`}</p>`;
+  if(!rk.length)return sw+hd+'<p class="note">아직 이번 주 보스를 공격한 친구가 없어요. 첫 공격을 해 보세요!</p>';
+  const lim=rkStaff()?rk.length:10,show=rk.slice(0,lim),mi=rk.findIndex(x=>x.u===me1);
+  return sw+hd+`<ol class="ranklist bossrank">${show.map(r=>{const mine=r.u===me1,n=rk.filter(x=>x[k]>r[k]).length+1;
+    return `<li class="${mine?'me':''} r${n}"><span class="rk">${n}</span><span class="nk">${esc(r.n)}${mine?' (나)':''}${r.u===sl?' <small class="bslb">🗡️ 슬레이어</small>':''}</span><span class="val">${k==='d'?`<b>${fmtN(r.d)}</b> 딜 <small>· ${r.c}번</small>`:`<b>${r.c}</b>번 <small>· ${fmtN(r.d)} 딜</small>`}</span></li>`}).join('')}</ol>`
+   +(mi>=0?`<p class="note">내 순위: ${rk.filter(x=>x[k]>rk[mi][k]).length+1}등 · ${k==='d'?fmtN(rk[mi].d)+' 딜':rk[mi].c+'번 공격'}</p>`:bossWatch()?'':'<p class="note">보스를 공격하면 여기에 올라가요.</p>')
+   +'<p class="note" style="font-size:12px">딜 1등은 칭호 「⚔️ 최강 딜러」, 마지막 한 방은 「🗡️ 보스 슬레이어」를 받아요. (처치 보상을 받을 때 생겨요)</p>'}
 document.addEventListener('click',async e=>{
+  {const b=e.target.closest('[data-bossrk]');if(b){bossRkBy=b.dataset.bossrk;renderRank();return}}
   if(e.target.id==='rkEditBtn'){rkEdit=!rkEdit;renderRank();return}
   const t=e.target.closest('[data-rtab]');
   if(t&&t.dataset.rtab!==rtab){rtab=t.dataset.rtab;subRank()}
