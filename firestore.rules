@@ -164,6 +164,14 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // 비밀번호 초기화 번호표(v1.9.2): 이름 주소 → 몇 번째 계정인지(v). 로그인 전에 하나씩만 읽어요(목록은 못 봐요).
+    // 담임·관리자만 써요. 잘못 써도 로그인은 원래 계정으로 돌아가서 다른 학생이 못 들어오게 되지는 않아요.
+    match /sm_pv/{key} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if isTeacher() || isStaff();
+    }
+
     // 학생 기록
     match /sm_students/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher() || myClassOf(resource.data));

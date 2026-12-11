@@ -1860,7 +1860,7 @@ const FBV='10.14.1',CDN=`https://www.gstatic.com/firebasejs/${FBV}/`;
 // 선생님 계정 요청이 오면 관리자 Gmail로 알림 (구글 Apps Script 웹 앱 주소). 비워 두면 알림을 보내지 않아요.
 const NOTIFY_URL='https://script.google.com/macros/s/AKfycbysXb-nJj3-J7MdataqfxQ58bcTOqFHtks0S3Ocogo3mnC-H7rFr9PkTBuNmxg3fuY8/exec';
 function notifyReq(d){if(!NOTIFY_URL)return;try{fetch(NOTIFY_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'teacher-request',...d})}).catch(()=>{})}catch(e){}}
-const COL_LS='sm_lessons',COL_FB='sm_feedback',COL_TP='sm_tplay',COL_TOP='sm_top',COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers',COL_SCH='sm_schools';
+const COL_LS='sm_lessons',COL_FB='sm_feedback',COL_TP='sm_tplay',COL_TOP='sm_top',COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers',COL_SCH='sm_schools',COL_PV='sm_pv';
 // 학교: 처음부터 쓰던 학교는 'main', 나머지는 자동 ID. 학교 목록은 로그인 전에도 읽어요.
 var schools=[],mySchool='main',adminHome=null,loginSch=null;
 const schTag=sc=>`<span class="schtag">🏫 ${esc(schName(sc||'main'))}</span>`; // 요청 목록에 학생 학교 (v1.8.1)
@@ -2003,12 +2003,19 @@ async function flush(){
 }
 // 학생 로그인: 이름 → 로그인용 내부 주소(실제 메일 아님), 비밀번호 4자리 → 로그인 비밀번호
 const normName=s=>String(s||'').trim().replace(/\s+/g,' ');
-async function idEmail(name,sch){
+/* v: 선생님이 비밀번호를 새로 정해 줄 때마다 1, 2, 3… → 같은 이름이라도 새 로그인 주소(새 계정)가 돼요 */
+async function idEmail(name,sch,v){
   const key=sch&&sch!=='main'?`swordmath:${sch}:`:'swordmath:';
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key+normName(name).toLowerCase()));
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key+normName(name).toLowerCase()+(v?'#'+v:'')));
   return 's'+[...new Uint8Array(buf)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')+'@sword-math.app';
 }
 const pinPw=p=>`sword-${p}-math`;
+/* 비밀번호 초기화 번호표(sm_pv/{이름 주소}): 로그인 전에 읽어서 새 계정(v)부터 들어가 봐요. 못 읽거나 틀리면 원래 계정으로 */
+const pvKey=async(name,sch)=>(await idEmail(name,sch)).split('@')[0];
+async function pvGet(name,sch){try{const d=await FF.getDoc(FF.doc(fs,COL_PV,await pvKey(name,sch)));return d.exists()?+d.data().v||0:0}catch(e){return 0}}
+async function signInName(name,sch,p){const v=await pvGet(name,sch);
+  if(v){try{return await FA.signInWithEmailAndPassword(auth,await idEmail(name,sch,v),pinPw(p))}catch(x){}}
+  return await FA.signInWithEmailAndPassword(auth,await idEmail(name,sch),pinPw(p))}
 function authMsg(x){
   const c=(x&&x.code)||'';
   if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return '이름이나 비밀번호가 달라요. 다시 확인해 볼까요?';
@@ -4174,7 +4181,7 @@ function enterStudent(id,data){
     if(!d.exists()){if(!signingUp&&!(d.metadata&&d.metadata.fromCache)){dirty=false;clearTimeout(wTimer);gateMsg='선생님이 기록을 지웠어요. 다시 가입해 주세요.';logout()}return}
     {const dd=d.data();if(typeof dd.jfree==='string'&&dd.jfree&&dd.jfree!==S.jfr){S.jfr=dd.jfree;if(S.jail){S.jail=null;S.wr={};cur=gen();render();jailFx(false,true);save()}}
      if(dd.blk){dirty=false;clearTimeout(wTimer);if(unsubMe){unsubMe();unsubMe=null}stopTop();stopBoss();showBlocked(id,dd);return}
-     if(dd.mergedInto){dirty=false;clearTimeout(wTimer);gateMsg=`이 계정은 '${dd.mergedInto}' 계정으로 합쳐졌어요. 이제 '${dd.mergedInto}' 이름으로 로그인해 주세요.`;logout();return}
+     if(dd.mergedInto){dirty=false;clearTimeout(wTimer);gateMsg=dd.pwReset?'선생님이 비밀번호를 새로 정해 주셨어요. 선생님께 받은 새 비밀번호로 다시 들어와 주세요.':`이 계정은 '${dd.mergedInto}' 계정으로 합쳐졌어요. 이제 '${dd.mergedInto}' 이름으로 로그인해 주세요.`;logout();return}
      if((dd.school||'main')!==mySchool){mySchool=dd.school||'main';lastRankJ='';renderWho();subTop()}
      if(dd.tfix&&dd.tfix!==me.tfix){me.tfix=dd.tfix;const f=fromRaw(dd);S.w=f.w;S.inv=f.inv;S.best=Math.max(S.best,f.best);sel=[];render();dirty=true;bakSave();clearTimeout(wTimer);wTimer=setTimeout(flush,700);$('fb').className='feedback good';$('fb').textContent='🛠️ 선생님이 검을 되돌려 주셨어요!'}
      if(dd.mergedAt&&dd.mergedAt!==me.mergedAt){me.mergedAt=dd.mergedAt;dirty=false;clearTimeout(wTimer);{const f0=S.frag;S=fromRaw(dd);if(S.frag!==f0){fragLog(S.frag-f0,'merge');dirty=true;wTimer=setTimeout(flush,700)}}lastRankJ='';render();$('fb').className='feedback good';$('fb').textContent=`🔗 '${dd.mergedFrom||'다른'}' 계정의 검과 골드가 합쳐졌어요!`}}
@@ -4217,6 +4224,7 @@ async function onAuth(u){
     const snap=await FF.getDoc(FF.doc(fs,COL_ST,u.uid));
     if(!snap.exists()){gateMsg='기록을 찾을 수 없어요. 선생님께 말씀드리거나 다시 가입해 주세요.';try{await FA.signOut(auth)}catch(e){}return}
     {const ls=loginSch;loginSch=null;if(ls&&(snap.data().school||'main')!==ls){gateMsg=(snap.data().school||'main')==='main'?`예전 기록이 '${schName('main')}'에 들어 있어요. 새로 가입하지 말고 선생님께 '학교 옮기기'를 부탁해 주세요. (검과 기록은 그대로 있어요)`:`이 이름은 ${schName(snap.data().school||'main')} 학생이에요. 학교를 다시 골라 주세요.`;try{await FA.signOut(auth)}catch(e){}return}}
+    if(snap.data().pwReset){gateMsg='선생님이 비밀번호를 새로 정해 주셨어요. 선생님께 받은 새 비밀번호로 들어와 주세요.';try{await FA.signOut(auth)}catch(e){}return}
     if(snap.data().mergedInto){gateMsg=`이 계정은 '${snap.data().mergedInto}' 계정으로 합쳐졌어요. 이제 '${snap.data().mergedInto}' 이름으로 로그인해 주세요.`;try{await FA.signOut(auth)}catch(e){}return}
     enterStudent(u.uid,snap.data());
   }catch(e){showGate('기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}
@@ -4228,9 +4236,9 @@ document.addEventListener('submit',async e=>{
     if(!name){err.textContent='이름을 써 주세요.';return}
     if(!/^\d{4}$/.test(p)){err.textContent='비밀번호는 숫자 4자리예요.';return}
     const btn=e.target.querySelector('.btn');btn.disabled=true;err.textContent='들어가는 중…';
-    try{try{await FA.signInWithEmailAndPassword(auth,await idEmail(name,sch),pinPw(p))}catch(x0){if(sch==='main'||!/cred|not-found|password|user/i.test(String(x0&&x0.code)))throw x0;
+    try{try{await signInName(name,sch,p)}catch(x0){if(sch==='main'||!/cred|not-found|password|user/i.test(String(x0&&x0.code)))throw x0;
       // 처음 학교에서 가입했다가 다른 학교로 옮겨진 학생: 예전 아이디로 들어오되, 기록의 학교가 맞아야 해요
-      await FA.signInWithEmailAndPassword(auth,await idEmail(name,'main'),pinPw(p))}}
+      await signInName(name,'main',p)}}
     catch(x){btn.disabled=false;err.textContent=authMsg(x)+(String(x&&x.code).includes('cred')||String(x&&x.code).includes('not-found')?' 학교를 맞게 골랐는지도 확인해 주세요.':'')}
   }
   if(e.target.id==='signupForm'){
@@ -5979,7 +5987,7 @@ function audit(s){
 }
 let sdId=null,sdSort='weak';
 function renderSD(){const s=students.find(x=>x.id===sdId);if(renderSD.last!==sdId){renderSD.last=sdId;sdRqSel=-1}if(!s){$('sdModal').hidden=true;return}
-  if(document.activeElement&&document.activeElement.id==='sdL')return;
+  if(document.activeElement&&(document.activeElement.id==='sdL'||document.activeElement.id==='sdPin'))return;
   const bu=s.byUnit&&typeof s.byUnit==='object'?s.byUnit:{},order=Object.keys(U);
   let rows=Object.keys(bu).filter(id=>U[id]&&Array.isArray(bu[id])&&+bu[id][1]>0).map(id=>({id,r:+bu[id][0]||0,n:+bu[id][1],p:Math.round((+bu[id][0]||0)/+bu[id][1]*100)}));
   const need=rows.filter(x=>x.n>=3&&x.p<60).length,acc=s.solved?Math.round(s.right/s.solved*100)+'%':'-';
@@ -6000,6 +6008,7 @@ function renderSD(){const s=students.find(x=>x.id===sdId);if(renderSD.last!==sdI
   ${ws.length?ws.map(w=>`<div class="sdw"><span class="wq">${esc(w.q)}</span><span class="wt">${U[w.u]?esc(U[w.u].sem+' '+U[w.u].name)+' · ':''}${when(w.t)}</span><span class="wa">학생 답 <s>${esc(w.m||'-')}</s> → 정답 <b>${esc(w.a)}</b></span></div>`).join(''):'<p class="note">아직 기록된 틀린 문제가 없어요. 이 기능을 넣은 뒤로 틀린 문제부터 쌓여요.</p>'}`;
   $('sdBody').insertAdjacentHTML('beforeend',sdHistHTML(s,when));
   $('sdBody').insertAdjacentHTML('beforeend',sdFlHTML(s,when));
+  $('sdBody').insertAdjacentHTML('beforeend',sdPwHTML(s));
 }
 /* 최근 10문제 O/X와 걸린 시간: 너무 빨리 틀리면(3초, 문장제 5초 미만) ⚡ 찍었을 수도 */
 let sdRqSel=-1;
@@ -6015,6 +6024,37 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!
 /* 검 조각 기록(v1.8.3): 조각이 언제·왜·몇 개 바뀌었는지. ⚠️ 줄은 다른 기기·저장본으로 덮인 것 */
 const FL_R={boom:'💥 검 파괴',tower:'🗼 탑 보상',boss:'👹 보스 보상',hamup:'🔨 망치 강화',shop:'🛒 조각 교환',revive:'♻️ 검 되살리기',sword:'🗡 검 사기',sync:'⚠️ 다른 기기 기록으로 바뀜',merge:'🔗 계정 합치기',local:'⚠️ 이 기기 저장본으로 바뀜'};
 let sdFlOpen=false;
+/* 🔑 비밀번호 새로 정하기(v1.9.2): Firebase는 다른 사람 비밀번호를 바꿀 수 없어서, 같은 이름으로 새 계정(v번)을 만들고
+   기록을 통째로 옮긴 뒤 예전 계정은 「비밀번호 바뀜」으로 닫아요. 번호표 sm_pv가 로그인 때 새 계정을 찾아 줘요 */
+function sdPwHTML(s){if(!canManage)return '';
+  return `<div class="sdh">🔑 비밀번호</div><div class="sdpw"><p class="note" style="margin:0 0 6px">학생이 비밀번호를 잊었으면 새 비밀번호를 정해 주세요. 이름(<b>${esc(s.name)}</b>)·검·골드·기록은 그대로예요.</p>
+  <input id="sdPin" class="tin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" style="width:7em"> <button class="btn sm" id="sdPinGo" data-pw="${esc(s.id)}" type="button">새 비밀번호로 바꾸기</button> <span id="sdPinMsg" class="note"></span></div>`}
+let pwBusy=false;
+async function pwReset(s,pin){
+  const sc=s.school||'main',name=normName(s.name),key=await pvKey(name,sc),now=new Date().toISOString();
+  let v=await pvGet(name,sc),cred=null;
+  fbApp2=fbApp2||FAPP.initializeApp(FB_CONFIG,'creator');const a2=FA.getAuth(fbApp2);
+  for(let k=0;k<5&&!cred;k++){v++;
+    await FF.setDoc(FF.doc(fs,COL_PV,key),{v,at:now}); // 규칙이 없으면 여기서 멈춰요(아무것도 안 바뀜)
+    try{cred=await FA.createUserWithEmailAndPassword(a2,await idEmail(name,sc,v),pinPw(pin))}catch(x){if(!String(x&&x.code).includes('email-already-in-use'))throw x}}
+  if(!cred)throw {code:'too-many'};
+  const nu=cred.user.uid;try{await FA.signOut(a2)}catch(e){}
+  const {id,...raw}=s;
+  await FF.setDoc(FF.doc(fs,COL_ST,nu),{...raw,care:false,nickTk:0,sess:'',pv:v,pvAt:now,pvFrom:id});
+  if(raw.care||raw.nickTk)await FF.setDoc(FF.doc(fs,COL_ST,nu),{care:!!raw.care,nickTk:+raw.nickTk||0},{merge:true});
+  await FF.setDoc(FF.doc(fs,COL_ST,id),{name:s.name,school:sc,grade:+s.grade||0,cls:+s.cls||0,no:0,sid:'',mergedInto:s.name,pwReset:true,mergedAt:now,joined:s.joined||''});
+  try{await FF.deleteDoc(FF.doc(fs,COL_RANK,id))}catch(x){}
+  return nu}
+document.addEventListener('click',async e=>{const b=e.target.closest('#sdPinGo');if(!b||!canManage||pwBusy)return;
+  const s=students.find(x=>x.id===b.dataset.pw),pin=($('sdPin').value||'').trim(),m=$('sdPinMsg');if(!s)return;
+  if(!/^\d{4}$/.test(pin)){m.textContent='숫자 4자리로 써 주세요.';m.style.color='#ff8787';return}
+  if(!b.dataset.c){b.dataset.c=1;b.textContent=`한 번 더 누르면 '${pin}'(으)로 바꿔요`;m.textContent='';return}
+  pwBusy=true;b.disabled=true;b.textContent='바꾸는 중…';m.textContent='';
+  try{const nu=await pwReset(s,pin);sdId=nu;$('sdModal').hidden=true;
+    showNotice('비밀번호를 바꿨어요',`학교 <b>${esc(schName(s.school||'main'))}</b><br>이름 <b>${esc(s.name)}</b><br>새 비밀번호 <b style="font-size:1.3em;letter-spacing:2px">${pin}</b><br><br>학생에게 알려 주세요. 검·골드·기록은 그대로예요.<br><small>예전 비밀번호로는 이제 들어올 수 없어요.</small>`,'🔑');
+    $('tMsg').textContent=`${s.name} 학생의 비밀번호를 새로 정했어요.`}
+  catch(x){m.style.color='#ff8787';m.textContent=String(x&&x.code).includes('permission')?'아직 서버 설정(보안 규칙)이 안 돼 있어요. 클로드에게 규칙 게시를 부탁해 주세요.':'바꾸지 못했어요. '+(x&&x.code||'');b.textContent='새 비밀번호로 바꾸기';delete b.dataset.c}
+  pwBusy=false;b.disabled=false});
 function sdFlHTML(s,when){const L=(Array.isArray(s.fl)?s.fl:[]).slice(-FL_MAX).reverse();
   return `<details class="sdfl"${sdFlOpen?' open':''}><summary class="sdh">💎 검 조각 기록 <small class="note" style="font-weight:400">최근 ${FL_MAX}개 · 지금 ${fmtN(+s.frag||0)}개 · 누르면 펼쳐요</small></summary>${L.length?`<div class="flrows">${L.map(x=>`<div class="flr${x.r==='sync'||x.r==='local'?' warn':''}"><span class="ft">${when(x.t)}</span><span class="fn">${FL_R[x.r]||esc(x.r)}${x.n?` <small>${esc(x.n)}</small>`:''}</span><b class="${x.d>0?'sdhi':'sdlo'}">${x.d>0?'+':''}${x.d}</b><span class="ff">→ ${fmtN(x.f)}</span></div>`).join('')}</div>`:'<p class="note">아직 기록이 없어요. 이 기능을 넣은 뒤(v1.8.3)로 조각이 바뀔 때부터 쌓여요.</p>'}</details>`}
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sdfl'))sdFlOpen=e.target.open},true);
@@ -6920,8 +6960,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.9.1';
+const APP_VER='1.9.2';
 const PATCH=[
+ {v:'1.9.2',d:'2026-12-11',items:[
+  ['🔑 학생이 비밀번호를 잊으면 선생님이 새 비밀번호를 정해 줄 수 있어요. 학생 명단에서 학생 이름 → 맨 아래 「🔑 비밀번호」. 이름·검·골드·기록은 그대로예요.',true]]},
  {v:'1.9.1',d:'2026-12-11',items:[
   ['📖 처음 온 친구를 위한 튜토리얼을 새 대장간 방에 맞게 다시 만들었어요. 대장장이가 강화대·보관걸이·상점·보스 던전·랭킹·시험의 탑을 차례로 찾아가며 알려 줘요. 「설명」의 「튜토리얼 다시 보기」로 언제든 볼 수 있어요.']]},
  {v:'1.9.0',d:'2026-12-11',items:[
