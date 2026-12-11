@@ -733,6 +733,13 @@ body.gameUI:not(.roomMode) section.game{display:none!important}
 body.stuView #hAdm,body.stuView #hTac,body.stuView #tabAdmin,body.stuView #tabTAcct,body.stuView .testbtn,body.stuView #toTeacher,body.stuView #fbOpen,body.stuView #rkEditBtn,body.stuView [data-gm=admin],body.stuView [data-gm=tacct]{display:none!important}
 #hTac{position:relative;border-color:#b98a3a;color:#ffe2a8;background:#2e1f0a}#hTac.on{box-shadow:0 0 10px rgba(255,200,90,.6)}#hTac .reqdot,#hTac .fbdot{position:absolute;top:-6px;right:-6px}
 #hHome{display:none}body.gameUI:not(.roomMode) #hHome{display:inline-block;border-color:#ff9a3c;color:#ffd27a}
+[data-cur]{cursor:pointer}[data-cur]:hover{filter:brightness(1.25)}
+.curbox{max-width:460px;text-align:left}.curchips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 12px}.curchips button{font:inherit;font-size:13px;font-weight:700;padding:5px 9px;border-radius:9px;border:1.5px solid #6b4a2a;background:#2a1a10;color:#f3e3cf;cursor:pointer}.curchips button[aria-pressed=true]{background:linear-gradient(180deg,#ff9a3c,#c2410c);border-color:#ffb347;color:#fff}
+@media (max-height:520px){.curbox{padding:10px 14px!important}.curchips{gap:3px;margin-bottom:6px}.curchips button{font-size:11px;padding:3px 6px}.curhd{margin-bottom:5px}.curhd .ic{font-size:22px}.curhd h2{font-size:17px}.cursec{padding:5px 10px;margin-bottom:5px}.cursec h3{font-size:13px;margin-bottom:2px}.cursec ul{font-size:12.5px;line-height:1.4}.curnote{font-size:11.5px;margin-bottom:5px}.curbox .actions .btn{min-height:38px;font-size:15px}}
+@media (max-height:520px) and (min-width:600px){.curbox{max-width:700px!important;width:calc(100vw - 40px)}.curcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.curcols .cursec{margin-bottom:5px}}
+.curbox #curGo{background:linear-gradient(180deg,#5c7cfa,#364fc7);box-shadow:0 4px 0 #1e2a78;color:#fff}
+.curhd{display:flex;align-items:center;gap:10px;margin:0 0 10px}.curhd .ic{font-size:34px;line-height:1}.curhd h2{margin:0;font-size:22px}.curhd .have{margin-left:auto;font-size:14px;white-space:nowrap;color:#ffd27a}.curhd .have b{font-size:20px}
+.cursec{margin:0 0 10px;padding:9px 12px;border-radius:11px;background:rgba(0,0,0,.28);border:1px solid #4a2f1c}.cursec h3{margin:0 0 5px;font-size:15px}.cursec.get h3{color:#8ce99a}.cursec.use h3{color:#ffb86b}.cursec ul{margin:0;padding-left:18px;line-height:1.55;font-size:14.5px}.curnote{font-size:13px;opacity:.8;margin:0 0 10px}
 .ghud .hs{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9px;background:#0f0805;border:2px solid #4a2a14;color:#ffe2b0;font-size:15px;white-space:nowrap}
 .ghud .hs b{font-family:"DNF Blade",inherit;font-size:19px;color:#ffd27a;letter-spacing:.5px}
 .ghud .hs.tk b{color:#ffb347}.ghud .hs.fg b{color:#9fd3ff}.ghud .hs.bs b{color:#fff}
@@ -1349,7 +1356,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </head>
 <body>
 <div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
-<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰<span class="ht"> 메뉴</span></button><button id="hHome" type="button">🏠<span class="ht"> 대장간</span></button><span class="hs tk">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침" aria-label="새로고침">🔄<span class="ht"> 새로고침</span></button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><button id="hTac" type="button" hidden>🔑 교사 관리</button><button id="hStu" type="button" hidden>👀 학생 화면 보기</button><button id="hRng" type="button" hidden title="우리 반 문제 범위 바꾸기">📚<span class="ht"> 범위</span></button><button id="hOnl" type="button" hidden title="우리 반 학생 접속 현황">🟢<span class="ht"> 접속 현황</span></button><span id="hSex" class="hsex" hidden><button type="button" data-sex="m">👦<span> 남</span></button><button type="button" data-sex="f">👧<span> 여</span></button></span><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
+<div class="ghud" id="gHud"><button id="roomMenu" type="button">☰<span class="ht"> 메뉴</span></button><button id="hHome" type="button">🏠<span class="ht"> 대장간</span></button><span class="hs tk" data-cur="tk" role="button" tabindex="0" title="강화권은 어디서 얻고 어디서 쓸까요?">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd" data-cur="gold" role="button" tabindex="0" title="골드는 어디서 얻고 어디서 쓸까요?">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg" data-cur="frag" role="button" tabindex="0" title="검 조각은 어디서 얻고 어디서 쓸까요?">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침" aria-label="새로고침">🔄<span class="ht"> 새로고침</span></button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><button id="hTac" type="button" hidden>🔑 교사 관리</button><button id="hStu" type="button" hidden>👀 학생 화면 보기</button><button id="hRng" type="button" hidden title="우리 반 문제 범위 바꾸기">📚<span class="ht"> 범위</span></button><button id="hOnl" type="button" hidden title="우리 반 학생 접속 현황">🟢<span class="ht"> 접속 현황</span></button><span id="hSex" class="hsex" hidden><button type="button" data-sex="m">👦<span> 남</span></button><button type="button" data-sex="f">👧<span> 여</span></button></span><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
 <header class="band wrap">
   <div class="brand"><span class="bmark"><img src="img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button><button class="ghost pnbtn rngchip" id="rngTop" data-rngopen type="button" title="문제 범위 바꾸기" hidden></button><button class="ghost pnbtn onlchip" id="onlTop" type="button" title="학생 접속 현황" hidden>🟢 접속 현황</button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
   <div class="who" id="who"></div>
@@ -1405,7 +1412,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   <div class="qdim" id="qDim"></div>
   <div class="side">
     <div class="qtop"><span>✏️ 문제 풀기</span><span class="qtb"><button id="qBug" type="button" title="문제가 이상하면 알려 주세요">🐞 오류 신고</button><button id="qClose" type="button">✕ 닫기</button></span></div>
-    <div class="goldbar"><svg class="coin" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="cg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc83d"/><stop offset="1" stop-color="#b86e00"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#cg)" stroke="#7a4a00" stroke-width="2"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#a86400" stroke-width="1.6" opacity=".7"/><text x="20" y="25.5" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="15" fill="#7a4a00">G</text></svg><div class="gl"><small>가진 골드</small><b id="sGold">0</b><span class="frg">검 조각 <b id="sFrag" style="font-size:inherit;font-family:inherit;color:inherit">0</b>개</span></div><button class="gs" data-tab="shop">상점 가기 →</button></div>
+    <div class="goldbar"><svg class="coin" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="cg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc83d"/><stop offset="1" stop-color="#b86e00"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#cg)" stroke="#7a4a00" stroke-width="2"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#a86400" stroke-width="1.6" opacity=".7"/><text x="20" y="25.5" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="15" fill="#7a4a00">G</text></svg><div class="gl" data-cur="gold" role="button" tabindex="0"><small>가진 골드 ⓘ</small><b id="sGold">0</b><span class="frg" data-cur="frag">검 조각 <b id="sFrag" style="font-size:inherit;font-family:inherit;color:inherit">0</b>개</span></div><button class="gs" data-tab="shop">상점 가기 →</button></div>
     <div class="card rangebar">
       <div class="rb-text"><b>문제 범위</b><span id="rangeSum"></span></div>
       <button class="btn sm" id="openRange">범위 고르기</button>
@@ -1588,6 +1595,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
   <h2 id="onlT">🟢 접속 현황</h2><div class="onlbar"><select id="onlCls" hidden></select><span id="onlSum"></span></div>
   <div class="onlgrid" id="onlGrid"></div>
   <p class="onlnote"><i class="onlk now"></i>지금 접속 중 = 5분 안에 문제를 풀거나 강화한 학생 · <i class="onlk today"></i>오늘 들어옴 · <i class="onlk off"></i>오늘 안 들어옴. 학생 기록이 저장된 시각으로 보여요(5초마다 새로 고침).</p></div></div>
+<div class="gate" id="curModal" hidden><div class="gbox curbox"><div class="curchips" id="curChips"></div><div id="curBody"></div><div class="actions" style="justify-content:center;gap:8px"><button class="btn ghost" id="curGo" type="button" hidden></button><button class="btn" id="curOk" type="button">알겠어요</button></div></div></div>
 <div class="gate" id="ntModal" hidden><div class="gbox" style="text-align:center;max-width:420px"><div id="ntIc" style="font-size:44px;line-height:1">⏳</div><h2 id="ntTitle" style="margin:8px 0 6px"></h2><p id="ntText" style="margin:0 0 16px;line-height:1.6"></p><div class="actions" style="justify-content:center"><button class="btn" id="ntOk">확인</button></div></div></div>
 <div class="gate" id="grModal" hidden><div class="gbox">
   <h2>몇 학년 몇 반 몇 번이에요?</h2>
@@ -4175,6 +4183,41 @@ document.addEventListener('submit',async e=>{
   applyRange();renderWho();save();
   if(!S.rangeSet)openRangePicker(true);else maybeTut();
 });
+// 재화 안내(v1.10.0): 강화권·골드·조각·정수·메달·입장권을 누르면 어디서 얻고 어디서 쓰는지 보여 줘요(서버 안 씀)
+const CUR={
+ tk:{ic:'🎫',nm:'강화권',n:()=>test?'∞':S.tk,
+  get:['문제 맞히기: 1장 (📝 문장제·어려운 문제는 2장)','특훈의 방 탈출: +2장','시험의 탑 10층마다 첫 돌파 보상','시즌 순위 보상 (1~10등)','상점 「검 조각」: 조각 10개 → 1장','보스 정수 상점: 정수 4개 → 5장'],
+  use:['강화 1번에 1장 (5장·10장·연속 강화도 1번에 1장씩)']},
+ gold:{ic:'🪙',nm:'골드',n:()=>S.gold,
+  get:['검 팔기 (단계가 높을수록 많이)','반 협동 보스 처치 보상','시험의 탑 10층마다 첫 돌파 보상','남은 보스 공격권: 주가 바뀌면 1장에 100골드','상점 「검 조각」: 조각 10개 → 300골드','보스 정수 상점: 정수 6개 → 2만 골드'],
+  use:['상점: 강화대 배경·망치·검·꾸미기·기타','망치 강화 (장비 탭 망치 가방)','부서진 검 되살리기 (상점 「검 조각·복구」)'],go:['상점 가기',()=>setTab('shop')]},
+ frag:{ic:'💎',nm:'검 조각',n:()=>Math.max(0,S.frag-fragHold),
+  get:['검이 부서질 때: 검 단계만큼 (+20 검 → 20개, 파멸의 망치는 더 많이)','반 협동 보스 처치 보상','시험의 탑 10층마다 첫 돌파 보상','보스 정수 상점: 정수 5개 → 40개'],
+  use:['상점 「검 조각」: 강화권·골드·강화 주문서·파괴 방지 부적·콤보 방패로 바꾸기','부서진 검 되살리기','상점에서 조각으로 검 사기','망치 강화 +4부터'],go:['검 조각 상점 가기',()=>shopOpen('frag')]},
+ ess:{ic:'💠',nm:'보스 정수',n:()=>S.ess||0,
+  get:['반 협동 보스를 잡으면: 2번 이상 공격한 사람 3개','딜 1등 +3개, 2~3등 +2개','마지막 한 방(보스 슬레이어) +2개'],
+  use:['보스전 탭의 정수 상점: 강화권 5장·검 조각 40개·파괴 방지 부적·골드 2만','보스 전용 염색 4가지'],go:['보스전 가기',()=>setTab('boss'),'tabBoss']},
+ med:{ic:'🏅',nm:'탑 메달',n:()=>{try{return fmtN(TW().med)}catch(e){return 0}},
+  get:['시험의 탑 한 판 깨면: 2 + 층÷5 개','못 깨도 1개'],
+  use:['시험의 탑 상점: 공격력·공격 속도·이동 속도·치명타·시간·관통 올리기 (살 때마다 값이 올라요)'],go:['시험의 탑 가기',()=>setTab('tower'),'tabTower']},
+ ttk:{ic:'🎟',nm:'탑 입장권',n:()=>{try{return twFree()?'∞':TW().tk}catch(e){return 0}},
+  get:['문제를 10개 맞힐 때마다 1장','하루 최대 10장, 20장까지 모아 둘 수 있어요'],
+  use:['시험의 탑 1판 도전에 1장'],note:'시험의 탑은 검 최고 기록 +30부터 들어갈 수 있어요.',go:['시험의 탑 가기',()=>setTab('tower'),'tabTower']}};
+let curK='';
+function curOpen(k){if(!CUR[k])return;curK=k;const c=CUR[k],li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('curChips').innerHTML=Object.keys(CUR).map(x=>`<button type="button" data-curk="${x}" aria-pressed="${x===k}">${CUR[x].ic} ${CUR[x].nm}</button>`).join('');
+  let n;try{n=c.n()}catch(e){n=0}n=typeof n==='number'?n.toLocaleString('ko-KR'):n;
+  $('curBody').innerHTML=`<div class="curhd"><span class="ic">${c.ic}</span><h2>${c.nm}</h2><span class="have">내 ${c.nm} <b>${n}</b></span></div>
+   <div class="curcols"><div class="cursec get"><h3>➕ 얻는 곳</h3><ul>${li(c.get)}</ul></div><div class="cursec use"><h3>➖ 쓰는 곳</h3><ul>${li(c.use)}</ul></div></div>${c.note?`<p class="curnote">※ ${esc(c.note)}</p>`:''}`;
+  const g=$('curGo'),ok=c.go&&(!c.go[2]||!$(c.go[2]).hidden);g.hidden=!ok;if(ok)g.textContent=c.go[0];
+  $('curModal').hidden=false;setTimeout(()=>{$('curOk').focus({preventScroll:true});$('curModal').scrollTop=0},0)}
+document.addEventListener('click',e=>{
+  const ck=e.target.closest('[data-curk]');if(ck){curOpen(ck.dataset.curk);return}
+  if(e.target.id==='curOk'||e.target.id==='curModal'){$('curModal').hidden=true;return}
+  if(e.target.id==='curGo'){$('curModal').hidden=true;const c=CUR[curK];if(c&&c.go)c.go[1]();return}
+  const d=e.target.closest('[data-cur]');if(d&&!e.target.closest('button:not([data-cur])')){curOpen(d.dataset.cur)}});
+document.addEventListener('keydown',e=>{if(!$('curModal').hidden&&e.key==='Escape'){$('curModal').hidden=true;return}
+  const d=e.target.closest&&e.target.closest('[data-cur]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();curOpen(d.dataset.cur)}});
 function showNotice(title,html,ic){$('ntIc').textContent=ic||'⏳';$('ntTitle').textContent=title;$('ntText').innerHTML=html;$('ntModal').hidden=false;setTimeout(()=>$('ntOk').focus(),0)}
 document.addEventListener('click',e=>{if(e.target.id==='ntOk'||e.target.id==='ntModal'){$('ntModal').hidden=true;$('ntIc').textContent='⏳'}});
 function closeGr(){$('grModal').hidden=true;$('grCancel').hidden=true;grChange=false;$('grModal').querySelector('h2').textContent='몇 학년 몇 반 몇 번이에요?'}
@@ -6991,8 +7034,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.9.9';
+const APP_VER='1.10.0';
 const PATCH=[
+ {v:'1.10.0',d:'2026-12-11',items:[
+  ['💡 강화권·골드·검 조각·보스 정수·탑 메달·탑 입장권을 누르면 어디서 얻고 어디서 쓰는지 알려 줘요.']]},
  {v:'1.9.9',d:'2026-12-11',items:[
   ['⚒️ 강화 버튼 옆에 「5장 강화」「10장 강화」「연속 강화」가 생겼어요. 돌아가는 동안 「■ 중지하기」를 누르면 멈춰요. 검이 부서지거나·부적이 지켜 주거나·강화권이 떨어지면 저절로 멈춰요.']]},
  {v:'1.9.8',d:'2026-12-11',items:[
@@ -7383,7 +7428,7 @@ const ESS_RW={all:3,r1:3,r23:2,slay:2},essOf=(i,slay)=>ESS_RW.all+(i===0?ESS_RW.
 const ESS_SHOP=[{id:'tk',ic:'🎫',nm:'강화권 5장',c:4,give:()=>{S.tk+=5}},{id:'fr',ic:'🧩',nm:'검 조각 40개',c:5,give:()=>{S.frag+=40;S.fragTotal+=40;fragLog(40,'shop','보스 정수 상점')}},
   {id:'wd',ic:'🧿',nm:'파괴 방지 부적 1개',c:8,give:()=>{S.ward=(+S.ward||0)+1}},{id:'gd',ic:'💰',nm:'골드 2만',c:6,give:()=>{S.gold+=20000}}];
 function essShopHTML(){const own=c=>S.cos.includes(c.id),dy=COS.filter(c=>c.ess);
-  return `<div class="essbox"><div class="esshd"><h3>💠 보스 정수 상점</h3><span class="essme">내 정수 <b>${S.ess||0}</b>개</span></div>
+  return `<div class="essbox"><div class="esshd"><h3>💠 보스 정수 상점</h3><span class="essme" data-cur="ess" role="button" tabindex="0">내 정수 <b>${S.ess||0}</b>개</span></div>
    <p class="esssub">보스를 쓰러뜨리면 받아요: 참여 ${ESS_RW.all} · 딜 1등 +${ESS_RW.r1} · 2~3등 +${ESS_RW.r23} · 마지막 한 방 +${ESS_RW.slay}</p>
    <div class="essgrid">${ESS_SHOP.map(x=>`<button type="button" class="essit" data-essbuy="${x.id}" ${(S.ess||0)<x.c?'disabled':''}><span class="ic">${x.ic}</span><span class="nm">${x.nm}</span><span class="pr">💠 ${x.c}</span></button>`).join('')}
    ${dy.map(c=>`<button type="button" class="essit${own(c)?' own':''}" data-essbuy="${c.id}" ${own(c)||(S.ess||0)<c.ess?'disabled':''}><span class="ic"><img class="cohead" src="${cosIcon(c)}" alt=""></span><span class="nm">${esc(c.name)}<small>보스 전용 염색</small></span><span class="pr">${own(c)?'보유 · 꾸미기에서 입기':`💠 ${c.ess}`}</span></button>`).join('')}</div>
@@ -7513,7 +7558,7 @@ function twMobSVG(f,i){const [c1,c2]=TW_MOBC[Math.floor((f-1)/10)%10],t=(Math.fl
  if(t===0)return `<svg viewBox="0 0 16 16"><path d="M3 14h10v-1h1v-4h-1v-2h-1v-1h-1v-1h-6v1h-1v1h-1v2h-1v4h1z" fill="${c1}"/><path d="M3 14h10v-1h1v-2h-12v2h1z" fill="${c2}"/><rect x="5" y="8" width="2" height="2" fill="#111"/><rect x="9" y="8" width="2" height="2" fill="#111"/><rect x="5" y="8" width="1" height="1" fill="#fff"/><rect x="9" y="8" width="1" height="1" fill="#fff"/></svg>`;
  if(t===1)return `<svg viewBox="0 0 16 16"><path d="M1 6h2v1h2v-1h1v-1h4v1h1v1h2v-1h2v3h-1v1h-2v1h-2v1h-4v-1h-2v-1h-2v-1h-1z" fill="${c2}"/><path d="M6 5h4v1h1v4h-6v-4h1z" fill="${c1}"/><rect x="6" y="7" width="1" height="1" fill="#ff0"/><rect x="9" y="7" width="1" height="1" fill="#ff0"/></svg>`;
  return `<svg viewBox="0 0 16 16"><path d="M4 2h8v1h1v6h-1v1h-1v2h-6v-2h-1v-1h-1v-6h1z" fill="${c1}"/><path d="M4 9h8v1h-1v2h-6v-2h-1z" fill="${c2}"/><rect x="5" y="5" width="2" height="2" fill="#111"/><rect x="9" y="5" width="2" height="2" fill="#111"/><rect x="7" y="7" width="2" height="1" fill="#111"/><rect x="5" y="12" width="1" height="2" fill="${c2}"/><rect x="10" y="12" width="1" height="2" fill="${c2}"/></svg>`}
-function twPills(){const t=TW();twToday();return `<span class="twpill">${pi('coin')} 메달 <b>${fmtN(t.med)}</b></span><span class="twpill">${pi('ticket')} 입장권 <b>${twFree()?'∞':t.tk}</b>${twFree()?` <small>${test?'테스트':'시험판'}</small>`:'/'+TW_HOLD}</span><span class="twpill">${pi('trophy')} 최고 <b>${t.best}</b>층</span>`}
+function twPills(){const t=TW();twToday();return `<span class="twpill" data-cur="med" role="button" tabindex="0">${pi('coin')} 메달 <b>${fmtN(t.med)}</b></span><span class="twpill" data-cur="ttk" role="button" tabindex="0">${pi('ticket')} 입장권 <b>${twFree()?'∞':t.tk}</b>${twFree()?` <small>${test?'테스트':'시험판'}</small>`:'/'+TW_HOLD}</span><span class="twpill">${pi('trophy')} 최고 <b>${t.best}</b>층</span>`}
 function renderTower(){const box=$('towerBody');if(!box)return;const t=TW();twToday();
   if(twView==='gate'){document.body.classList.remove('dng');
     const nf=Math.min(TW_MAX,Math.ceil((t.best+1)/10)*10);
