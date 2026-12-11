@@ -1860,7 +1860,7 @@ const FBV='10.14.1',CDN=`https://www.gstatic.com/firebasejs/${FBV}/`;
 // 선생님 계정 요청이 오면 관리자 Gmail로 알림 (구글 Apps Script 웹 앱 주소). 비워 두면 알림을 보내지 않아요.
 const NOTIFY_URL='https://script.google.com/macros/s/AKfycbysXb-nJj3-J7MdataqfxQ58bcTOqFHtks0S3Ocogo3mnC-H7rFr9PkTBuNmxg3fuY8/exec';
 function notifyReq(d){if(!NOTIFY_URL)return;try{fetch(NOTIFY_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'teacher-request',...d})}).catch(()=>{})}catch(e){}}
-const COL_LS='sm_lessons',COL_FB='sm_feedback',COL_TP='sm_tplay',COL_TOP='sm_top',COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers',COL_SCH='sm_schools';
+const COL_LS='sm_lessons',COL_FB='sm_feedback',COL_TP='sm_tplay',COL_TOP='sm_top',COL_ST='sm_students',COL_SET='sm_settings',COL_RANK='sm_rank',COL_T='sm_teachers',COL_SCH='sm_schools',COL_PV='sm_pv';
 // 학교: 처음부터 쓰던 학교는 'main', 나머지는 자동 ID. 학교 목록은 로그인 전에도 읽어요.
 var schools=[],mySchool='main',adminHome=null,loginSch=null;
 const schTag=sc=>`<span class="schtag">🏫 ${esc(schName(sc||'main'))}</span>`; // 요청 목록에 학생 학교 (v1.8.1)
@@ -2003,12 +2003,19 @@ async function flush(){
 }
 // 학생 로그인: 이름 → 로그인용 내부 주소(실제 메일 아님), 비밀번호 4자리 → 로그인 비밀번호
 const normName=s=>String(s||'').trim().replace(/\s+/g,' ');
-async function idEmail(name,sch){
+/* v: 선생님이 비밀번호를 새로 정해 줄 때마다 1, 2, 3… → 같은 이름이라도 새 로그인 주소(새 계정)가 돼요 */
+async function idEmail(name,sch,v){
   const key=sch&&sch!=='main'?`swordmath:${sch}:`:'swordmath:';
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key+normName(name).toLowerCase()));
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key+normName(name).toLowerCase()+(v?'#'+v:'')));
   return 's'+[...new Uint8Array(buf)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')+'@sword-math.app';
 }
 const pinPw=p=>`sword-${p}-math`;
+/* 비밀번호 초기화 번호표(sm_pv/{이름 주소}): 로그인 전에 읽어서 새 계정(v)부터 들어가 봐요. 못 읽거나 틀리면 원래 계정으로 */
+const pvKey=async(name,sch)=>(await idEmail(name,sch)).split('@')[0];
+async function pvGet(name,sch){try{const d=await FF.getDoc(FF.doc(fs,COL_PV,await pvKey(name,sch)));return d.exists()?+d.data().v||0:0}catch(e){return 0}}
+async function signInName(name,sch,p){const v=await pvGet(name,sch);
+  if(v){try{return await FA.signInWithEmailAndPassword(auth,await idEmail(name,sch,v),pinPw(p))}catch(x){}}
+  return await FA.signInWithEmailAndPassword(auth,await idEmail(name,sch),pinPw(p))}
 function authMsg(x){
   const c=(x&&x.code)||'';
   if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return '이름이나 비밀번호가 달라요. 다시 확인해 볼까요?';
@@ -2924,19 +2931,22 @@ if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>
 // ---- 걸어 다니는 대장간 방(예시): 바닥을 누르면 걸어가고, 가까이 가면 버튼이 떠요 ----
 {
 const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),backB=$('roomBack'),hint=$('roomHint');
+/* 학교 와이파이가 느리거나 잠깐 끊기면 그림 받기가 실패할 수 있어요(v1.9.3). 실패하면 1.5초·3초·6초…(최대 20초 간격) 뒤 다시 받아요.
+   예전엔 한 번 실패하면 끝이라 배경 없이 캐릭터만 걷거나 망치·캐릭터가 안 보였어요 */
+function imgRetry(im,src,n){n=n||0;im.onerror=()=>{if(n>=10)return;setTimeout(()=>imgRetry(im,src,n+1),Math.min(20000,1500*2**n))};im.src=n?src+(src.includes('?')?'&':'?')+'r='+n:src;return im}
 const bg=document.createElement('canvas'),bx=bg.getContext('2d');
 const RW=680,RH=200,Q=3;let sizeKey='',W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},pc=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
 const keys={};const joyEl=$('roomJoy'),knob=joyEl&&joyEl.firstElementChild;
 /* 바닥 돌판(제미나이 그림 → tools/raw_assets.py floor, 200칸 이어 붙이는 타일) */
 /* 대장간 방 그림(제미나이, tools/raw_assets.py forge): 벽·화로·액자·걸이·문·포털·시험의 탑 문이 다 그림에 있고, 학생마다 다른 검·망치만 위에 그려요.
    FG=0으로 바꾸면 예전 코드 그림 방으로 돌아가요. 그림 도트 한 칸 ≈ 방 2.3칸이라 캐릭터도 2.3배(HK) */
-const FG=1,HK=2.3,forgeImg=new Image(),forgeAnv=new Image();forgeImg.onload=()=>{if(WW)drawBg()};forgeImg.src='../img/forge/room.webp';forgeAnv.src='../img/forge/anvil.png';
+const FG=1,HK=2.3,forgeImg=new Image(),forgeAnv=new Image();forgeImg.onload=()=>{if(WW)drawBg()};imgRetry(forgeImg,'../img/forge/room.webp');imgRetry(forgeAnv,'../img/forge/anvil.png');
 const FGA={box:[264,132,318,185],face:[283,314,136]};   /* 오려 낸 모루 그림 자리, 모루 윗면(x0,x1,y) */
-const floorImg=new Image();floorImg.onload=()=>{if(WW)drawBg()};floorImg.src='../img/floor.png';
+const floorImg=new Image();floorImg.onload=()=>{if(WW)drawBg()};imgRetry(floorImg,'../img/floor.png');
 /* 상점 방(예시): 제미나이 그림을 배경으로 깔고 그 위를 걸어 다녀요 */
-const shopImg=new Image();shopImg.src='../img/shop/room2.webp';
+const shopImg=imgRetry(new Image(),'../img/shop/room2.webp');
 /* 상점 주인 도트(60×60칸 4개: 서 있기·눈 감기·손 흔들기·웃기) — 카운터 뒤에 서고, 카운터 그림(counter.png)을 한 번 더 덮어 허리 아래를 가려요 */
-const kpIm=new Image(),ctIm=new Image();kpIm.src='../img/shop/keeper.png';ctIm.src='../img/shop/counter.png';const KP={x:352,b:137,u:1,w:60};let kpLaugh=0,kpWave=0,kpNear=false,kpMsg='',kpBlink=0;
+const kpIm=new Image(),ctIm=new Image();imgRetry(kpIm,'../img/shop/keeper.png');imgRetry(ctIm,'../img/shop/counter.png');const KP={x:352,b:137,u:1,w:60};let kpLaugh=0,kpWave=0,kpNear=false,kpMsg='',kpBlink=0;
 function keeperDraw(c,t){if(!kpIm.complete||!kpIm.naturalWidth)return;
   const m=($('shopMsg')||{}).textContent||'';if(m!==kpMsg){if(kpMsg!==null&&/샀어요/.test(m))kpLaugh=t+1800;kpMsg=m}
   const nr=!!pc&&Math.abs(pc.x-357)<45;if(nr&&!kpNear)kpWave=t+1600;kpNear=nr;
@@ -3080,12 +3090,12 @@ function drawBg(){
 function loadDisp(){
   let key='';try{key=repLv()+'|'+curHam().id+'|'+S.w.L+'|'+(subHam()?S.ham2:'')}catch(e){return}
   if(key===dispKey)return;dispKey=key;const [L,hid,wl,sid]=key.split('|');
-  if(sid){const bi=new Image();bi.onload=()=>{hmBack=shrink(bi,13*Q*(FG?HK:1))};bi.src=`../img/hm-${sid}.webp`}else hmBack=null;
+  if(sid){const bi=new Image();bi.onload=()=>{hmBack=shrink(bi,13*Q*(FG?HK:1))};imgRetry(bi,`../img/hm-${sid}.webp`)}else hmBack=null;
   try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(+wl),+wl%STEP,'av',+wl,false)}</svg>`;
     svgImg(svg,im=>{anvImg=shrink(im,44*Q)})}catch(e){}
   try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(+L),+L%STEP,'rm',+L,false)}</svg>`;
     svgImg(svg,im=>{swImg=shrink(im,(FG?57:40)*Q)})}catch(e){}
-  const hi=new Image();hi.onload=()=>{hmImg=shrink(hi,(FG?26:18)*Q);hmHand=shrink(hi,15*Q*(FG?HK:1))};hi.src=`../img/hm-${hid||'wood'}.webp`}
+  const hi=new Image();hi.onload=()=>{hmImg=shrink(hi,(FG?26:18)*Q);hmHand=shrink(hi,15*Q*(FG?HK:1))};imgRetry(hi,`../img/hm-${hid||'wood'}.webp`)}
 /* +100 이상 신화 검(../img/sw/m*.png·webp)과 날개(../img/wing*.webp)는 바깥 그림 파일이라, SVG를 data URL 그림으로 바꿔 캔버스에 그릴 때는 안 보여요.
    그래서 그 파일들을 먼저 data URL로 바꿔 SVG 안에 넣은 뒤 그림으로 만들어요(한 번 읽은 건 IMG_DU에 저장). */
 const IMG_DU={};
@@ -3126,7 +3136,7 @@ function disp(c,t){
   const tw=.5+.5*Math.sin(t*2.2);c.fillStyle=`rgba(255,240,200,${.05+.06*tw})`;c.fillRect(L_.sw-8,wallH-38,16,26);c.fillRect(L_.hm-8,wallH-38,16,26);
 }
 /* 제미나이 모루(../img/anvil.png, 144×119칸 → 방에서는 1/3칸씩 48×40(화면 점 1개 = 그림 1칸이라 또렷)). 받침 가운데가 A, 윗면은 그림 y12·x55~143 */
-const anvilImg=new Image();anvilImg.src='../img/anvil.png';
+const anvilImg=imgRetry(new Image(),'../img/anvil.png');
 const AV={s:1/3,cx:84,face:12,fx0:55,fx1:143};
 function anvil(c,t){
   if(FG){const gl=.5+.5*Math.sin(t*3),[bx0,by0,bx1,by1]=FGA.box,[f0,f1,fy]=FGA.face,x=A.x;
@@ -3192,7 +3202,7 @@ function sparks(c,dt){
 }
 /* 2배 도트 캐릭터(../img/hero/male.png·female.png 13칸, tools/raw_assets.py hero2, 예전 캐릭터를 다시 그린 것): 0 서 있기, 1~4 걷기, 5 뒷모습, 6~9 뒷모습 걷기, 10~12 점프.
    도트 1칸 = 방 4/3칸(화면 캔버스 4점) — 그림 방에서만 써요(꾸미기는 아직 안 보여요). 예시: 남·여는 localStorage 'sm-hero'='f'면 여자 */
-const HERO_ON=1,HERO={w:48,h:52,b:50,u:4/3},heroIm={m:new Image(),f:new Image()};heroIm.m.src='../img/hero/male.png?v=57';heroIm.f.src='../img/hero/female.png?v=57';/* 그림을 바꾸면 ?v= 숫자도 올려요(기기에 남은 예전 그림 대신 새로 받게) */
+const HERO_ON=1,HERO={w:48,h:52,b:50,u:4/3},heroIm={m:new Image(),f:new Image()};imgRetry(heroIm.m,'../img/hero/male.png?v=57');imgRetry(heroIm.f,'../img/hero/female.png?v=57');/* 그림을 바꾸면 ?v= 숫자도 올려요(기기에 남은 예전 그림 대신 새로 받게) */
 /* 남·여는 학생 기록(S.sex)에 저장해요. 기록에 없으면 이 기기 저장(sm-hero), 그것도 없으면 남자 */
 const heroCur=()=>heroIm[mySex()],heroOf=wr=>heroIm[wr&&(wr.sx==='m'||wr.sx==='f')?wr.sx:mySex()];
 window.__heroRedo=()=>heroRedo();
@@ -3326,10 +3336,22 @@ function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u,bk=fi>=5&&fi<=9,ov=heroOverla
   c.drawImage(heroSheet(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore();heroOvDraw(c,bk?ov[2]:ov[1],fi,flip,sc)}
 /* 망치 든 손: 서 있기·걷기 1~4 그림마다 앞손(도트 칸) 자리와 망치 기울기. 망치를 그린 뒤 손가락만 다시 덮어 쥔 것처럼 보여요 */
 const HHAND=[[32,37],[34,35.6],[24.5,37.3],[35.4,35.4],[32.6,35.5]],HANG=[.4,.6,1.05,.65,.45];
+/* 🔥 불꽃 신발: 신발 도트(칸마다 찾은 자리)에서 도트 불씨가 계속 피어올라요. 걸으면 뒤로 끌리는 꼬리 */
+const flameFx={ps:[],t:0,acc:0,sc:''},FLC=['#fff6c8','#ffe05a','#ffb21f','#ff7a12','#e8400c','#a8240a','#5a1a10'];
+function flameFeet(fi){const m=heroPrep(heroCur());if(!m.feet)m.feet=[];if(!m.feet[fi]){const a=[];for(let y=40;y<m.H;y++)for(let x=0;x<HERO.w;x++)if(m.cls[y*m.W+fi*HERO.w+x]===5)a.push([x,y]);m.feet[fi]=a}return m.feet[fi]}
+function flameDraw(c,fi,flip){if((S.wear||{}).shoe!=='shoe_flame'){flameFx.ps.length=0;return}
+  const now=performance.now(),dt=Math.min(.05,flameFx.t?(now-flameFx.t)/1000:0);flameFx.t=now;if(flameFx.sc!==scene){flameFx.sc=scene;flameFx.ps.length=0}
+  const u=HERO.u,ft=flameFeet(fi),ps=flameFx.ps;
+  if(ft.length){flameFx.acc+=dt*(walking?90:75);while(flameFx.acc>=1){flameFx.acc--;const [x,y]=ft[Math.random()*ft.length|0];
+    ps.push({x:pc.x+(flip?-1:1)*(x+.5-HERO.w/2)*u,y:pc.y+(y-HERO.b)*u,vx:(walking?-face*(5+Math.random()*9):(Math.random()-.5)*7),vy:-(20+Math.random()*24),l:0,L:.4+Math.random()*.45,s:Math.random()<.45?2:1})}}
+  c.save();c.globalCompositeOperation='lighter';
+  for(let i=ps.length-1;i>=0;i--){const q=ps[i];q.l+=dt;if(q.l>=q.L){ps.splice(i,1);continue}const k=q.l/q.L;q.x+=q.vx*dt+Math.sin((q.l+i)*14)*.12;q.y+=q.vy*dt;q.vy*=.985;
+    c.globalAlpha=k<.7?1:1-(k-.7)/.3;c.fillStyle=FLC[Math.min(FLC.length-1,k*FLC.length|0)];const z=(k<.5?q.s:1)*u;c.fillRect(Math.round(q.x/u)*u-z/2,Math.round(q.y/u)*u-z/2,z,z)}
+  c.restore()}
 function heroDraw(c){const fr=walking?1+((walkT/7|0)%4):0;
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(pc.x,pc.y,11,2.6,0,0,Math.PI*2);c.fill();
   if(hmBack){c.save();c.translate(pc.x-face*6,pc.y-30);c.scale(-face,1);c.rotate(.55);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-20,20,20);c.restore()}
-  heroNew(c,fr,face<0);
+  heroNew(c,fr,face<0);flameDraw(c,fr,face<0);
   if(hmHand){const [hx,hy]=HHAND[fr]||HHAND[0],u=HERO.u;c.save();c.translate(Math.round(pc.x*3)/3+face*(hx+.5-HERO.w/2)*u,Math.round(pc.y*3)/3+(hy+.5-HERO.b)*u);c.scale(face,1);c.rotate(HANG[fr]||.3);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-14,-24,28,28);/* 망치 크기 28(손잡이 아래쪽을 쥐어요) */c.restore();
     const m=heroPrep(heroCur());if(m.hand){c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(face<0)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(m.hand,fr*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}}}
 function hero(c){
@@ -3438,7 +3460,7 @@ function step(now){
     else{goB.style.translate='';if(FG&&cur.id==='anvil')goB.style.top=Math.min(cur.top,pc.y-66)*S2+'px';/* 강화대 뒤에 서면 버튼이 머리를 가리지 않게 위로 */const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
   if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shopImg,0,0,WW,H)}else r(ctx,0,0,WW,H,'#1c0f09');shopBgs(ctx);shopHams(ctx);keeperDraw(ctx,t);ctx.imageSmoothingEnabled=false;hero(ctx);ctx.restore();edges(ctx,t)}else{
-  ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
+  if(FG&&forgeImg.complete&&forgeImg.naturalWidth){const kx=forgeImg.naturalWidth/(WW*Q),ky=forgeImg.naturalHeight/(H*Q);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(forgeImg,camX*Q*kx,0,W*Q*kx,H*Q*ky,0,0,W,H);ctx.imageSmoothingEnabled=false}else ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
   if(sa){shopDoor(ctx,sa.door);anvil(ctx,t);heroBack(ctx,sa)}
   else if(pc.y<A.y){hero(ctx);anvil(ctx,t)}else{anvil(ctx,t);hero(ctx)}
   sparks(ctx,dt);ctx.restore();light(ctx,t);edges(ctx,t)}
@@ -3466,6 +3488,13 @@ window.addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 /* 강화 탭 = 게임 화면. 「☰ 메뉴」를 누르면 원래 화면, 강화 탭을 직접 누르거나 「🎮 게임 화면」을 누르면 다시 게임 화면 */
 let roomOff=false;try{roomOff=localStorage.getItem('sm-room')==='off'}catch(e){}
 window.smRoom=on=>{roomOff=!on;setTab('forge')};
+/* 튜토리얼용: 대장장이를 그 자리로 옮겨요. 'in'=강화대 안, 'start'=처음 자리, ''=그대로 */
+window.smRoomAt=id=>{if(scene!=='forge'){scene='forge';spots=forgeSpots;fadeA=null;exA=null;shopA=null}
+  if(id==='in'){room.hidden=true;backB.hidden=false;return}
+  room.hidden=false;backB.hidden=true;joy=null;for(const k in keys)keys[k]=0;layout();
+  if(id&&pc){const s=forgeSpots.find(s=>s.id===id);if(id==='start'){pc.x=A.x-40;pc.y=Math.min(H-10,A.y+26)}else if(s){pc.x=s.x+(id==='anvil'?-22:0);pc.y=s.y}
+    pc.x=Math.min(Math.max(pc.x,xMin()),xMax());pc.y=Math.min(Math.max(pc.y,yMin()),H-3);camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));cur=null;goB.hidden=true}
+  start()};
 const roomSet=()=>{const on=!roomOff&&tab==='forge';document.body.classList.toggle('roomMode',on);if(on)start()};
 {const st0=setTab;setTab=function(t){st0(t);if(!['equip','prof','shop'].includes(t))roomSet()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab="forge"]');if(b&&b.closest('#tabs')){roomOff=false;roomSet()}});
@@ -3518,6 +3547,9 @@ document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;i
   const b=goB.getBoundingClientRect(),t=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);if(!t||!goB.contains(t))return;e.preventDefault();goB.click()});
 backB.addEventListener('click',()=>{room.hidden=false;backB.hidden=true;joy=null;pc.x=A.x-20;pc.y=Math.min(H-3,A.y+8);cur=null;goB.hidden=true;start()});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(room);
+/* 느린 크롬북은 그래픽 메모리가 모자라면 캔버스를 지웠다가 돌려줘요(contextrestored). 그때 미리 그려 둔 캐릭터·망치·걸이대 그림을 다시 만들어요 */
+const roomRedo=()=>{try{heroSh.clear();heroOv.clear();heroIm.m._m=heroIm.f._m=null}catch(e){}SPR=null;dispKey='';rackKey='';rackCv=null;sizeKey='';start()};
+[cv,bg].forEach(c=>c.addEventListener('contextrestored',roomRedo));window.__roomRedo=roomRedo;
 new ResizeObserver(()=>{if(layout())start()}).observe(room);
 if(window.__smTest){window.__smTest.room=()=>({scene,W,H,WW,camX,S:S2,A:{...A},me:{...pc},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg,rack:rackKey});
   window.__smTest.maxG=()=>Math.max(...enabled.map(id=>+U[id].sem[0]));
@@ -3683,20 +3715,26 @@ function sfxBoom(){
   const buf=AC.createBuffer(1,n,SR);buf.copyToChannel(out,0);const src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);src.start();
 }
 /* 처음 들어오면 튜토리얼 */
+/* 처음 온 학생 튜토리얼(v1.9.1, 대장간 방 기준). go:'room'이면 게임 화면으로, at=대장장이를 그 자리로 옮김
+   (start=처음 자리, in=강화대 안, 그 밖은 forgeSpots id). el은 쉼표로 여러 곳을 한꺼번에 빛낼 수 있어요 */
 const TUT=[
- {t:'소드매스 마스터에 온 걸 환영해요!',x:'문제를 풀어 강화권을 모으고, 망치로 두드려 전설의 검을 만드는 곳이에요. 어떻게 하는지 하나씩 알려 줄게요.'},
- {tab:'forge',el:'.qcard',t:'1. 문제 풀기',x:'정답을 맞히면 강화권을 받아요. 연속으로 맞히면 COMBO! 5콤보마다 보너스, 11콤보부터는 강화권을 더 받아요. 객관식은 키보드 숫자 1~4로도 골라요.'},
- {tab:'forge',el:'.rangebar',t:'2. 문제 범위',x:'어떤 단원 문제를 풀지 여기서 골라요. 선생님이 정해 줄 수도 있어요.'},
- {tab:'forge',el:'#hammer',t:'3. 강화!',x:'강화권 1장으로 검을 한 번 두드려요. 5강마다 더 멋진 검으로 변신하고, +30부터는 날개가 생겨요.'},
- {tab:'forge',el:'.odds',t:'4. 강화 확률',x:'성공하면 +1, 유지면 그대로, 파괴되면 나무 검 +0으로 돌아가요. 실패할수록 다음 확률이 조금씩 올라가요. 높은 단계일수록 어려워요!'},
- {tab:'forge',el:'#sellNow',t:'5. 판매',x:'지금 검을 팔아 골드를 받아요. 높은 검일수록 훨씬 비싸요. 두 번 눌러야 팔려요.'},
- {tab:'forge',el:'.goldbar',t:'6. 골드와 검 조각',x:'판 골드가 여기 모여요. 검이 부서지면 그 단계만큼 검 조각도 받아요.'},
- {tab:'forge',el:'#shelfCard',t:'7. 보관함',x:'파괴가 걱정되면 검을 보관하고 새로 시작해요. 같은 단계 검 두 자루를 합치면 다음 단계로 100% 강화돼요.'},
- {tab:'shop',el:'.shopcard',t:'8. 상점',x:'골드로 강화대 배경, 망치, 검(+10·+15·+20)을 살 수 있어요. 좋은 망치는 강화 확률을 올려 주고 특별한 효과도 있어요. 산 망치는 「장비」 탭에서 주 망치·보조 칸에 끼워요. 검 조각은 강화권·골드·주문서·검·파괴 방지 부적·콤보 방패로 바꾸고, 부서진 검을 되살릴 수도 있어요.'},
- {tab:'codex',el:'[data-panel="codex"]',t:'9. 도감',x:'지금까지 만든 검이 여기 모여요. 다음 검은 무엇일까요?'},
- {tab:'rank',el:'#rankCard',t:'10. 랭킹',x:'친구들과 최고 무기, 이번 주에 맞힌 문제 수를 겨뤄요. 별명을 정하면 참여할 수 있어요.',need:()=>!$('tabRank').hidden},
- {tab:'help',el:'[data-panel="help"]',t:'11. 설명',x:'강화 확률과 규칙이 궁금하면 언제든 여기서 봐요. 이 튜토리얼도 여기서 다시 볼 수 있어요.'},
- {tab:'forge',t:'준비 끝!',x:'자, 첫 문제부터 풀어 볼까요? 전설의 검을 만들어 봐요! ⚒️'}];
+ {go:'room',at:'start',t:'소드매스 마스터에 온 걸 환영해요!',x:'문제를 풀어 강화권을 모으고, 망치로 두드려 전설의 검을 만드는 대장간이에요. 「다음」을 눌러 하나씩 둘러봐요!'},
+ {go:'room',at:'start',el:'#roomCv',t:'1. 걸어 다니기',x:'화면을 누른 채 가고 싶은 쪽으로 끌면 대장장이가 걸어가요. 컴퓨터는 방향키로 움직여요. 물건 앞에 서면 버튼이 떠요.'},
+ {go:'room',at:'start',el:'#qFab',t:'2. 문제 풀기',x:'「문제 풀기」를 누르면 문제가 나와요. 맞히면 강화권을 받아요! 연속으로 맞히면 콤보 보너스도 있어요.'},
+ {go:'room',at:'start',el:'#gHud .hs.tk, #gHud .hs.gd, #gHud .hs.fg',t:'3. 강화권·골드·검 조각',x:'내가 가진 강화권·골드·검 조각이 여기 보여요. 골드는 검을 팔아서, 검 조각은 검이 부서지면 받아요.'},
+ {go:'room',at:'anvil',el:'#roomGo',t:'4. 강화대',x:'가운데 모루 앞에 서면 「⚒ 강화하기」 버튼이 떠요. 누르면 강화대로 들어가요.'},
+ {go:'room',at:'in',el:'#hammer',t:'5. 강화!',x:'강화권 1장으로 검을 한 번 두드려요. 5강마다 더 멋진 검으로 변신하고, +30부터는 날개가 생겨요.'},
+ {go:'room',at:'in',el:'.odds',t:'6. 강화 확률',x:'성공하면 +1, 유지면 그대로, 파괴되면 나무 검 +0으로 돌아가요. 실패할수록 다음 확률이 조금씩 올라가요.'},
+ {go:'room',at:'in',el:'#sellNow, #keepNow',t:'7. 팔기·보관',x:'「판매」는 지금 검을 골드로 바꿔요(두 번 눌러야 팔려요). 파괴가 걱정되면 「보관」으로 검을 넣어 두고 새 나무 검으로 시작해요.'},
+ {go:'room',at:'in',el:'#roomBack',t:'8. 방으로 나가기',x:'「◀ 대장간」을 누르면 다시 대장간 방으로 나가요.'},
+ {go:'room',at:'shelf',el:'#plSw, #roomGo',t:'9. 검 보관걸이',x:'보관한 검이 여기 걸려요. 같은 단계 검 두 자루를 합치면 다음 단계 검이 돼요.'},
+ {go:'room',at:'hams',el:'#plHm, #roomGo',t:'10. 망치 보관걸이',x:'산 망치를 바꿔 끼우고 강화하는 곳이에요. 좋은 망치는 강화 확률을 올려 주고 특별한 효과도 있어요.'},
+ {go:'room',at:'shop',el:'#plShop, #roomGo',t:'11. 상점',x:'문으로 들어가면 상점 방! 진열대 앞에서 망치·검·강화대 배경·꾸미기를 사고, 검 조각도 바꿀 수 있어요.'},
+ {go:'room',at:'boss',el:'#plBoss, #roomGo',t:'12. 보스 던전',x:'우리 반 친구들과 함께 주간 보스를 물리쳐요. 문제를 풀다 보면 보스 공격권이 나와요. 쓰러뜨리면 보스 정수를 받아요.'},
+ {go:'room',at:'rank',el:'#plRank, #roomGo',t:'13. 랭킹',x:'시즌 동안 맞힌 문제 수와 최고 무기로 친구들과 겨뤄요.'},
+ {go:'room',at:'tower',el:'#plTower, #roomGo',t:'14. 시험의 탑',x:'검 최고 기록 +30부터 도전할 수 있어요. 15초 안에 몬스터를 물리치며 100층까지 올라가요.'},
+ {go:'room',at:'start',el:'#roomMenu',t:'15. 메뉴',x:'☰ 메뉴 안에 보관함·상점·도감·설명이 있어요. 이 튜토리얼은 「설명」에서 언제든 다시 볼 수 있어요.'},
+ {go:'room',at:'start',t:'준비 끝!',x:'자, 첫 문제부터 풀어 볼까요? 전설의 검을 만들어 봐요! ⚒️'}];
 /* 새로 바뀐 곳 안내: 큰 변화가 있을 때만 NEWS 맨 뒤에 {n:다음 번호, steps:[...]} 추가.
    학생 기록 newSeen(본 번호)보다 큰 것만 튜토리얼 화면으로 보여 줘요. 처음 온 학생은 튜토리얼을 보고 지금 번호까지 본 걸로 쳐요.
    단계: el=빛낼 곳, go='room'(대장간 방)·'shelf'(보관함) 또는 tab=탭 이름 */
@@ -3709,22 +3747,23 @@ const NEWS=[
 const NEWS_N=NEWS.length?NEWS[NEWS.length-1].n:0;
 let tutKind='';
 let tutI=-1,tutOn=false,tutSteps=[];
-function startTut(){if(tutOn)return;tutKind='';tutSteps=TUT.filter(s=>!s.need||s.need());tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.remove('news');showTut()}
+let tutRoomOff=false;/* 「원래 화면」을 고른 학생은 튜토리얼이 끝나면 원래 화면으로 */
+function startTut(){if(tutOn)return;try{tutRoomOff=localStorage.getItem('sm-room')==='off'}catch(e){}tutKind='';tutSteps=TUT.filter(s=>!s.need||s.need());tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.remove('news');showTut()}
 function startNews(){if(tutOn)return;const st=NEWS.filter(g=>g.n>(S.newSeen||0)).flatMap(g=>g.steps).filter(s=>!s.need||s.need());if(!st.length)return;
   tutKind='news';tutSteps=st;tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.add('news');showTut()}
-function endTut(){const k=tutKind;tutOn=false;tutKind='';$('tut').hidden=true;if(!test&&(!S.tutDone||(S.newSeen||0)<NEWS_N)){S.tutDone=true;S.newSeen=NEWS_N;save()}if(k==='news'&&window.smRoom)smRoom(true);else setTab('forge');focusAns()}
+function endTut(){const k=tutKind;tutOn=false;tutKind='';$('tut').hidden=true;if(!test&&(!S.tutDone||(S.newSeen||0)<NEWS_N)){S.tutDone=true;S.newSeen=NEWS_N;save()}if(k==='news'&&window.smRoom)smRoom(true);else if(tutRoomOff&&window.smRoom)smRoom(false);else setTab('forge');if(window.smRoomAt&&document.body.classList.contains('roomMode'))smRoomAt('start');focusAns()}
 function placeTut(){
-  if(!tutOn)return;const s=tutSteps[tutI],hole=$('tutHole'),box=$('tutBox'),el=s.el&&document.querySelector(s.el);
+  if(!tutOn)return;const s=tutSteps[tutI],hole=$('tutHole'),box=$('tutBox'),els=s.el?[...document.querySelectorAll(s.el)].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().width):[],el=els[0];
   const bw=box.offsetWidth,bh=box.offsetHeight,W=innerWidth,H=innerHeight;
-  if(!el||!el.getClientRects().length){hole.classList.add('none');Object.assign(hole.style,{left:W/2+'px',top:H/2+'px',width:0,height:0});Object.assign(box.style,{left:(W-bw)/2+'px',top:(H-bh)/2+'px'});return}
-  hole.classList.remove('none');const r=el.getBoundingClientRect(),pad=8;
+  if(!el){hole.classList.add('none');Object.assign(hole.style,{left:W/2+'px',top:H/2+'px',width:0,height:0});Object.assign(box.style,{left:(W-bw)/2+'px',top:(H-bh)/2+'px'});return}
+  hole.classList.remove('none');const rs=els.map(e=>e.getBoundingClientRect()),r={left:Math.min(...rs.map(q=>q.left)),top:Math.min(...rs.map(q=>q.top)),right:Math.max(...rs.map(q=>q.right)),bottom:Math.max(...rs.map(q=>q.bottom))};r.width=r.right-r.left;r.height=r.bottom-r.top;const pad=8;
   const top=Math.max(4,r.top-pad),bot=Math.min(H-4,r.bottom+pad);
   Object.assign(hole.style,{left:r.left-pad+'px',top:top+'px',width:r.width+pad*2+'px',height:(bot-top)+'px'});
   let y=bot+12;if(y+bh>H-8)y=top-bh-12;if(y<8)y=Math.min(H-bh-8,Math.max(8,(H-bh)/2));
   let x=r.left+r.width/2-bw/2;x=Math.max(8,Math.min(W-bw-8,x));Object.assign(box.style,{left:x+'px',top:y+'px'});
 }
 function showTut(){
-  const s=tutSteps[tutI];if(s.go&&window.smRoom){smRoom(true);if(s.go==='shelf')openPE('shelf')}else if(s.tab)setTab(s.tab);
+  const s=tutSteps[tutI];if(s.go&&window.smRoom){smRoom(true);if(window.smRoomAt)smRoomAt(s.at||'');if(s.go==='shelf')openPE('shelf')}else if(s.tab)setTab(s.tab);
   $('tutStep').textContent=(tutKind==='news'?'✨ 새로 바뀐 곳 · ':'')+`${tutI+1} / ${tutSteps.length}`;$('tutTitle').textContent=s.t;$('tutText').textContent=s.x;
   $('tutPrev').hidden=tutI===0;$('tutNext').textContent=tutI===tutSteps.length-1?(tutKind==='news'?'알겠어요!':'시작하기!'):'다음';$('tutSkip').hidden=tutI===tutSteps.length-1;
   const el=s.el&&document.querySelector(s.el);
@@ -4160,7 +4199,7 @@ function enterStudent(id,data){
     if(!d.exists()){if(!signingUp&&!(d.metadata&&d.metadata.fromCache)){dirty=false;clearTimeout(wTimer);gateMsg='선생님이 기록을 지웠어요. 다시 가입해 주세요.';logout()}return}
     {const dd=d.data();if(typeof dd.jfree==='string'&&dd.jfree&&dd.jfree!==S.jfr){S.jfr=dd.jfree;if(S.jail){S.jail=null;S.wr={};cur=gen();render();jailFx(false,true);save()}}
      if(dd.blk){dirty=false;clearTimeout(wTimer);if(unsubMe){unsubMe();unsubMe=null}stopTop();stopBoss();showBlocked(id,dd);return}
-     if(dd.mergedInto){dirty=false;clearTimeout(wTimer);gateMsg=`이 계정은 '${dd.mergedInto}' 계정으로 합쳐졌어요. 이제 '${dd.mergedInto}' 이름으로 로그인해 주세요.`;logout();return}
+     if(dd.mergedInto){dirty=false;clearTimeout(wTimer);gateMsg=dd.pwReset?'선생님이 비밀번호를 새로 정해 주셨어요. 선생님께 받은 새 비밀번호로 다시 들어와 주세요.':`이 계정은 '${dd.mergedInto}' 계정으로 합쳐졌어요. 이제 '${dd.mergedInto}' 이름으로 로그인해 주세요.`;logout();return}
      if((dd.school||'main')!==mySchool){mySchool=dd.school||'main';lastRankJ='';renderWho();subTop()}
      if(dd.tfix&&dd.tfix!==me.tfix){me.tfix=dd.tfix;const f=fromRaw(dd);S.w=f.w;S.inv=f.inv;S.best=Math.max(S.best,f.best);sel=[];render();dirty=true;bakSave();clearTimeout(wTimer);wTimer=setTimeout(flush,700);$('fb').className='feedback good';$('fb').textContent='🛠️ 선생님이 검을 되돌려 주셨어요!'}
      if(dd.mergedAt&&dd.mergedAt!==me.mergedAt){me.mergedAt=dd.mergedAt;dirty=false;clearTimeout(wTimer);{const f0=S.frag;S=fromRaw(dd);if(S.frag!==f0){fragLog(S.frag-f0,'merge');dirty=true;wTimer=setTimeout(flush,700)}}lastRankJ='';render();$('fb').className='feedback good';$('fb').textContent=`🔗 '${dd.mergedFrom||'다른'}' 계정의 검과 골드가 합쳐졌어요!`}}
@@ -4175,6 +4214,12 @@ function enterStudent(id,data){
   dpShown=false;
   setTimeout(()=>{if(me&&$('urModal').hidden&&$('grModal').hidden&&$('dpModal').hidden)showPatch()},1200);
 }
+/* 🌙 주말 닫기(v1.9.5, 2026-12-11 선생님 요청): 한국 시간 토·일에는 학생이 게임을 못 해요(선생님·창조주·「학생 화면 보기」는 그대로).
+   시험(내 컴퓨터)에서는 window.__wkOff면 끄고, __wkNow로 날짜를 흉내 내요 */
+const WK_MSG='🌙 토요일·일요일에는 대장간이 쉬어요. 월요일에 다시 만나요!';
+function weekendClosed(){const loc=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);if(loc&&window.__wkOff)return false;
+  const d=new Date((loc&&window.__wkNow||Date.now())+9*3600e3).getUTCDay();return d===0||d===6}
+setInterval(()=>{if(me&&!test&&weekendClosed()){gateMsg=WK_MSG;logout()}},30000);
 async function logout(){
   if(test){test=false;beforeTest=null}
   clearTimeout(wTimer);if(dirty)await flush();
@@ -4203,7 +4248,9 @@ async function onAuth(u){
     const snap=await FF.getDoc(FF.doc(fs,COL_ST,u.uid));
     if(!snap.exists()){gateMsg='기록을 찾을 수 없어요. 선생님께 말씀드리거나 다시 가입해 주세요.';try{await FA.signOut(auth)}catch(e){}return}
     {const ls=loginSch;loginSch=null;if(ls&&(snap.data().school||'main')!==ls){gateMsg=(snap.data().school||'main')==='main'?`예전 기록이 '${schName('main')}'에 들어 있어요. 새로 가입하지 말고 선생님께 '학교 옮기기'를 부탁해 주세요. (검과 기록은 그대로 있어요)`:`이 이름은 ${schName(snap.data().school||'main')} 학생이에요. 학교를 다시 골라 주세요.`;try{await FA.signOut(auth)}catch(e){}return}}
+    if(snap.data().pwReset){gateMsg='선생님이 비밀번호를 새로 정해 주셨어요. 선생님께 받은 새 비밀번호로 들어와 주세요.';try{await FA.signOut(auth)}catch(e){}return}
     if(snap.data().mergedInto){gateMsg=`이 계정은 '${snap.data().mergedInto}' 계정으로 합쳐졌어요. 이제 '${snap.data().mergedInto}' 이름으로 로그인해 주세요.`;try{await FA.signOut(auth)}catch(e){}return}
+    if(weekendClosed()){gateMsg=WK_MSG;try{await FA.signOut(auth)}catch(e){}return}
     enterStudent(u.uid,snap.data());
   }catch(e){showGate('기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}
 }
@@ -4214,9 +4261,9 @@ document.addEventListener('submit',async e=>{
     if(!name){err.textContent='이름을 써 주세요.';return}
     if(!/^\d{4}$/.test(p)){err.textContent='비밀번호는 숫자 4자리예요.';return}
     const btn=e.target.querySelector('.btn');btn.disabled=true;err.textContent='들어가는 중…';
-    try{try{await FA.signInWithEmailAndPassword(auth,await idEmail(name,sch),pinPw(p))}catch(x0){if(sch==='main'||!/cred|not-found|password|user/i.test(String(x0&&x0.code)))throw x0;
+    try{try{await signInName(name,sch,p)}catch(x0){if(sch==='main'||!/cred|not-found|password|user/i.test(String(x0&&x0.code)))throw x0;
       // 처음 학교에서 가입했다가 다른 학교로 옮겨진 학생: 예전 아이디로 들어오되, 기록의 학교가 맞아야 해요
-      await FA.signInWithEmailAndPassword(auth,await idEmail(name,'main'),pinPw(p))}}
+      await signInName(name,'main',p)}}
     catch(x){btn.disabled=false;err.textContent=authMsg(x)+(String(x&&x.code).includes('cred')||String(x&&x.code).includes('not-found')?' 학교를 맞게 골랐는지도 확인해 주세요.':'')}
   }
   if(e.target.id==='signupForm'){
@@ -5569,7 +5616,7 @@ function rngSum(){if(!tClass)return '';const L=(Array.isArray(clsCfg.units)?clsC
   if(eq('now'))return `${g}학년 ${semNow()}학기까지`;if(eq('grade'))return `${g}학년 전체`;if(eq('upto'))return `1~${g}학년 전체`;
   {const sems=[...new Set(L.map(x=>U[x].sem))].sort(),full=sems.every(m=>UNITS.filter(u=>u.sem===m).every(u=>set.has(u.id)));if(full&&sems.length<=3)return sems.map(m=>`${m[0]}학년 ${m[2]||1}학기`).join(' · ')}
   if(L.length<=2)return L.map(x=>U[x].name).join(' · ');const mine=L.filter(x=>U[x].sem[0]==String(g));return mine.length&&mine.length<=2?`${mine.map(x=>U[x].name).join(' · ')} 외 ${L.length-mine.length}개`:`${L.length}개 단원`}
-/* 🟢 접속 현황(예시): 학생 기록이 저장된 시각(last)으로 지금 접속 중(5분)·오늘 들어옴·안 들어옴을 한눈에 */
+/* 🟢 접속 현황(v1.8.11): 학생 기록이 저장된 시각(last)으로 지금 접속 중(5분)·오늘 들어옴·안 들어옴을 한눈에 */
 let onlSel='';
 const onlKey=x=>`${x.school||'main'}|${+x.grade||0}|${+x.cls||0}`;
 function onlState(s){const t=Date.parse(s.last||'')||0,now=Date.now();if(!t)return ['off',0];if(now-t<5*60e3)return ['now',t];
@@ -5965,7 +6012,7 @@ function audit(s){
 }
 let sdId=null,sdSort='weak';
 function renderSD(){const s=students.find(x=>x.id===sdId);if(renderSD.last!==sdId){renderSD.last=sdId;sdRqSel=-1}if(!s){$('sdModal').hidden=true;return}
-  if(document.activeElement&&document.activeElement.id==='sdL')return;
+  if(document.activeElement&&(document.activeElement.id==='sdL'||document.activeElement.id==='sdPin'))return;
   const bu=s.byUnit&&typeof s.byUnit==='object'?s.byUnit:{},order=Object.keys(U);
   let rows=Object.keys(bu).filter(id=>U[id]&&Array.isArray(bu[id])&&+bu[id][1]>0).map(id=>({id,r:+bu[id][0]||0,n:+bu[id][1],p:Math.round((+bu[id][0]||0)/+bu[id][1]*100)}));
   const need=rows.filter(x=>x.n>=3&&x.p<60).length,acc=s.solved?Math.round(s.right/s.solved*100)+'%':'-';
@@ -5986,6 +6033,7 @@ function renderSD(){const s=students.find(x=>x.id===sdId);if(renderSD.last!==sdI
   ${ws.length?ws.map(w=>`<div class="sdw"><span class="wq">${esc(w.q)}</span><span class="wt">${U[w.u]?esc(U[w.u].sem+' '+U[w.u].name)+' · ':''}${when(w.t)}</span><span class="wa">학생 답 <s>${esc(w.m||'-')}</s> → 정답 <b>${esc(w.a)}</b></span></div>`).join(''):'<p class="note">아직 기록된 틀린 문제가 없어요. 이 기능을 넣은 뒤로 틀린 문제부터 쌓여요.</p>'}`;
   $('sdBody').insertAdjacentHTML('beforeend',sdHistHTML(s,when));
   $('sdBody').insertAdjacentHTML('beforeend',sdFlHTML(s,when));
+  $('sdBody').insertAdjacentHTML('beforeend',sdPwHTML(s));
 }
 /* 최근 10문제 O/X와 걸린 시간: 너무 빨리 틀리면(3초, 문장제 5초 미만) ⚡ 찍었을 수도 */
 let sdRqSel=-1;
@@ -6001,6 +6049,37 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!
 /* 검 조각 기록(v1.8.3): 조각이 언제·왜·몇 개 바뀌었는지. ⚠️ 줄은 다른 기기·저장본으로 덮인 것 */
 const FL_R={boom:'💥 검 파괴',tower:'🗼 탑 보상',boss:'👹 보스 보상',hamup:'🔨 망치 강화',shop:'🛒 조각 교환',revive:'♻️ 검 되살리기',sword:'🗡 검 사기',sync:'⚠️ 다른 기기 기록으로 바뀜',merge:'🔗 계정 합치기',local:'⚠️ 이 기기 저장본으로 바뀜'};
 let sdFlOpen=false;
+/* 🔑 비밀번호 새로 정하기(v1.9.2): Firebase는 다른 사람 비밀번호를 바꿀 수 없어서, 같은 이름으로 새 계정(v번)을 만들고
+   기록을 통째로 옮긴 뒤 예전 계정은 「비밀번호 바뀜」으로 닫아요. 번호표 sm_pv가 로그인 때 새 계정을 찾아 줘요 */
+function sdPwHTML(s){if(!canManage)return '';
+  return `<div class="sdh">🔑 비밀번호</div><div class="sdpw"><p class="note" style="margin:0 0 6px">학생이 비밀번호를 잊었으면 새 비밀번호를 정해 주세요. 이름(<b>${esc(s.name)}</b>)·검·골드·기록은 그대로예요.</p>
+  <input id="sdPin" class="tin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" style="width:7em"> <button class="btn sm" id="sdPinGo" data-pw="${esc(s.id)}" type="button">새 비밀번호로 바꾸기</button> <span id="sdPinMsg" class="note"></span></div>`}
+let pwBusy=false;
+async function pwReset(s,pin){
+  const sc=s.school||'main',name=normName(s.name),key=await pvKey(name,sc),now=new Date().toISOString();
+  let v=await pvGet(name,sc),cred=null;
+  fbApp2=fbApp2||FAPP.initializeApp(FB_CONFIG,'creator');const a2=FA.getAuth(fbApp2);
+  for(let k=0;k<5&&!cred;k++){v++;
+    await FF.setDoc(FF.doc(fs,COL_PV,key),{v,at:now}); // 규칙이 없으면 여기서 멈춰요(아무것도 안 바뀜)
+    try{cred=await FA.createUserWithEmailAndPassword(a2,await idEmail(name,sc,v),pinPw(pin))}catch(x){if(!String(x&&x.code).includes('email-already-in-use'))throw x}}
+  if(!cred)throw {code:'too-many'};
+  const nu=cred.user.uid;try{await FA.signOut(a2)}catch(e){}
+  const {id,...raw}=s;
+  await FF.setDoc(FF.doc(fs,COL_ST,nu),{...raw,care:false,nickTk:0,sess:'',pv:v,pvAt:now,pvFrom:id});
+  if(raw.care||raw.nickTk)await FF.setDoc(FF.doc(fs,COL_ST,nu),{care:!!raw.care,nickTk:+raw.nickTk||0},{merge:true});
+  await FF.setDoc(FF.doc(fs,COL_ST,id),{name:s.name,school:sc,grade:+s.grade||0,cls:+s.cls||0,no:0,sid:'',mergedInto:s.name,pwReset:true,mergedAt:now,joined:s.joined||''});
+  try{await FF.deleteDoc(FF.doc(fs,COL_RANK,id))}catch(x){}
+  return nu}
+document.addEventListener('click',async e=>{const b=e.target.closest('#sdPinGo');if(!b||!canManage||pwBusy)return;
+  const s=students.find(x=>x.id===b.dataset.pw),pin=($('sdPin').value||'').trim(),m=$('sdPinMsg');if(!s)return;
+  if(!/^\d{4}$/.test(pin)){m.textContent='숫자 4자리로 써 주세요.';m.style.color='#ff8787';return}
+  if(!b.dataset.c){b.dataset.c=1;b.textContent=`한 번 더 누르면 '${pin}'(으)로 바꿔요`;m.textContent='';return}
+  pwBusy=true;b.disabled=true;b.textContent='바꾸는 중…';m.textContent='';
+  try{const nu=await pwReset(s,pin);sdId=nu;$('sdModal').hidden=true;
+    showNotice('비밀번호를 바꿨어요',`학교 <b>${esc(schName(s.school||'main'))}</b><br>이름 <b>${esc(s.name)}</b><br>새 비밀번호 <b style="font-size:1.3em;letter-spacing:2px">${pin}</b><br><br>학생에게 알려 주세요. 검·골드·기록은 그대로예요.<br><small>예전 비밀번호로는 이제 들어올 수 없어요.</small>`,'🔑');
+    $('tMsg').textContent=`${s.name} 학생의 비밀번호를 새로 정했어요.`}
+  catch(x){m.style.color='#ff8787';m.textContent=String(x&&x.code).includes('permission')?'아직 서버 설정(보안 규칙)이 안 돼 있어요. 클로드에게 규칙 게시를 부탁해 주세요.':'바꾸지 못했어요. '+(x&&x.code||'');b.textContent='새 비밀번호로 바꾸기';delete b.dataset.c}
+  pwBusy=false;b.disabled=false});
 function sdFlHTML(s,when){const L=(Array.isArray(s.fl)?s.fl:[]).slice(-FL_MAX).reverse();
   return `<details class="sdfl"${sdFlOpen?' open':''}><summary class="sdh">💎 검 조각 기록 <small class="note" style="font-weight:400">최근 ${FL_MAX}개 · 지금 ${fmtN(+s.frag||0)}개 · 누르면 펼쳐요</small></summary>${L.length?`<div class="flrows">${L.map(x=>`<div class="flr${x.r==='sync'||x.r==='local'?' warn':''}"><span class="ft">${when(x.t)}</span><span class="fn">${FL_R[x.r]||esc(x.r)}${x.n?` <small>${esc(x.n)}</small>`:''}</span><b class="${x.d>0?'sdhi':'sdlo'}">${x.d>0?'+':''}${x.d}</b><span class="ff">→ ${fmtN(x.f)}</span></div>`).join('')}</div>`:'<p class="note">아직 기록이 없어요. 이 기능을 넣은 뒤(v1.8.3)로 조각이 바뀔 때부터 쌓여요.</p>'}</details>`}
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sdfl'))sdFlOpen=e.target.open},true);
@@ -6882,13 +6961,13 @@ let rankAll=null,rscope='all',rtab='best',unsubRank=null,rankRows=[],editingNick
 // 한국 시간 월요일 0시 기준 주 이름 (예: w20261123)
 /* 🏁 2주 시즌(v1.8.6 예시): 랭킹만 새로 시작하는 시즌. 2026-12-14(월)부터 2주씩 1, 2, 3…(그 전 2주는 연습 시즌 0, 보상 없음) 점수 = 시즌 동안 맞힌 문제 수.
    끝나면 학교 순위로 보상(1등 강화권 10+배지, 2~3등 6+배지, 4~10등 3). 랭킹 문서에 이번 시즌 sn_키와 지난 시즌 sp·spk를 같이 올려요 */
-/* 시즌: 시즌 1만 길게 12/11(금)~12/27(일), 시즌 2부터 12/28(월)에서 2주씩. 날짜는 한국 시간 */
-const SEASON1=Date.UTC(2026,11,11),SEASON0=Date.UTC(2026,11,28),SEASON_RW=[[1,10],[3,6],[10,3]];
+/* 시즌: 시즌 1은 12/11(금)~12/18(금)(2026-12-11 선생님 요청), 시즌 2부터 12/21(월)에서 2주씩(월~다음 주 금). 주말(토·일)은 학생 게임이 닫혀요(weekendClosed). 날짜는 한국 시간 */
+const SEASON1=Date.UTC(2026,11,11),SEASON0=Date.UTC(2026,11,21),SEASON_RW=[[1,10],[3,6],[10,3]];
 const seasonDay=d=>{const k=new Date(d.getTime()+9*3600e3);return Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate())};
 function seasonNo(d=new Date()){const t=seasonDay(d);return t<SEASON1?0:t<SEASON0?1:2+Math.floor((t-SEASON0)/(14*864e5))}
 const seasonKey=(d)=>'s'+seasonNo(d);
 function seasonSpan(n=seasonNo()){const a=n<1?SEASON1-14*864e5:n===1?SEASON1:SEASON0+(n-2)*14*864e5,e=n<1?SEASON1:n===1?SEASON0:a+14*864e5,f=x=>{x=new Date(x);return `${x.getUTCMonth()+1}/${x.getUTCDate()}`};
-  const end=e-9*3600e3,left=Math.max(0,end-Date.now()),dd=Math.floor(left/864e5),hh=Math.floor(left%864e5/3600e3);return {txt:`${f(a)}~${f(e-864e5)}`,left:dd?`${dd}일 ${hh}시간`:`${hh}시간`}}
+  const end=(n<1?e:e-2*864e5)-9*3600e3,left=Math.max(0,end-Date.now()),dd=Math.floor(left/864e5),hh=Math.floor(left%864e5/3600e3);return {txt:`${f(a)}~${f(n<1?e-864e5:e-3*864e5)}`,left:dd?`${dd}일 ${hh}시간`:`${hh}시간`}}
 function seasonRoll(){const k=seasonKey();if(S.sk!==k){if(S.sk){S.spk=S.sk;S.sp=S.sn||0}S.sk=k;S.sn=0}}
 function weekKey(d=new Date()){
   const k=new Date(d.getTime()+9*3600e3),day=(k.getUTCDay()+6)%7;
@@ -6906,8 +6985,37 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test80';
+const APP_VER='1.8.5-test82';
 const PATCH=[
+ {v:'1.9.5',d:'2026-12-11',items:[
+  ['🌙 토요일·일요일에는 대장간이 쉬어요. 주말에는 들어올 수 없고, 월요일에 다시 열려요.'],
+  ['🏁 시즌은 월요일에 시작해서 다음 주 금요일에 끝나요(2주). 시즌 2는 12/21(월)~1/1(금).']]},
+ {v:'1.9.4',d:'2026-12-11',items:[
+  ['🏁 시즌 1은 12월 18일(금)까지예요. 시즌 2는 12월 21일(월)부터 1월 1일(금)까지예요.']]},
+ {v:'1.9.3',d:'2026-12-11',items:[
+  ['🛠 인터넷이 느리거나 잠깐 끊겼을 때 대장간 배경·캐릭터·망치 그림이 사라지던 문제를 고쳤어요. 그림 받기에 실패하면 알아서 다시 받아요.']]},
+ {v:'1.9.2',d:'2026-12-11',items:[
+  ['🔑 학생이 비밀번호를 잊으면 선생님이 새 비밀번호를 정해 줄 수 있어요. 학생 명단에서 학생 이름 → 맨 아래 「🔑 비밀번호」. 이름·검·골드·기록은 그대로예요.',true]]},
+ {v:'1.9.1',d:'2026-12-11',items:[
+  ['📖 처음 온 친구를 위한 튜토리얼을 새 대장간 방에 맞게 다시 만들었어요. 대장장이가 강화대·보관걸이·상점·보스 던전·랭킹·시험의 탑을 차례로 찾아가며 알려 줘요. 「설명」의 「튜토리얼 다시 보기」로 언제든 볼 수 있어요.']]},
+ {v:'1.9.0',d:'2026-12-11',items:[
+  ['🏠 강화 탭이 걸어 다니는 대장간 방으로 바뀌었어요! 화면을 누른 채 끌면 대장장이가 걸어가요. 모루·상점·보관걸이 앞에 서면 버튼이 떠요.'],
+  ['✏️ 오른쪽 아래 「문제 풀기」로 문제를 풀어요. 보관함·상점·랭킹·도감은 ☰ 메뉴 안에 있어요.'],
+  ['🛒 상점 문으로 들어가면 상점 방! 진열대 앞에서 망치·검·조각·배경·꾸미기를 사요.'],
+  ['👕 캐릭터 꾸미기: 모자·옷·신발·장신구, 머리 모양 5가지·염색 6가지. 남자·여자도 고를 수 있고 내 기록에 저장돼요.'],
+  ['📦 강화 화면에 「보관」 버튼이 생겼어요. 누르면 지금 검을 보관함에 넣고 새 나무 검으로 시작해요.'],
+  ['🔨 망치 강화가 +10까지 열렸어요. +6부터는 조각이 조금 더 들어요.'],
+  ['💠 보스를 쓰러뜨리면 보스 정수를 받아요(참여 3개, 딜 1등 +3, 2~3등 +2, 마지막 한 방 +2). 보스전 입구 정수 상점에서 강화권·조각·부적·골드·보스 전용 염색으로 바꿔요.'],
+  ['🏁 시즌 랭킹 시작! 시즌 동안 맞힌 문제 수로 겨뤄요. 시즌 1은 12/11~12/18, 그다음부터 2주씩이에요. 시즌이 끝나면 학교 순위로 강화권과 배지를 받아요(1등 10장, 2~3등 6장, 4~10등 3장).'],
+  ['🎨 화면 곳곳의 아이콘이 도트 그림으로 바뀌었어요.'],
+  ['🧑‍🏫 게임 화면 위 상태창에 「학생 관리」·「학생 화면 보기」(우리 반 학생에게 보이는 그대로)·「📚 범위」 버튼이 있어요.',true],
+  ['🐞 문제 오류 신고에 학생이 고른 답 기록(최근 20문제)이 함께 와요.',true],
+  ['🗼 시험의 탑이 열렸어요! 검 최고 기록 +30부터 들어갈 수 있어요. 정답 10개마다 입장권 1장, 메달로 능력을 올리며 100층까지 올라가요.'],
+  ['🗼 시험의 탑은 이제 모든 반에 기본으로 열려요. 반별로 끄려면 관리 탭 「설정」의 「시험의 탑 켜기」를 끄세요.',true]]},
+ {v:'1.8.11',d:'2026-12-10',items:[
+  ['🟢 맨 위 「출제 범위」 옆에 「접속 현황」 버튼: 우리 반 학생이 지금 접속 중인지·오늘 들어왔는지 한눈에 보여요.',true]]},
+ {v:'1.8.10',d:'2026-12-10',items:[
+  ['👹 보스 체력이 0이 되면 「마무리 확인 중」이어도 처치 보상이 바로 들어와요(2번 이상 공격한 친구).']]},
  {v:'1.8.9',d:'2026-12-10',items:[
   ['📚 「우리 반 범위」 버튼을 맨 위 전체화면 버튼 옆으로 옮겼어요.',true],
   ['📚 창조주 화면에도 「📚 출제 범위」 버튼이 생겼어요. 누르면 관리 탭 출제 범위로 바로 가요.','a']]},
@@ -7932,7 +8040,7 @@ document.addEventListener('click',e=>{
   if(jp&&test&&!busy){setTab('forge');const L=+jp.dataset.jump*STEP;morph(()=>{S.w={L};S.fails=0;S.best=Math.max(S.best,L);sel=[]},true,`${gname(gOf(L))} +${L}`)}
   if(e.target.id==='toJoin'){joining=true;showGate()}
   if(e.target.id==='teacherLogin'||e.target.id==='teacherReq'){const b=e.target;b.disabled=true;FA.signInWithPopup(auth,new FA.GoogleAuthProvider()).catch(x=>{const m=authMsg(x);if(m&&$('liErr'))$('liErr').textContent=m}).finally(()=>{b.disabled=false})}
-  if(e.target.id==='tryLocal'){$('gate').hidden=true;startLocal()}
+  if(e.target.id==='tryLocal'){if(weekendClosed()){const er=$('liErr');if(er)er.textContent=WK_MSG;return}$('gate').hidden=true;startLocal()}
   if(e.target.id==='toLogin'){mode='fb';S=fresh();render();if(auth&&auth.currentUser)onAuth(auth.currentUser);else{renderWho();showGate()}}
   if(e.target.id==='suBack'){joining=false;showGate()}
   if(e.target.id==='testOn')startTest();
