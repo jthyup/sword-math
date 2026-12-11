@@ -192,6 +192,11 @@ body.testing .codexnote{display:inline}
 .actrow{position:absolute;z-index:5;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:stretch}
 .actrow>button{width:100px}
 .actrow>.lockbtn{width:54px}
+.actrow>.multibtns{display:flex;flex-direction:column;gap:3px;width:auto}
+.multibtns button{flex:1;font-family:"Black Han Sans";font-size:13px;line-height:1;padding:3px 8px;border-radius:8px;border:0;cursor:pointer;color:#fff;background:linear-gradient(180deg,#e8681a,#a8360a);box-shadow:0 2px 0 #6b230a;white-space:nowrap}
+.multibtns button:active{transform:translateY(2px);box-shadow:0 0 0 #6b230a}
+.multibtns button:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+.multibtns button.run{background:linear-gradient(180deg,#e03131,#8a1c1c);box-shadow:0 2px 0 #4a0f0f;animation:nudge 1.2s ease-in-out infinite}
 .lockbtn{box-sizing:border-box;font:inherit;font-size:20px;line-height:1.1;padding:5px 4px;border-radius:12px;border:2px solid #6b5247;background:#2a1c15;color:#f3e3cf;cursor:pointer;box-shadow:0 4px 0 #120c09}
 .lockbtn small{display:block;font-size:11px;font-weight:700}
 .lockbtn[aria-pressed=true]{background:linear-gradient(180deg,#5c7cfa,#364fc7);border-color:#91a7ff;color:#fff;box-shadow:0 4px 0 #1e2a78}
@@ -1360,7 +1365,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
     <button class="qfab" id="qFab" type="button">✏️ 문제 풀기<small>맞히면 강화권!</small></button>
     <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관걸이</div><div class="rplate" id="plHm">망치 보관걸이</div><div class="rplate" id="plShop">상점</div><div class="rplate" id="plFrS">대표 검</div><div class="rplate" id="plFrH">주 망치</div><div class="rplate" id="plBoss">보스 던전</div><div class="rplate" id="plRank">랭킹</div><div class="rplate" id="plTower">시험의 탑</div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <div class="lvl" id="lvl">+0</div>
-    <div class="actrow"><button class="roombk" id="roomBack" type="button" hidden>◀ 대장간<small>대장간으로 돌아갑니다</small></button><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="sellbtn keepbtn" id="keepNow" type="button" title="작업대 검을 보관함에 넣고 새 나무 검으로 시작"><span>보관</span><small id="keepSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
+    <div class="actrow"><button class="roombk" id="roomBack" type="button" hidden>◀ 대장간<small>대장간으로 돌아갑니다</small></button><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><div class="multibtns" id="multiHit"><button type="button" data-multi="5" title="강화권 5장으로 5번 연달아 강화">5장 강화</button><button type="button" data-multi="10" title="강화권 10장으로 10번 연달아 강화">10장 강화</button><button type="button" data-multi="0" title="중지하기를 누르거나 검이 부서질 때까지 계속 강화">연속 강화</button></div><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="sellbtn keepbtn" id="keepNow" type="button" title="작업대 검을 보관함에 넣고 새 나무 검으로 시작"><span>보관</span><small id="keepSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
     <div class="tier"><span id="tierIdx">1단계 무기</span><b id="tierName">나무 검</b></div>
     <div class="swordbox">
       <svg id="sword" viewBox="-24 -48 176 176" aria-hidden="true"></svg>
@@ -4007,6 +4012,7 @@ function render(){if(typeof twTab==='function'&&me)try{twTab()}catch(e){}
   {const sb=$('sellNow'),pr=sellGold(L);sb.disabled=busy||L<1||!!S.w.lk;sb.classList.toggle('arm',sellArm&&L>=1);
    {const kb=$('keepNow'),full=S.inv.length>=INV_MAX;if(kb){kb.disabled=busy||L<1||full;$('keepSub').textContent=L<1?'+1부터 가능':full?'보관함 가득':`보관함 ${S.inv.length}/${INV_MAX}`}}
    $('sellTxt').textContent=sellArm&&L>=1?'한 번 더!':'판매';$('sellSub').textContent=L<1?'+1부터 가능':(sellArm?'누르면 판매':`+${pr.toLocaleString('ko-KR')}골드`)}
+  multiUI();
   $('sSolved').textContent=S.solved;{const gb=document.querySelector('.goldbar');if(lastGold!==null&&S.gold>lastGold)replay(gb,'bump');lastGold=S.gold}$('sGold').textContent=S.gold.toLocaleString('ko-KR');$('sFrag').textContent=Math.max(0,S.frag-fragHold).toLocaleString('ko-KR');$('shopGold').textContent=S.gold.toLocaleString('ko-KR');
   $('sAcc').textContent=S.solved?Math.round(S.right/S.solved*100)+'%':'0%';
   $('sCombo').textContent=S.combo;$('sBest').textContent=wname(S.best);$('sBoom').textContent=S.booms;
@@ -6985,8 +6991,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.9.8';
+const APP_VER='1.9.9';
 const PATCH=[
+ {v:'1.9.9',d:'2026-12-11',items:[
+  ['⚒️ 강화 버튼 옆에 「5장 강화」「10장 강화」「연속 강화」가 생겼어요. 돌아가는 동안 「■ 중지하기」를 누르면 멈춰요. 검이 부서지거나·부적이 지켜 주거나·강화권이 떨어지면 저절로 멈춰요.']]},
  {v:'1.9.8',d:'2026-12-11',items:[
   ['🗼 테스트 모드에서 시험의 탑 입장권 무제한·층 자유 이동(10층씩)·메달 999,999(끝내면 원래대로).','a']]},
  {v:'1.9.7',d:'2026-12-11',items:[
@@ -8132,11 +8140,12 @@ $('f').addEventListener('submit',e=>{
   e.preventDefault();const v=$('ans').value.trim();if(v===''||cur.choices||cur.none)return;
   answer(Number(v.replace(/,/g,''))===Number(cur.ans),v);
 });
-$('hammer').addEventListener('click',async()=>{
-  const w=S.w;if(busy||w.lk||(!test&&S.tk<1))return;
+// 강화 한 번: 결과 'up'·'keep'·'ward'·'boom' (못 하면 null). 5장·10장·연속 강화가 이걸 여러 번 불러요
+async function hitOnce(){
+  const w=S.w;if(busy||w.lk||(!test&&S.tk<1))return null;
   const hm=curHam(),pFree=hEff('free'),pDbl=hEff('double'),freeHit=!test&&pFree&&Math.random()<pFree;
   sellArm=false;busy=true;$('hammer').disabled=true;$('sellNow').disabled=true;if(!test&&!freeHit){S.tk--;$('tk').textContent=S.tk}
-  const o=test&&forceWin?{up:100,keep:0,boom:0}:oddsOf(w.L,S.fails),sw=$('sword'),roll=Math.random()*100;
+  const o=test&&forceWin?{up:100,keep:0,boom:0}:oddsOf(w.L,S.fails),sw=$('sword'),roll=Math.random()*100;let res='keep';
   if(S.scroll>0&&baseRate(w.L).up<100&&!(test&&forceWin))S.scroll--;
   if(!RM){const sm=$('smith');if(sm&&!sm.hidden){replay(sm,'hit');await wait(420)}else{replay($('hammerFx'),'swing');await wait(285)}replay($('bang'),'pop');replay($('stage'),'shake')}
   playHFX(hm.id||'wood');hamLoad(hm.id||'wood');
@@ -8144,14 +8153,14 @@ $('hammer').addEventListener('click',async()=>{
   if(roll<o.up){
     const dbl=pDbl&&Math.random()<pDbl,nl=w.L+(dbl?2:1);S.fails=0;
     if(dbl)setTimeout(()=>flash(`용의 일격! +2강 → +${nl}`,'#7ee8ff'),900);
-    if(gOf(nl)>gOf(w.L)){sparks(26);await morph(()=>{S.w.L=nl;S.best=Math.max(S.best,nl)},true,`변신! ${gname(gOf(nl))}`);busy=false;render();return}
-    w.L=nl;S.best=Math.max(S.best,nl);sparks(26);flash(`강화 성공! +${nl}`,'#ffd27a');
+    if(gOf(nl)>gOf(w.L)){sparks(26);await morph(()=>{S.w.L=nl;S.best=Math.max(S.best,nl)},true,`변신! ${gname(gOf(nl))}`);busy=false;render();return 'up'}
+    w.L=nl;S.best=Math.max(S.best,nl);sparks(26);flash(`강화 성공! +${nl}`,'#ffd27a');res='up';
   }
-  else if(roll<o.up+o.keep){S.fails++;sparks(6);flash('실패… 단계 유지','#c9cfd6')}
-  else if(S.ward>0&&w.L>0&&w.L<WARD_MAX&&!hm.ruin){S.ward=0;S.fails=0;const was=w.L,nl=was-1;sparks(18);
+  else if(roll<o.up+o.keep){S.fails++;sparks(6);flash('실패… 단계 유지','#c9cfd6');res='keep'}
+  else if(S.ward>0&&w.L>0&&w.L<WARD_MAX&&!hm.ruin){S.ward=0;S.fails=0;res='ward';const was=w.L,nl=was-1;sparks(18);
     if(gOf(nl)<gOf(was))await morph(()=>{S.w.L=nl},false,`부적이 지켜줬어요! +${nl}`);else w.L=nl;
     flash(`🧿 부적이 막았어요! +${was} → +${nl}`,'#b197fc');$('fb').className='feedback ok';$('fb').textContent=`파괴될 뻔했지만 파괴 방지 부적이 검을 지켜줬어요. 1단계만 내려가서 +${nl}(으)로 버텼어요.`}
-  else{S.booms++;S.fails=0;const was=w.L;sfxBoom();
+  else{S.booms++;S.fails=0;res='boom';const was=w.L;sfxBoom();
     if(RM){sw.classList.add('broken');setTimeout(()=>sw.classList.remove('broken'),1200)}else{await boomCrack();boomFx=true;fragHold=was}
     w.L=0;flash(`파괴! +${was} → 나무 검 +0`,'#ff8787');
     const fg=Math.floor(was*(hm.fragMul||1)+1e-6);S.frag+=fg;S.fragTotal+=fg;fragLog(fg,'boom',`+${was} · ${hm.name}${hm.lv?' +'+hm.lv:''} ×${hm.fragMul||1}`);S.lastBroken={L:was,frag:fg};const got=checkAch();
@@ -8161,7 +8170,37 @@ $('hammer').addEventListener('click',async()=>{
   if(boomFx){boomFx=false;await boomCollect(S.lastBroken?S.lastBroken.frag:0)}
   if(!S.tipBoom&&!test&&S.lastBroken){S.tipBoom=true;save();setTimeout(btOpen,250)}
   else if(!RM)await wait(240);
-  busy=false;render();
+  busy=false;render();return res;
+}
+$('hammer').addEventListener('click',()=>{if(!multiRun)hitOnce()});
+// 5장·10장·연속 강화: 누른 버튼이 「중지하기」로 바뀌고, 검이 부서지거나·부적이 쓰이거나·강화권이 떨어지면 저절로 멈춰요
+var multiRun=null;/* render()가 먼저 불려도 되게 var */
+function multiUI(){
+  const bs=document.querySelectorAll('#multiHit [data-multi]'),can=!busy&&!S.w.lk&&(test||S.tk>=1);
+  bs.forEach(b=>{const n=+b.dataset.multi,me=multiRun&&multiRun.n===n;b.classList.toggle('run',!!me);
+    b.disabled=multiRun?!me:!can;b.textContent=me?(n?`■ 중지 ${multiRun.i}/${n}`:`■ 중지하기 (${multiRun.i}번)`):(n?`${n}장 강화`:'연속 강화')});
+  if(multiRun){$('hammer').disabled=true;$('sellNow').disabled=true;$('lockW').disabled=true;const kb=$('keepNow');if(kb)kb.disabled=true}
+}
+$('multiHit').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-multi]');if(!b)return;
+  if(multiRun){multiRun.stop=true;b.disabled=true;b.textContent='멈추는 중…';return}
+  if(busy||S.w.lk||(!test&&S.tk<1))return;
+  const n=+b.dataset.multi,r=multiRun={n,i:0,stop:false},L0=S.w.L;let why='';multiUI();
+  try{
+    while(!r.stop&&(!n||r.i<n)){
+      if(S.w.lk){why='검이 잠겨 있어요';break}
+      if(!test&&S.tk<1){why='강화권이 다 떨어졌어요';break}
+      if(tab!=='forge'){why='강화 화면을 벗어났어요';break}
+      const res=await hitOnce();if(!res)break;r.i++;multiUI();
+      if(res==='boom'){why='검이 부서졌어요';break}
+      if(res==='ward'){why='🧿 부적이 검을 지켜줬어요';break}
+      await wait(RM?60:180);
+    }
+  }finally{multiRun=null;render()}
+  if(r.stop)why='중지했어요';
+  const fb=$('fb'),bm=why.startsWith('검이 부서');if(!bm||!fb.textContent)fb.className='feedback'+(bm?'':' ok');
+  const sum=`${n?n+'장':'연속'} 강화 ${r.i}번 했어요 (+${L0} → +${S.w.L})${why?' · '+why:''}.`;
+  fb.textContent=bm?sum+' '+fb.textContent:sum;
 });
 $('sellNow').addEventListener('click',()=>{
   const L=S.w.L;if(busy||L<1||S.w.lk)return;
