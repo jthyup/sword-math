@@ -3336,10 +3336,22 @@ function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u,bk=fi>=5&&fi<=9,ov=heroOverla
   c.drawImage(heroSheet(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore();heroOvDraw(c,bk?ov[2]:ov[1],fi,flip,sc)}
 /* 망치 든 손: 서 있기·걷기 1~4 그림마다 앞손(도트 칸) 자리와 망치 기울기. 망치를 그린 뒤 손가락만 다시 덮어 쥔 것처럼 보여요 */
 const HHAND=[[32,37],[34,35.6],[24.5,37.3],[35.4,35.4],[32.6,35.5]],HANG=[.4,.6,1.05,.65,.45];
+/* 🔥 불꽃 신발: 신발 도트(칸마다 찾은 자리)에서 도트 불씨가 계속 피어올라요. 걸으면 뒤로 끌리는 꼬리 */
+const flameFx={ps:[],t:0,acc:0,sc:''},FLC=['#fff6c8','#ffe05a','#ffb21f','#ff7a12','#e8400c','#a8240a','#5a1a10'];
+function flameFeet(fi){const m=heroPrep(heroCur());if(!m.feet)m.feet=[];if(!m.feet[fi]){const a=[];for(let y=40;y<m.H;y++)for(let x=0;x<HERO.w;x++)if(m.cls[y*m.W+fi*HERO.w+x]===5)a.push([x,y]);m.feet[fi]=a}return m.feet[fi]}
+function flameDraw(c,fi,flip){if((S.wear||{}).shoe!=='shoe_flame'){flameFx.ps.length=0;return}
+  const now=performance.now(),dt=Math.min(.05,flameFx.t?(now-flameFx.t)/1000:0);flameFx.t=now;if(flameFx.sc!==scene){flameFx.sc=scene;flameFx.ps.length=0}
+  const u=HERO.u,ft=flameFeet(fi),ps=flameFx.ps;
+  if(ft.length){flameFx.acc+=dt*(walking?90:75);while(flameFx.acc>=1){flameFx.acc--;const [x,y]=ft[Math.random()*ft.length|0];
+    ps.push({x:pc.x+(flip?-1:1)*(x+.5-HERO.w/2)*u,y:pc.y+(y-HERO.b)*u,vx:(walking?-face*(5+Math.random()*9):(Math.random()-.5)*7),vy:-(20+Math.random()*24),l:0,L:.4+Math.random()*.45,s:Math.random()<.45?2:1})}}
+  c.save();c.globalCompositeOperation='lighter';
+  for(let i=ps.length-1;i>=0;i--){const q=ps[i];q.l+=dt;if(q.l>=q.L){ps.splice(i,1);continue}const k=q.l/q.L;q.x+=q.vx*dt+Math.sin((q.l+i)*14)*.12;q.y+=q.vy*dt;q.vy*=.985;
+    c.globalAlpha=k<.7?1:1-(k-.7)/.3;c.fillStyle=FLC[Math.min(FLC.length-1,k*FLC.length|0)];const z=(k<.5?q.s:1)*u;c.fillRect(Math.round(q.x/u)*u-z/2,Math.round(q.y/u)*u-z/2,z,z)}
+  c.restore()}
 function heroDraw(c){const fr=walking?1+((walkT/7|0)%4):0;
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(pc.x,pc.y,11,2.6,0,0,Math.PI*2);c.fill();
   if(hmBack){c.save();c.translate(pc.x-face*6,pc.y-30);c.scale(-face,1);c.rotate(.55);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-20,20,20);c.restore()}
-  heroNew(c,fr,face<0);
+  heroNew(c,fr,face<0);flameDraw(c,fr,face<0);
   if(hmHand){const [hx,hy]=HHAND[fr]||HHAND[0],u=HERO.u;c.save();c.translate(Math.round(pc.x*3)/3+face*(hx+.5-HERO.w/2)*u,Math.round(pc.y*3)/3+(hy+.5-HERO.b)*u);c.scale(face,1);c.rotate(HANG[fr]||.3);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-14,-24,28,28);/* 망치 크기 28(손잡이 아래쪽을 쥐어요) */c.restore();
     const m=heroPrep(heroCur());if(m.hand){c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(face<0)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(m.hand,fr*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}}}
 function hero(c){
@@ -6973,7 +6985,7 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.8.5-test81';
+const APP_VER='1.8.5-test82';
 const PATCH=[
  {v:'1.9.5',d:'2026-12-11',items:[
   ['🌙 토요일·일요일에는 대장간이 쉬어요. 주말에는 들어올 수 없고, 월요일에 다시 열려요.'],
