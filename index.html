@@ -1322,6 +1322,29 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 /* --- 창 안쪽 상자들 --- */
 .wxcard,.hcard,.fcard,.shopcard .item,.pcard,.eqpanel,.bwk,.bside,.ranklist li,.clsntc,.hamsum,.rwme,.bgate .bcd,.qcard,.stage{border-radius:0!important}
 .wxcard,.hcard,.fcard,.shopcard .item,.pcard,.eqpanel,.bwk,.bside,.ranklist li,.clsntc,.hamsum,.rwme{border:6px solid transparent!important;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch!important;background:none!important;box-shadow:0 4px 0 rgba(0,0,0,.45)!important}
+/* 랭킹(최고 무기·이번 주·시즌·탑): 얇은 줄 + 1~3등 강조 + 내 줄 고정 */
+.ranklist.slim{gap:0;border:6px solid transparent;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch}
+.ranklist.slim li{grid-template-columns:40px 34px minmax(0,1fr) auto auto!important;gap:10px;padding:4px 10px!important;border:0!important;border-image:none!important;border-bottom:1px solid rgba(240,180,64,.13)!important;background:none!important;box-shadow:none!important;outline:0}
+.ranklist.slim svg{width:34px;height:34px}
+.ranklist.slim .rk{font-family:"DNF Blade",sans-serif;font-size:16px}
+.ranklist.slim .nk{font-size:15px;font-weight:400;color:#e9dcc6;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ranklist.slim .nk .rkgc{display:inline;margin:0}
+.ranklist.slim .val b{font-family:"DNF Blade",sans-serif;font-size:16px;color:#f3e7d8}
+.ranklist.slim .rkgn{font-size:12px;color:var(--mute)}
+.ranklist.slim li.r1,.ranklist.slim li.r2,.ranklist.slim li.r3{padding:8px 10px!important}
+.ranklist.slim li.r1 svg,.ranklist.slim li.r2 svg,.ranklist.slim li.r3 svg{width:46px;height:46px}
+.ranklist.slim li.r1,.ranklist.slim li.r2,.ranklist.slim li.r3{grid-template-columns:40px 46px minmax(0,1fr) auto auto!important}
+.ranklist.slim li.r1{background:rgba(232,162,0,.17)!important}
+.ranklist.slim li.r2{background:rgba(170,184,196,.11)!important}
+.ranklist.slim li.r3{background:rgba(192,122,58,.13)!important}
+.ranklist.slim li.r1 .rk,.ranklist.slim li.r2 .rk,.ranklist.slim li.r3 .rk{font-size:22px}
+.ranklist.slim li.r1 .nk,.ranklist.slim li.r2 .nk,.ranklist.slim li.r3 .nk{font-size:17px;font-weight:700;color:#fff3dd}
+.ranklist.slim li.r1 .val b,.ranklist.slim li.r2 .val b,.ranklist.slim li.r3 .val b{font-size:21px;color:var(--ember2)}
+.ranklist.slim li.me{background:rgba(81,207,102,.14)!important;box-shadow:inset 3px 0 0 #51cf66!important}
+.ranklist.slim li.me .nk,.ranklist.slim li.me .pcname{color:#b6f0c0}
+.ranklist.slim li.pin{border-top:2px solid #51cf66!important}
+.ranklist.slim li.rkgap{display:block;text-align:center;color:var(--mute);padding:2px!important;font-size:12px}
+.ranklist.slim .bkme{font-size:11px;background:#2f9e44;color:#fff;padding:1px 5px}
 /* 주간 보스 랭킹: 얇은 줄 + 딜 막대 + 1~3등 강조 */
 .ranklist.bossrank{gap:0;border:6px solid transparent;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch}
 .ranklist.bossrank li{grid-template-columns:40px minmax(0,1fr) minmax(130px,42%) 62px!important;min-height:0;gap:10px;padding:5px 10px!important;border:0!important;border-image:none!important;border-bottom:1px solid rgba(240,180,64,.13)!important;background:none!important;box-shadow:none!important}
@@ -8050,6 +8073,13 @@ function subRank(){
     if(sc!=='all'){const v=r=>rtab==='best'?(+r.best||0):rtab==='tower'?(+r.tf||0):(+r[f]||0);rankAll=rows.filter(r=>rtab==='best'||v(r)>0).sort((a,b)=>v(b)-v(a));rows=rankAll.slice(0,rkStaff()?100000:10)}else rankAll=null;
     rankRows=rows;renderRank();clearTimeout(myRankT);myRankT=setTimeout(myRank,400)},()=>{rankRows=null;renderRank()});
 }
+/* 랭킹 한 줄(최고 무기·이번 주·시즌·탑). pin=목록 밖의 내 줄을 맨 아래에 붙일 때 */
+function rankLi(r,rk,i,showGC,pin){const b=Math.max(0,Math.floor(+r.best||0)),mine=!!playId()&&r.id===playId(),f=rtab==='season'?'sn_'+seasonKey():'wn_'+weekKey();
+  return `<li class="${mine?'me':''} r${rk}${pin?' pin':''}"><span class="rk">${rk}</span><svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(b),b%STEP,'r'+(pin?'p':i),b)}</svg><span class="nk">${mine?'<small class="bkme">나</small>':''}<button class="pcname" data-pc="${esc(r.id)}" title="프로필 보기">${r.t?'<span class="tbadge" title="선생님">🧑‍🏫</span>':''}${esc(r.nick||'?')}</button>${showGC&&(+r.grade||r.t)?`<small class="rkgc">${isAdmin&&!rkSch()?esc(schName(r.school||'main'))+' ':''}${r.t?'선생님':`${+r.grade}학년 ${+r.cls||'?'}반`}</small>`:''}</span><span class="val">${rtab==='best'?`<small class="rkgn">${esc(gname(gOf(b)))}</small> <b>+${b}</b>`:rtab==='tower'?`🗼 <b>${Math.max(0,Math.floor(+r.tf||0))}</b>층`:`<b>${Math.max(0,Math.floor(+r[f]||0))}</b>문제`}</span>${!pin&&rkEdit&&(isAdmin||(tClass&&+r.grade===tClass.grade&&+r.cls===tClass.cls))?`<button class="linkbtn" data-rdel="${esc(r.id)}" title="랭킹에서 빼기">빼기</button>`:''}</li>`}
+let rankPinA=null;
+function rankPin(r,val,f){rankPinA={rt:rtab,r,val,f};const ol=document.querySelector('#rankBody ol.ranklist.slim');if(!ol)return false;ol.querySelectorAll('.pin,.rkgap').forEach(x=>x.remove());
+  const id=playId();if(!id)return false;if(rankRows&&rankRows.some(x=>x.id===id))return true;
+  const o={id,nick:S.nick,best:S.best,tf:rtab==='tower'?val:0,[f]:val,t:!me};ol.insertAdjacentHTML('beforeend','<li class="rkgap" aria-hidden="true">⋯</li>'+rankLi(o,r,0,false,1));return true}
 async function myRank(){
   const out=$('rankMe');
   if(rtab==='boss'){out.textContent='';return}
@@ -8062,7 +8092,7 @@ async function myRank(){
     let r;
     if(rankAll){r=rankAll.filter(x=>(rtab==='best'?(+x.best||0):rtab==='tower'?(+x.tf||0):(+x[f]||0))>val).length+1}
     else{const c=await FF.getCountFromServer(FF.query(FF.collection(fs,COL_RANK),FF.where(rtab==='best'?'best':rtab==='tower'?'tf':f,'>',val)));r=c.data().count+1}
-    if(rtab==='boss')return;out.textContent=rtab==='best'?`내 순위: ${r}등 · ${wname(S.best)}`:rtab==='tower'?`내 순위: ${r}등 · 🗼 ${val}층`:rtab==='season'?`내 순위: ${r}등 · 이번 시즌 ${val}문제`:`내 순위: ${r}등 · 이번 주 ${val}문제`;
+    if(rtab==='boss')return;if(rankPin(r,val,f)){out.textContent='';return}out.textContent=rtab==='best'?`내 순위: ${r}등 · ${wname(S.best)}`:rtab==='tower'?`내 순위: ${r}등 · 🗼 ${val}층`:rtab==='season'?`내 순위: ${r}등 · 이번 시즌 ${val}문제`:`내 순위: ${r}등 · 이번 주 ${val}문제`;
   }catch(e){out.textContent=''}
 }
 function renderRank(){
@@ -8090,9 +8120,9 @@ function renderRank(){
   const f=rtab==='season'?'sn_'+seasonKey():'wn_'+weekKey(),val=r=>Math.max(0,Math.floor(+(rtab==='best'?r.best:rtab==='tower'?r.tf:r[f])||0));
   // 같은 기록이면 같은 등수
   const showGC=rscope!=='class';{const eb=$('rkEditBtn');if(eb){eb.hidden=!(isAdmin||tClass);eb.textContent=rkEdit?'✅ 수정 끝':'✏️ 수정';eb.classList.toggle('on',rkEdit)}}
-  B.innerHTML=off+`<ol class="ranklist">${rankRows.map((r,i)=>{const b=Math.max(0,Math.floor(+r.best||0)),mine=!!playId()&&r.id===playId(),rk=rankRows.filter(x=>val(x)>val(r)).length+1;
-    return `<li class="${mine?'me':''} r${rk}"><span class="rk">${rk}</span><svg viewBox="0 0 128 128" aria-hidden="true">${swordSVG(gOf(b),b%STEP,'r'+i,b)}</svg><span class="nk"><button class="pcname" data-pc="${esc(r.id)}" title="프로필 보기">${r.t?'<span class="tbadge" title="선생님">🧑‍🏫</span>':''}${esc(r.nick||'?')}</button>${mine?' (나)':''}${showGC&&(+r.grade||r.t)?`<small class="rkgc">${isAdmin&&!rkSch()?esc(schName(r.school||'main'))+' ':''}${r.t?'선생님':`${+r.grade}학년 ${+r.cls||'?'}반`}</small>`:''}</span><span class="val">${rtab==='best'?`${esc(gname(gOf(b)))} <b>+${b}</b>`:rtab==='tower'?`🗼 <b>${Math.max(0,Math.floor(+r.tf||0))}</b>층`:`<b>${Math.max(0,Math.floor(+r[f]||0))}</b>문제`}</span>${rkEdit&&(isAdmin||(tClass&&+r.grade===tClass.grade&&+r.cls===tClass.cls))?`<button class="linkbtn" data-rdel="${esc(r.id)}" title="랭킹에서 빼기">빼기</button>`:''}</li>`}).join('')}</ol>`
-    +(TP?'':me?(S.nickTk>0?'<button class="linkbtn" id="nickEdit">내 별명 바꾸기 (변경권 1장 사용)</button>':'<button class="linkbtn" id="nickShop">별명을 바꾸려면 변경권이 필요해요 (상점 → 기타)</button>'):'');
+  B.innerHTML=off+`<ol class="ranklist slim">${rankRows.map((r,i)=>{const rk=rankRows.filter(x=>val(x)>val(r)).length+1;return rankLi(r,rk,i,showGC)}).join('')}</ol>`
+    +(TP?'':me?(S.nickTk>0?'<button class="linkbtn" id="nickEdit">내 별명 바꾸기 (변경권 1장 사용)</button>':'<button class="linkbtn" id="nickShop">별명을 바꾸려면 변경권이 필요해요 (상점 → 기타)</button>'):'');;
+  if(rankPinA&&rankPinA.rt===rtab)rankPin(rankPinA.r,rankPinA.val,rankPinA.f)
 }
 /* 👹 주간 보스 랭킹(v1.10.1): 우리 반 보스 문서(bossDoc.by)의 딜·공격 횟수. 서버를 더 읽지 않아요 */
 let bossRkBy='d';
