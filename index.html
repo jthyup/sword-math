@@ -76,9 +76,10 @@ header p{margin:4px 0 0;color:#e2cdb6;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .hcard img{width:92px;height:92px;margin:0 auto;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .hcard .nm{font-weight:700;font-size:15px}
 .coshead{position:sticky;top:0;z-index:3;box-shadow:0 6px 10px rgba(0,0,0,.5);display:flex;gap:14px;align-items:center;background:#1d1511;border-radius:14px;padding:10px 14px;margin-bottom:6px}
-.coshead canvas{width:110px;height:150px;image-rendering:pixelated;background:radial-gradient(#3a2a20,#1a120e 70%);border-radius:10px;flex:none}
+.coshead canvas{width:auto;height:150px;max-width:180px;image-rendering:pixelated;background:radial-gradient(#3a2a20,#1a120e 70%);border-radius:10px;flex:none}
 .coshead div{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#d9c3b4}.coshead b{color:#ffd98a;font-size:17px}
 .coshead .bt{align-self:flex-start;font:inherit;font-size:13px;border-radius:8px;padding:5px 10px;border:1.5px solid #6b5247;background:transparent;color:#e9d5c4;cursor:pointer}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.setcard{display:flex;flex-direction:column;gap:4px;padding:8px 10px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(240,180,64,.2)}.setcard b{color:#ffd98a}.setcard.done{box-shadow:inset 0 0 0 2px #ffd27a;background:rgba(255,190,80,.12)}.setic{display:flex;gap:4px}.setic img{width:40px;height:40px;image-rendering:pixelated;background:rgba(0,0,0,.3)}.setic img.no{opacity:.3;filter:grayscale(1)}.setrw{font-size:13px;color:#d9c3b4}
 .cosgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .cosgrid .hcard{padding:8px;gap:3px}.cosgrid .hcard.pv{border-color:#7fc8ff}
 .cosic{background:none;border:0;padding:0;cursor:pointer}.cosic img{width:64px;height:64px;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
@@ -1866,15 +1867,23 @@ const SHOP_BG=[
 /* 남·여는 학생 기록(S.sex)에 저장해요. 기록에 없으면 이 기기 저장(sm-hero), 그것도 없으면 남자 */
 const mySex=()=>{if(typeof S!=='undefined'&&S&&(S.sex==='m'||S.sex==='f'))return S.sex;try{return localStorage.getItem('sm-hero')==='f'?'f':'m'}catch(e){return 'm'}};
 function setSex(x){if(x!=='m'&&x!=='f')return;S.sex=x;try{localStorage.setItem('sm-hero',x)}catch(_){}save();window.__heroRedo&&window.__heroRedo();if(typeof render==='function')render();const b=$('hSex');if(b)b.querySelectorAll('[data-sex]').forEach(e=>e.classList.toggle('on',e.dataset.sex===x))}
-const COS_SLOT=[['hair','머리 모양'],['dye','염색'],['hat','모자'],['body','옷'],['shoe','신발'],['acc','장신구']];
+const COS_SLOT=[['hair','머리 모양'],['dye','염색'],['hat','모자'],['body','상의'],['leg','하의'],['shoe','신발'],['acc','장신구'],['aura','오라'],['pet','펫'],['trail','발자국'],['fx','강화 불꽃']];
 const COS=[
  {id:'hat_straw',name:'밀짚모자',price:3000},{id:'hat_pirate',name:'해적 모자',price:6000},{id:'hat_viking',name:'바이킹 투구',price:10000},{id:'hat_knight',name:'기사 투구',price:15000},{id:'hat_wizard',name:'마법사 모자',price:25000},
+ {id:'hat_wreath',name:'수호목 화관',price:0,ess:20,gi:1},{id:'hat_rock',name:'화산 바위 투구',price:0,ess:20,gi:1},{id:'hat_crown',name:'시즌 1등 왕관',price:0,sea:1,gi:1},
  {id:'body_apron',name:'가죽 앞치마',price:3000},{id:'body_chain',name:'사슬 갑옷',price:8000},{id:'body_robe',name:'마법사 로브',price:12000},{id:'body_royal',name:'왕실 코트',price:18000},{id:'body_lava',name:'용암 갑옷',price:30000},
+ {id:'leg_work',name:'작업 바지',price:2000},{id:'leg_sail',name:'모험가 바지',price:5000},{id:'leg_steel',name:'강철 바지',price:8000},{id:'leg_royal',name:'왕실 바지',price:15000},{id:'leg_lava',name:'용암 바지',price:20000},
  {id:'shoe_leather',name:'가죽 장화',price:2000},{id:'shoe_fur',name:'털 부츠',price:5000},{id:'shoe_steel',name:'강철 각반',price:8000},{id:'shoe_wing',name:'날개 신발',price:15000},{id:'shoe_flame',name:'불꽃 신발',price:20000},
  {id:'hair_spike',name:'뾰족 머리',price:4000},{id:'hair_bun',name:'똥머리',price:6000},{id:'hair_twin',name:'양갈래',price:9000},{id:'hair_long',name:'긴 생머리',price:12000},{id:'hair_afro',name:'뽀글 머리',price:16000},
  {id:'dye_black',name:'검은 머리',price:3000},{id:'dye_gold',name:'금발',price:8000},{id:'dye_red',name:'빨간 머리',price:10000},{id:'dye_blue',name:'파란 머리',price:14000},{id:'dye_pink',name:'분홍 머리',price:14000},{id:'dye_silver',name:'은발',price:20000},
  {id:'dye_wood',name:'수호목 초록 머리',price:0,ess:15},{id:'dye_lava',name:'화산 불꽃 머리',price:0,ess:15},{id:'dye_abyss',name:'심해 물빛 머리',price:0,ess:15},{id:'dye_frost',name:'빙결 서리 머리',price:0,ess:15},
- {id:'acc_scarf',name:'줄무늬 목도리',price:4000},{id:'acc_goggle',name:'대장장이 고글',price:6000},{id:'acc_cape',name:'붉은 망토',price:12000},{id:'acc_halo',name:'천사 고리',price:20000},{id:'acc_devil',name:'악마 날개',price:25000}
+ {id:'acc_scarf',name:'줄무늬 목도리',price:4000},{id:'acc_goggle',name:'대장장이 고글',price:6000},{id:'acc_cape',name:'붉은 망토',price:12000},{id:'acc_halo',name:'천사 고리',price:20000},{id:'acc_devil',name:'악마 날개',price:25000},
+ {id:'acc_icecape',name:'빙결 얼음 망토',price:0,ess:20,gi:1},{id:'acc_twwing',name:'탑 정복자의 날개',price:0,tw:100,gi:1},
+ {id:'aura_s1',name:'견습 불씨 오라',price:0,set:1},{id:'aura_s2',name:'모험가 바람 오라',price:0,set:2},{id:'aura_s3',name:'바이킹 번개 오라',price:0,set:3},{id:'aura_s4',name:'왕실 황금 오라',price:0,set:4},{id:'aura_s5',name:'전설 화염 오라',price:0,set:5},
+ {id:'aura_star',name:'별빛 오라',price:15000},{id:'aura_bubble',name:'심해 물방울 오라',price:0,ess:20},{id:'aura_tower',name:'탑의 기운',price:0,tw:50},
+ {id:'pet_ember',name:'불씨 정령',price:8000},{id:'pet_slime',name:'슬라임',price:10000},{id:'pet_golem',name:'미니 골렘',price:15000},{id:'pet_dragon',name:'아기 용',price:25000},
+ {id:'trail_flower',name:'꽃 발자국',price:6000},{id:'trail_snow',name:'눈송이 발자국',price:6000},{id:'trail_ember',name:'불씨 발자국',price:8000},{id:'trail_star',name:'별 발자국',price:10000},
+ {id:'fx_blue',name:'푸른 불꽃',price:5000},{id:'fx_green',name:'초록 불꽃',price:5000},{id:'fx_purple',name:'보라 불꽃',price:8000},{id:'fx_rainbow',name:'무지개 불꽃',price:15000}
 ].map(c=>({...c,slot:c.id.split('_')[0]}));
 /* 도트 옷: y=캐릭터 줄(0=머리 꼭대기), x=칸, px=그림(글자→c 색), m=원래 색 바꾸기, band=머리띠 숨김, back=몸 뒤에 */
 const COS_PX={
@@ -1896,8 +1905,52 @@ const COS_PX={
  acc_goggle:{y:3,px:['.....kOOkOOk..'],c:{k:'#8a6a2a',O:'#8fd8ff'}},
  acc_cape:{y:9,x:-2,back:1,px:['...cc','..ccc','.ccc.','.cCc.','cCc..','cCcc.','cCCc.','CcC..','CC...'],c:{c:'#a8202e',C:'#6a121c'}},
  acc_halo:{y:-3,px:['....uUUUUu....'],c:{U:'#ffe27a',u:'#ffb830'}},
- acc_devil:{y:7,x:-3,back:1,px:['v.....','vv....','vVv...','vVVv..','vVvVv.','.v..v.'],c:{v:'#3a1e40',V:'#8a2e7a'}}
+ acc_devil:{y:7,x:-3,back:1,an:'flap',px:['v.....','vv....','vVv...','vVVv..','vVvVv.','.v..v.'],c:{v:'#3a1e40',V:'#8a2e7a'}},
+ hat_wreath:{y:2,band:1,px:['..pLlpLlpLlp..','.LlLlLlLlLlL..'],c:{l:'#6fcf4a',L:'#2f7a22',p:'#ff8ab8'}},
+ hat_rock:{y:-2,band:1,px:['....kkkkk.....','..kkKkkkkKk...','.kkkoKkkkkkk..','.kKkkkkkokKkk.','.kkkkkkkkkkkk.'],c:{k:'#6a5e58',K:'#3a302c',o:'#ff7a1a'}},
+ hat_crown:{y:-4,px:['...y...y...y..','...g..ggg..g..','...gggggggggg.','...gRgGgBgGgR.','...GGGGGGGGGG.'],c:{y:'#fff6c0',g:'#ffd040',G:'#b88a1a',R:'#e83a3a',B:'#3a8aff'}},
+ acc_icecape:{y:9,x:-2,back:1,an:'cape',px:['...cc','..cwc','.ccc.','.cCc.','cCw..','cCcc.','cCCc.','CcC..','wC...'],c:{c:'#9ad8ff',C:'#4a8ac8',w:'#ffffff'}},
+ acc_twwing:{y:5,x:-3,back:1,an:'flap',px:['w......','ww.....','wVw....','wVVw...','wVWVw..','wVWWVw.','.wVWVw.','..wwVw.','....ww.'],c:{w:'#fff4d0',W:'#ffd060',V:'#b070ff'}},
+ leg_work:{p:'#5e5040'},leg_sail:{p:'#3b6e4a'},leg_steel:{p:'#8a939e'},leg_royal:{p:'#ece4d4'},leg_lava:{p:'#4a1e14'}
 };
+/* 🧩 세트(v1.10.2 예시): 같은 줄(같은 순번)의 모자·상의·하의·신발 4개를 모두 사면 그 세트의 오라를 받아요 */
+const COS_SETS=[{n:1,name:'견습 대장장이',ids:['hat_straw','body_apron','leg_work','shoe_leather']},{n:2,name:'모험가',ids:['hat_pirate','body_chain','leg_sail','shoe_fur']},{n:3,name:'바이킹',ids:['hat_viking','body_robe','leg_steel','shoe_steel']},{n:4,name:'왕실 기사',ids:['hat_knight','body_royal','leg_royal','shoe_wing']},{n:5,name:'전설의 화염',ids:['hat_wizard','body_lava','leg_lava','shoe_flame']}];
+const setGot=n=>COS_SETS[n-1].ids.filter(i=>S.cos.includes(i)).length;
+/* 가졌는지: 산 것 + 조건으로 생기는 것(세트 오라·탑 층·지난 시즌 학교 1등 왕관) */
+const cosHas=c=>!!c&&(S.cos.includes(c.id)||(c.set?setGot(c.set)===4:false)||(c.tw?((S.tw&&S.tw.best)||0)>=c.tw:false)||(c.sea?(typeof seasonNo==='function'&&S.sbd==='s'+(seasonNo()-1)+'_1'):false));
+const cosLock=c=>c.set?`세트 ${setGot(c.set)}/4`:c.tw?`탑 ${c.tw}층 돌파`:c.sea?'시즌 학교 1등':'';
+/* 조건이 사라진 꾸미기(예: 지난 시즌 왕관)는 벗겨요 */
+function wearFix(){const w=S.wear;if(!w)return;for(const k in w){const c=cosOf(w[k]);if(c&&(c.set||c.tw||c.sea)&&!cosHas(c))delete w[k]}}
+/* 오라·강화 불꽃 색 */
+const AURA={aura_s1:{c:['#fff0b0','#ffb04a','#ff5a1a'],g:'255,150,60'},aura_s2:{c:['#d8ffb0','#6ad04a','#2f8a2a'],g:'120,220,100'},aura_s3:{c:['#f0fbff','#7fd0ff','#3a7aff'],g:'90,170,255'},
+ aura_s4:{c:['#fffbe0','#ffe07a','#e8b030'],g:'255,220,120'},aura_s5:{c:['#ffe0ff','#d070ff','#ff3a6a'],g:'190,80,255'},aura_star:{c:['#ffffff','#fff2a0','#ffd040'],g:'255,240,170'},
+ aura_bubble:{c:['#e8fdff','#7fe8f0','#2aa8c8'],g:'80,210,230'},aura_tower:{c:['#f4e0ff','#a060ff','#5a24b0'],g:'160,90,255'}};
+const FXC={fx_blue:['#bfe8ff','#4aa8ff'],fx_green:['#d8ffb8','#4ad04a'],fx_purple:['#f4d0ff','#a050ff']};
+/* 🐾 펫 도트(오른쪽 보기). 글자 → PET_C 색, 테두리는 저절로 */
+const PET={
+ pet_slime:{mv:'hop',px:['....kkkk....','..kklllgkk..','.klwlggggGk.','.kwlgggggGk.','klggegggeGGk','kgggegggeGGk','kggggggggGGk','.kGGGGGGGGk.','..kkkkkkkk..'],c:{k:'#1e4a22',l:'#a8f088',g:'#4cc23a',G:'#2a8a2a',w:'#ffffff',e:'#10201a'}},
+ pet_ember:{mv:'fly',glow:'255,140,40',noline:1,px:['....r.....','...ro..r..','...roo.r..','..royorr..','.roooyoor.','.royyyyor.','royeyyeyor','royyyyyyor','.royyyyor.','.RrooooRr.','..RRrrRR..'],c:{y:'#fff6c8',o:'#ffb21f',r:'#ff6a1a',R:'#c8300c',e:'#3a1008'}},
+ pet_golem:{mv:'walk',px:['...LLLLLL...','..LsssssssS.','..sseSsseSS.','..sssssssSS.','LLssssssssSS','LssosssossSS','LsssoooossSS','SssssssssSSS','.SsssssssSS.','..sSs..sSs..','..sSs..sSs..','.SSSS..SSSS.'],c:{L:'#b4aca2',s:'#8a8078',S:'#5a524c',e:'#ffd040',o:'#ff8a2a'}},
+ pet_dragon:{mv:'fly',px:['........h.h...','........dddd..','.WW....ddedddd','WwwW...dddbbd.','WwwwW.dddd....','.WwwwWddbdd...','..WWdddbbbd...','...ddddbbbd...','dd.dddddddd...','.ddd.d...d....','.....D...D....'],c:{h:'#f0e0c0',d:'#3ab07a',D:'#1e7a4e',b:'#f0e08a',e:'#111111',w:'#b8f090',W:'#5aa050'}}};
+const petCvs={};
+/* 펫 그림 한 칸(fr=0/1: 날개 퍼덕임·불꽃 일렁임) — 도트 1칸 = 캔버스 1점, 둘레 1점 테두리 */
+function petCv(id,fr){const k=id+fr;if(petCvs[k])return petCvs[k];const P=PET[id];if(!P)return null;const h=P.px.length,w=P.px[0].length,g=[];
+  P.px.forEach((l,j)=>l.split('').forEach((ch,i)=>{if(ch==='.')return;let y=j,x=i;if(fr&&/[wW]/.test(ch))y+=1;if(fr&&id==='pet_ember'&&j<3)x=w-1-i;g.push([x,y,P.c[ch]])}));
+  const c=document.createElement('canvas');c.width=w+2;c.height=h+3;const x=c.getContext('2d'),on=new Set(g.map(([a,b])=>a+','+b));
+  if(!P.noline){x.fillStyle='#140c08';for(const [a,b] of g)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(!on.has((a+dx)+','+(b+dy)))x.fillRect(a+dx+1,b+dy+1,1,1)}
+  for(const [a,b,col] of g){x.fillStyle=col;x.fillRect(a+1,b+1,1,1)}return petCvs[k]=c}
+/* 발자국 도트(칸 = 1) */
+const TRAIL={trail_flower:[[0,0,'#ffe066'],[1,0,'#ff8ab8'],[-1,0,'#ff8ab8'],[0,1,'#ff8ab8'],[0,-1,'#ff8ab8']],trail_snow:[[0,0,'#ffffff'],[1,0,'#cfefff'],[-1,0,'#cfefff'],[0,1,'#cfefff'],[0,-1,'#cfefff'],[1,1,'#9ad8ff'],[-1,-1,'#9ad8ff'],[1,-1,'#9ad8ff'],[-1,1,'#9ad8ff']],
+ trail_ember:[[0,0,'#ffe05a'],[1,0,'#ff7a12'],[0,-1,'#ffb21f'],[-1,0,'#c8300c']],trail_star:[[0,0,'#ffffff'],[1,0,'#ffe066'],[-1,0,'#ffe066'],[0,1,'#ffe066'],[0,-1,'#ffe066']]};
+/* 상점 그림(40×40): 오라·펫·발자국·강화 불꽃 */
+function cfxIcon(x,c){const id=c.id;
+  if(c.slot==='pet'){const p=petCv(id,0),k=Math.floor(34/Math.max(p.width,p.height));x.drawImage(p,Math.round(20-p.width*k/2),Math.round(22-p.height*k/2),p.width*k,p.height*k);return}
+  if(c.slot==='aura'){const a=AURA[id];const g=x.createRadialGradient(20,22,2,20,22,19);g.addColorStop(0,`rgba(${a.g},.75)`);g.addColorStop(1,`rgba(${a.g},0)`);x.fillStyle=g;x.fillRect(0,0,40,40);
+    for(let i=0;i<24;i++){const t=i/24*Math.PI*2;x.fillStyle=a.c[i%3===0?0:1];x.fillRect(Math.round(20+Math.cos(t)*15)-1,Math.round(32+Math.sin(t)*4)-1,2,2)}
+    if(window.smHero){try{const sp=smHero({sx:mySex()});x.drawImage(sp,0,0,44,60,11,3,19,26)}catch(e){}}
+    for(let i=0;i<7;i++){x.fillStyle=a.c[i%3];x.fillRect(5+((i*13)%30),4+((i*7)%22),2,2)}return}
+  if(c.slot==='trail'){const t=TRAIL[id];[[9,30],[19,21],[29,12]].forEach(([X,Y],n)=>{x.globalAlpha=.45+n*.27;for(const [a,b,col] of t){x.fillStyle=col;x.fillRect(X+a*3-1,Y+b*3-1,3,3)}});x.globalAlpha=1;return}
+  if(c.slot==='fx'){for(let i=0;i<12;i++){const t=i/12*Math.PI*2,r=6+(i%3)*5,col=id==='fx_rainbow'?`hsl(${i*30} 100% 62%)`:FXC[id][i%2];x.fillStyle=col;x.fillRect(Math.round(20+Math.cos(t)*r)-2,Math.round(20+Math.sin(t)*r)-2,4,4)}x.fillStyle='#fff';x.fillRect(18,18,4,4)}}
 const cosOf=id=>COS.find(c=>c.id===id);
 const WX_SHOP=[{id:'embers',name:'🔥 불티',price:10000},{id:'snow',name:'❄️ 눈',price:10000},{id:'rain',name:'🌧️ 비',price:10000},{id:'fireflies',name:'✨ 반딧불',price:12000},{id:'petals',name:'🌸 벚꽃잎',price:12000},{id:'magic',name:'🔮 마법 입자',price:15000}];
 const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
@@ -3036,12 +3089,13 @@ const LEGS=[['...ppp..ppp...','...pp....pp...','...pp....pp...','..ooo...ooo...'
 /* 뒷모습(상점 들어갈 때): 얼굴 줄을 머리카락으로 덮어요 */
 const BODY_BK=BODY.map((l,j)=>j>=4&&j<=6?l.replace(/[sSe]/g,m=>m==='S'?'H':'h'):l);
 function sprite(legs,flip,wr,bk){
-  wr=wr||{};const C=k=>COS_PX[wr[k]]||null,hat=C('hat'),bd=C('body'),sh=C('shoe'),ac=C('acc');
+  wr=wr||{};const C=k=>COS_PX[wr[k]]||null,hat=C('hat'),bd=C('body'),sh=C('shoe'),ac=C('acc'),lg=C('leg');
   const rows=[...(bk?BODY_BK:BODY),...legs],h0=rows.length,PX=3,PT=6,w=14+PX*2,h=h0+PT,g=Array.from({length:h},()=>Array(w).fill(null));
   rows.forEach((l,j)=>l.split('').forEach((ch,i)=>{if(ch==='.')return;let col=P[ch];
     if(bd&&bd.m&&bd.m[ch]&&(ch!=='p'||j<h0-1))col=bd.m[ch];
     if(bd&&bd.pat&&bd.pat[ch]&&bd.pf(i,j))col=bd.pat[ch];
     if(hat&&hat.band&&(ch==='r'||ch==='R'))col=ch==='r'?P.h:null;
+    if(lg&&ch==='p')col=lg.p;
     if(sh&&ch==='o')col=sh.o;
     g[j+PT][i+PX]=col}));
   if(sh){const jo=h0-1,lo=rows[jo],up=rows[jo-1];for(let i=0;i<14;i++)if(lo[i]==='o'){if(up[i]==='p')g[jo-1+PT][i+PX]=sh.cuff;if(sh.wing&&lo[i-1]!=='o')g[jo-1+PT][i-1+PX]=sh.wing}}
@@ -3292,6 +3346,7 @@ function heroPrep(im){if(im._m)return im._m;const W=im.naturalWidth,H=im.natural
     if(y<26){if(red)k=6;else if(mx>=60&&!skin&&!gold&&!blue&&!face&&!(R>80&&G<R*.42)){k=9;hs[0]+=R;hs[1]+=G;hs[2]+=B;hn++}}
     else if(y>=47){if(inner)k=5}
     else if(y>=44){if(blue)k=y>=45&&inner?8:4}
+    else if(y>=42&&blue&&mx>=28)k=4;/* 허벅지(어두운 남색)도 바지로 — 하의 색이 위까지 */
     else if(mx>=60&&!skin){k=gold?3:blue?1:red?0:2}
     if(k){cls[y*W+X]=k;sum[k]+=R*.3+G*.59+B*.11;cnt[k]++}}
   const ref=sum.map((v,i)=>cnt[i]?v/cnt[i]:100);ref[8]=ref[4]||ref[8];
@@ -3341,13 +3396,13 @@ function hairPaint(o,W,H,cw,isH,md,rgb,st,hb){/* hb = 2배 캐릭터 그림일 �
     nw.forEach((k,key)=>{const q=((key/cw|0)*W+x0+key%cw)*4,c=SH[k];o[q]=c[0];o[q+1]=c[1];o[q+2]=c[2];o[q+3]=255});
     out.forEach(key=>{const q=((key/cw|0)*W+x0+key%cw)*4;o[q]=SH.O[0];o[q+1]=SH.O[1];o[q+2]=SH.O[2];o[q+3]=255})}}
 const heroDye=wr=>{const d=COS_PX[wr&&wr.dye];return d&&d.dye?hexRgb(d.dye):null};
-function heroSheet(wr){wr=wr||S.wear||{};const im=heroOf(wr),bd=COS_PX[wr.body],sh=COS_PX[wr.shoe],hat=COS_PX[wr.hat],band=hat&&hat.band,dy=heroDye(wr),hs=(COS_PX[wr.hair]||{}).hs;
-  if(!bd&&!sh&&!band&&!dy&&!hs)return im;const k=im.src+'|'+(wr.body||'')+'|'+(wr.shoe||'')+'|'+(band?1:0)+'|'+(wr.dye||'')+'|'+(hs||'');if(heroSh.has(k))return heroSh.get(k);
+function heroSheet(wr){wr=wr||S.wear||{};const im=heroOf(wr),bd=COS_PX[wr.body],sh=COS_PX[wr.shoe],hat=COS_PX[wr.hat],band=hat&&hat.band,dy=heroDye(wr),hs=(COS_PX[wr.hair]||{}).hs,lg=COS_PX[wr.leg];
+  if(!bd&&!sh&&!band&&!dy&&!hs&&!lg)return im;const k=im.src+'|'+(wr.body||'')+'|'+(wr.shoe||'')+'|'+(band?1:0)+'|'+(wr.dye||'')+'|'+(hs||'')+'|'+(wr.leg||'');if(heroSh.has(k))return heroSh.get(k);
   const m=heroPrep(im),c=document.createElement('canvas');c.width=m.W;c.height=m.H;const x=c.getContext('2d'),id=x.createImageData(m.W,m.H),o=id.data;o.set(m.d);
   for(let p=0;p<m.W*m.H;p++){const kk=m.cls[p];if(!kk)continue;const ch=HCL[kk];let col=null;
     if(bd&&bd.m&&'baGp'.includes(ch))col=bd.m[ch]||null;
     if(bd&&bd.pat&&bd.pat[ch]){const X=p%m.W%HERO.w,Y=p/m.W|0;if(bd.pf(X>>1,Y>>1))col=bd.pat[ch]}
-    if(ch==='o'&&sh)col=sh.o;if(ch==='c')col=sh?sh.cuff:bd&&bd.m&&bd.m.p||null;
+    if(ch==='p'&&lg)col=lg.p;if(ch==='o'&&sh)col=sh.o;if(ch==='c')col=sh?sh.cuff:lg?lg.p:bd&&bd.m&&bd.m.p||null;
     if(ch==='r'&&band)col=dy||m.hair;if(ch==='y'&&dy)col=dy;if(!col)continue;
     const rgb=typeof col==='string'?hexRgb(col):col,q=p*4,lum=o[q]*.3+o[q+1]*.59+o[q+2]*.11,t=Math.min(1.5,Math.max(.55,lum/m.ref[kk]));
     for(let i=0;i<3;i++)o[q+i]=Math.min(255,rgb[i]*t)}
@@ -3378,8 +3433,8 @@ const heroPal=new Map(),heroAny=new Map();
 function heroPalette(){const im=heroCur();if(heroPal.has(im.src))return heroPal.get(im.src);const m=heroPrep(im),cnt=new Map();
   for(let p=0;p<m.W*m.H;p++){const q=p*4;if(!m.d[q+3])continue;const k=(m.d[q]>>3)<<10|(m.d[q+1]>>3)<<5|(m.d[q+2]>>3);let c=cnt.get(k);if(!c){c=new Uint16Array(10);cnt.set(k,c)}c[m.cls[p]]++}
   const L=[];cnt.forEach((c,k)=>{let b=0;for(let i=1;i<10;i++)if(c[i]>c[b])b=i;L.push([(k>>10&31)*8+4,(k>>5&31)*8+4,(k&31)*8+4,b])});heroPal.set(im.src,L);return L}
-function heroRecolor(img,cw,wr,md){wr=wr||S.wear||{};if(!img||!img.naturalWidth)return img;const bd=COS_PX[wr.body],sh=COS_PX[wr.shoe],hat=COS_PX[wr.hat],band=hat&&hat.band,dy=heroDye(wr),hs=(COS_PX[wr.hair]||{}).hs;
-  if(!bd&&!sh&&!band&&!dy&&!hs)return img;const k=img.src+'|'+heroCur().src+'|'+(wr.body||'')+'|'+(wr.shoe||'')+'|'+(band?1:0)+'|'+(wr.dye||'')+'|'+(hs||'')+(md||'');if(heroAny.has(k))return heroAny.get(k);
+function heroRecolor(img,cw,wr,md){wr=wr||S.wear||{};if(!img||!img.naturalWidth)return img;const bd=COS_PX[wr.body],sh=COS_PX[wr.shoe],hat=COS_PX[wr.hat],band=hat&&hat.band,dy=heroDye(wr),hs=(COS_PX[wr.hair]||{}).hs,lg=COS_PX[wr.leg];
+  if(!bd&&!sh&&!band&&!dy&&!hs&&!lg)return img;const k=img.src+'|'+heroCur().src+'|'+(wr.body||'')+'|'+(wr.shoe||'')+'|'+(band?1:0)+'|'+(wr.dye||'')+'|'+(hs||'')+'|'+(wr.leg||'')+(md||'');if(heroAny.has(k))return heroAny.get(k);
   const m=heroPrep(heroCur()),L=heroPalette(),W=img.naturalWidth,H=img.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0);
   const id=x.getImageData(0,0,W,H),o=id.data,memo=new Map(),hm=hs?new Uint8Array(W*H):null;
   /* 머리카락은 칸마다 그림 위쪽(키의 42%)에서만 — 갈색 앞치마·바지가 머리색으로 바뀌지 않게 */
@@ -3390,15 +3445,20 @@ function heroRecolor(img,cw,wr,md){wr=wr||S.wear||{};if(!img||!img.naturalWidth)
     if(kk===9&&(p/W|0)>ftop[Math.floor(p%W/cw)]+H*.42)continue;if(!kk)continue;const ch=HCL[kk];let col=null;if(hm&&kk===9)hm[p]=1;
     if(bd&&bd.m&&'baGp'.includes(ch))col=bd.m[ch]||null;
     if(bd&&bd.pat&&bd.pat[ch]){const X=p%W%cw,Y=p/W|0;if(bd.pf(X>>1,Y>>1))col=bd.pat[ch]}
-    if(ch==='o'&&sh)col=sh.o;if(ch==='c')col=sh?sh.cuff:bd&&bd.m&&bd.m.p||null;if(ch==='r'&&band)col=dy||m.hair;if(ch==='y'&&dy)col=dy;if(!col)continue;
+    if(ch==='p'&&lg)col=lg.p;if(ch==='o'&&sh)col=sh.o;if(ch==='c')col=sh?sh.cuff:lg?lg.p:bd&&bd.m&&bd.m.p||null;if(ch==='r'&&band)col=dy||m.hair;if(ch==='y'&&dy)col=dy;if(!col)continue;
     const rgb=typeof col==='string'?hexRgb(col):col,lum=o[q]*.3+o[q+1]*.59+o[q+2]*.11,t=Math.min(1.5,Math.max(.55,lum/m.ref[kk]));for(let i=0;i<3;i++)o[q+i]=Math.min(255,rgb[i]*t)}
   if(hm){hairPaint(o,W,H,cw,p=>hm[p]===1,()=>md||'back',dy||m.hair,hs)}
   x.putImageData(id,0,0);heroAny.set(k,c);return c}
 window.__hero={recolor:(im,cw,md)=>heroRecolor(im,cw,null,md),sex:()=>heroCur()===heroIm.f?'f':'m',get HERO(){return HERO},ready:()=>heroReady(),sheet:wr=>heroSheet(wr),prepOf:wr=>heroPrep(heroOf(wr)),ov:wr=>heroOverlay(wr),prep:()=>heroPrep(heroCur())};
 const heroRedo=()=>{try{smithKey='';for(const k in HERO_URL)delete HERO_URL[k];for(const k in COS_ICON)delete COS_ICON[k];const sm=$('smith');if(sm&&!sm.hidden)smithUp();if($('cosCv'))renderCos()}catch(e){}};heroIm.m.addEventListener('load',heroRedo);heroIm.f.addEventListener('load',heroRedo);
-function heroOvDraw(c,cv,fi,flip,sc){if(!cv)return;const u=sc*HERO.u,m=heroPrep(heroCur());c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3-(HERO.b-m.ht[fi])*u);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
+function heroOvDraw(c,cv,fi,flip,sc,an){if(!cv)return;const u=sc*HERO.u,m=heroPrep(heroCur());c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3-(HERO.b-m.ht[fi])*u);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
+  if(an){c.translate(an.x*u,an.y*u);c.transform(an.sx,0,an.k,1,0,0);c.translate(-an.x*u,-an.y*u)}
   c.drawImage(cv,-21*u,-13*u,cv.width*u,cv.height*u);c.restore()}
-function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u,bk=fi>=5&&fi<=9,ov=heroOverlay();if(!bk)heroOvDraw(c,ov[0],fi,flip,sc);
+/* 날개는 어깨(뿌리)를 중심으로 퍼덕이고, 망토는 위쪽을 붙잡고 걸을 때 뒤로 휘날려요 */
+function accAnim(){const it=COS_PX[(S.wear||{}).acc];if(!it||!it.an)return null;const t=performance.now()/1000,pw=(it.px[0]||'').length,x=-21+2*((it.x||0)+3+pw-1)+1,y=-13+2*((it.y||0)+6)+1;
+  if(it.an==='flap'){const v=(Math.sin(t*(walking?13:5))+1)/2;return {x,y,sx:1-v*(walking?.45:.28),k:0}}
+  return {x:x-2,y,sx:1,k:walking?-.34-Math.sin(t*14)*.08:-.04-Math.sin(t*2.2)*.04}}
+function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u,bk=fi>=5&&fi<=9,ov=heroOverlay();if(!bk)heroOvDraw(c,ov[0],fi,flip,sc,accAnim());
   c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
   c.drawImage(heroSheet(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore();heroOvDraw(c,bk?ov[2]:ov[1],fi,flip,sc)}
 /* 망치 든 손: 서 있기·걷기 1~4 그림마다 앞손(도트 칸) 자리와 망치 기울기. 망치를 그린 뒤 손가락만 다시 덮어 쥔 것처럼 보여요 */
@@ -3415,12 +3475,85 @@ function flameDraw(c,fi,flip){if((S.wear||{}).shoe!=='shoe_flame'){flameFx.ps.le
   for(let i=ps.length-1;i>=0;i--){const q=ps[i];q.l+=dt;if(q.l>=q.L){ps.splice(i,1);continue}const k=q.l/q.L;q.x+=q.vx*dt+Math.sin((q.l+i)*14)*.12;q.y+=q.vy*dt;q.vy*=.985;
     c.globalAlpha=k<.7?1:1-(k-.7)/.3;c.fillStyle=FLC[Math.min(FLC.length-1,k*FLC.length|0)];const z=(k<.5?q.s:1)*u;c.fillRect(Math.round(q.x/u)*u-z/2,Math.round(q.y/u)*u-z/2,z,z)}
   c.restore()}
+/* ✨ 꾸미기 효과(v1.10.2 예시): 오라·펫·발자국 + 천사 고리·용암 갑옷·날개 신발 입자. 방 단위 좌표, 도트 1칸 = HERO.u */
+const cfx={ps:[],tr:[],t:0,sc:'',lx:null,ly:0,dist:0,foot:0,pet:null,bolt:null,nb:0,acc:{},joy:0};
+function cfxAdd(o){if(cfx.ps.length<260)cfx.ps.push(Object.assign({l:0,vx:0,vy:0,s:1,k:'px',g:0,w:0},o))}
+function cfxRate(k,n,dt,fn){cfx.acc[k]=(cfx.acc[k]||0)+n*dt;while(cfx.acc[k]>=1){cfx.acc[k]--;fn()}}
+const cfxRnd=(a,b)=>a+Math.random()*(b-a);
+/* 바닥 고리(점선 타원): 뒤쪽 반(f=0)·앞쪽 반(f=1) 따로 그려요 */
+function cfxRing(c,x,y,rx,ry,cols,t,f,sp=1.6,n=26){const u=HERO.u;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,sn=Math.sin(a);if((sn>0)!==!!f)continue;const v=(Math.sin(a*2-t*sp*2)+1)/2;
+  c.globalAlpha=.55+.45*v;c.fillStyle=v>.7?cols[0]:cols[1];c.fillRect(Math.round((x+Math.cos(a)*rx)/u)*u,Math.round((y+sn*ry)/u)*u,u,u)}c.globalAlpha=1}
+function cfxGlow(c,x,y,rx,ry,rgb,a){c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.scale(rx/ry,1);const g=c.createRadialGradient(0,0,1,0,0,ry);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=g;c.fillRect(-ry,-ry,ry*2,ry*2);c.restore()}
+function cfxUpdate(fi,flip){const now=performance.now(),dt=Math.min(.05,cfx.t?(now-cfx.t)/1000:0),t=now/1000;cfx.t=now;
+  if(cfx.sc!==scene){cfx.sc=scene;cfx.ps.length=0;cfx.tr.length=0;cfx.pet=null;cfx.lx=null}
+  const w=S.wear||{},u=HERO.u,m=heroPrep(heroCur()),hy=pc.y-(HERO.b-(m.ht[fi]||m.ht[0]))*u,x0=pc.x,y0=pc.y,a=AURA[w.aura],side=()=>Math.random()<.5;
+  /* 발자국 */
+  if(cfx.lx!==null){cfx.dist+=Math.hypot(pc.x-cfx.lx,pc.y-cfx.ly)}cfx.lx=pc.x;cfx.ly=pc.y;
+  if(TRAIL[w.trail]&&walking&&cfx.dist>=7){cfx.dist=0;cfx.foot^=1;cfx.tr.push({x:pc.x-face*2,y:pc.y-(cfx.foot?1.6:-.4),t:now,id:w.trail,f:cfx.foot});if(cfx.tr.length>40)cfx.tr.shift()}
+  if(!walking)cfx.dist=Math.min(cfx.dist,6);
+  cfx.tr=cfx.tr.filter(q=>now-q.t<(q.id==='trail_ember'?1600:2600));
+  /* 오라 입자 */
+  if(a){const C=a.c;
+    if(w.aura==='aura_s1')cfxRate('a',18,dt,()=>{const an=Math.random()*Math.PI*2;cfxAdd({x:x0+Math.cos(an)*14,y:y0+Math.sin(an)*3.2,vy:-cfxRnd(12,26),vx:cfxRnd(-2,2),L:cfxRnd(.6,1.1),c:[C[0],C[1],C[2],'#8a2a0a'],f:Math.sin(an)>0,w:.15})});
+    if(w.aura==='aura_s3'){cfxRate('a',7,dt,()=>cfxAdd({x:x0+cfxRnd(-13,13),y:cfxRnd(hy+8,y0-4),vy:-cfxRnd(18,30),L:cfxRnd(.25,.45),c:[C[0],C[1],C[2]],f:side()}));
+      if(t>cfx.nb){cfx.nb=t+cfxRnd(.35,.9);let bx=x0+cfxRnd(-15,15),by=cfxRnd(hy-6,hy+14);const pts=[];for(let i=0;i<7;i++){pts.push([bx,by]);bx+=cfxRnd(-3,3);by+=u*2}cfx.bolt={pts,e:t+.14,f:side()}}}
+    if(w.aura==='aura_s4')cfxRate('a',8,dt,()=>cfxAdd({x:x0+cfxRnd(-14,14),y:cfxRnd(hy,y0),vy:-cfxRnd(6,12),L:cfxRnd(.9,1.5),c:[C[0],C[1],C[2]],k:'star',f:side()}));
+    if(w.aura==='aura_s5')cfxRate('a',26,dt,()=>{const an=Math.random()*Math.PI*2;cfxAdd({x:x0+Math.cos(an)*16,y:y0+Math.sin(an)*3.6,vy:-cfxRnd(22,42),vx:-Math.cos(an)*3,L:cfxRnd(.45,.85),c:['#fff0ff','#ff9ad0','#ff3a7a','#c040ff','#5a1aa0'],f:Math.sin(an)>0,w:.2,s:Math.random()<.4?2:1})});
+    if(w.aura==='aura_star')cfxRate('a',4,dt,()=>cfxAdd({x:x0+cfxRnd(-18,18),y:cfxRnd(hy-8,y0-4),L:cfxRnd(.7,1.1),c:[C[0],C[1],C[2]],k:'star',f:side()}));
+    if(w.aura==='aura_bubble')cfxRate('a',5,dt,()=>{const an=Math.random()*Math.PI*2;cfxAdd({x:x0+Math.cos(an)*14,y:y0+Math.sin(an)*3,vy:-cfxRnd(9,15),L:cfxRnd(1.4,2.2),c:[C[0],C[1]],k:'bub',f:Math.sin(an)>0,w:.35})});
+    if(w.aura==='aura_tower')cfxRate('a',18,dt,()=>{const sd=side()?1:-1;cfxAdd({x:x0+sd*14+cfxRnd(-2,2),y:y0-1,vy:-cfxRnd(16,30),L:cfxRnd(.5,.9),c:['#ffffff',C[0],C[1],C[2]],f:false,w:.1})})}
+  /* 천사 고리: 반짝이가 떨어져요 · 용암 갑옷: 불똥이 올라와요 · 날개 신발: 걸으면 깃털이 날려요 */
+  if(w.acc==='acc_halo')cfxRate('h',5,dt,()=>cfxAdd({x:x0+cfxRnd(-5,5),y:hy-6*u+u,vy:cfxRnd(5,10),L:cfxRnd(.6,1),c:['#ffffff','#ffe27a','#ffb830'],k:'star',f:true}));
+  if(w.body==='body_lava')cfxRate('l',9,dt,()=>cfxAdd({x:x0+cfxRnd(-9,8)*(flip?-1:1),y:cfxRnd(hy+22,y0-16),vy:-cfxRnd(10,20),vx:cfxRnd(-2,2),L:cfxRnd(.4,.8),c:FLC,f:true,w:.12}));
+  if(w.leg==='leg_lava'&&walking)cfxRate('lg',6,dt,()=>cfxAdd({x:x0+cfxRnd(-5,5),y:y0-cfxRnd(4,10),vy:-cfxRnd(6,12),L:cfxRnd(.3,.6),c:FLC,f:true}));
+  if(w.shoe==='shoe_wing')cfxRate('s',walking?9:1.2,dt,()=>cfxAdd({x:x0-face*cfxRnd(0,6),y:y0-cfxRnd(1,4),vx:walking?-face*cfxRnd(6,14):cfxRnd(-3,3),vy:-cfxRnd(4,10),g:14,L:cfxRnd(.6,1),c:['#ffffff','#eaf4ff','#c8dcf0'],k:'fth',f:side(),w:.4}));
+  /* 움직이기 */
+  for(let i=cfx.ps.length-1;i>=0;i--){const q=cfx.ps[i];q.l+=dt;if(q.l>=q.L){cfx.ps.splice(i,1);continue}q.vy+=q.g*dt;q.x+=q.vx*dt+(q.w?Math.sin((q.l+i)*9)*q.w:0);q.y+=q.vy*dt}
+  /* 펫 */
+  petTick(dt,t,x0,y0);return {t,hy,a}}
+function cfxParts(c,f){const u=HERO.u,sq=(x,y,s,col)=>{c.fillStyle=col;c.fillRect(Math.round(x/u)*u-(s-1)*u/2,Math.round(y/u)*u-(s-1)*u/2,s*u,s*u)};
+  c.save();for(const q of cfx.ps){if(!!q.f!==f)continue;const k=q.l/q.L,col=q.c[Math.min(q.c.length-1,k*q.c.length|0)];c.globalAlpha=k<.7?1:1-(k-.7)/.3;
+    if(q.k==='star'){const big=k>.2&&k<.7;sq(q.x,q.y,1,big?q.c[0]:col);if(big){c.fillStyle=q.c[1];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])c.fillRect(Math.round(q.x/u+dx)*u,Math.round(q.y/u+dy)*u,u,u)}}
+    else if(q.k==='bub'){const X=Math.round(q.x/u),Y=Math.round(q.y/u);c.fillStyle=q.c[1];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])c.fillRect((X+dx)*u,(Y+dy)*u,u,u);c.fillStyle=q.c[0];c.fillRect((X-1)*u+u/3,(Y-1)*u+u/3,u*.67,u*.67)}
+    else if(q.k==='fth'){c.fillStyle=col;const X=Math.round(q.x/u)*u,Y=Math.round(q.y/u)*u;c.fillRect(X,Y,u*2,u);c.fillStyle='#9fb4c8';c.fillRect(X+(Math.sin(q.l*8)>0?0:u),Y,u,u)}
+    else{c.globalCompositeOperation='lighter';sq(q.x,q.y,q.s,col);c.globalCompositeOperation='source-over'}}
+  c.restore()}
+function cfxBolt(c,f,t){const b=cfx.bolt;if(!b||t>b.e||b.f!==f)return;const u=HERO.u;c.save();c.globalCompositeOperation='lighter';
+  for(let i=0;i<b.pts.length-1;i++){const [x1,y1]=b.pts[i],[x2,y2]=b.pts[i+1];for(let s=0;s<=2;s++){const x=x1+(x2-x1)*s/2,y=y1+(y2-y1)*s/2;c.fillStyle=s===1?'#ffffff':'#7fd0ff';c.fillRect(Math.round(x/u)*u,Math.round(y/u)*u,u,u)}}c.restore()}
+/* 오라 그리기: f=0 몸 뒤, f=1 몸 앞 */
+function auraDraw(c,f,st){const a=st.a,w=(S.wear||{}).aura;if(!a)return;const t=st.t,x0=pc.x,y0=pc.y,hy=st.hy,cy=(hy+y0)/2,C=a.c,u=HERO.u;
+  if(!f){cfxGlow(c,x0,cy,18,(y0-hy)*.72,a.g,.36+.1*Math.sin(t*3));
+    if(w==='aura_s4'){c.save();c.globalCompositeOperation='lighter';const g=c.createLinearGradient(0,y0,0,hy-46);g.addColorStop(0,`rgba(${a.g},.6)`);g.addColorStop(1,`rgba(${a.g},0)`);c.fillStyle=g;const pw=24+Math.sin(t*2.4)*4;c.fillRect(x0-pw/2,hy-46,pw,y0-hy+46);c.restore()}
+    if(w==='aura_tower'){c.save();c.globalCompositeOperation='lighter';for(const sd of [-1,1]){const g=c.createLinearGradient(0,y0,0,hy-10);g.addColorStop(0,`rgba(${a.g},.35)`);g.addColorStop(1,`rgba(${a.g},0)`);c.fillStyle=g;c.fillRect(x0+sd*14-3,hy-10,6,y0-hy+10)}c.restore()}}
+  const rx=w==='aura_s5'?17:w==='aura_s1'?14:15;cfxRing(c,x0,y0,rx,rx*.23,[C[0],C[1]],t,f,w==='aura_s5'?2.6:1.4);
+  if(w==='aura_s5'){for(let i=0;i<8;i++){const an=i/8*Math.PI*2+t*1.4,sn=Math.sin(an);if((sn>0)!==!!f)continue;c.fillStyle=i%2?'#ffd0ff':'#ff5a9a';c.fillRect(Math.round((x0+Math.cos(an)*21)/u)*u,Math.round((y0+sn*5-2)/u)*u,u,u*2)}}
+  if(w==='aura_s2'){const span=y0-hy+8;for(let k=0;k<5;k++){const an=t*2.3+k*1.26,sn=Math.sin(an);if((sn>0)!==!!f)continue;const y=y0-((t*16+k*span/5)%span),x=x0+Math.cos(an)*(14+k%2*3);
+    c.fillStyle=C[1];c.fillRect(Math.round(x/u)*u,Math.round(y/u)*u,u*2,u);c.fillStyle=C[0];c.fillRect(Math.round(x/u)*u,Math.round(y/u)*u,u,u)}}
+  if(w==='aura_tower'){for(let i=0;i<6;i++){const an=i/6*Math.PI*2-t*1.8,sn=Math.sin(an);if((sn>0)!==!!f)continue;c.fillStyle=i%2?C[0]:C[1];c.fillRect(Math.round((x0+Math.cos(an)*18)/u)*u,Math.round((cy+sn*4+Math.sin(t*2+i)*3)/u)*u,u,u)}}
+  cfxBolt(c,!!f,t)}
+function trailDraw(c){if(!cfx.tr.length)return;const u=HERO.u,now=performance.now();c.save();
+  for(const q of cfx.tr){const T=q.id==='trail_ember'?1600:2600,k=(now-q.t)/T,pts=TRAIL[q.id];c.globalAlpha=k<.6?.95:Math.max(0,.95*(1-(k-.6)/.4));if(q.id==='trail_ember'&&Math.random()<.3)c.globalAlpha*=.6;
+    const X=Math.round(q.x/u),Y=Math.round(q.y/u);for(const [a,b,col] of pts){if(q.id==='trail_ember'&&b<0&&k>.5)continue;c.fillStyle=col;c.fillRect((X+a)*u,(Y+b*.6)*u,u,u*.67)}}c.restore()}
+/* 🐾 펫: 대장장이 뒤를 졸졸 따라와요. 강화에 성공하면 펄쩍 뛰어요 */
+function petTick(dt,t,x0,y0){const id=(S.wear||{}).pet;if(!PET[id]){cfx.pet=null;return}let p=cfx.pet;
+  if(!p||p.id!==id){p=cfx.pet={id,x:x0-face*20,y:y0-2,f:face,mv:0}}
+  const tx=x0-face*20,ty=Math.max(yMin()+2,y0-2),dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
+  if(d>2.5){const sp=Math.min(d*3.2,SPD*1.3)*dt;p.x+=dx/d*Math.min(d,sp);p.y+=dy/d*Math.min(d,sp);p.mv=d>4?1:0;if(Math.abs(dx)>1.5)p.f=dx>0?1:-1}else{p.mv=0;if(Math.abs(x0-p.x)>2)p.f=x0>p.x?1:-1}
+  const jy=window.__petJoy||0;if(jy&&jy!==cfx.joy){cfx.joy=jy;p.jt=t;for(let i=0;i<6;i++)cfxAdd({x:p.x+cfxRnd(-6,6),y:p.y-cfxRnd(10,18),vy:-cfxRnd(8,16),vx:cfxRnd(-6,6),L:.8,c:['#ffffff','#ffe27a','#ff9ad0'],k:'star',f:true})}}
+function petDraw(c,t){const p=cfx.pet;if(!p)return;const P=PET[p.id],u=HERO.u,fr=((t*(P.mv==='fly'?7:3))|0)%2,cv=petCv(p.id,P.mv==='fly'||p.id==='pet_ember'?fr:0);if(!cv)return;
+  let lift=0;if(P.mv==='fly')lift=13+Math.sin(t*3)*2;else if(P.mv==='hop')lift=p.mv?Math.abs(Math.sin(t*9))*5:Math.abs(Math.sin(t*2.5))*1;else if(P.mv==='walk')lift=p.mv&&Math.sin(t*12)>0?u:0;
+  if(p.jt!=null){const k=(t-p.jt)/.65;if(k<1)lift+=Math.sin(k*Math.PI)*12;else p.jt=null}
+  c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(p.x,p.y,6*(P.mv==='fly'?.7:1),1.6,0,0,Math.PI*2);c.fill();
+  if(P.glow)cfxGlow(c,p.x,p.y-lift-cv.height*u/2,9,9,P.glow,.35+.1*Math.sin(t*6));
+  c.save();c.translate(Math.round(p.x/u)*u,Math.round((p.y-lift)/u)*u);if(p.f<0)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(cv,-cv.width*u/2,-(cv.height-1)*u,cv.width*u,cv.height*u);c.restore()}
 function heroDraw(c){const fr=walking?1+((walkT/7|0)%4):0;
+  const st=cfxUpdate(fr,face<0);trailDraw(c);const pb=cfx.pet&&cfx.pet.y<pc.y;if(pb)petDraw(c,st.t);auraDraw(c,0,st);cfxParts(c,false);
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(pc.x,pc.y,11,2.6,0,0,Math.PI*2);c.fill();
   if(hmBack){c.save();c.translate(pc.x-face*6,pc.y-30);c.scale(-face,1);c.rotate(.55);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-20,20,20);c.restore()}
   heroNew(c,fr,face<0);flameDraw(c,fr,face<0);
   if(hmHand){const [hx,hy]=HHAND[fr]||HHAND[0],u=HERO.u;c.save();c.translate(Math.round(pc.x*3)/3+face*(hx+.5-HERO.w/2)*u,Math.round(pc.y*3)/3+(hy+.5-HERO.b)*u);c.scale(face,1);c.rotate(HANG[fr]||.3);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-14,-24,28,28);/* 망치 크기 28(손잡이 아래쪽을 쥐어요) */c.restore();
-    const m=heroPrep(heroCur());if(m.hand){c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(face<0)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(m.hand,fr*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}}}
+    const m=heroPrep(heroCur());if(m.hand){c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(face<0)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(m.hand,fr*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}}
+  auraDraw(c,1,st);cfxParts(c,true);if(!pb)petDraw(c,st.t)}
 function hero(c){
   if(HNEW()){heroDraw(c);return}
   /* 그림 방(대장간·상점)은 그림 도트 한 칸 ≈ 방 2.3칸이라 캐릭터도 HK배 */
@@ -4008,17 +4141,32 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pcModal').hidde
 /* 꾸미기 탭: 그림을 누르면 미리 입어 보고, 사면 바로 입어요 */
 let cosPv='';
 /* 머리 모양·염색 그림은 내 캐릭터 머리를 그때그때 그려서 보여 줘요(그림 파일 없음) */
-const COS_ICON={};function cosIcon(c){if(!/^(hair|dye)$/.test(c.slot))return `img/ui/co_${c.id}.png`;if(!window.smHero)return '';
+/* 하의·새 모자·새 장신구도 캐릭터에 입혀 그때그때 그리고, 오라·펫·발자국·강화 불꽃은 cfxIcon이 그려요 */
+const cosDyn=c=>/^(hair|dye|leg|aura|pet|trail|fx)$/.test(c.slot)||!!c.gi;
+const COS_ICON={};function cosIcon(c){if(!cosDyn(c))return `img/ui/co_${c.id}.png`;const fxs=/^(aura|pet|trail|fx)$/.test(c.slot);if(!fxs&&!window.smHero)return '';
   const wr={[c.slot]:c.id,sx:mySex()};if(c.slot==='dye'&&S.wear&&S.wear.hair)wr.hair=S.wear.hair;const k=JSON.stringify(wr);if(COS_ICON[k])return COS_ICON[k];
-  try{const sp=smHero(wr),cv=document.createElement('canvas');cv.width=40;cv.height=40;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(sp,2,-1,40,40,0,0,40,40);return COS_ICON[k]=cv.toDataURL()}catch(e){return ''}}
+  try{const cv=document.createElement('canvas');cv.width=40;cv.height=40;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+    if(fxs)cfxIcon(x,c);else{const sp=smHero(wr);if(c.slot==='leg')x.drawImage(sp,2,24,40,36,2,0,40,36);else if(c.slot==='acc')x.drawImage(sp,0,0,44,60,5,0,30,40);else x.drawImage(sp,2,-1,40,40,0,0,40,40)}
+    return COS_ICON[k]=cv.toDataURL()}catch(e){return ''}}
 function renderCos(){
   const fmt=n=>n.toLocaleString('ko-KR'),W=S.wear||(S.wear={}),pv=cosOf(cosPv);
   $('cosBox').innerHTML=`<div class="coshead"><canvas id="cosCv" width="22" height="30"></canvas><div><b>내 캐릭터</b><span class="cossex">${[['m','👦 남자'],['f','👧 여자']].map(([x,n])=>`<button type="button" class="bt${mySex()===x?'':' use'}" data-cossex="${x}" aria-pressed="${mySex()===x}">${n}</button>`).join('')}</span><span>대장간 방을 걸어 다니는 캐릭터에 입혀져요.</span><span>그림을 누르면 미리 입어 볼 수 있어요.</span>${pv?`<span style="color:#7fc8ff">미리 보기: ${esc(pv.name)}</span><button class="bt" data-cospv="">미리 보기 끄기</button>`:''}</div></div>`+
-  COS_SLOT.map(([k,nm])=>`<h3 class="fsub">${nm}</h3><div class="cosgrid">${COS.filter(c=>c.slot===k).map(c=>{const own=S.cos.includes(c.id),on=W[k]===c.id;
-    const btn=on?`<button class="bt use" data-cosoff="${k}">벗기</button>`:own?`<button class="bt" data-coswear="${c.id}">입기</button>`:c.ess?`<button class="bt" disabled>보스 정수 상점에서</button>`:S.gold>=c.price?`<button class="bt" data-cosbuy="${c.id}">사기</button>`:`<button class="bt" disabled>${fmt(c.price-S.gold)} 골드 부족</button>`;
-    return `<div class="hcard${on?' on':''}${cosPv===c.id?' pv':''}"><button class="cosic" data-cospv="${c.id}" aria-label="${esc(c.name)} 미리 입어 보기"><img src="${cosIcon(c)}" alt=""${/^(hair|dye)$/.test(c.slot)?' class="cohead"':''}></button><span class="nm">${esc(c.name)}</span><span class="pr">${on?'입는 중':own?'보유':c.ess?`💠 정수 ${c.ess}`:fmt(c.price)+' 골드'}</span>${btn}</div>`}).join('')}</div>`).join('');
-  const cv=$('cosCv');if(cv&&window.smHero){const w={...W};if(pv)w[pv.slot]=pv.id;const sp=smHero(w);cv.width=sp.width;cv.height=sp.height;cv.getContext('2d').drawImage(sp,0,0)}
+  `<h3 class="fsub">🧩 세트 모으기 <small>같은 줄의 모자·상의·하의·신발 4개를 모두 사면 세트 오라가 생겨요</small></h3><div class="setgrid">${COS_SETS.map(st=>{const n=setGot(st.n),au=COS.find(c=>c.set===st.n);
+    return `<div class="setcard${n===4?' done':''}"><b>${esc(st.name)} 세트</b><span class="setic">${st.ids.map(id=>{const c=cosOf(id);return `<img src="${cosIcon(c)}" alt="${esc(c.name)}" title="${esc(c.name)}"${S.cos.includes(id)?'':' class="no"'}>`}).join('')}</span><span class="setrw">${n===4?'✨ 완성!':`${n}/4`} → <b>${esc(au.name)}</b></span></div>`}).join('')}</div>`+
+  COS_SLOT.map(([k,nm])=>`<h3 class="fsub">${nm}${COS_TIP[k]?` <small>${COS_TIP[k]}</small>`:''}</h3><div class="cosgrid">${COS.filter(c=>c.slot===k).map(c=>{const own=cosHas(c),on=W[k]===c.id,lk=cosLock(c);
+    const btn=on?`<button class="bt use" data-cosoff="${k}">벗기</button>`:own?`<button class="bt" data-coswear="${c.id}">입기</button>`:c.ess?`<button class="bt" disabled>보스 정수 상점에서</button>`:lk?`<button class="bt" disabled>${lk}</button>`:S.gold>=c.price?`<button class="bt" data-cosbuy="${c.id}">사기</button>`:`<button class="bt" disabled>${fmt(c.price-S.gold)} 골드 부족</button>`;
+    return `<div class="hcard${on?' on':''}${cosPv===c.id?' pv':''}"><button class="cosic" data-cospv="${c.id}" aria-label="${esc(c.name)} 미리 입어 보기"><img src="${cosIcon(c)}" alt=""${cosDyn(c)?' class="cohead"':''}></button><span class="nm">${esc(c.name)}</span><span class="pr">${on?'입는 중':own?'보유':c.ess?`💠 정수 ${c.ess}`:c.set?'세트 보상':c.tw?'시험의 탑 보상':c.sea?'시즌 보상':fmt(c.price)+' 골드'}</span>${btn}</div>`}).join('')}</div>`).join('');
+  const cv=$('cosCv');if(cv&&window.smHero){const w={...W};if(pv)w[pv.slot]=pv.id;cosPvDraw(cv,w)}
 }
+const COS_TIP={aura:'몸 둘레에 빛이 돌아요',pet:'대장간 방에서 졸졸 따라다녀요',trail:'걸은 자리에 잠깐 남아요',fx:'강화할 때 튀는 불꽃 색이 바뀌어요'};
+/* 꾸미기 미리 보기: 오라 빛·발자국·펫까지 한 그림에 */
+function cosPvDraw(cv,w){const sp=smHero(w),pw=sp.width+28,ph=sp.height+8;cv.width=pw;cv.height=ph;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;const a=AURA[w.aura];
+  if(a){const g=x.createRadialGradient(pw/2-6,ph/2,2,pw/2-6,ph/2,ph/2);g.addColorStop(0,`rgba(${a.g},.6)`);g.addColorStop(1,`rgba(${a.g},0)`);x.fillStyle=g;x.fillRect(0,0,pw,ph);
+    for(let i=0;i<22;i++){const t=i/22*Math.PI*2;x.fillStyle=a.c[i%4===0?0:1];x.fillRect(Math.round(pw/2-6+Math.cos(t)*16),Math.round(ph-6+Math.sin(t)*3),1,1)}}
+  if(TRAIL[w.trail])[[4,ph-3],[14,ph-5]].forEach(([X,Y])=>{for(const [a2,b,col] of TRAIL[w.trail]){x.fillStyle=col;x.fillRect(X+a2,Y+b,1,1)}});
+  x.drawImage(sp,6,2);
+  if(w.fx&&(FXC[w.fx]||w.fx==='fx_rainbow'))for(let i=0;i<8;i++){x.fillStyle=w.fx==='fx_rainbow'?`hsl(${i*45} 100% 62%)`:FXC[w.fx][i%2];x.fillRect(pw-14+Math.round(Math.cos(i*.8)*5),12+Math.round(Math.sin(i*.8)*5),1,1)}
+  const pc2=PET[w.pet]&&petCv(w.pet,0);if(pc2)x.drawImage(pc2,pw-pc2.width-1,ph-pc2.height-1)}
 function renderShop(){
   const fmt=n=>n.toLocaleString('ko-KR'),cur=S.bg;
   const card=(id,name,price,th)=>{const own=!id||S.bgs.includes(id),on=cur===id,ach=(SHOP_BG.find(b=>b.id===id)||{}).ach;
@@ -4057,7 +4205,7 @@ function smithUp(){const el=$('smith');if(!el||!window.smHero)return;const hid=c
   if(el.hidden){el.hidden=false;$('stage').classList.add('hasSmith')}if(k===smithKey)return;smithKey=k;
   const sp=smHero(S.wear||{},1),cv=$('smithCv');cv.width=sp.width;cv.height=sp.height;const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.drawImage(sp,0,0);
   $('smithHam').src=`img/hm-${hid}.webp`}
-function render(){if(typeof twTab==='function'&&me)try{twTab()}catch(e){}
+function render(){wearFix();if(typeof twTab==='function'&&me)try{twTab()}catch(e){}
   if(sndOn)hamLoad(curHam().id);
   const L=S.w.L,g=gOf(L),k=L%STEP;
   if(typeof hfxImg==='function')hfxImg(HFX[S.ham]?S.ham:'wood');
@@ -4185,7 +4333,9 @@ function endTest(){
   if(mode==='fb'&&!me&&!isTeacher)showGate();
 }
 function flash(text,color){const m=$('msg');m.textContent=text;m.style.color=color;m.classList.remove('show');void m.offsetWidth;m.classList.add('show')}
-function sparks(n){const box=$('sparks');box.innerHTML=Array.from({length:n},()=>`<span style="--x:${r(-160,160)}px;--y:${r(-200,40)}px"></span>`).join('');setTimeout(()=>box.innerHTML='',800)}
+/* 강화 불꽃 색(꾸미기 「강화 불꽃」) · 크게 튀면(성공) 펫이 펄쩍 */
+function sparks(n){const box=$('sparks'),fx=(S.wear||{}).fx,cl=FXC[fx];if(n>=26)window.__petJoy=performance.now();
+  box.innerHTML=Array.from({length:n},(_,i)=>{const col=fx==='fx_rainbow'?`hsl(${Math.round(i*360/n)} 100% 64%)`:cl?cl[i%2]:'';return `<span style="--x:${r(-160,160)}px;--y:${r(-200,40)}px${col?`;--spk:${col}`:''}"></span>`}).join('');setTimeout(()=>box.innerHTML='',800)}
 $('rateTbl').innerHTML=[0,5,10,15,20,30,40].map((a,i,arr)=>{
   const b=arr[i+1]!==undefined?arr[i+1]-1:null,x=baseRate(a),y=baseRate(b??a);
   return `<tr><td>${b===null?`+${a} 이상`:`+${a} ~ +${b}`}</td><td class="n">${x.up===y.up?x.up:`${x.up}→${y.up}`}%</td><td class="n">${x.boom}%</td></tr>`}).join('');
@@ -7096,8 +7246,13 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.10.2';
+const APP_VER='1.10.3';
 const PATCH=[
+ {v:'1.10.3',d:'2026-12-13',items:[
+  ['🧩 꾸미기에 하의가 생겼어요. 같은 줄의 모자·상의·하의·신발 4개를 모두 사면 세트 오라가 생겨요!'],
+  ['✨ 새 꾸미기: 오라·펫(대장간 방에서 따라다녀요)·발자국·강화 불꽃 색.'],
+  ['🪽 악마 날개는 퍼덕이고, 망토는 휘날리고, 천사 고리·용암 갑옷·날개 신발에서 반짝이가 나와요.'],
+  ['💠 보스 정수 상점에 화관·바위 투구·얼음 망토·물방울 오라, 시험의 탑 50층·100층과 시즌 1등에게 특별 꾸미기를 줘요.']]},
  {v:'1.10.2',d:'2026-12-12',items:[
   ['🏆 랭킹이 한눈에 보이게 바뀌었어요. 줄이 얇아지고 1~3등은 금·은·동으로 크게 보여요.'],
   ['👹 주간 보스 랭킹에 1등과 비교한 딜 막대가 생겼어요.'],
@@ -7503,11 +7658,11 @@ function essShopHTML(){const own=c=>S.cos.includes(c.id),dy=COS.filter(c=>c.ess)
   return `<div class="essbox"><div class="esshd"><h3>💠 보스 정수 상점</h3><span class="essme" data-cur="ess" role="button" tabindex="0">내 정수 <b>${S.ess||0}</b>개</span></div>
    <p class="esssub">보스를 쓰러뜨리면 받아요: 참여 ${ESS_RW.all} · 딜 1등 +${ESS_RW.r1} · 2~3등 +${ESS_RW.r23} · 마지막 한 방 +${ESS_RW.slay}</p>
    <div class="essgrid">${ESS_SHOP.map(x=>`<button type="button" class="essit" data-essbuy="${x.id}" ${(S.ess||0)<x.c?'disabled':''}><span class="ic">${x.ic}</span><span class="nm">${x.nm}</span><span class="pr">💠 ${x.c}</span></button>`).join('')}
-   ${dy.map(c=>`<button type="button" class="essit${own(c)?' own':''}" data-essbuy="${c.id}" ${own(c)||(S.ess||0)<c.ess?'disabled':''}><span class="ic"><img class="cohead" src="${cosIcon(c)}" alt=""></span><span class="nm">${esc(c.name)}<small>보스 전용 염색</small></span><span class="pr">${own(c)?'보유 · 꾸미기에서 입기':`💠 ${c.ess}`}</span></button>`).join('')}</div>
+   ${dy.map(c=>`<button type="button" class="essit${own(c)?' own':''}" data-essbuy="${c.id}" ${own(c)||(S.ess||0)<c.ess?'disabled':''}><span class="ic"><img class="cohead" src="${cosIcon(c)}" alt=""></span><span class="nm">${esc(c.name)}<small>${c.slot==='dye'?'보스 전용 염색':'보스 전용 꾸미기'}</small></span><span class="pr">${own(c)?'보유 · 꾸미기에서 입기':`💠 ${c.ess}`}</span></button>`).join('')}</div>
    <p class="essmsg" id="essMsg" role="status"></p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-essbuy]');if(!b||b.disabled)return;const id=b.dataset.essbuy,it=ESS_SHOP.find(x=>x.id===id),co=COS.find(c=>c.id===id&&c.ess);
   if(it){if((S.ess||0)<it.c)return;S.ess-=it.c;it.give();save();render();renderBoss();const m=$('essMsg');if(m)m.textContent=`${it.nm}을(를) 받았어요!`;return}
-  if(co){if((S.ess||0)<co.ess||S.cos.includes(co.id))return;S.ess-=co.ess;S.cos.push(co.id);(S.wear||(S.wear={})).dye=co.id;window.__heroRedo&&window.__heroRedo();save();render();renderBoss();const m=$('essMsg');if(m)m.textContent=`'${co.name}'을(를) 샀어요! 바로 물들였어요.`}});
+  if(co){if((S.ess||0)<co.ess||S.cos.includes(co.id))return;S.ess-=co.ess;S.cos.push(co.id);(S.wear||(S.wear={}))[co.slot]=co.id;window.__heroRedo&&window.__heroRedo();save();render();renderBoss();const m=$('essMsg');if(m)m.textContent=co.slot==='dye'?`'${co.name}'을(를) 샀어요! 바로 물들였어요.`:`'${co.name}'을(를) 샀어요! 바로 입었어요.`}});
 let bossErr=null,bossTOff=false,clsBossOn=true,clsN=0,bossDoc=null,bossKey='',unsubBoss=null,bossView='gate',bossBusy=false,bossLeft=10+Math.floor(Math.random()*11),bossSeen=null,bossLocal=null,bossPrevChk=false;
 function kstDay(d=new Date()){return new Date(d.getTime()+9*3600e3).toISOString().slice(0,10).replace(/-/g,'')}
 function bossWeek(){return weekKey(new Date(Date.now()-8*3600e3))}
@@ -8416,10 +8571,13 @@ document.addEventListener('click',e=>{
   const cb=e.target.closest('[data-cosbuy]');
   if(cb){const it=cosOf(cb.dataset.cosbuy);if(!it||S.cos.includes(it.id)||S.gold<it.price)return;
     if(!cb.dataset.ok){cb.dataset.ok=1;cb.textContent='정말 살까요? 한 번 더';return}
-    S.gold-=it.price;S.cos.push(it.id);(S.wear||(S.wear={}))[it.slot]=it.id;if(cosPv===it.id)cosPv='';render();save();$('shopMsg').textContent=`'${it.name}'을(를) 샀어요! 바로 입었어요.`;return}
+    const st0=COS_SETS.find(x=>x.ids.includes(it.id)),had=st0&&setGot(st0.n)===4;
+    S.gold-=it.price;S.cos.push(it.id);(S.wear||(S.wear={}))[it.slot]=it.id;if(cosPv===it.id)cosPv='';
+    if(st0&&!had&&setGot(st0.n)===4){const au=COS.find(c=>c.set===st0.n);S.wear.aura=au.id;render();save();$('shopMsg').textContent=`🎉 '${st0.name} 세트'를 모두 모았어요! '${au.name}'가 생겨서 바로 둘렀어요.`;return}
+    render();save();$('shopMsg').textContent=`'${it.name}'을(를) 샀어요! 바로 입었어요.`+(st0?` (${st0.name} 세트 ${setGot(st0.n)}/4)`:'');return}
   const sxb=e.target.closest('[data-cossex]');if(sxb){setSex(sxb.dataset.cossex);renderCos();$('shopMsg').textContent=sxb.dataset.cossex==='f'?'여자 캐릭터로 바꿨어요.':'남자 캐릭터로 바꿨어요.';return}
   const cw=e.target.closest('[data-coswear]');
-  if(cw){const it=cosOf(cw.dataset.coswear);if(!it||!S.cos.includes(it.id))return;(S.wear||(S.wear={}))[it.slot]=it.id;if(cosPv===it.id)cosPv='';render();save();$('shopMsg').textContent=`'${it.name}'을(를) 입었어요.`;return}
+  if(cw){const it=cosOf(cw.dataset.coswear);if(!it||!cosHas(it))return;(S.wear||(S.wear={}))[it.slot]=it.id;if(cosPv===it.id)cosPv='';render();save();$('shopMsg').textContent=`'${it.name}'을(를) 입었어요.`;return}
   const co=e.target.closest('[data-cosoff]');
   if(co){if(S.wear)delete S.wear[co.dataset.cosoff];render();save();$('shopMsg').textContent='벗었어요.';return}
   const stb=e.target.closest('[data-stab]');
