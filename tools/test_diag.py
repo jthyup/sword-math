@@ -17,6 +17,7 @@ SEED = r"""()=>{
  S('a4',{school:'kgumi',grade:3,cls:7,no:4,blk:true});
  S('a5',{school:'zzgone',grade:3,cls:7,no:5});
  S('a6',{school:'kother',grade:3,cls:7,no:6});
+ S('m1',{school:'main',grade:3,cls:7,no:7});
  const B=(i,o)=>{D['sm_blog/b'+i]={u:'a1',n:'진짜이름a1',cd,wk,ok:true,code:'',msg:'',d:5000,v:'1.6.8',t:now,ty:'number/number/kgumi/k0',ua:'Mozilla/5.0 (Linux; Android 13; SM-X200) Chrome/120',...o}};
  B(1,{});B(2,{u:'a2',n:'진짜이름a2',ok:false,code:'permission-denied',msg:'Missing or insufficient permissions.',d:4000});
  B(3,{u:'a1',wk:'w20261123',t:'2026-11-26T01:00:00.000Z',ty:'number/number/kgumi/k-12960'});
@@ -38,6 +39,7 @@ with sync_playwright() as p:
     check('다른 학교 같은 반은 빼요', body.count('학생 ') - body.count('학생 기록') - body.count('학생 이름') < 12 and '다른초' not in body)
     check('기기 시계 틀림(9일 느림)을 보여 줘요', '9일 느림' in body)
     check('보안 규칙 실패 원인이 보여요', '보안 규칙에 막힘' in body)
+    check('처음 학교(main) 같은 반은 이상으로 안 세고 따로 알려 줘요', ad.locator('.bdtwin').count() == 1 and '1명은 따로 있는 반' in ad.inner_text('.bdtwin') and '다른 보스를 때려요 c3_7' not in body)
     ad.screenshot(path=os.path.join(os.environ.get('TEMP', HERE), 'diag_shot.png'), full_page=False)
     ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
     ad.click('#bdCopy'); ad.wait_for_timeout(400)
