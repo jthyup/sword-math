@@ -7246,8 +7246,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.10.3';
+const APP_VER='1.10.4';
 const PATCH=[
+ {v:'1.10.4',d:'2026-12-14',items:[
+  ['🩺 보스전 진단에 다른 학교의 같은 학년·반 학생이 섞여 「다른 보스를 때려요」로 나오던 것을 고쳤어요. 보스는 원래 학교마다 따로예요.',true]]},
  {v:'1.10.3',d:'2026-12-13',items:[
   ['🧩 꾸미기에 하의가 생겼어요. 같은 줄의 모자·상의·하의·신발 4개를 모두 사면 세트 오라가 생겨요!'],
   ['✨ 새 꾸미기: 오라·펫(대장간 방에서 따라다녀요)·발자국·강화 불꽃 색.'],
@@ -7603,9 +7605,12 @@ function bdRender(){if(!bdData)return;const {c,cd,wk,rows}=bdData,lab=new Map();
   const tm=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getFullYear()!==yr?d.getFullYear()+'.':''}${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
   const wkT=w=>w&&w.length===9?`${+w.slice(5,7)}/${+w.slice(7,9)} 주`:'?';
   const dev=u=>/iPad|iPhone/.test(u)?'iPad/iPhone':/CrOS/.test(u)?'크롬북':/SamsungBrowser/.test(u)?'삼성 인터넷':/Android/.test(u)?(/Chrome/.test(u)?'안드로이드 크롬':'안드로이드'):/Windows/.test(u)?'윈도우':/Mac/.test(u)?'맥':'기타';
-  /* 반 학생: 이 반 보스를 보는 학생 + 학년·반 숫자는 같은데 학교가 비었거나 처음 학교·모르는 학교인 학생 */
+  /* 반 학생: 이 반 보스를 보는 학생 + 학년·반 숫자는 같은데 학교가 비었거나 모르는 학교인 학생.
+     처음 학교(main) 학생은 그 학교에도 같은 학년·반이 있는 거라 이상으로 세지 않고 따로 적어요(v1.10.4) */
+  const sameGC=x=>+String(x.grade).trim()===c.grade&&+String(x.cls).trim()===c.cls,byNo=(a,b)=>(+a.no||99)-(+b.no||99);
   const cand=students.filter(x=>{if(x.mergedInto)return false;if(bdAppKey(x)===cd||bdRuleKey(x)===cd)return true;
-    if(+String(x.grade).trim()!==c.grade||+String(x.cls).trim()!==c.cls)return false;const sc=typeof x.school==='string'?x.school:'';return !sc||sc==='main'||!schools.some(s=>s.id===sc)}).sort((a,b)=>(+a.no||99)-(+b.no||99));
+    if(!sameGC(x))return false;const sc=typeof x.school==='string'?x.school:'';return !sc||(sc!=='main'&&!schools.some(s=>s.id===sc))}).sort(byNo);
+  const twin=c.school==='main'?[]:students.filter(x=>!x.mergedInto&&x.school==='main'&&sameGC(x)).sort(byNo);
   const lastSkew={};rows.forEach(r=>{if(lastSkew[r.u]===undefined&&bdSkew(r)!==null)lastSkew[r.u]=bdSkew(r)});
   /* 클로드용 리포트: 이름 가리기 체크와 상관없이 항상 '학생 N'으로만 적어요 */
   const rl=new Map(),rw=id=>{if(!rl.has(id))rl.set(id,'학생 '+(rl.size+1));return rl.get(id)},rpS=[],untag=s=>String(s).replace(/<[^>]+>/g,'');
@@ -7622,6 +7627,7 @@ function bdRender(){if(!bdData)return;const {c,cd,wk,rows}=bdData,lab=new Map();
   const rpL=r=>{const sk=bdSkew(r);return `- ${tm(r.t)} ${rw(r.u)} ${r.ok?'성공 -'+r.d:'실패 '+(r.code||'err')+(r.msg?' "'+r.msg+'"':'')} / 보스주 ${r.wk||'?'}${r.wk!==wk?'(다름)':''} / 시계 ${sk==null?'모름':skewTxt(sk,1)} / v${r.v||'?'} / ${dev(r.ua||'')} / ${r.ty||''} / ${r.ua||''}`};
   bdData.rep=[`[소드매스 보스전 진단 리포트]`,`앱 v${APP_VER} · 진단 ${new Date().toLocaleString('ko-KR')} · 진단한 기기 시계 ${clkSkew==null?'모름':skewTxt(Math.round(clkSkew/6e4),1)}`,
     `반: ${schName(c.school)}(${c.school}) ${c.grade}학년 ${c.cls}반 · 보스 문서 ${cd}_${wk}`,
+    ...(twin.length?[`참고: ${schName('main')} ${c.grade}학년 ${c.cls}반 ${twin.length}명은 다른 보스(c${c.grade}_${c.cls})를 때리는 다른 반이라 뺐어요`]:[]),
     `이번 주 기록 ${cur.length}건 (성공 ${cur.length-fail.length} · 실패 ${fail.length})${fail.length?' · 실패 원인: '+Object.entries(byWhy).map(([k,n])=>`${k}(${BLOG_WHY[k]||k}) ${n}번`).join(', '):''}`,
     `학생 기록 이상 ${bad}명 · 기기 시계 틀린 학생 ${skN}명 · 다른 주 기록 ${old.length}건`,
     ``,`## 반 학생 기록 점검 (${cand.length}명)`,...rpS,``,`## 이번 주 공격 기록 (최근 ${Math.min(cur.length,60)}건)`,...(cur.length?cur.slice(0,60).map(rpL):['- 없음']),
@@ -7630,10 +7636,11 @@ function bdRender(){if(!bdData)return;const {c,cd,wk,rows}=bdData,lab=new Map();
     return `<tr class="${r.ok&&!off&&!(sk!=null&&Math.abs(sk)>=10)?'ok':'no'}"><td>${tm(r.t)}</td><td>${who(r.u,r.n)}</td><td>${r.ok?'✅ 들어감':'❌ 막힘'}</td><td>${r.ok?`-${fmtN(r.d)}`:`${esc(BLOG_WHY[r.code]||r.code||'')}${r.msg?`<small>${esc(r.msg)}</small>`:''}`}</td><td>${esc(wkT(r.wk))}${off?' ⚠️':''}</td><td>${skewTxt(sk)}</td><td>${esc(r.v||'')}</td><td>${dev(r.ua||'')}</td></tr>`}).join('')}</tbody></table></div>`;
   $('bdBody').innerHTML=`<div class="bdtop"><label class="note bdmask"><input type="checkbox" id="bdMask"${bdMask?' checked':''}> 🙈 학생 이름 가리기 (캡처해서 보여 줄 때)</label><button class="btn" id="bdCopy" type="button">📋 클로드용 리포트 복사</button></div>
    <p class="note" id="bdCopyMsg" hidden></p><textarea id="bdRep" readonly hidden rows="6"></textarea>
-   <p class="note">${c.grade}학년 ${c.cls}반 · 보스 문서 <code>${esc(cd)}_${esc(wk)}</code> · 진단한 때 ${tm(Date.now())}${clkSkew!=null?` · 이 기기 시계 ${skewTxt(Math.round(clkSkew/6e4),1)}`:''}</p>
+   <p class="note">${esc(schName(c.school))} ${c.grade}학년 ${c.cls}반 · 보스 문서 <code>${esc(cd)}_${esc(wk)}</code> · 진단한 때 ${tm(Date.now())}${clkSkew!=null?` · 이 기기 시계 ${skewTxt(Math.round(clkSkew/6e4),1)}`:''}</p>
    <div class="bdsum"><span>이번 주 공격 기록 <b>${cur.length}</b>건 (성공 ${cur.length-fail.length} · 실패 ${fail.length})</span>${Object.entries(byWhy).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span>❌ <b>${esc(BLOG_WHY[k]||k)}</b> ${n}번</span>`).join('')}<span>학생 기록 이상 <b>${bad}</b>명</span><span>기기 시계 틀린 학생 <b>${skN}</b>명</span><span>다른 주 기록 <b>${old.length}</b>건</span></div>
    <h3>👩‍🎓 반 학생 기록 점검 (${cand.length}명)</h3>${cand.length?`<div class="tbl bdtbl"><table><thead><tr><th>학생</th><th>학교</th><th>학년</th><th>반</th><th>기기 시계</th><th>점검 결과</th></tr></thead><tbody>${stRows.join('')}</tbody></table></div>`:'<p class="note">이 반 학생이 없어요.</p>'}
    <p class="note">학교·학년·반은 저장된 모습 그대로 보여요. 숫자가 아니라 "글자"이거나 빈칸이면 보안 규칙에 막힐 수 있어요. 학생 명단 → 수정에서 학교·학년·반을 다시 저장하면 고쳐져요.</p>
+   ${twin.length?`<details class="bdtwin"><summary class="note">🏫 ${esc(schName('main'))} ${c.grade}학년 ${c.cls}반 ${twin.length}명은 따로 있는 반이에요 (보스도 따로). 우리 반 아이가 섞여 있으면 눌러서 확인하세요.</summary><p class="note">${twin.map(x=>who(x.id,x.name)).join(', ')}</p><p class="note">우리 반 아이가 있으면 학생 명단에서 골라 「학교 옮기기」를 눌러 주세요.</p></details>`:''}
    <h3>⚔️ 이번 주 공격 기록</h3>${cur.length?logT(cur.slice(0,150)):'<p class="note">이번 주에 남은 공격 기록이 없어요.</p>'}
    <h3>📅 다른 주 보스에 남은 기록</h3><p class="note">지난주 기록도 여기 나와요. 이번 주인데도 다른 주 보스를 때린 기록이 있으면, 그 기기의 날짜가 틀린 거예요. (기기 시계 칸은 v1.6.8부터 기록돼요)</p>${old.length?logT(old.slice(0,80)):'<p class="note">없어요.</p>'}`}
 document.addEventListener('click',e=>{if(e.target.id==='bDiag')bossDiag();if(e.target.id==='bdClose'||e.target.id==='bdModal')$('bdModal').hidden=true});
