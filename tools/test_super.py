@@ -1,6 +1,7 @@
-# 🛠 슈퍼 패널(테스트 모드 안 관리자 디버그): python tools/test_super.py [스크린샷 폴더]
-# 창조주로 테스트 모드 → 재화·강화 단계·해금·보스 원킬·탑 층·정답 보기/처리·단원 소환·콤보·꾸미기 미리보기·스냅샷
-# → 끝내면 원래 기록, 서버(sm_tplay·sm_rank·sm_boss)엔 아무것도 안 써짐, 학생에겐 버튼이 안 보이고 로고 5번도 안 통함
+# 🛠 슈퍼 패널(교사·창조주 전용 관리자 디버그): python tools/test_super.py [스크린샷 폴더]
+# 창조주로 「슈퍼 패널」 버튼 → 재화·강화 단계·해금·보스 원킬·탑 층·정답 보기/처리·단원 소환·콤보·꾸미기 미리보기·스냅샷
+# → 끝내면 원래 기록, 서버(sm_tplay·sm_rank·sm_boss)엔 아무것도 안 써짐
+# 담임에게도 버튼, 학생·로그인 전·체험 모드엔 버튼이 없고 억지로 만들어 눌러도 안 열림
 import sys, os, json
 sys.path.insert(0, os.path.dirname(__file__))
 from testlib import *
@@ -23,13 +24,14 @@ with sync_playwright() as p:
     if pg.is_visible('#hHome'): pg.click('#hHome'); pg.wait_for_timeout(600)
     before = pg.evaluate("JSON.stringify({L:__smTest.su().L,gold:__smTest.su().gold,best:__smTest.su().best})")
     docs0 = docs(pg)
-    check('테스트 모드 전엔 슈퍼 버튼 없음', not pg.is_visible('#suFab'))
-    # 진입 ②: 로고 5번
+    check('창조주: 테스트 모드 전에도 「슈퍼 패널」 버튼', pg.is_visible('#suFab') and '슈퍼 패널' in pg.inner_text('#suFab') and not su(pg)['test'])
+    check('예전 진입(테스트 모드 버튼) 없음', pg.locator('#testOn, #suOpenBtn').count() == 0)
+    pg.screenshot(path=os.path.join(OUT, 'super_home.png'))
     for i in range(5): pg.click('.bmark img', force=True); pg.wait_for_timeout(60)
-    pg.wait_for_timeout(600)
+    pg.wait_for_timeout(300); check('로고 5번은 이제 안 통함', not su(pg)['test'])
+    pg.click('#suFab'); pg.wait_for_timeout(800)
     s = su(pg)
-    check('로고 5번 → 테스트 모드 + 패널', s['test'] and pg.is_visible('#suPanel'), s)
-    check('왼쪽 아래 슈퍼 버튼', pg.is_visible('#suFab'))
+    check('버튼 → 테스트 모드 + 패널', s['test'] and pg.is_visible('#suPanel'), s)
     pg.screenshot(path=os.path.join(OUT, 'super_panel.png'))
     # 접기/열기
     pg.click('#suMin'); pg.wait_for_timeout(150); check('접기', not pg.is_visible('#suPanel'))
@@ -105,26 +107,51 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('testOff').click()"); pg.wait_for_timeout(1500)
     s = su(pg); after = json.dumps({'L': s['L'], 'gold': s['gold'], 'best': s['best']}, separators=(',', ':'))
     check('테스트 끝내기 → 원래 기록', json.loads(after) == json.loads(before), (before, after))
-    check('끝내면 패널·버튼 숨김·원킬 꺼짐', not pg.is_visible('#suPanel') and not pg.is_visible('#suFab') and not s['oneKill'] and s['boss'] != 'x')
+    check('끝내면 패널 숨김·버튼은 남음·원킬 꺼짐', not pg.is_visible('#suPanel') and pg.is_visible('#suFab') and not s['oneKill'] and s['boss'] != 'x')
     pg.wait_for_timeout(3000)
     docs1 = docs(pg)
     check('서버(선생님 기록·랭킹·보스)에 안 써짐', docs0 == docs1)
     check('오류 없음(창조주)', not pg.errs, pg.errs[:3])
     ctx.close()
-    # ── 학생: 버튼 없음, 로고 5번도 안 통함 ──
+    # ── 담임: 버튼 보임, 로그아웃하면 사라짐 ──
+    EM = 'kim.teacher@gmail.com'
     ctx, pg = page(b, 1280, 900)
-    pg.goto(U); pg.wait_for_timeout(800); signup(pg, '김슈퍼', '1', '1111'); pg.wait_for_timeout(800)
+    pg.goto(U); pg.wait_for_timeout(800)
+    pg.evaluate("d=>{const o=JSON.parse(localStorage.__fbmock_store||'{\"users\":{},\"docs\":{}}');Object.assign(o.docs,d);localStorage.__fbmock_store=JSON.stringify(o)}",
+        {f'sm_teachers/g_{EM}': {'status': 'approved', 'school': 'main', 'grade': 3, 'cls': 2, 'name': '김선생', 'email': EM}})
+    pg.reload(); pg.wait_for_timeout(1000)
+    pg.evaluate(f"window.__googleEmail='{EM}'"); pg.click('#teacherLogin'); pg.wait_for_timeout(2500)
+    check('담임: 「슈퍼 패널」 버튼', pg.is_visible('#suFab') and not su(pg)['test'])
+    pg.screenshot(path=os.path.join(OUT, 'super_teacher.png'))
+    pg.click('#suFab'); pg.wait_for_timeout(800)
+    check('담임: 버튼 → 패널', su(pg)['test'] and pg.is_visible('#suPanel') and '테스트 중' in pg.inner_text('#suFab'))
+    pg.click('#suEnd'); pg.wait_for_timeout(800)
+    check('패널 「테스트 끝내기」 → 끝남', not su(pg)['test'] and not pg.is_visible('#suPanel') and '테스트 중' not in pg.inner_text('#suFab'))
+    pg.evaluate("document.getElementById('logout').click()"); pg.wait_for_timeout(1500)
+    check('로그아웃 → 버튼·패널이 지워짐', pg.locator('#suFab, #suPanel').count() == 0)
+    check('오류 없음(담임)', not pg.errs, pg.errs[:3])
+    ctx.close()
+    # ── 로그인 전·학생: 버튼이 아예 없음, 억지로 만들어 눌러도 안 열림 ──
+    ctx, pg = page(b, 1280, 900)
+    pg.goto(U); pg.wait_for_timeout(800)
+    check('로그인 전: 버튼 없음', pg.locator('#suFab').count() == 0)
+    signup(pg, '김슈퍼', '1', '1111'); pg.wait_for_timeout(800)
     for i in range(6): pg.click('.bmark img', force=True); pg.wait_for_timeout(60)
     pg.wait_for_timeout(400)
-    check('학생: 슈퍼 버튼·패널 없음', not pg.is_visible('#suFab') and not pg.is_visible('#suPanel') and not su(pg)['test'])
+    check('학생: 버튼·패널 없음', pg.locator('#suFab, #suPanel, #testOn, #suOpenBtn').count() == 0 and not su(pg)['test'])
+    pg.evaluate("""(()=>{for(const id of ['suFab','testOn','suOpenBtn']){const e=document.createElement('button');e.id=id;document.body.appendChild(e);e.click()}
+      document.getElementById('testbar').hidden=false;document.getElementById('forceWin').click()})()"""); pg.wait_for_timeout(600)
+    s = su(pg)
+    check('학생: 억지로 버튼을 만들어 눌러도 안 열림', not s['test'] and pg.locator('#suPanel').count() == 0 and s['gold'] == 0, s)
+    check('학생: 강화 성공 확률도 그대로', pg.evaluate("document.getElementById('pUp').textContent.trim()") != '100%' or s['L'] == 0, s)
     check('오류 없음(학생)', not pg.errs, pg.errs[:3])
     ctx.close()
     # ── 휴대폰 가로 화면에서 패널이 화면 안에 ──
     ctx, pg = page(b, 844, 390)
     pg.goto(U); pg.wait_for_timeout(800); admin(pg); pg.wait_for_timeout(1000)
     if pg.is_visible('#hHome'): pg.click('#hHome'); pg.wait_for_timeout(600)
-    pg.evaluate("document.getElementById('testOn').click()"); pg.wait_for_timeout(800)
-    pg.click('#suFab'); pg.wait_for_timeout(200); bx = pg.locator('#suPanel').bounding_box()
+    pg.screenshot(path=os.path.join(OUT, 'super_phone_btn.png'))
+    pg.click('#suFab'); pg.wait_for_timeout(800); bx = pg.locator('#suPanel').bounding_box()
     check('휴대폰: 패널이 화면 안', bx and bx['y'] >= 0 and bx['x'] + bx['width'] <= 844, bx)
     pg.screenshot(path=os.path.join(OUT, 'super_phone.png'))
     ctx.close()

@@ -10,7 +10,7 @@ with sync_playwright() as p:
     b = browser(p); U = serve(8876); ctx, pg = page(b)
     pg.goto(U); pg.wait_for_timeout(800); admin(pg); pg.wait_for_timeout(1500)
     if pg.is_visible('#hHome'): pg.click('#hHome'); pg.wait_for_timeout(600)
-    pg.evaluate("document.getElementById('testOn').click()"); pg.wait_for_timeout(1500)
+    pg.click('#suFab'); pg.wait_for_timeout(1500); pg.click('#suMin')
     pg.evaluate("document.getElementById('tabTower').hidden=false"); pg.evaluate("document.getElementById('tabTower').click()"); pg.wait_for_timeout(800)
     if pg.is_visible('#twEnter'): pg.click('#twEnter'); pg.wait_for_timeout(1500)
     t = pg.inner_text('#tabPanels') if pg.locator('#tabPanels').count() else pg.inner_text('body')
