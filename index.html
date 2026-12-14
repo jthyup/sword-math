@@ -255,6 +255,22 @@ body.testing .codexnote{display:inline}
 @keyframes flashfx{0%{opacity:0}18%{opacity:1}35%{opacity:1}100%{opacity:0}}
 .testbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:repeating-linear-gradient(135deg,#ffd43b 0 18px,#fcc419 18px 36px);color:#2b1d00;font-weight:700;font-size:15px;text-align:center}
 .testbar .ghost{border-color:#2b1d00;color:#2b1d00;background:rgba(255,255,255,.5)}
+/* 🛠 슈퍼 패널(테스트 모드 안에서만) */
+.sufab{position:fixed;left:12px;bottom:12px;z-index:45;font:700 14px "Gowun Dodum",sans-serif;padding:9px 14px;border-radius:999px;border:2px solid #2b1d00;cursor:pointer;color:#2b1d00;background:repeating-linear-gradient(135deg,#ffd43b 0 10px,#fcc419 10px 20px);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.supanel{position:fixed;left:12px;bottom:60px;z-index:46;width:min(400px,calc(100vw - 24px));max-height:min(78vh,720px);overflow:auto;background:linear-gradient(180deg,#3a2618,#1d130d);border:2px solid #ffb347;border-radius:14px;color:#f6e8d6;font:14px/1.45 "Gowun Dodum",sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.65)}
+.supanel .suhd{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;padding:8px 10px;background:#2a1a10;border-bottom:1px solid rgba(255,179,71,.35)}
+.supanel .suhd b{flex:1;color:#ffd27a;font-size:15px}.supanel .suhd button{font:inherit;padding:2px 10px;border-radius:8px;border:1px solid #8a6a4a;background:#3a2618;color:#f6e8d6;cursor:pointer}
+.supanel .sunote{margin:0;padding:6px 10px;font-size:12px;color:#d9c3b4;background:rgba(255,212,59,.08)}
+.supanel details{border-bottom:1px solid rgba(255,179,71,.18)}.supanel summary{cursor:pointer;padding:8px 10px;font-weight:700;color:#ffd98a}
+.supanel .subd{padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.supanel .surow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.supanel .surow>span:first-child{min-width:96px}
+.supanel input[type=number],.supanel select{font:inherit;font-size:14px;min-height:30px;padding:2px 6px;border-radius:8px;border:1px solid #8a6a4a;background:#140c08;color:#fff;max-width:130px}
+.supanel select{max-width:220px}
+.supanel button.sb{font:inherit;font-size:13px;min-height:30px;padding:2px 9px;border-radius:8px;border:1px solid #c2410c;background:linear-gradient(180deg,#ff8a3a,#c2410c);color:#fff;cursor:pointer}
+.supanel button.sb.g{border-color:#6b5a4a;background:#3a2a20}.supanel button.sb:disabled{opacity:.45;cursor:default}
+.supanel label.sut{display:flex;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer;font-size:14px;color:#f6e8d6}.supanel label.sut input{appearance:auto;-webkit-appearance:checkbox;width:18px!important;height:18px!important;min-height:0!important;min-width:0;flex:none;margin:0;padding:0;box-shadow:none;accent-color:#ff8a3a}.supanel .suans{font-size:16px;color:#69db7c}
+.supanel .sumsg{min-height:18px;margin:0;padding:4px 10px 8px;font-size:12px;color:#8ce99a}
+#choices button.suok{outline:3px solid #69db7c;outline-offset:2px}
 .testbtn{border-color:#f59f00;color:inherit}
 .tcheck{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.55);cursor:pointer}
 .tcheck input{width:20px;height:20px;min-height:0;flex:none;accent-color:#2b1d00}
@@ -1408,7 +1424,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 </style>
 </head>
 <body>
-<div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="testOff">테스트 끝내기</button></div>
+<div class="testbar" id="testbar" hidden>테스트 모드 · 강화권 무제한 · 골드·조각 넉넉히 · 지금 하는 것은 저장되지 않아요 <label class="tcheck"><input type="checkbox" id="forceWin"> 무조건 강화 성공</label><button class="ghost" id="suOpenBtn" type="button">🛠 슈퍼 패널</button><button class="ghost" id="testOff">테스트 끝내기</button></div>
 <div class="ghud" id="gHud"><button id="roomMenu" type="button">☰<span class="ht"> 메뉴</span></button><button id="hHome" type="button">🏠<span class="ht"> 대장간</span></button><span class="hs tk" data-cur="tk" role="button" tabindex="0" title="강화권은 어디서 얻고 어디서 쓸까요?">🎫 <b id="hTk">0</b><i>강화권</i></span><span class="hs gd" data-cur="gold" role="button" tabindex="0" title="골드는 어디서 얻고 어디서 쓸까요?">🪙 <b id="hGold">0</b><i>골드</i></span><span class="hs fg" data-cur="frag" role="button" tabindex="0" title="검 조각은 어디서 얻고 어디서 쓸까요?">💎 <b id="hFrag">0</b><i>조각</i></span><span class="hs bs">⚔️ <b id="hBest">+0</b><i id="hBestN">최고 무기</i></span><button id="hRe" type="button" title="최신 버전으로 새로고침" aria-label="새로고침">🔄<span class="ht"> 새로고침</span></button><button id="hAdm" type="button" hidden>🧑‍🏫 학생 관리</button><button id="hTac" type="button" hidden>🔑 교사 관리</button><button id="hStu" type="button" hidden>👀 학생 화면 보기</button><button id="hRng" type="button" hidden title="우리 반 문제 범위 바꾸기">📚<span class="ht"> 범위</span></button><button id="hOnl" type="button" hidden title="우리 반 학생 접속 현황">🟢<span class="ht"> 접속 현황</span></button><span id="hSex" class="hsex" hidden><button type="button" data-sex="m">👦<span> 남</span></button><button type="button" data-sex="f">👧<span> 여</span></button></span><span class="sp"></span><button id="hSnd" type="button" aria-label="소리 켜기/끄기">🔇</button></div>
 <header class="band wrap">
   <div class="brand"><span class="bmark"><img src="img/logo-mark-256.png" alt="" width="64" height="64"><small class="bver" id="verTag"></small></span><div><div class="btitle"><h1>소드매스<span class="bm">MASTER</span></h1><button class="ghost pnbtn" id="pnOpen" type="button"><i class="pi" style="--i:url(img/ui/ic2_scroll.png)" aria-hidden="true"></i> 패치노트</button><button class="ghost pnbtn hrbtn" id="hardRe" type="button" title="최신 버전으로 새로고침 (Ctrl+Shift+R)"><i class="pi" style="--i:url(img/ui/ic2_refresh.png)" aria-hidden="true"></i> 새로고침</button><button class="ghost pnbtn fsbtn" id="fsBtn" type="button" title="전체화면 켜기/끄기" hidden><span aria-hidden="true">⛶</span><span> 전체화면</span></button><button class="ghost pnbtn rngchip" id="rngTop" data-rngopen type="button" title="문제 범위 바꾸기" hidden></button><button class="ghost pnbtn onlchip" id="onlTop" type="button" title="학생 접속 현황" hidden>🟢 접속 현황</button></div><p>문제를 맞히면 강화권! 망치로 두드려 전설의 검을 만들어 보세요.</p></div></div>
@@ -1917,7 +1933,7 @@ const COS_PX={
 const COS_SETS=[{n:1,name:'견습 대장장이',ids:['hat_straw','body_apron','leg_work','shoe_leather']},{n:2,name:'모험가',ids:['hat_pirate','body_chain','leg_sail','shoe_fur']},{n:3,name:'바이킹',ids:['hat_viking','body_robe','leg_steel','shoe_steel']},{n:4,name:'왕실 기사',ids:['hat_knight','body_royal','leg_royal','shoe_wing']},{n:5,name:'전설의 화염',ids:['hat_wizard','body_lava','leg_lava','shoe_flame']}];
 const setGot=n=>COS_SETS[n-1].ids.filter(i=>S.cos.includes(i)).length;
 /* 가졌는지: 산 것 + 조건으로 생기는 것(세트 오라·탑 층·지난 시즌 학교 1등 왕관) */
-const cosHas=c=>!!c&&(S.cos.includes(c.id)||(c.set?setGot(c.set)===4:false)||(c.tw?((S.tw&&S.tw.best)||0)>=c.tw:false)||(c.sea?(typeof seasonNo==='function'&&S.sbd==='s'+(seasonNo()-1)+'_1'):false));
+const cosHas=c=>!!c&&(test||S.cos.includes(c.id)||(c.set?setGot(c.set)===4:false)||(c.tw?((S.tw&&S.tw.best)||0)>=c.tw:false)||(c.sea?(typeof seasonNo==='function'&&S.sbd==='s'+(seasonNo()-1)+'_1'):false));
 const cosLock=c=>c.set?`세트 ${setGot(c.set)}/4`:c.tw?`탑 ${c.tw}층 돌파`:c.sea?'시즌 학교 1등':'';
 /* 조건이 사라진 꾸미기(예: 지난 시즌 왕관)는 벗겨요 */
 function wearFix(){const w=S.wear;if(!w)return;for(const k in w){const c=cosOf(w[k]);if(c&&(c.set||c.tw||c.sea)&&!cosHas(c))delete w[k]}}
@@ -2077,6 +2093,8 @@ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({c
 const LKEY='forge-v2';
 function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
 let test=false,beforeTest=null,forceWin=false;
+// 🛠 슈퍼 패널 상태(테스트 모드 안에서만 씀, 끝내면 초기화): 정답 보기·파괴 방지·원킬·보스 고르기·꾸미기 미리보기 원래 옷
+const SU={open:false,ans:false,noBoom:false,oneKill:false,boss:null,round:0,wear0:null};
 let stuView=false,svCls=null,svUnits=null,svBoss=true,svTower=true; // 교사·창조주의 「학생 화면 보기」
 function save(){
   if(test)return;
@@ -4214,7 +4232,7 @@ function render(){wearFix();if(typeof twTab==='function'&&me)try{twTab()}catch(e
   $('lvl').textContent='+'+L;
   $('tierIdx').textContent=`${g+1}단계 무기`;
   $('tierName').textContent=gname(g);
-  const bars=$('oddbar').children,o=test&&forceWin?{up:100,keep:0,boom:0,bonus:0}:oddsOf(L,S.fails);
+  const bars=$('oddbar').children,o=suOdds(L,S.fails);
   [[0,o.up,'강화'],[1,o.keep,'유지'],[2,o.boom,'파괴']].forEach(([i,v,n])=>{bars[i].style.width=v+'%';bars[i].textContent=v>=14?`${n} ${v}%`:''});
   $('pUp').textContent=o.up+'%';$('pKeep').textContent=o.keep+'%';$('pBoom').textContent=o.boom+'%';
   $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치${curHam().lv?' +'+curHam().lv:''}: 파괴 ${o.boom}% · 부서지면 조각 ${curHam().fragMul||1.5}배 · 부적 작동 안 함`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?`⚠️ +${WARD_MAX} 이상 검은 🧿 부적으로도 지킬 수 없어요`:S.ward>0?'🧿 부적이 있어서 파괴돼도 1단계만 내려가요':'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
@@ -4234,7 +4252,7 @@ function render(){wearFix();if(typeof twTab==='function'&&me)try{twTab()}catch(e
   $('sSolved').textContent=S.solved;{const gb=document.querySelector('.goldbar');if(lastGold!==null&&S.gold>lastGold)replay(gb,'bump');lastGold=S.gold}$('sGold').textContent=S.gold.toLocaleString('ko-KR');$('sFrag').textContent=Math.max(0,S.frag-fragHold).toLocaleString('ko-KR');$('shopGold').textContent=S.gold.toLocaleString('ko-KR');
   $('sAcc').textContent=S.solved?Math.round(S.right/S.solved*100)+'%':'0%';
   $('sCombo').textContent=S.combo;$('sBest').textContent=wname(S.best);$('sBoom').textContent=S.booms;
-  renderQ();renderShelf();renderShop();fitAct();maybeTut();
+  renderQ();renderShelf();renderShop();fitAct();maybeTut();suPaint();
   const bg=gOf(S.best),shown=test?Math.max(LAST+3,bg+1):Math.max(LAST,bg+1);
   document.body.classList.toggle('testing',test);
   $('tiers').innerHTML=Array.from({length:shown+1},(_,i)=>{const open=test||i<=bg,hint=i===bg+1,inner=`<svg viewBox="0 0 128 128">${swordSVG(i,0,'t'+i,i*STEP)}</svg><br>+${i*STEP}<br>${open||hint?gname(i):'???'}`;
@@ -4300,7 +4318,7 @@ function renderWho(){
   else if(mode==='fb'&&isTeacher)w.innerHTML=mnb+`<span><b>${isAdmin?'👑 창조주':'선생님'}</b> 로그인됨</span>${tb}<button class="ghost" id="toTeacher">관리 탭${isAdmin&&teachers.some(x=>x.status==='pending')?`<span class="reqdot">${teachers.filter(x=>x.status==='pending').length}</span>`:''}</button><button class="ghost fbbtn" id="fbOpen" type="button">💌 개발자에게 의견 보내기</button><button class="ghost" id="logout">로그아웃</button>`;
   else if(mode==='local')w.innerHTML=mnb+`<span>체험 모드 · 기록은 이 기기에만 저장돼요</span>${tb}${fbReady?'<button class="ghost" id="toLogin">로그인하기</button>':''}`;
   else w.innerHTML=test?'<span>선생님 테스트 중</span>':tb;
-  $('testbar').hidden=!test;
+  $('testbar').hidden=!test;suSync();
 }
 /* 학생 화면 보기: 그 반 학생에게 보이는 대로(출제 범위·학년, 보스전 켜짐, 랭킹 10등까지, 관리 버튼 숨김). 기록은 선생님 기록 그대로 */
 const canStuView=()=>mode==='fb'&&isTeacher&&!me;
@@ -4328,7 +4346,7 @@ function startTest(){
 }
 function endTest(){
   if(!test||busy)return;
-  test=false;forceWin=false;$('forceWin').checked=false;S=fromRaw(beforeTest);beforeTest=null;sel=[];
+  suReset();test=false;forceWin=false;$('forceWin').checked=false;S=fromRaw(beforeTest);beforeTest=null;sel=[];bossLocal=null;
   render();renderWho();subBoss();
   if(mode==='fb'&&!me&&!isTeacher)showGate();
 }
@@ -7246,8 +7264,10 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.10.4';
+const APP_VER='1.10.5';
 const PATCH=[
+ {v:'1.10.5',d:'2026-12-14',items:[
+  ['🛠 테스트 모드에 「슈퍼 패널」이 생겼어요: 재화·강화 단계 바로 바꾸기, 전체 해금, 보스 고르기·원킬, 탑 층 이동, 정답 보기·바로 정답, 단원별 문제 불러오기, 콤보 연출, 꾸미기 미리보기, 기록 JSON 내보내기·불러오기. 테스트 모드라 저장·랭킹에 안 들어가요. (로고를 2초 안에 5번 눌러도 열려요)',true]]},
  {v:'1.10.4',d:'2026-12-14',items:[
   ['🩺 보스전 진단에 다른 학교의 같은 학년·반 학생이 섞여 「다른 보스를 때려요」로 나오던 것을 고쳤어요. 보스는 원래 학교마다 따로예요.',true]]},
  {v:'1.10.3',d:'2026-12-13',items:[
@@ -7674,7 +7694,7 @@ let bossErr=null,bossTOff=false,clsBossOn=true,clsN=0,bossDoc=null,bossKey='',un
 function kstDay(d=new Date()){return new Date(d.getTime()+9*3600e3).toISOString().slice(0,10).replace(/-/g,'')}
 function bossWeek(){return weekKey(new Date(Date.now()-8*3600e3))}
 function bossNum(wk){const t=Date.UTC(+wk.slice(1,5),+wk.slice(5,7)-1,+wk.slice(7,9));return Math.max(0,Math.round((t-BOSS_EPOCH)/(7*864e5)))}
-function bossInfo(){const wk=bossWeek(),i=bossNum(wk),b=BOSSES[i%4],round=Math.floor(i/4);return {wk,i,b,round,mult:Math.pow(1.2,i%4)*(1+.2*round)}}
+function bossInfo(){const wk=bossWeek(),i=test&&SU.boss!=null?SU.boss+4*SU.round:bossNum(wk),b=BOSSES[i%4],round=Math.floor(i/4);return {wk,i,b,round,mult:Math.pow(1.2,i%4)*(1+.2*round)}}
 const bossMult=i=>Math.pow(1.2,i%4)*(1+.2*Math.floor(i/4));
 function bossHpBase(){const f=bossInfo();return Math.round(Math.max(10,clsN||25)*BOSS_HP1*f.mult/1000)*1000}
 /* 지난주 기록으로 이번 주 체력 맞추기(v1.8.7): 목표는 금요일 낮(월 8시부터 100시간)쯤 잡히는 것.
@@ -7936,7 +7956,7 @@ function twRunUI(on){const d=document.querySelector('.twdg');if(d)d.classList.to
 function twStart(){const t=TW();if(twRun||twNoTk(t))return;if(!twFree()){t.tk--;save()}twRun=true;twRunUI(true);twPaint();twExitLbl();let n=3;$('twCd').textContent=n;
   twCdIv=setInterval(()=>{n--;if(n>0)$('twCd').textContent=n;else{clearInterval(twCdIv);$('twCd').textContent='GO!';setTimeout(()=>{const c=$('twCd');if(c)c.textContent=''},500);twGo2()}},700)}
 function twGo2(){const s=twStat();twLeft=s.time;twCdA=0;twPend=null;twMvS=0;twAtS=0;twLast=performance.now();twRaf=requestAnimationFrame(twTick)}
-function twHit(i,d,crit){const m=twMobs[i];if(!m||m.hp<=0)return;m.hp-=d;m.hit=.18;
+function twHit(i,d,crit){const m=twMobs[i];if(!m||m.hp<=0)return;if(test&&SU.oneKill)d=Math.max(d,m.hp);m.hp-=d;m.hit=.18;
   tw3.fx.push({k:'n',x:m.lane*tw3.lw+(Math.random()-.5)*.1,z:m.z,y:m.boss?1:.6,t:0,d:.8,cr:crit,s:(crit?'치명타 ':'')+fmtN(Math.round(d))});
   if(m.hp<=0){m.dead=0;const mi=$('twMini');if(mi&&mi.children[i])mi.children[i].classList.add('d')}}
 function twTick(now){if(!$('twCv')){twRun=false;return}const dt=Math.min(.05,(now-twLast)/1000)*tw3.spd;twLast=now;const s=twStat();twLeft-=dt;
@@ -8109,7 +8129,7 @@ async function bossAttack(){
   const me1=$('bMe'),ar=$('bArena').getBoundingClientRect(),mr=me1.getBoundingClientRect();
   me1.style.setProperty('--dx',(mr.left+mr.width/2-(ar.left+ar.width/2))+'px');me1.style.setProperty('--dy',(mr.top-(ar.top+(ar.width<500?140:110)))+'px');
   me1.classList.remove('go');void me1.offsetWidth;me1.classList.add('go');bossPaintHp();
-  const L=S.w.L,crit=Math.random()<.15,d=Math.round(bossDmgOf(L)*(.9+Math.random()*.2)*(crit?2:1));
+  const L=S.w.L,crit=Math.random()<.15,d=test&&SU.oneKill?Math.max(1,bossState().left):Math.round(bossDmgOf(L)*(.9+Math.random()*.2)*(crit?2:1));
   let ok=true,why='';const w=bossWrite(d).catch(e=>{ok=false;bossErr=e;why=(e&&e.code||'err').replace(/^firestore\//,'')});
   await wait(380);
   const arE=$('bArena');if(!arE){bossBusy=false;return}
@@ -8449,7 +8469,7 @@ async function hitOnce(){
   const w=S.w;if(busy||w.lk||(!test&&S.tk<1))return null;
   const hm=curHam(),pFree=hEff('free'),pDbl=hEff('double'),freeHit=!test&&pFree&&Math.random()<pFree;
   sellArm=false;busy=true;$('hammer').disabled=true;$('sellNow').disabled=true;if(!test&&!freeHit){S.tk--;$('tk').textContent=S.tk}
-  const o=test&&forceWin?{up:100,keep:0,boom:0}:oddsOf(w.L,S.fails),sw=$('sword'),roll=Math.random()*100;let res='keep';
+  const o=suOdds(w.L,S.fails),sw=$('sword'),roll=Math.random()*100;let res='keep';
   if(S.scroll>0&&baseRate(w.L).up<100&&!(test&&forceWin))S.scroll--;
   if(!RM){const sm=$('smith');if(sm&&!sm.hidden){replay(sm,'hit');await wait(420)}else{replay($('hammerFx'),'swing');await wait(285)}replay($('bang'),'pop');replay($('stage'),'shake')}
   playHFX(hm.id||'wood');hamLoad(hm.id||'wood');
@@ -8625,6 +8645,152 @@ document.addEventListener('click',e=>{
       .then(()=>{$('invMsg').textContent=`${wname(nw.L)}이(가) 작업대에 올라갔어요.${keepOld?' 원래 무기는 보관함으로 옮겼어요.':''}`});
   }
 });
+
+/* =====================================================================
+   🛠 슈퍼계정(관리자 디버그 모드) — v1.10.5
+   · 누가: 테스트 모드를 쓸 수 있는 계정(창조주·담임, 구글 로그인 = canTest())만. 학생 화면에는 아무것도 안 보여요.
+   · 진입 트리거:
+     ① 테스트 모드 노란 띠의 「🛠 슈퍼 패널」 버튼, 또는 왼쪽 아래 「🛠 슈퍼」 버튼(테스트 모드일 때만 보임)
+     ② 맨 위 로고(.bmark)를 2초 안에 5번 누르기 → 테스트 모드가 켜지고 패널이 열려요(선생님·창조주 계정일 때만)
+     비밀 코드는 쓰지 않아요: 이 파일은 누구나 열어 볼 수 있어서 코드가 학생에게 새어 나가요. 대신 구글 로그인(canTest)으로 확인해요.
+   · 격리: 패널은 테스트 모드(test=true) 안에서만 움직여요. 테스트 모드는 save()·flush()·랭킹(sm_rank)·탑 순위(sm_top)·
+     보스 서버 기록을 하지 않고(보스는 이 기기 안의 가짜 보스 bossLocal), 「테스트 끝내기」를 누르면 들어오기 전 기록(beforeTest)으로
+     되돌려요. 그래서 여기서 만든 재화·강화·기록은 학급 랭킹·학생 통계에 들어가지 않아요.
+   ===================================================================== */
+const SU_MAXL=180;
+const SU_CUR=[['tk','🎫 강화권',9999999],['gold','💰 골드',999999999],['frag','💎 검 조각',9999999],['ess','💠 보스 정수',99999],['bt','👹 보스 공격권',999],
+  ['med','🏅 탑 메달',9999999],['ttk','🎟 탑 입장권',TW_HOLD],['scroll','📜 강화 주문서',5],['ward','🧿 파괴 방지 부적',99],['shield','🛡️ 콤보 방패',3]];
+/* 강화 확률: 100% 성공(forceWin) · 파괴 방지(파괴 확률을 유지로 옮김, 성공 확률은 그대로) */
+function suOdds(L,fails){if(test&&forceWin)return {up:100,keep:0,boom:0,bonus:0};const o=oddsOf(L,fails);
+  return test&&SU.noBoom&&o.boom?{...o,keep:+(o.keep+o.boom).toFixed(1),boom:0}:o}
+function suReset(){Object.assign(SU,{open:false,ans:false,noBoom:false,oneKill:false,boss:null,round:0,wear0:null});const p=$('suPanel');if(p)p.hidden=true}
+function suMsg(t){const m=$('suMsg');if(m)m.textContent=t||''}
+function suGet(k){const t=TW();return k==='med'?t.med:k==='ttk'?t.tk:Math.floor(+S[k]||0)}
+function suSet(k,v){const c=SU_CUR.find(x=>x[0]===k);if(!c)return;v=Math.max(0,Math.min(c[2],Math.floor(+v||0)));const t=TW();
+  if(k==='med')t.med=v;else if(k==='ttk')t.tk=v;else{if(k==='frag'&&v>S.frag)S.fragTotal+=v-S.frag;S[k]=v}}
+function suAfter(){window.__heroRedo&&window.__heroRedo();render();try{if(tab==='tower')renderTower();if(tab==='boss')renderBoss();renderBossDot()}catch(e){}}
+/* 무기 강화 단계를 바로 바꾸기(+0~+180): 테스트 모드의 등급 버튼과 같은 morph 연출 */
+function suLevel(L){L=Math.max(0,Math.min(SU_MAXL,Math.floor(+L||0)));if(busy)return suMsg('강화 연출이 끝난 뒤 다시 눌러 주세요.');setTab('forge');
+  morph(()=>{S.w={L};S.fails=0;S.best=Math.max(S.best,L);sel=[]},gOf(L)!==gOf(S.w.L),`${gname(gOf(L))} +${L}`);suMsg(`무기를 +${L}(으)로 바꿨어요.`)}
+/* 전체 해금: 배경·망치(+최대 강화)·날씨·꾸미기·칭호 조건·탑 100층·시즌 1등 왕관 */
+function suUnlock(){S.bgs=[...new Set([...S.bgs,...SHOP_BG.map(b=>b.id)])];S.hams=[...new Set([...S.hams,...HAM.filter(h=>h.price).map(h=>h.id)])];
+  S.hamLv=Object.fromEntries(HAM.map(h=>[h.id,HAM_MAX]));S.wx=WX_SHOP.map(w=>w.id);S.cos=COS.map(c=>c.id);
+  S.maxCombo=Math.max(S.maxCombo,50);S.fragTotal=Math.max(S.fragTotal,300);S.booms=Math.max(S.booms,10);S.best=Math.max(S.best,100);S.solved=Math.max(S.solved,500);
+  S.bslN=Math.max(+S.bslN||0,1);S.bdN=Math.max(+S.bdN||0,1);TW().best=TW_MAX;S.sbd='s'+Math.max(0,seasonNo()-1)+'_1';S.soulFx=true;
+  suAfter();suMsg('모든 무기 배경·망치(+'+HAM_MAX+')·날씨·꾸미기·칭호·탑 100층을 해금했어요.')}
+/* 보스 고르기(4종 × 바퀴) · 체력 되살리기 — 테스트 모드의 보스는 이 기기 안에만 있는 가짜 보스예요 */
+function suBoss(i,round){SU.boss=Math.max(0,Math.min(3,+i||0));SU.round=Math.max(0,Math.min(9,Math.floor(+round||0)));bossLocal=null;bossView='gate';subBoss();
+  if(bossOn())setTab('boss');suMsg(`${BOSSES[SU.boss].nm} (${SU.round+1}바퀴째)로 바꿨어요. 체력 ${fmtN(bossHp())}`)}
+function suBossHeal(){bossLocal=null;bossView='gate';subBoss();if(bossOn())setTab('boss');suMsg('보스 체력을 처음으로 되돌렸어요.')}
+function suFloor(f){const t=TW();t.f=Math.max(1,Math.min(TW_MAX,Math.floor(+f||1)));if(towerOn())setTab('tower');try{renderTower()}catch(e){}suMsg(`시험의 탑 ${t.f}층으로 옮겼어요.`)}
+/* 문제: 정답 보기 · 바로 정답 처리 · 단원별 소환 */
+function suCorrect(){if(!cur||cur.none)return suMsg('지금은 풀 문제가 없어요.');if(!$('exModal').hidden)return suMsg('해설 창을 먼저 닫아 주세요.');setTab('forge');answer(true,cur.ans);suMsg('정답으로 처리했어요.')}
+function suSummon(u,kind){if(!GEN[u])return;let p;
+  if(kind==='wp'){if(!WP[u])return suMsg('이 단원은 문장제가 없어요(3학년만 있어요).');p=WP[u]()}
+  else{for(let i=0;i<30;i++){p=GEN[u]();if(!p.wp)break}}
+  p.unit=u;cur=p;setTab('forge');$('ans').value='';$('fb').className='feedback';$('fb').textContent='';render();focusAns();
+  suMsg(`${U[u].sem.replace('-','학년 ')}학기 「${U[u].name}」${kind==='wp'?' 문장제':''} 문제를 불러왔어요.`)}
+/* 콤보 */
+function suCombo(n,show){n=Math.max(0,Math.min(999,Math.floor(+n||0)));S.combo=n;S.maxCombo=Math.max(S.maxCombo,n);render();
+  if(show&&n>0){setTab('forge');const tier=n>=21?2:n>=11?1:0,tags=[];if(tier)tags.push(`강화권 +${tier} 더`);if(n%5===0)tags.push('보너스 +1');showCombo(n,tier,tags)}
+  suMsg(`콤보를 ${n}(으)로 맞췄어요.${show?' 연출을 띄웠어요.':''}`)}
+/* 꾸미기 미리보기: 처음 바꿀 때 원래 옷(SU.wear0)을 기억해 두고, 「미리보기 해제」로 돌아가요 */
+function suWear(slot,id){if(!SU.wear0)SU.wear0={...(S.wear||{})};S.wear=S.wear||{};if(id)S.wear[slot]=id;else delete S.wear[slot];suAfter();suMsg('미리보기 중이에요. 「미리보기 해제」를 누르면 원래 옷으로 돌아가요.')}
+function suWearOff(){if(SU.wear0){S.wear={...SU.wear0};SU.wear0=null}suAfter();suMsg('원래 입던 옷으로 돌아왔어요.')}
+/* 스냅샷: JSON 내보내기·불러오기·처음 학생 상태 (모두 테스트 모드 안에서만, 끝내면 원래 기록으로) */
+function suExport(){const d=new Date(),p=n=>String(n).padStart(2,'0'),nm=`swordmath-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'sword-math',ver:APP_VER,t:d.toISOString(),S},null,1)],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);suMsg(`${nm} 파일로 내보냈어요.`)}
+function suImport(file){if(!file)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result),raw=j&&j.S?j.S:j;if(!raw||typeof raw!=='object'||!raw.w)throw 0;
+  S=fromRaw(raw);SU.wear0=null;sel=[];suAfter();suMsg('파일 기록을 불러왔어요(테스트 모드 안에서만).')}catch(e){suMsg('이 파일은 소드매스 기록이 아니에요.')}};rd.readAsText(file)}
+function suFresh(){S=fromRaw(fresh());SU.wear0=null;sel=[];bossLocal=null;subBoss();suAfter();suMsg('처음 온 학생 상태로 바꿨어요. (테스트 끝내기 → 원래 기록)')}
+/* 패널 그리기 */
+function suBuild(){let p=$('suPanel');if(p)return p;
+  const fab=document.createElement('button');fab.id='suFab';fab.className='sufab';fab.type='button';fab.hidden=true;fab.textContent='🛠 슈퍼';fab.setAttribute('aria-label','슈퍼 패널 열기·접기');document.body.appendChild(fab);
+  p=document.createElement('div');p.id='suPanel';p.className='supanel';p.hidden=true;p.setAttribute('role','dialog');p.setAttribute('aria-label','슈퍼 패널');
+  const grades=[...new Set(UNITS.map(u=>u.sem[0]))].sort((a,b)=>a-b);
+  const unitOpts=grades.map(g=>`<optgroup label="${g}학년">${UNITS.filter(u=>u.sem[0]===g&&GEN[u.id]).map(u=>`<option value="${u.id}">${u.sem} ${esc(u.name)}${WP[u.id]?' 📝':''}</option>`).join('')}</optgroup>`).join('');
+  const cosOpts=k=>`<option value="">(안 입음)</option>`+COS.filter(c=>c.slot===k).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  p.innerHTML=`<div class="suhd"><b>🛠 슈퍼 패널</b><button type="button" id="suMin" title="접기">— 접기</button><button type="button" id="suClose" title="닫기">✕</button></div>
+  <p class="sunote">테스트 모드 안에서만 바뀌어요. 저장·랭킹·학생 통계에 안 들어가고, 「테스트 끝내기」를 누르면 원래 기록으로 돌아가요.</p>
+  <details open><summary>💰 재화</summary><div class="subd">${SU_CUR.map(([k,n,mx])=>`<div class="surow"><span>${n}</span><input type="number" min="0" max="${mx}" data-sucur="${k}"><button class="sb g" type="button" data-suset="${k}">적용</button><button class="sb" type="button" data-sumax="${k}">최대</button></div>`).join('')}
+   <div class="surow"><button class="sb" type="button" id="suAllMax">모두 최대로</button></div></div></details>
+  <details open><summary>⚔️ 무기 강화 단계</summary><div class="subd"><div class="surow"><span>지금 무기</span><input type="number" min="0" max="${SU_MAXL}" id="suL"><button class="sb" type="button" id="suLGo">바꾸기</button></div>
+   <div class="surow">${[0,30,50,100,150,SU_MAXL].map(v=>`<button class="sb g" type="button" data-sul="${v}">+${v}</button>`).join('')}</div>
+   <label class="sut"><input type="checkbox" id="suWin"> 강화 100% 성공</label><label class="sut"><input type="checkbox" id="suNoBoom"> 파괴 방지 (성공 확률은 그대로, 파괴 → 유지)</label></div></details>
+  <details><summary>🔓 전체 해금</summary><div class="subd"><p style="margin:0;font-size:13px;color:#d9c3b4">배경·망치(+${HAM_MAX})·날씨·꾸미기 전부, 칭호 조건(콤보 50·조각 300·파괴 10·+100·500문제·보스 칭호), 탑 100층, 시즌 1등 왕관</p><div class="surow"><button class="sb" type="button" id="suUnlock">한 번에 해금</button></div></div></details>
+  <details><summary>👹 보스전 · 🗼 시험의 탑</summary><div class="subd">
+   <div class="surow"><span>보스</span><select id="suBossK">${BOSSES.map((b,i)=>`<option value="${i}">${b.ic} ${esc(b.sh)}</option>`).join('')}</select><select id="suBossR">${Array.from({length:10},(_,i)=>`<option value="${i}">${i+1}바퀴째</option>`).join('')}</select><button class="sb" type="button" id="suBossGo">이 보스로</button></div>
+   <div class="surow"><button class="sb g" type="button" id="suBossHeal">보스 체력 되살리기</button><button class="sb g" type="button" id="suBt10">공격권 +10</button></div>
+   <div class="surow"><span>탑 층</span><input type="number" min="1" max="${TW_MAX}" id="suFl"><button class="sb" type="button" id="suFlGo">이 층으로</button></div>
+   <label class="sut"><input type="checkbox" id="suOne"> 원킬 모드 (보스·탑 몬스터 한 방에)</label></div></details>
+  <details><summary>📝 문제</summary><div class="subd">
+   <label class="sut"><input type="checkbox" id="suAnsOn"> 정답 보기</label><div class="surow" id="suAnsRow" hidden><span>지금 정답</span><b class="suans" id="suAns"></b></div>
+   <div class="surow"><button class="sb" type="button" id="suOk">지금 문제 바로 정답 처리</button></div>
+   <div class="surow"><select id="suUnit">${unitOpts}</select></div>
+   <div class="surow"><select id="suKind"><option value="">보통 문제</option><option value="wp">문장제(3학년 📝)</option></select><button class="sb" type="button" id="suSum">문제 불러오기</button></div></div></details>
+  <details><summary>🔥 콤보</summary><div class="subd"><p style="margin:0;font-size:12px;color:#d9c3b4">피버 게이지는 게임에 없어요. 대신 콤보 단계(11콤보 파랑, 21콤보 보라) 연출을 볼 수 있어요.</p>
+   <div class="surow"><span>콤보</span><input type="number" min="0" max="999" id="suCb"><button class="sb g" type="button" id="suCbSet">적용</button><button class="sb" type="button" id="suCbShow">적용 + 연출</button></div>
+   <div class="surow">${[5,11,21,50].map(v=>`<button class="sb g" type="button" data-sucb="${v}">${v}콤보</button>`).join('')}</div></div></details>
+  <details><summary>👕 꾸미기 미리보기</summary><div class="subd">${COS_SLOT.map(([k,n])=>`<div class="surow"><span>${n}</span><select data-suwear="${k}">${cosOpts(k)}</select></div>`).join('')}
+   <div class="surow"><button class="sb" type="button" id="suWearOff">미리보기 해제 (원래 옷)</button></div></div></details>
+  <details><summary>💾 기록 스냅샷</summary><div class="subd"><div class="surow"><button class="sb g" type="button" id="suExp">JSON 내보내기</button><button class="sb g" type="button" id="suImpBtn">JSON 불러오기</button><input type="file" id="suImp" accept=".json,application/json" hidden></div>
+   <div class="surow"><button class="sb" type="button" id="suFresh">처음 학생 상태로</button></div></div></details>
+  <p class="sumsg" id="suMsg" role="status"></p>`;
+  document.body.appendChild(p);
+  p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!test)return;const id=b.id,d=b.dataset;
+    if(id==='suMin'||id==='suClose'){suOpen(false);return}
+    if(d.suset){suSet(d.suset,p.querySelector(`[data-sucur="${d.suset}"]`).value);suAfter();suMsg('바꿨어요.');return}
+    if(d.sumax){suSet(d.sumax,Infinity);suAfter();suMsg('최대로 바꿨어요.');return}
+    if(id==='suAllMax'){SU_CUR.forEach(([k])=>suSet(k,Infinity));suAfter();suMsg('재화를 모두 최대로 바꿨어요.');return}
+    if(id==='suLGo')return suLevel($('suL').value);
+    if(d.sul!=null)return suLevel(d.sul);
+    if(id==='suUnlock')return suUnlock();
+    if(id==='suBossGo')return suBoss($('suBossK').value,$('suBossR').value);
+    if(id==='suBossHeal')return suBossHeal();
+    if(id==='suBt10'){suSet('bt',suGet('bt')+10);suAfter();suMsg('보스 공격권 +10');return}
+    if(id==='suFlGo')return suFloor($('suFl').value);
+    if(id==='suOk')return suCorrect();
+    if(id==='suSum')return suSummon($('suUnit').value,$('suKind').value);
+    if(id==='suCbSet')return suCombo($('suCb').value,false);
+    if(id==='suCbShow')return suCombo($('suCb').value,true);
+    if(d.sucb)return suCombo(d.sucb,true);
+    if(id==='suWearOff')return suWearOff();
+    if(id==='suExp')return suExport();
+    if(id==='suImpBtn')return $('suImp').click();
+    if(id==='suFresh')return suFresh()});
+  p.addEventListener('change',e=>{const t=e.target;if(!test)return;
+    if(t.id==='suWin'){forceWin=t.checked;$('forceWin').checked=t.checked;render()}
+    if(t.id==='suNoBoom'){SU.noBoom=t.checked;render()}
+    if(t.id==='suOne'){SU.oneKill=t.checked;suMsg(t.checked?'원킬 모드를 켰어요.':'원킬 모드를 껐어요.')}
+    if(t.id==='suAnsOn'){SU.ans=t.checked;suPaint()}
+    if(t.dataset.suwear)suWear(t.dataset.suwear,t.value);
+    if(t.id==='suImp'){suImport(t.files&&t.files[0]);t.value=''}});
+  p.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')suOpen(false)});/* 패널 안 입력이 게임 키(숫자 키패드·Enter)로 새지 않게 */
+  return p}
+function suOpen(on){if(on&&!test)return;const p=suBuild();SU.open=!!on;p.hidden=!on;if(on)suPaint()}
+function suSync(){const fab=$('suFab')||(test?suBuild()&&$('suFab'):null);if(!fab)return;const on=test&&canTest();fab.hidden=!on;if(!on)suOpen(false)}
+function suPaint(){
+  // 정답 보기: 패널 숫자 + 보기 문제면 정답 단추에 초록 테두리
+  document.querySelectorAll('#choices button.suok').forEach(b=>b.classList.remove('suok'));
+  if(test&&SU.ans&&cur&&!cur.none&&cur.choices){const i=cur.choices.indexOf(cur.ans),b=document.querySelector(`#choices [data-ch="${i}"]`);if(b)b.classList.add('suok')}
+  const p=$('suPanel');if(!p||p.hidden||!test)return;const fo=document.activeElement,put=(el,v)=>{if(el&&el!==fo)el.value=v};
+  SU_CUR.forEach(([k])=>put(p.querySelector(`[data-sucur="${k}"]`),suGet(k)));
+  put($('suL'),S.w.L);put($('suFl'),TW().f);put($('suCb'),S.combo);
+  $('suWin').checked=!!forceWin;$('suNoBoom').checked=!!SU.noBoom;$('suOne').checked=!!SU.oneKill;$('suAnsOn').checked=!!SU.ans;
+  if(SU.boss!=null){put($('suBossK'),SU.boss);put($('suBossR'),SU.round)}
+  $('suAnsRow').hidden=!SU.ans;$('suAns').textContent=cur&&!cur.none?plainQ(String(cur.ans)):'(문제 없음)';
+  p.querySelectorAll('[data-suwear]').forEach(sl=>put(sl,(S.wear||{})[sl.dataset.suwear]||''));
+  $('suWearOff').disabled=!SU.wear0}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#suFab')){suOpen(!SU.open);return}
+  if(e.target.id==='suOpenBtn'){suOpen(true);return}});
+$('forceWin').addEventListener('change',()=>setTimeout(suPaint,0));
+/* 진입 트리거 ②: 로고를 2초 안에 5번 → (선생님·창조주만) 테스트 모드 + 슈퍼 패널 */
+let suTaps=[];
+document.addEventListener('click',e=>{if(!e.target.closest('.bmark'))return;const n=Date.now();suTaps=suTaps.filter(t=>n-t<2000);suTaps.push(n);
+  if(suTaps.length<5)return;suTaps=[];if(!canTest())return;if(!test)startTest();suOpen(true)});
+if(window.__smTest)window.__smTest.su=()=>({...SU,test,forceWin,L:S.w.L,best:S.best,tk:S.tk,gold:S.gold,combo:S.combo,wear:{...(S.wear||{})},boss:bossInfo().b.k,bossHp:bossState().hp,bossLeft:bossState().left,f:TW().f,cur:cur&&{unit:cur.unit,ans:cur.ans,wp:!!cur.wp}});
 
 /* ---------- 시작 ---------- */
 setTab(tab);paintSnd();chips();cur=gen();render();
