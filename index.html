@@ -3372,7 +3372,7 @@ setTimeout(()=>{const box=$('hSex');if(!box||!(/test/.test(APP_VER)||/^(127\.0\.
   box.addEventListener('click',e=>{const b=e.target.closest('[data-sex]');if(!b)return;setSex(b.dataset.sex)});paint()},0);
 const HNEW=()=>{const im=heroCur();return HERO_ON&&FG&&im.complete&&im.naturalWidth>0};
 /* 꾸미기를 2배 캐릭터에: ① 옷·신발은 그림에서 셔츠(b)·앞치마(a)·버클(G)·바지(p)·신발(o)·발목(c)·머리띠(r) 자리를 찾아 색만 바꿔요(명암은 그대로)
-   ② 모자·장신구·옷 무늬(COS_PX의 px)는 예전 도트 한 칸 = 새 도트 2칸으로 키워 머리 꼭대기에 맞춰 덧그려요 */
+   ② 모자·장신구·옷 무늬(COS_PX의 px)는 자세마다 머리·어깨 위치에 맞춰 그려요 */
 const HCL=['','b','a','G','p','o','r','h','c','y'];/* y = 머리카락(염색) */
 function heroPrep(im){if(im._m)return im._m;const W=im.naturalWidth,H=im.naturalHeight,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data;
   const A=(X,Y)=>X>=0&&X<W&&Y>=0&&Y<H&&d[(Y*W+X)*4+3]>0,ht=[],cls=new Uint8Array(W*H),sum=Array(10).fill(0),cnt=Array(10).fill(0),hs=[0,0,0];let hn=0;
@@ -3451,19 +3451,75 @@ function heroSheet(wr){wr=wr||S.wear||{};const im=heroOf(wr),bd=COS_PX[wr.body],
       if(o[q+3]&&!mm.d[q+3]&&(m.cls[p]===9||m.cls[p]===6||Math.max(o[q],o[q+1],o[q+2])<100))o[q+3]=0}}
     hairPaint(o,m.W,m.H,HERO.w,p=>m.cls[p]===9&&o[p*4+3]>0,f=>f>=5&&f<=9?'back':'side',dy||m.hair,hs,fem?1:0)}
   x.putImageData(id,0,0);heroSh.set(k,c);return c}
-/* 덧그림 판: 예전 도트 격자(가로 20·세로 28칸, 머리 꼭대기 = 6번째 줄)를 칸마다 2×2로 키우고 둘레 1칸 테두리 → [몸 뒤(망토·날개), 몸 앞, 뒷모습용(옷 앞 무늬는 빼요)] */
-function heroOverlay(wr){wr=wr||S.wear||{};const im=heroOf(wr),k=im.src+JSON.stringify(wr);if(heroOv.has(k))return heroOv.get(k);
-  const C=q=>COS_PX[wr[q]]||null,hat=C('hat'),bd=C('body'),ac=C('acc'),PX=3,PT=6,w=20,h=28;
-  const mk=items=>{const g=Array.from({length:h},()=>Array(w).fill(null));let any=0;
-    for(const it of items){if(!it||!it.px)continue;it.px.forEach((l,j)=>l.split('').forEach((ch,i)=>{if(ch==='.')return;const Y=j+(it.y||0)+PT,X=i+(it.x||0)+PX;if(Y<0||Y>=h||X<0||X>=w)return;g[Y][X]=it.c[ch];any=1}))}
-    if(!any)return null;const c=document.createElement('canvas');c.width=w*2+2;c.height=h*2+2;const x=c.getContext('2d'),at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&g[j][i];
-    x.fillStyle='#1a0f0a';for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(g[j][i])x.fillRect(i*2,j*2,4,4);
-    for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(g[j][i]){x.fillStyle=g[j][i];x.fillRect(i*2+1,j*2+1,2,2)}
-    return c};
-  const back=ac&&ac.back,v=[back?mk([ac]):null,mk([bd,hat,back?null:ac]),mk([hat,back?ac:null])];heroOv.set(k,v);return v}
-/* 방 밖(강화대 옆 대장장이·꾸미기 미리 보기·프로필 카드)도 2배 캐릭터로: 예전 그림과 같은 22:30 비율(44×60)에, 예전 도트 1칸 = 새 도트 2칸 자리로 맞춰요 */
-function heroCard(wr,flip){const im=heroOf(wr),m=heroPrep(im),ov=heroOverlay(wr),c=document.createElement('canvas');c.width=44;c.height=60;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
-  if(flip){x.translate(44,0);x.scale(-1,1)}if(ov[0])x.drawImage(ov[0],1,1);x.drawImage(heroSheet(wr),0,0,HERO.w,HERO.h,-2,14-m.ht[0],HERO.w,HERO.h);if(ov[1])x.drawImage(ov[1],1,1);return c}
+/* 원본 48×52 그림의 머리·어깨를 따로 추적. 묶은 머리 끝은 기준에서 제외한다. */
+function heroOverlay(wr,fi=0){
+  wr=wr||S.wear||{};const im=heroOf(wr),bk=fi>=5&&fi<=9;
+  const key=[im.src,fi,wr.hat,wr.body,wr.acc].join('|');
+  if(heroOv.has(key))return heroOv.get(key);
+  const hat=COS_PX[wr.hat],bd=COS_PX[wr.body],ac=COS_PX[wr.acc],m=heroPrep(im);
+  const hx=fi===4?25:24,hy=bk?(fi===5?8:7):9;
+  const shoulder=[23,23,24,24,23,24,23,24,25,24][fi],neck=bk?hy+19:27;
+  const layer=()=>{const c=document.createElement('canvas');c.width=48;c.height=64;return c};
+  // 장식의 가장자리는 한 칸만 따고 아랫면은 어둡게 칠한다.
+  function paint(c,it,x,y,step=2,mirror=false){
+    const g=c.getContext('2d');g.save();g.translate(x,12+y);if(mirror)g.scale(-1,1);
+    for(let pass=0;pass<2;pass++)it.px.forEach((row,j)=>{
+      for(let i=0;i<row.length;i++){const col=it.c[row[i]];if(!col)continue;
+        const l=Math.round(i*step),r=Math.round((i+1)*step),t=Math.round(j*step),b=Math.round((j+1)*step);
+        if(!pass){g.fillStyle='#211522';g.fillRect(l-1,t-1,r-l+2,b-t+2);continue}
+        g.fillStyle=col;g.fillRect(l,t,r-l,b-t);
+        if(it.band&&i<5){g.fillStyle='rgba(35,14,38,.22)';g.fillRect(l,t,r-l,b-t)}
+        if(it.band&&i===8&&j<4){g.fillStyle='rgba(255,245,202,.25)';g.fillRect(l,t,1,b-t)}
+        if(!it.c[(it.px[j+1]||'')[i]]){g.fillStyle='rgba(38,12,28,.23)';g.fillRect(l,b-1,r-l,1)}
+      }
+    });g.restore()
+  }
+  let rear=null,front=null,cloth=null;
+  if(bd&&bd.px&&!bk){
+    // 무늬는 옷감 위에만 남겨 휘두르는 팔과 손을 가리지 않는다.
+    front=layer();const g=front.getContext('2d');
+    bd.px.forEach((row,j)=>[...row].forEach((ch,i)=>{
+      if(!bd.c[ch])return;
+      for(let a=0;a<4;a++){const x=shoulder-13+i*2+a%2,y=neck+1+j*2+(a>>1);
+        const cls=m.cls[y*m.W+fi*48+x];if(cls!==2&&!(j===0&&cls===1))continue;
+        g.fillStyle=bd.c[ch];g.fillRect(x,y+12,1,1)}
+    }))
+  }
+  if(ac&&ac.back){
+    cloth=layer();
+    if(ac.an==='flap'){
+      const w=ac.px[0].length*2;
+      paint(cloth,ac,shoulder-w-(bk?1:7),neck+6-ac.px.length*2);
+      if(bk)paint(cloth,ac,shoulder+w+1,neck+6-ac.px.length*2,2,true)
+    }else if(bk){
+      const g=cloth.getContext('2d');
+      for(let j=0;j<18;j++){const r=5+Math.floor(j/4),y=12+neck+j;
+        g.fillStyle='#211522';g.fillRect(shoulder-r-1,y,2*r+2,2);
+        g.fillStyle=ac.c.c;g.fillRect(shoulder-r,y,2*r,1);
+        g.fillStyle=ac.c.C;g.fillRect(shoulder-r,y,2,1);g.fillRect(shoulder+Math.floor(r/2),y,2,1);
+        if(ac.c.w&&j===15){g.fillStyle=ac.c.w;g.fillRect(shoulder-r,y,2*r,1)}}
+    }else paint(cloth,ac,shoulder-15,neck-1);
+    if(!bk){rear=cloth;cloth=null}
+  }
+  if(hat||ac&&!ac.back){
+    front=front||layer();
+    if(hat){
+      const knight=wr.hat==='hat_knight',step=knight?2:1.75;
+      const it=bk&&knight?{...hat,px:hat.px.map(l=>l.replaceAll('e','m'))}:hat;
+      paint(front,it,hx-Math.round(7*step),hy+hat.y*2+(knight?0:2),step)
+    }
+    if(wr.acc==='acc_scarf'){
+      const it={...ac,px:['.zfwzfwz.','..zfwzf..',bk?'..f......':'',bk?'..w......':'']};paint(front,it,shoulder-9,neck-2)
+    }else if(wr.acc==='acc_goggle'&&!bk)paint(front,ac,hx-13,20,1.5);
+    else if(wr.acc==='acc_halo')paint(front,ac,hx-14,hy-5-(hat?Math.max(0,-hat.y*2):0))
+  }
+  const result=[rear,front,cloth,shoulder,neck];
+  if(heroOv.size>=160)heroOv.clear();heroOv.set(key,result);return result
+}
+function heroCard(wr,flip){const ov=heroOverlay(wr),c=document.createElement('canvas');c.width=44;c.height=60;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  if(flip){x.translate(44,0);x.scale(-1,1)}
+  if(ov[0])x.drawImage(ov[0],-2,-5);x.drawImage(heroSheet(wr),0,0,48,52,-2,7,48,52);
+  if(ov[1])x.drawImage(ov[1],-2,-5);return c}
 const heroReady=()=>{const im=heroCur();return HERO_ON&&im.complete&&im.naturalWidth>0};
 /* 시험의 탑(뒤에서 보는 통로)도 같은 캐릭터를 써요 */
 /* 다른 그림판(탑의 베기·환호 그림)에도 꾸미기 옷 색을 입혀요: 지금 캐릭터 그림의 색 → 부위(셔츠·앞치마·바지·신발·머리띠…) 짝을 만들고,
@@ -3490,16 +3546,28 @@ function heroRecolor(img,cw,wr,md){wr=wr||S.wear||{};if(!img||!img.naturalWidth)
   x.putImageData(id,0,0);heroAny.set(k,c);return c}
 window.__hero={recolor:(im,cw,md)=>heroRecolor(im,cw,null,md),sex:()=>heroCur()===heroIm.f?'f':'m',get HERO(){return HERO},ready:()=>heroReady(),sheet:wr=>heroSheet(wr),prepOf:wr=>heroPrep(heroOf(wr)),ov:wr=>heroOverlay(wr),prep:()=>heroPrep(heroCur())};
 const heroRedo=()=>{try{smithKey='';for(const k in HERO_URL)delete HERO_URL[k];for(const k in COS_ICON)delete COS_ICON[k];const sm=$('smith');if(sm&&!sm.hidden)smithUp();if($('cosCv'))renderCos()}catch(e){}};heroIm.m.addEventListener('load',heroRedo);heroIm.f.addEventListener('load',heroRedo);
-function heroOvDraw(c,cv,fi,flip,sc,an){if(!cv)return;const u=sc*HERO.u,m=heroPrep(heroCur());c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3-(HERO.b-m.ht[fi])*u);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
-  if(an){c.translate(an.x*u,an.y*u);c.transform(an.sx,0,an.k,1,0,0);c.translate(-an.x*u,-an.y*u)}
-  c.drawImage(cv,-21*u,-13*u,cv.width*u,cv.height*u);c.restore()}
-/* 날개는 어깨(뿌리)를 중심으로 퍼덕이고, 망토는 위쪽을 붙잡고 걸을 때 뒤로 휘날려요 */
-function accAnim(){const it=COS_PX[(S.wear||{}).acc];if(!it||!it.an)return null;const t=performance.now()/1000,pw=(it.px[0]||'').length,x=-21+2*((it.x||0)+3+pw-1)+1,y=-13+2*((it.y||0)+6)+1;
-  if(it.an==='flap'){const v=(Math.sin(t*(walking?13:5))+1)/2;return {x,y,sx:1-v*(walking?.45:.28),k:0}}
-  return {x:x-2,y,sx:1,k:walking?-.34-Math.sin(t*14)*.08:-.04-Math.sin(t*2.2)*.04}}
-function heroNew(c,fi,flip,sc=1){const u=sc*HERO.u,bk=fi>=5&&fi<=9,ov=heroOverlay();if(!bk)heroOvDraw(c,ov[0],fi,flip,sc,accAnim());
-  c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
-  c.drawImage(heroSheet(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore();heroOvDraw(c,bk?ov[2]:ov[1],fi,flip,sc)}
+function heroNew(c,fi,flip,sc=1){
+  const u=sc*HERO.u,[rear,front,back,sx,ny]=heroOverlay(S.wear,fi);
+  c.save();c.translate(Math.round(pc.x*3)/3,Math.round(pc.y*3)/3);
+  c.scale(flip?-u:u,u);c.translate(-24,-HERO.b);c.imageSmoothingEnabled=false;
+  function accessory(cv){
+    const wing=COS_PX[S.wear.acc].an==='flap',phase=walking?walkT*Math.PI/14:performance.now()*.003;
+    c.save();
+    if(wing){
+      const root=sx-(back?0:7),s=1-(1+Math.sin(phase))*(walking?.14:.07);
+      c.translate(root,ny);c.scale(s,1);c.translate(-root,-ny)
+    }else{
+      const k=back?Math.sin(phase)*(walking?.12:.035):walking?-.31+.09*Math.sin(phase):-.04+.04*Math.sin(phase);
+      c.translate(0,ny);c.transform(1,0,k,1,0,0);c.translate(0,-ny)
+    }
+    c.drawImage(cv,0,-12);c.restore()
+  }
+  if(rear)accessory(rear);
+  c.drawImage(heroSheet(),fi*48,0,48,52,0,0,48,52);
+  if(back)accessory(back);
+  if(front)c.drawImage(front,0,-12);
+  c.restore()
+}
 /* 망치 든 손: 서 있기·걷기 1~4 그림마다 앞손(도트 칸) 자리와 망치 기울기. 망치를 그린 뒤 손가락만 다시 덮어 쥔 것처럼 보여요 */
 const HHAND=[[32,37],[34,35.6],[24.5,37.3],[35.4,35.4],[32.6,35.5]],HANG=[.4,.6,1.05,.65,.45];
 /* 🔥 불꽃 신발: 신발 도트(칸마다 찾은 자리)에서 도트 불씨가 계속 피어올라요. 걸으면 뒤로 끌리는 꼬리 */
@@ -7310,8 +7378,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.10.9';
+const APP_VER='1.10.10';
 const PATCH=[
+ {v:'1.10.10',d:'2026-12-15',items:[['대장간과 상점에서 걸을 때 모자와 옷이 몸에 맞게 따라오고, 망토와 날개가 발걸음에 맞춰 움직여요.']]},
  {v:'1.10.9',d:'2026-12-15',items:[
   ['🕖 대장간은 매일 아침 7시부터 저녁 8시까지 열려요. 이제 토요일·일요일에도 같은 시간에 들어올 수 있어요!'],
   ['🏁 주말에도 열리니 시즌은 월요일부터 다음 주 일요일까지 2주예요.']]},
