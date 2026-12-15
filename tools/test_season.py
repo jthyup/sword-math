@@ -23,7 +23,7 @@ with sync_playwright() as p:
     sn = pg.evaluate("D=>D.map(x=>seasonNo(new Date(x)))", D)
     check('시즌 1은 12/11~12/18, 시즌 2는 12/21(월)부터 2주', sn == [0, 1, 1, 2, 2, 3], sn)
     sp = pg.evaluate("[seasonSpan(1).txt,seasonSpan(2).txt,seasonSpan(3).txt]")
-    check('시즌 기간 글', sp == ['12/11~12/18', '12/21~1/1', '1/4~1/15'], sp)
+    check('시즌 기간 글(주말 포함)', sp == ['12/11~12/20', '12/21~1/3', '1/4~1/17'], sp)
     keys = [k for v in rk.values() for k in v if k.startswith('sn_')]
     check('랭킹 문서에 시즌 점수(sn_s..)', keys and all(v.get(keys[0], 0) >= 1 for v in rk.values()), rk)
     pg.click('[data-rtab="season"]'); pg.wait_for_timeout(1200)
