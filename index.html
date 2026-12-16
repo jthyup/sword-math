@@ -2255,9 +2255,69 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('
   if(t.id==='btOk'||t.id==='btModal')$('btModal').hidden=true;
   if(t.id==='btShop'){$('btModal').hidden=true;shopOpen('frag');setTimeout(()=>{const f=$('fragBox');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('btModal')&&!$('btModal').hidden)$('btModal').hidden=true});
+let resumeSaveFailed=false;
 function flushNow(){if(rankPend){dirty=true;rankForce=true}if(dirty&&!test){clearTimeout(wTimer);flush()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow()});
 addEventListener('pagehide',flushNow);
+
+// 화면을 떠난 시간만 센다. 같은 화면에서 문제를 오래 읽는 시간은 제외한다.
+const RETURN_MS=600000;
+let awayAt=0,heartbeat=Date.now(),resumePending=false,resumeLong=false,resumeBusy=false,resumeTimer=0;
+function resumeSafe(){
+  const now=Date.now(),x=me?studyWindows[0]:study.list[0],p=me?studyPrep:study.prep;
+  if(document.hidden||!navigator.onLine||!$('gate').hidden||test||stuView||signingUp||joining)return false;
+  if(study.busy||$('studyWait').open||x?.b>now||p&&p.at+STUDY_PREP_MS>now)return false;
+  if(busy||collecting||multiRun||adoptPend||bossBusy||bossGoing||tab==='boss'&&bossView==='battle'||twRun||twGoing||twAutoIv)return false;
+  if(me&&playClosed()||!$('exModal').hidden||tutOn||!$('bugModal').hidden||!$('chatModal').hidden)return false;
+  if(document.activeElement?.matches('textarea,input:not([type=button]),[contenteditable=true]')&&document.activeElement.value)return false;
+  return true
+}
+function resumeLater(ms){
+  clearTimeout(resumeTimer);
+  if(resumePending&&!document.hidden&&navigator.onLine)resumeTimer=setTimeout(checkReturn,ms)
+}
+async function checkReturn(){
+  if(!resumePending||resumeBusy||document.hidden||!navigator.onLine)return;
+  if(mode!=='fb'||!(me||isTeacher)||test||stuView){resumePending=resumeLong=false;return}
+  if(!resumeSafe()||writing){resumeLater(2000);return}
+  resumeBusy=true;
+  const user=auth.currentUser?.uid,ctrl=new AbortController(),limit=setTimeout(()=>ctrl.abort(),10000);
+  let retry=2000;
+  try{
+    // 캐시 재검증으로 같은 버전이면 본문을 다시 내려받지 않아도 된다.
+    const res=await fetch(location.pathname,{cache:'no-cache',signal:ctrl.signal});
+    if(!res.ok||res.redirected)throw Error('offline');
+    const version=(await res.text()).match(/const APP_VER='([^']+)'/)?.[1];
+    if(!version)throw Error('offline');
+    if(!resumeLong&&version===APP_VER){resumePending=false;return}
+    if(!resumePending||!user||auth.currentUser?.uid!==user||!resumeSafe()||writing)return;
+    if(rankPend){dirty=true;rankForce=true}
+    if(dirty){clearTimeout(wTimer);await flush()}
+    if(resumeSaveFailed||dirty||writing||rankPend){retry=15000;return}
+    if(!resumePending||!resumeSafe()||auth.currentUser?.uid!==user)return;
+    const url=new URL(location.href);url.searchParams.set('r',Date.now().toString(36));
+    resumePending=resumeLong=false;location.replace(url.href)
+  }catch(e){retry=30000}
+  finally{clearTimeout(limit);resumeBusy=false;resumeLater(retry)}
+}
+function markAway(){if(!awayAt)awayAt=Date.now();clearTimeout(resumeTimer)}
+function markBack(){
+  if(document.hidden)return;
+  const now=Date.now(),elapsed=now-(awayAt||heartbeat);
+  heartbeat=now;
+  if(awayAt||elapsed>=RETURN_MS){
+    awayAt=0;
+    if(mode==='fb'&&(me||isTeacher)&&!test&&!stuView){resumePending=true;resumeLong ||= elapsed>=RETURN_MS}
+  }
+  resumeLater(800)
+}
+document.addEventListener('visibilitychange',()=>document.hidden?markAway():markBack());
+addEventListener('pagehide',markAway);
+addEventListener('pageshow',e=>{if(e.persisted)markBack()});
+addEventListener('online',()=>resumeLater(900));
+addEventListener('focus',()=>{if(awayAt||Date.now()-heartbeat>=RETURN_MS)markBack()});
+// 일부 크롬북은 절전 때 visibilitychange 없이 타이머만 멈춘다.
+setInterval(()=>{if(!document.hidden){if(Date.now()-heartbeat>=RETURN_MS)markBack();else heartbeat=Date.now()}},30000);
 // 검 기록(최근 30개): 작업대·보관함 검이 바뀔 때 학생 기록 안에 남겨요. 2분 안의 변화는 하나로 묶되, 검이 낮아지면 새 줄로 남겨요.
 function histNote(){
   const i=S.inv.map(x=>x.L),mx=Math.max(S.w.L,...i,0),last=hist[hist.length-1],now=Date.now();
@@ -2291,7 +2351,7 @@ async function flush(){
   const rb=S.nick?{uid:pid,nick:S.nick,best:S.best,school:psch,grade:T?tpGC()[0]:(myGrade||0),cls:T?tpGC()[1]:(me.cls||0),wk,['wn_'+wk]:S.wk===wk?S.wn:0,...(()=>{seasonRoll();return {['sn_'+S.sk]:S.sn,sp:S.sp||0,spk:S.spk||''}})(),...(T?{}:{tf:S.tw?S.tw.best:0}),p:pubProf(),...(T?{t:true}:{})}:null;
   if(!T){histNote();body.hist=hist}
   try{
-    await withTimeout(FF.setDoc(FF.doc(fs,T?COL_TP:COL_ST,pid),body,{merge:true}),12000);denyRetry=0;
+    await withTimeout(FF.setDoc(FF.doc(fs,T?COL_TP:COL_ST,pid),body,{merge:true}),12000);denyRetry=0;resumeSaveFailed=false;
     if(rb){
       // 랭킹판은 최고 기록·별명·프로필이 바뀌면 바로, 이번 주 강화 수만 바뀌면 1분에 한 번만 올려요
       const j=JSON.stringify(rb),core=JSON.stringify({...rb,['wn_'+wk]:0});
@@ -2302,6 +2362,7 @@ async function flush(){
     }
   }
   catch(e){
+    resumeSaveFailed=true;
     if(String(e&&e.code).includes('permission-denied')&&me&&denyRetry<1){
       // 선생님이 학교·학년·반을 바꾼 직후면 거절될 수 있어요. 서버 정보로 맞춘 뒤 한 번 더 저장해요 (검은 그대로)
       denyRetry++;try{const d=await FF.getDoc(FF.doc(fs,COL_ST,me.id));if(d.exists()){const dd=d.data();mySchool=dd.school||'main';myGrade=+dd.grade||0;me.cls=+dd.cls||0;me.no=+dd.no||0;if(dd.nick===''&&S.nick&&dd.nick!==S.nick&&S.nickTk<1)S.nick=''}}catch(x){}
@@ -5137,6 +5198,7 @@ function playClosed(){const loc=/^(127\.0\.0\.1|localhost)$/.test(location.hostn
   const h=new Date((loc&&window.__wkNow||Date.now())+9*3600e3).getUTCHours();return h<PLAY_H[0]||h>=PLAY_H[1]}
 setInterval(()=>{if(me&&!test&&playClosed()){gateMsg=WK_MSG;logout()}},30000);
 async function logout(){
+  resumePending=resumeLong=false;clearTimeout(resumeTimer);
   if(test){test=false;beforeTest=null}
   clearTimeout(wTimer);if(dirty)await flush();
   try{await FA.signOut(auth)}catch(e){}
@@ -5144,6 +5206,7 @@ async function logout(){
 function TEST_ONLY_OWNER(){return /\/test\/(index\.html)?$/.test(location.pathname)}/* 시험판 주소(…/test/)일 때만 */
 async function onAuth(u){
   if(signingUp||mode!=='fb')return;
+  if(!u){resumePending=resumeLong=resumeSaveFailed=false;clearTimeout(resumeTimer)}
   if(!u){
     stuView=false;svCls=null;svUnits=null;document.body.classList.remove('stuView');me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();stopFb();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();$('tabTAcct').hidden=true;$('tacct').hidden=true;$('tabTAcct').querySelector('.reqdot')?.remove();if(tab==='admin'||tab==='tacct')setTab('forge');$('teacher').hidden=true;subRank();
     if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;stopTop();stopBoss();stopMyMsg();$('tabBoss').hidden=true;$('tabTower').hidden=true;bossKey='';tpId=null;if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;lsKey='';
@@ -8108,8 +8171,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.10.18';
+const APP_VER='1.10.19';
 const PATCH=[
+ {v:'1.10.19',d:'2026-12-17',items:[['10분 이상 화면을 떠났거나 새 버전이 나오면 돌아올 때 기록을 저장하고 자동으로 새로고침해요. 학습 측정과 전투 중에는 기다려요.']]},
  {v:'1.10.18',d:'2026-12-17',items:[['가볍게 모드에서 대장간을 더 가볍게 만들었어요. 측정 준비 중에는 뒤쪽 대장간이 잠시 쉬어요.']]},
  {v:'1.10.17',d:'2026-12-16',items:[['선생님이 학습 측정을 준비하면 출제 범위가 보여요. 3, 2, 1 뒤에 문제 창이 열려요.'],['학습 측정에서 시간과 단원을 정한 뒤 측정 준비 → 시작을 눌러 주세요. 준비는 10분 후 자동 해제돼요.',true]]},
  {v:'1.10.16',d:'2026-12-16',items:[['푸른·초록·보라·무지개 불꽃을 장착하면 강화대에서 검 주변에 불꽃이 피어올라요. 강화에 성공하면 1.5초 동안 더 크게 빛나요.'],['연속 강화 중 망치 동작이 가끔 멈추는 문제를 고쳤어요.']]},
