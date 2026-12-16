@@ -12,6 +12,8 @@ with sync_playwright() as p:
       for(let i=1;i<=25;i++)docs['sm_students/s'+i]={school:'main',grade:3,cls:2,no:i,name:'학생'+i,
         lessons:i>23?[]:[{k:'c3_2',a,v:i===1?'+1-2-3-4':'+1+2+3-4',meta:'1:a3:c32;2:a3:c32;3:a3:c32;4:a3:c32;'},
         {k:'c3_2',a:prev,v:'+1-2'}]}
+      docs['sm_students/s1'].wear={hat:'hat_wizard',body:'body_lava',dye:'dye_gold',acc:'acc_cape'}
+      docs['sm_students/s1'].sex='f'
       localStorage.__fbmock_store=JSON.stringify({docs,users:{}})
       window.dispatchEvent(new StorageEvent('storage',{key:'__fbmock_store'}))
       window.__googleEmail='kim@example.com'
@@ -44,6 +46,35 @@ with sync_playwright() as p:
     assert '시간 기록 없음' in grid.inner_text()
     assert tv.inner_text('#count')=='92개'
     assert '학생1' not in tv.inner_text('body')
+    tv.on('pageerror',lambda e:pg.errs.append(str(e)))
+    assert not tv.is_visible('#battle')
+    pg.select_option('#studyModeTV','dragon')
+    tv.wait_for_function("data.dragon && data.image && document.querySelector('#hp').innerText==='33 / 40'",timeout=7000)
+    assert tv.evaluate("data.correct===67 && !JSON.stringify(data).includes('학생1')")
+    tv.wait_for_timeout(1200)
+    tv.screenshot(path=os.path.join(os.environ.get('TEMP',HERE),'raid.png'))
+    pg.evaluate("""()=>{
+      const st=JSON.parse(localStorage.__fbmock_store)
+      const a=st.docs['sm_students/s1']
+      a.lessons[0].v+='+5+6+7'
+      localStorage.__fbmock_store=JSON.stringify(st)
+      window.dispatchEvent(new StorageEvent('storage',{key:'__fbmock_store'}))
+    }""")
+    tv.wait_for_function("data.correct===70",timeout=5000)
+    tv.wait_for_function("document.querySelector('#hp').innerText==='30 / 40'",timeout=5000)
+    tv.reload()
+    tv.wait_for_function("document.querySelector('#hp').innerText==='30 / 40'",timeout=5000)
+    pg.evaluate("""()=>{
+      const st=JSON.parse(localStorage.__fbmock_store)
+      st.docs['sm_students/s1'].lessons[0].v+=Array.from({length:31},(_,i)=>'+'+(i+8).toString(36)).join('')
+      localStorage.__fbmock_store=JSON.stringify(st)
+      window.dispatchEvent(new StorageEvent('storage',{key:'__fbmock_store'}))
+    }""")
+    tv.wait_for_function("document.querySelector('#hp').innerText==='49 / 50'",timeout=16000)
+    assert tv.inner_text('#won')=='4마리'
+    pg.select_option('#studyModeTV','stats')
+    tv.wait_for_selector('#battle',state='hidden',timeout=4000)
+    print('용 토벌전 착장 전송, 정답 반영, 재접속, 기본 통계 전환 통과')
     assert not pg.errs,pg.errs
     print('25명 한 화면, 3연속 오답, 이전 기록 비교, TV 최신 기록 유지 통과')
     b.close()

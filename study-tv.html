@@ -3,16 +3,172 @@
 <style>
 @font-face{font-family:w;src:url(fonts/warhaven-b.woff)}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 32%,#522914,#28180f 64%,#130c09);color:#ffefd6;text-align:center;font:clamp(17px,3.6vmin,54px) w,sans-serif;min-height:100dvh;display:grid;place-items:center}main{width:min(88vw,145vmin)}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:2vmin}header{font-size:.82em;color:#ffce81}header img{width:7vmin;vertical-align:middle;margin-right:1vmin}button{color:#ffdeb0;font:inherit;font-size:.82em;background:#382316;border:6px solid transparent;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch;padding:.5em 1em;cursor:pointer}
 #status{color:#ffd197;margin:5vmin 0 0}#time{font:23vmin/1.1 w;color:#ffe197;letter-spacing:.02em;text-shadow:0 .04em #9a4313}section{margin:4vmin 0;padding:2vmin 0;border:12px solid transparent;border-image:url(img/ui/f_panel.png) 12 fill/12px stretch}section div{flex:1;border-right:1px solid #97683c}section div:last-child{border:none}b{display:block;font:7vmin w;margin-top:1vmin}small{color:#e9cfac}.row{font-size:.93em}.track{margin-top:2vmin;height:4vmin;border:3px solid #aa713c;background:#170e09;overflow:hidden}#bar{height:100%;background:linear-gradient(90deg,#d64e12,#ffcd55);transition:width .6s}#goal{color:#ffda8d}
+article{position:relative;overflow:hidden;border:10px solid transparent;border-image:url(img/ui/f_panel.png) 12/10px stretch;background:#160f0b;margin:1vmin 0;isolation:isolate}
+canvas{width:100%;display:block;image-rendering:pixelated}#place{position:absolute;inset:0;background-size:cover;background-position:center 61%;z-index:-2}
+article:before{content:'';position:absolute;inset:0;background:linear-gradient(#0a0504ef,transparent 37%,transparent 75%,#0804099e),radial-gradient(ellipse,transparent,#10060966);z-index:-1}
+.hud{position:absolute;top:3%;width:65%;left:17.5%;text-shadow:0 2px 3px black}
+article .row{font-size:1.23em}article .row span{color:#ffe6b0}#hp{font:1em w}article .track{background:#260e10;border:2px solid #d1a559;box-shadow:0 2px #130809;height:2vmin;margin-top:.35em}
+#fill{height:100%;background:linear-gradient(#ff9470 0 20%,#e4432c 21% 72%,#9b201d 73%);transition:width .22s}
+#msg{position:absolute;inset:33% 0 auto;text-align:center;color:#ffdf83;font:6.5vmin w;text-shadow:0 3px #92360d,0 0 15px black;pointer-events:none}
+#msg:not(:empty){padding:1.4vmin;background:linear-gradient(90deg,transparent,#251004e6,transparent)}
+[hidden]{display:none!important}
+.raid main{width:min(96vw,168vh)}
+.raid #time{font-size:6vmin}.raid #status{margin:0;font-size:.8em}
+.raid .timer{display:flex;gap:1em;align-items:center;justify-content:center}
+.raid section{margin:1vmin 0;padding:1vmin 0;font-size:.78em}
+.raid section b{font-size:4.7vmin}.raid main>.track,.raid main>.row{display:none}
+.raid header{font-size:2.75vmin}
+@media(max-width:700px){.hud{width:86%;left:7%;font-size:12px}article .track{height:6px;margin-top:2px}.raid section b{font-size:4vmin}.raid section{font-size:3vmin}}
 </style>
 <main><header><span><img src="img/logo-mark-256.png" alt="">소드매스　·　우리 반 도전</span><span><button id="full">⛶ 전체 화면</button></span></header>
-<div id="status">연결 중</div><div id="time">–:––</div>
-<section><div><small>함께한 친구</small><b id="joined">–</b></div><div><small>함께 푼 문제</small><b id="count">–</b></div><div><small>우리 반 정답률</small><b id="accuracy">–</b></div></section>
+<div class="timer"><div id="status">연결 중</div><div id="time">–:––</div>
+</div>
+<article id="battle" hidden><div id="place"></div><canvas id="arena" width="1280" height="412"></canvas>
+<div class="hud"><div class="row"><span id="name"></span><b id="hp"></b></div><div class="track"><div id="fill"></div></div></div><div id="msg" role="status"></div></article>
+<section><div id="raidStats" hidden><small>토벌 / 정답</small><b><span id="won"></span> · <span id="right"></span></b></div><div><small>함께한 친구</small><b id="joined">–</b></div><div><small>함께 푼 문제</small><b id="count">–</b></div><div><small>우리 반 정답률</small><b id="accuracy">–</b></div></section>
 <div class="row"><span id="goal">우리 반 공동 목표</span><span id="pct"></span></div><div class="track"><div id="bar" style="width:0"></div></div></main>
 <script>
 const $=id=>document.getElementById(id),channel=new BroadcastChannel(location.hash.slice(1));
+const raid=(()=>{
+const c=$('arena').getContext('2d');
+const beasts=[
+ ['숲의 새싹룡','forest','#193531','#247054','#5ac764','#c6f58b','#ffd363'],
+ ['수정 동굴의 뇌룡','cave','#191744','#443889','#9176ee','#e6c8ff','#80f7ff'],
+ ['빙하의 서리룡','ice','#132b52','#1960a1','#52cced','#c8ffff','#fff7ad'],
+ ['화산의 불꽃룡','lava','#46152a','#a2292c','#f9622c','#ffbb51','#ffe689'],
+ ['심연의 황금룡','crypt','#291632','#593358','#bd7335','#ffdd71','#ff83c8']
+];
+
+let stage,hp,score,pending=[],shots=[],dust=[],jump=[],t=0,fall,arrival,flash,spawn,over,n=0,rev=-1,session=-1,active=false,raf=0,frame=0;
+const cap=()=>stage*10,beast=()=>beasts[(stage-1)%beasts.length];
+function hud(){
+ $('name').textContent='Lv. '+stage+'　'+beast()[0];$('hp').textContent=hp+' / '+cap();
+ $('fill').style.width=100*hp/cap()+'%';$('won').textContent=(stage-1+Number(fall>0))+'마리';
+}
+function enter(){hp=cap();arrival=.7;fall=0;flash=0;$('place').style.backgroundImage='url(img/tower/bg_'+beast()[1]+'.webp)';$('msg').textContent='';hud()}
+
+function restore(correct){
+ stage=1;let left=correct;
+ while(left>=cap()){left-=cap();stage++}
+ score=correct;pending=[];shots=[];dust=[];jump=[];spawn=0;enter();hp-=left;hud()
+}
+function sync(d){
+ if(!d?.dragon){
+  document.body.classList.remove('raid');$('battle').hidden=true;$('raidStats').hidden=true;
+  cancelAnimationFrame(raf);raf=0;session=-1;active=false;rev=-1;party.removeAttribute('src');return
+ }
+ if(!active){
+  active=true;document.body.classList.add('raid');$('battle').hidden=false;$('raidStats').hidden=false;
+  if(!atlas.src)atlas.src='img/dragon-sheet.png'
+ }
+ if(d.image){rev=d.rev;if(party.src!==d.image)party.src=d.image}
+ else if(rev!==d.rev&&d.total&&Date.now()-requested>5000){requested=Date.now();channel.postMessage('ready')}
+ n=d.total;
+ const delta=d.correct-score;
+ if(session!==d.start||delta<0||delta>120||delta>d.hits.length||pending.length>120){
+  restore(d.correct);session=d.start
+ }else if(delta>0){
+  score=d.correct;pending.push(...d.hits.slice(0,delta));$('msg').textContent=''
+ }
+ $('right').textContent=score+'개';
+ over=d.ended;
+ if(!raf)raf=requestAnimationFrame(loop)
+}
+let requested=0;
+c.scale(2,2);
+const xOf=i=>320+(i-(n-1)/2)*Math.min(42,600/Math.max(1,n-1));
+function circle(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+const atlas=new Image(),party=new Image(),sprites=new Map();
+
+atlas.onerror=()=>setTimeout(()=>{if(active)atlas.src='img/dragon-sheet.png?r='+Date.now()},5000);
+function parts(){
+ const k=(stage-1)%5;
+ if(sprites.has(k))return sprites.get(k);
+ const tile=(wing)=>{
+  const v=document.createElement('canvas');v.width=wing?460:440;v.height=wing?390:448;
+  const x=v.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingQuality='high';
+  x.scale(.5,.5);if(wing)x.translate(-850,0);
+  x.beginPath();x.moveTo(0,0);x.lineTo(925,0);x.lineTo(925,520);x.lineTo(840,624);x.lineTo(840,900);x.lineTo(0,900);x.closePath();
+  if(wing)x.rect(0,0,1800,900);
+  x.clip('evenodd');x.drawImage(atlas,0,0,1774,887);
+  if(k){
+   const image=x.getImageData(0,0,v.width,v.height),a=image.data;
+   for(let i=0;i<a.length;i+=4){
+    const r=a[i],g=a[i+1],b=a[i+2],m=Math.min(r,b);
+    if(!a[i+3]||g<=r||g<b*.84)continue;
+    const value=g-m,shine=Math.max(0,b-r)*.24;
+    const rgb=[[0,1,0],[.68,.35,1.13],[.17,.86,1.14],[1.27,.37,.08],[1.27,.91,.23]][k];
+    for(let j=0;j<3;j++)a[i+j]=m+rgb[j]*value+shine
+   }
+   x.putImageData(image,0,0)
+  }
+  return v
+ };
+ const pair=[tile(false),tile(true)];sprites.set(k,pair);return pair
+}
+function dragon(){
+ if(!atlas.complete||!atlas.naturalWidth)return;
+ const [body,wing]=parts(),beat=t*3.1,flap=Math.sin(beat),level=Math.min(5,stage-1);
+ const scale=(.87+.041*level)*Math.min(1,(1.05-fall)*1.65);
+ c.save();c.translate(320+Math.sin(t*1.7)*4+flash*Math.sin(t*88)*18,111+Math.sin(beat-.85)*3-130*arrival*arrival+fall*fall*35);
+ c.scale(scale,scale);c.globalAlpha=Math.max(0,1-fall);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);c.translate(23,-4);
+  c.rotate(.15+.135*flap);
+  const spread=1+.055*Math.sin(beat-1);
+  c.scale(spread,.93-.115*flap);
+  c.drawImage(wing,-7,-75,155+level*5,90);c.restore()
+ }
+ c.drawImage(body,-63,-58,126,128);
+ const flame=c.createRadialGradient(0,-10,0,0,-10,11+Math.sin(beat*5)*2);
+ flame.addColorStop(0,'#fff0a2ef');flame.addColorStop(.4,'#ff7b2080');flame.addColorStop(1,'#ff330000');
+ c.fillStyle=flame;c.fillRect(-16,-25,32,32);
+ if(flash>0){c.globalAlpha=flash*1.7;circle(0,0,35,'#fff9bc')}
+ c.restore()
+}
+function spark(x,y,n){
+ for(let i=0;i<n;i++){const a=Math.random()*6.28,v=25+Math.random()*100;dust.push({x,y,vx:v*Math.cos(a),vy:v*Math.sin(a)-30,l:.3+Math.random()*.5})}
+}
+
+function step(dt){
+ t+=dt;
+ c.clearRect(0,0,640,206);c.imageSmoothingEnabled=false;
+ arrival=Math.max(0,arrival-dt);flash=Math.max(0,flash-dt);
+ if(fall){fall+=dt;if(fall>=1){stage++;enter()}}
+ if(!fall&&!arrival&&pending.length&&hp>shots.length&&t>=spawn){
+  const i=pending.shift();jump[i]=t;spawn=t+(pending.length>15?.035:.095);shots.push({x:xOf(i),p:0})
+ }
+ const halo=c.createRadialGradient(320,105,8,320,105,120);halo.addColorStop(0,beast()[4]+'77');halo.addColorStop(1,'#00000000');c.fillStyle=halo;c.fillRect(185,0,270,206);
+ dragon();
+ for(let i=0;i<n;i++){
+  const x=xOf(i),p=t-(jump[i]??-2),y=203-(i%2)*13-Math.max(0,1-Math.abs(p-.17)/.17)*15+Math.sin(t*3+i);
+  c.fillStyle='#190e09a6';c.fillRect(x-10,199-(i%2)*13,20,3);
+  if(party.complete&&party.naturalWidth)c.drawImage(party,i*48,p<.35?64:0,48,64,x-15,Math.round(y)-40,30,40);
+ }
+ for(const shot of shots){
+  shot.p=Math.min(1,shot.p+dt*1.85);
+  for(let j=9;j>=0;j--){const p=Math.max(0,shot.p-j*.013),x=shot.x+(320-shot.x)*p,y=163-58*p-53*Math.sin(p*Math.PI);
+   circle(x,y,5-j*.42,j?'#ffae446e':'#ffcf49');if(!j)circle(x,y,3,'#ffffdb')}
+  if(shot.p>=1){hp--;flash=.18;spark(320,105,18);
+   if(!hp){fall=.001;spark(320,105,110);$('msg').textContent=beast()[0]+' 처치!'}hud()}
+ }
+ shots=shots.filter(a=>a.p<1);
+ for(const a of dust){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=210*dt;a.l-=dt;c.fillStyle=a.l>.3?'#fff7ac':'#ff9c3a';c.fillRect(a.x,a.y,3,3)}
+ dust=dust.filter(a=>a.l>0);
+ if((over||(!data.prep&&Date.now()>=data.until))&&!pending.length&&!shots.length&&!fall)$('msg').textContent='측정 종료 · 우리 반 '+(stage-1)+'마리 토벌!'
+}
+
+function loop(ms){
+ if(!active)return;
+ if(!frame||ms-frame>=31){step(Math.min(.1,(ms-(frame||ms))/1000));frame=ms}
+ raf=requestAnimationFrame(loop)
+}
+return sync
+})();
 let last=0,data;
 function tick(){
-  if(Date.now()-last>15000){$('status').textContent='교사용 창과 연결을 기다려요';$('time').textContent='–:––';for(const id of ['joined','count','accuracy','goal','pct'])$(id).textContent='';$('bar').style.width='0';return}
+  if(Date.now()-last>15000){raid(null);$('status').textContent='교사용 창과 연결을 기다려요';$('time').textContent='–:––';for(const id of ['joined','count','accuracy','goal','pct'])$(id).textContent='';$('bar').style.width='0';return}
   if(data.prep){$('status').textContent='선생님이 측정을 준비하고 있어요';$('time').textContent='준비 중';return}
   if(data.start>Date.now()){$('status').textContent='측정을 시작합니다';$('time').textContent=Math.min(3,Math.ceil((data.start-Date.now())/1000));return}
   const s=Math.max(0,Math.ceil((data.until-Date.now())/1000));
@@ -22,7 +178,7 @@ function tick(){
 channel.onmessage=({data:d})=>{
   if(!d||d.clear){last=0;tick();return}
   if(typeof d.count!=='number')return;
-  data=d;last=Date.now();tick();
+  data=d;last=Date.now();raid(d);tick();
   $('joined').textContent=d.joined+' / '+d.total+'명';$('count').textContent=d.count+'개';$('accuracy').textContent=d.count?d.accuracy+'%':'–';
   const pct=Math.min(100,Math.floor(100*d.count/d.goal))+'%';
   $('pct').textContent=pct;$('bar').style.width=pct;

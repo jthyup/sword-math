@@ -1856,7 +1856,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 <div class="gate" id="studyModal" hidden>
   <div class="gbox onlbox" role="dialog" aria-modal="true" aria-labelledby="studyTitle">
     <button class="onlx" id="studyClose" aria-label="닫기">✕</button>
-    <div id="studyHeading"><h2 id="studyTitle">⏱ 학습 측정</h2><button type="button" id="studyReplay">↻ 튜토리얼 다시 보기</button><a id="studyTV" hidden target="_blank" rel="noopener noreferrer">▣ 교실 TV 열기 ↗</a></div>
+    <div id="studyHeading"><h2 id="studyTitle">⏱ 학습 측정</h2><button type="button" id="studyReplay">↻ 튜토리얼 다시 보기</button><select id="studyModeTV" aria-label="교실 TV 연출"><option value="stats">TV · 기본 통계</option><option value="dragon">TV · 용 토벌전</option></select><a id="studyTV" hidden target="_blank" rel="noopener noreferrer">▣ 교실 TV 열기 ↗</a></div>
     <div class="onlbar"><select id="studyPick" aria-label="학교 및 학급"></select><b id="studyLabel"></b>
       <select id="studyLen" aria-label="측정 시간"><option>10분</option><option>20분</option><option>30분</option><option>40분</option><option selected>60분</option></select>
       <button class="btn" id="studyPrepare">측정 준비</button>
@@ -3841,7 +3841,7 @@ function heroRecolor(img,cw,wr,md){wr=wr||S.wear||{};if(!img||!img.naturalWidth)
     const rgb=typeof col==='string'?hexRgb(col):col,lum=o[q]*.3+o[q+1]*.59+o[q+2]*.11,t=Math.min(1.5,Math.max(.55,lum/m.ref[kk]));for(let i=0;i<3;i++)o[q+i]=Math.min(255,rgb[i]*t)}
   if(hm){hairPaint(o,W,H,cw,p=>hm[p]===1,()=>md||'back',dy||m.hair,hs)}
   x.putImageData(id,0,0);heroAny.set(k,c);return c}
-window.__hero={recolor:(im,cw,md)=>heroRecolor(im,cw,null,md),sex:()=>heroCur()===heroIm.f?'f':'m',get HERO(){return HERO},ready:()=>heroReady(),sheet:wr=>heroSheet(wr),prepOf:wr=>heroPrep(heroOf(wr)),ov:wr=>heroOverlay(wr),prep:()=>heroPrep(heroCur())};
+window.__hero={recolor:(im,cw,md)=>heroRecolor(im,cw,null,md),sex:()=>heroCur()===heroIm.f?'f':'m',get HERO(){return HERO},ready:()=>heroReady(),sheet:wr=>heroSheet(wr),prepOf:wr=>heroPrep(heroOf(wr)),outfitReady:wr=>heroOf(wr).naturalWidth>0,ov:(wr,fi=0)=>heroOverlay(wr,fi),prep:()=>heroPrep(heroCur())};
 const heroRedo=()=>{try{smithKey='';for(const k in HERO_URL)delete HERO_URL[k];for(const k in COS_ICON)delete COS_ICON[k];const sm=$('smith');if(sm&&!sm.hidden)smithUp();if($('cosCv'))renderCos()}catch(e){}};heroIm.m.addEventListener('load',heroRedo);heroIm.f.addEventListener('load',heroRedo);
 // 이동한 거리로 발을 맞추고, 발이 멎은 뒤 옷자락만 조금 더 움직인다.
 let north=false,restAt=0,drift=0,clothClock=0;
@@ -6686,7 +6686,7 @@ const teacherGuide={
      '<b>측정 준비</b>를 누르면 학생 화면에 시간과 단원이 떠요. 모두 준비되면 <b>시작</b>을 누르세요. 3초 뒤 문제 창이 열리고 측정 시간이 흐릅니다.',
      '<div class="row"><b>학생 화면 예시</b><span>20분 · 곱셈, 나눗셈</span></div><div class="screen">담임선생님이 측정 준비 중입니다.</div><div class="row" style="margin-top:12px"><span class="action">▶ 시작</span><b>3 → 2 → 1 → 문제 풀기</b></div>'],
     ['학생별 결과를 확인하세요',
-     '학생 카드를 누르면 성장 그래프와 지도 의견이 나와요. <b>학급 분석</b>에서 취약 유형을 확인하고, <b>교실 TV 열기</b>로 반 전체 결과만 공유하세요.',
+     '학생 카드를 누르면 성장 그래프와 지도 의견이 나와요. <b>학급 분석</b>에서 취약 유형을 확인하고, TV에서 기본 통계 또는 용 토벌전을 선택한 뒤 <b>교실 TV 열기</b>를 누르세요.',
      '<div class="row" style="margin-bottom:8px"><b>측정 기록 예시</b><span class="field">↓ 엑셀 다운로드</span></div><div class="line"><span>학생</span><span>풀이</span><span>정답률</span></div><div class="line"><span>학생 1</span><b>20문제</b><b>90%</b></div><div class="line"><span>학생 2</span><b>16문제</b><b>75%</b></div>']
   ]
 };
@@ -6804,7 +6804,7 @@ function studyTick(){
   $('studyPick').disabled=study.busy;
   $('studyPast').title=s?'최신 기록을 선택하면 진행 중인 결과를 볼 수 있어요.':'지난 측정 결과'
 }
-// 측정 원자료를 읽는 곳은 교사 화면뿐이다. TV에는 숫자 합계만 보낸다.
+// 교사 화면에서 캐릭터를 그려 TV로 보낸다. 명단과 개인별 점수는 교사 화면에만 남긴다.
 function studyAnswers(s,x,key,details=false){
   const row=Array.isArray(s.lessons)&&s.lessons.find(v=>v?.k===key&&v.a===x.a);
   if(typeof row?.v!=='string')return [];
@@ -6869,15 +6869,69 @@ const studyPanel=(()=>{
   const state=s=>!s.q.length?2:s.q.length>=3&&s.q.slice(-3).every(a=>!a.ok)?1:0;
   const tips={w:'한 묶음의 수와 구할 값을 먼저 표시해 보세요.',r:'나머지가 나누는 수보다 작은지 확인해 보세요.',c:'계산 과정을 한 줄씩 쓰고 어림한 값과 비교해 보세요.',n:'틀린 문제의 조건을 다시 읽고 풀이를 말로 설명해 보세요.'};
   let pupils=[],filter=0,selected=null,session='',ended=false,channel=null,roomKey='',packet=null,lastSend=0;
+  let partyKey='',art='',artNo=0,previous=new Map(),party=[],battleStart=0,slots=[];
+  const dragonMode=()=>$('studyModeTV').value==='dragon';
+  function clearParty(){partyKey=art='';previous.clear();party=[];battleStart=0;slots=[]}
+  function partyUpdate(r){
+    const start=study.prep?0:r.x.a;
+    const roster=study.prep?students.filter(s=>!s.blk&&onlKey(s)===study.key):r.people;
+    const lookup=new Map(roster.map((s,i)=>[s.id,i]));
+    if(start!==battleStart){previous.clear();battleStart=start}
+    // 명부 순서 대신 측정 중 일정한 임의 위치를 쓴다.
+    if(slots.length!==lookup.size||slots.some(id=>!lookup.has(id))){
+      previous.clear();
+      slots=[...lookup.keys()];
+      for(let i=slots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
+      partyKey=''
+    }
+    const hits=[];
+    party=slots.map((id,i)=>{
+      const j=lookup.get(id),s=roster[j],now=start?r.rows[j][3]:0;
+      const before=previous.get(id)??now;
+      for(let n=before;n<now&&hits.length<120;n++)hits.push(i);
+      previous.set(id,now);
+      const wr={sx:s.sex==='f'?'f':'m'};
+      for(const k of ['hat','hair','dye','body','leg','shoe','acc']){
+        const v=s.wear?.[k];if(typeof v==='string'&&v.startsWith(k+'_')&&cosOf(v))wr[k]=v
+      }
+      return wr
+    });
+    const key=JSON.stringify(party);
+    if(key!==partyKey){partyKey=key;art='';artNo++}
+    return hits
+  }
+  function partyImage(){
+    if(art||!party.length)return art;
+    const h=window.__hero;if(!h||!party.every(wr=>h.outfitReady(wr)))return '';
+    const cv=document.createElement('canvas');cv.width=48*party.length;cv.height=128;
+    const ctx=cv.getContext('2d');
+    for(let i=0;i<party.length;i++){
+      const wr=party[i],x=i*48;
+      for(let n=0;n<2;n++){
+        const f=5+n,y=n*64,[rear,front,back]=h.ov(wr,f);
+        if(rear)ctx.drawImage(rear,x,y);
+        ctx.drawImage(h.sheet(wr),f*48,0,48,52,x,y+12,48,52);
+        if(back)ctx.drawImage(back,x,y);
+        if(front)ctx.drawImage(front,x,y)
+      }
+    }
+    return art=cv.toDataURL()
+  }
+  $('studyModeTV').onchange=()=>{if(studyAllowed()){clearParty();studyDraw()}};
   function clear(){
+    clearParty();
     if(channel){channel.postMessage({clear:true});channel.close()}
     channel=null;packet=null;roomKey='';session='';pupils=[];host.hidden=true;
     $('studyTV').hidden=true;$('studyTV').removeAttribute('href');
     el('detail').close();el('personal').replaceChildren();el('grid').replaceChildren();el('report').replaceChildren()
   }
-  function send(){
+  function send(withArt=false,hits=[]){
     if(!channel||!packet||!studyAllowed()||study.key!==roomKey)return;
-    channel.postMessage(packet);lastSend=Date.now()
+    let image='';
+    if(packet.dragon&&(withArt||!art)){
+      try{image=partyImage()}catch(e){art=''}
+    }
+    channel.postMessage({...packet,image,hits});lastSend=Date.now()
   }
   function tv(r){
     if(roomKey!==study.key)clear();
@@ -6889,7 +6943,7 @@ const studyPanel=(()=>{
     }
     if(!channel){
       const token=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-      channel=new BroadcastChannel(token);channel.onmessage=e=>{if(e.data==='ready')send()};
+      channel=new BroadcastChannel(token);channel.onmessage=e=>{if(e.data==='ready')send(true)};
       $('studyTV').href='study-tv.html?v='+APP_VER+'#'+token
     }
     $('studyTV').hidden=false;
@@ -6898,7 +6952,12 @@ const studyPanel=(()=>{
     packet={prep:!!p,start:p?0:x.a,until:p?0:x.b,ended:!p&&x.b<=Date.now(),count,total,
       accuracy:count?Math.round(rows.reduce((n,a)=>n+a[3],0)*100/count):0,
       joined:p?0:rows.filter(a=>a[2]).length,goal:Math.max(1,Math.round(total*(p?p.min:x.min||(x.b-x.a)/60000)))};
-    send()
+    const rev=artNo;
+    packet.dragon=dragonMode();
+    const hits=packet.dragon?partyUpdate(r):[];
+    packet.correct=packet.dragon&&!p?rows.reduce((n,a)=>n+a[3],0):0;
+    packet.rev=artNo;
+    send(rev!==artNo,hits)
   }
   function groups(q){
     const map=new Map();
@@ -8449,8 +8508,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.11.1';
+const APP_VER='1.11.2';
 const PATCH=[
+ {v:'1.11.2',d:'2026-12-17',items:[['학습 측정의 교실 TV에서 용 토벌전을 선택해 보세요. 우리 반 정답이 쌓이면 학생들이 꾸민 캐릭터가 용을 공격해요.',true]]},
  {v:'1.11.1',d:'2026-12-17',items:[['학습 측정 현황판, 분석창, 교사 안내와 교실 TV에 대장간 디자인을 적용했어요.',true]]},
  {v:'1.11.0',d:'2026-12-17',items:[['학습 측정에서 학생별 풀이 현황, 성장 그래프, 지도 의견과 학급 분석을 확인하세요. 교실 TV에는 반 전체 결과만 표시됩니다.',true],['학습 측정 때 문제 유형과 풀이 시간도 함께 기록해요.']]},
  {v:'1.10.19',d:'2026-12-17',items:[['10분 이상 화면을 떠났거나 새 버전이 나오면 돌아올 때 기록을 저장하고 자동으로 새로고침해요. 학습 측정과 전투 중에는 기다려요.']]},
