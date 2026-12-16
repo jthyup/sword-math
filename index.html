@@ -3269,7 +3269,7 @@ const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),back
    예전엔 한 번 실패하면 끝이라 배경 없이 캐릭터만 걷거나 망치·캐릭터가 안 보였어요 */
 function imgRetry(im,src,n){n=n||0;im.onerror=()=>{if(n>=10)return;setTimeout(()=>imgRetry(im,src,n+1),Math.min(20000,1500*2**n))};im.src=n?src+(src.includes('?')?'&':'?')+'r='+n:src;return im}
 const bg=document.createElement('canvas'),bx=bg.getContext('2d');
-const RW=680,RH=200;let Q=LITE?2.25:3,sizeKey='',W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},pc=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
+const RW=680,RH=200;let Q=LITE?2:3,sizeKey='',W=0,H=0,WW=0,camX=0,S2=4,wallH=0,F={x:0,y:0},A={x:0,y:0},pc=null,face=1,walkT=0,walking=false,last=0,raf=0,moved=false,embers=[],spots=[],cur=null,joy=null;
 const keys={};const joyEl=$('roomJoy'),knob=joyEl&&joyEl.firstElementChild;
 /* 바닥 돌판(제미나이 그림 → tools/raw_assets.py floor, 200칸 이어 붙이는 타일) */
 /* 대장간 방 그림(제미나이, tools/raw_assets.py forge): 벽·화로·액자·걸이·문·포털·시험의 탑 문이 다 그림에 있고, 학생마다 다른 검·망치만 위에 그려요.
@@ -3959,14 +3959,24 @@ function bossEnter(){const g=document.getElementById('bossGo');
   setTimeout(()=>{g.classList.remove('shake');g.classList.add('open')},1100);
   setTimeout(()=>{g.hidden=true;g.className='bgate2';bossAnim=false},2200)}
 /* 초당 그리는 횟수: 걷는 중 60(저사양 30) · 가만히 30(저사양 20) · 창에 가려지면 10. 움직임은 시간(dt) 기준이라 속도는 같아요 */
-let covT=0,cov=false;
-function roomFps(now){if(joy||shopA||exA||fadeA||keys.l||keys.r||keys.u||keys.d)return LITE?30:60;
+let covT=0,cov=false,plateKey='',gearAt=0,slowUntil=0,lag=0;
+const waiting=$('studyWait');
+waiting.addEventListener('close',()=>{if(!room.hidden)start()});
+function roomFps(now){if(joy||shopA||exA||fadeA||keys.l||keys.r||keys.u||keys.d)return LITE?(now<slowUntil?20:30):60;
   if(now-covT>400){covT=now;cov=document.body.classList.contains('qOpen')||!!peCur||[...document.getElementsByClassName('gate')].some(g=>!g.hidden)}
-  return cov?10:LITE?20:30}
+  return cov?(LITE?6:10):LITE?12:30}
 function step(now){
-  raf=0;if(room.hidden||!room.offsetParent||!layout())return;
-  if(last&&now/1000-last<1/roomFps(now)-.004){raf=requestAnimationFrame(step);return}
-  const t=now/1000,dt=Math.min(.1,last?t-last:0);last=t;loadDisp();loadRacks();
+  raf=0;if(waiting.open){joy=null;if(joyEl)joyEl.hidden=true;for(const k in keys)keys[k]=0;return}
+  const moving=joy||keys.l||keys.r||keys.u||keys.d;
+  const target=roomFps(now);
+  if(last&&now/1000-last<1/target-.004){raf=requestAnimationFrame(step);return}
+  if(room.hidden||!room.offsetParent||!layout())return;
+  const t=now/1000,dt=Math.min(.1,last?t-last:0);
+  if(LITE&&moving&&target===30&&last&&dt>.048){
+    if(++lag>=4){slowUntil=now+3000;lag=0}
+  }else lag=0;
+  if(!last||now>=gearAt||!rackCv||!dispKey){loadDisp();loadRacks();gearAt=now+250}
+  last=t;
   // 누른 채 끈 방향(또는 방향키)으로 걸어요. 많이 끌수록 빨라요(최대 SPD칸/초, 기기와 상관없이 같아요)
   let mx=0,my=0,pw=0;
   if(joy){const L=Math.hypot(joy.dx,joy.dy);if(L>8){mx=joy.dx/L;my=joy.dy/L;pw=Math.min(1,(L-8)/40)}}
@@ -3985,14 +3995,16 @@ function step(now){
   clothClock+=walking?dist*Math.PI/14:dt*3;
   const tc=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));camX+=Math.round((tc-camX)*Math.min(1,dt*10))||(tc-camX);
   const sp=(shopA||exA)?null:pick();if(sp!==cur){cur=sp;goB.hidden=!sp;if(sp){goB.textContent=sp.label;goB.dataset.spot=sp.id;goB.style.top=sp.top*S2+'px'}}
+  const nextPlate=scene+'|'+sizeKey+'|'+camX;
+  if(nextPlate!==plateKey){plateKey=nextPlate;
   if(scene==='shop')room.querySelectorAll('.rplate').forEach(p=>p.style.display='none');else if(FG){plate($('plSw'),L_.rack,54);plate($('plHm'),L_.hrack,54);plate($('plShop'),30,61);plate($('plFrS'),L_.sw,50);plate($('plFrH'),L_.hm,50);plate($('plBoss'),L_.portal,48);plate($('plRank'),L_.board,61);plate($('plTower'),L_.tower,34)}else{$('plTower').style.display='none';plate($('plSw'),F.x-79);plate($('plHm'),F.x+80.5);plate($('plShop'),L_.door,wallH-52);
-  plate($('plFrS'),L_.sw,wallH-50);plate($('plFrH'),L_.hm,wallH-50);plate($('plBoss'),L_.portal,wallH-57);plate($('plRank'),L_.board,wallH-50)}
+  plate($('plFrS'),L_.sw,wallH-50);plate($('plFrH'),L_.hm,wallH-50);plate($('plBoss'),L_.portal,wallH-57);plate($('plRank'),L_.board,wallH-50)}}
   roomTtlUp();
   if(cur){if(cur.side){goB.style.translate=cur.side<0?'-100% -50%':'0 -50%';goB.style.top=(cur.sideY||wallH-30)*S2+'px';goB.style.left=((cur.edge-camX)*S2+cur.side*8)+'px'}
     else{goB.style.translate='';if(FG&&cur.id==='anvil')goB.style.top=Math.min(cur.top,pc.y-66)*S2+'px';/* 강화대 뒤에 서면 버튼이 머리를 가리지 않게 위로 */const bw=goB.offsetWidth/2+6;goB.style.left=Math.min(Math.max((cur.x-camX)*S2,bw),room.clientWidth-bw)+'px'}}
   ctx.setTransform(Q,0,0,Q,0,0);ctx.imageSmoothingEnabled=false;
   if(scene==='shop'){ctx.save();ctx.translate(-camX,0);if(shopImg.complete&&shopImg.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shopImg,0,0,WW,H)}else r(ctx,0,0,WW,H,'#1c0f09');shopBgs(ctx);shopHams(ctx);keeperDraw(ctx,t);ctx.imageSmoothingEnabled=false;hero(ctx);ctx.restore();edges(ctx,t)}else{
-  if(FG&&forgeImg.complete&&forgeImg.naturalWidth){const kx=forgeImg.naturalWidth/(WW*Q),ky=forgeImg.naturalHeight/(H*Q);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(forgeImg,camX*Q*kx,0,W*Q*kx,H*Q*ky,0,0,W,H);ctx.imageSmoothingEnabled=false}else ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
+  if(FG&&forgeImg.complete&&forgeImg.naturalWidth){const kx=forgeImg.naturalWidth/(WW*Q),ky=forgeImg.naturalHeight/(H*Q);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=LITE?'low':'high';ctx.drawImage(forgeImg,camX*Q*kx,0,W*Q*kx,H*Q*ky,0,0,W,H);ctx.imageSmoothingEnabled=false}else ctx.drawImage(bg,camX*Q,0,W*Q,H*Q,0,0,W,H);ctx.save();ctx.translate(-camX,0);fire(ctx,t);if(L_.portal-camX>-30&&L_.portal-camX<W+30)portal(ctx,t);if(rackCv)ctx.drawImage(rackCv,0,0,WW,wallH);disp(ctx,t);
   if(sa){
     shopDoor(ctx,sa.door);anvil(ctx,t);
     if(sa.door===0)hero(ctx);
@@ -4100,7 +4112,7 @@ new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))start()}).observe(
 /* 느린 크롬북은 그래픽 메모리가 모자라면 캔버스를 지웠다가 돌려줘요(contextrestored). 그때 미리 그려 둔 캐릭터·망치·걸이대 그림을 다시 만들어요 */
 const roomRedo=()=>{try{heroSh.clear();heroOv.clear();heroIm.m._m=heroIm.f._m=null}catch(e){}SPR=null;dispKey='';rackKey='';rackCv=null;sizeKey='';start()};
 [cv,bg].forEach(c=>c.addEventListener('contextrestored',roomRedo));window.__roomRedo=roomRedo;
-window.__liteRedo=()=>{Q=LITE?2.25:3;dispKey='';rackKey='';rackCv=null;sizeKey='';start()};
+window.__liteRedo=()=>{Q=LITE?2:3;dispKey='';rackKey='';rackCv=null;sizeKey='';start()};
 new ResizeObserver(()=>{if(layout())start()}).observe(room);
 if(window.__smTest){window.__smTest.room=()=>({scene,walking,north,walkT,W,H,WW,camX,S:S2,A:{...A},me:{...pc},near:cur&&cur.id,wallH,spots:spots.map(s=>({id:s.id,x:s.x,y:s.y})),sw:!!swImg,hm:!!hmImg,rack:rackKey});
   window.__smTest.maxG=()=>Math.max(...enabled.map(id=>+U[id].sem[0]));
@@ -4994,11 +5006,15 @@ function studyLaunch(){
   if(!document.body.classList.contains('roomMode'))$('q').scrollIntoView({block:'center'});
   focusAns()
 }
+let studyWake=0;
 function studyStudentTick(){
-  if(!me||test||!$('gate').hidden||studyClass!==clsDoc(mySchool,myGrade,me.cls)){studyDismiss();return}
+  clearTimeout(studyWake);
+  if(!me||test||studyClass!==clsDoc(mySchool,myGrade,me.cls)){studyDismiss();return}
   const now=Date.now(),x=studyWindows[0],live=x?.guided&&now<x.b?x:null;
   const p=studyPrep&&now<studyPrep.at+STUDY_PREP_MS?studyPrep:null;
   if(!live&&!p){studyDismiss();return}
+  if(document.hidden)return;
+  if(!$('gate').hidden||live&&now>=live.a&&(!$('grModal').hidden||!$('dpModal').hidden)){studyWake=setTimeout(studyStudentTick,250);return}
   if(live&&now>=live.a){
     studyDismiss();
     if(studyOpened!==live.a&&!document.hidden&&$('grModal').hidden&&$('dpModal').hidden){
@@ -5019,9 +5035,10 @@ function studyStudentTick(){
   const scope=range.units?.length?range.units:chosen();
   const label=min+'분 · '+(range.units?.length?'측정 단원':'나의 출제 범위');
   if($('studyWaitInfo').textContent!==label)$('studyWaitInfo').textContent=label;
-  studyPills($('studyWaitUnits'),scope)
+  studyPills($('studyWaitUnits'),scope);
+  const next=live?live.a-(secs-1)*1000:p.at+STUDY_PREP_MS;
+  studyWake=setTimeout(studyStudentTick,Math.max(1,next-Date.now()))
 }
-setInterval(()=>{const x=studyWindows[0];if($('studyWait').open||studyPrep&&Date.now()<studyPrep.at+STUDY_PREP_MS||x?.guided&&x.a!==studyOpened&&Date.now()<x.b)studyStudentTick()},100);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)studyStudentTick()});
 function studyActive(){
   if(!me||test||!studyClass||studyClass!==clsDoc(mySchool,myGrade,me.cls))return null;
@@ -8091,8 +8108,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.10.17';
+const APP_VER='1.10.18';
 const PATCH=[
+ {v:'1.10.18',d:'2026-12-17',items:[['가볍게 모드에서 대장간을 더 가볍게 만들었어요. 측정 준비 중에는 뒤쪽 대장간이 잠시 쉬어요.']]},
  {v:'1.10.17',d:'2026-12-16',items:[['선생님이 학습 측정을 준비하면 출제 범위가 보여요. 3, 2, 1 뒤에 문제 창이 열려요.'],['학습 측정에서 시간과 단원을 정한 뒤 측정 준비 → 시작을 눌러 주세요. 준비는 10분 후 자동 해제돼요.',true]]},
  {v:'1.10.16',d:'2026-12-16',items:[['푸른·초록·보라·무지개 불꽃을 장착하면 강화대에서 검 주변에 불꽃이 피어올라요. 강화에 성공하면 1.5초 동안 더 크게 빛나요.'],['연속 강화 중 망치 동작이 가끔 멈추는 문제를 고쳤어요.']]},
  {v:'1.10.15',d:'2026-12-16',items:[['보스전에서 공격권 교환 시간을 확인할 수 있어요. 월요일 아침 8시 이후 남은 공격권이 골드로 바뀌면 몇 장을 얼마로 바꿨는지 알려 줘요.']]},

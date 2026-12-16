@@ -133,6 +133,21 @@ with sync_playwright() as p:
     t.check('#studyCustom')
     t.select_option('#studySem','3-1')
     t.check('#studyUnits input[value=a4]')
+    stu.evaluate("""()=>{
+        const c=document.getElementById('roomCv').getContext('2d'), draw=c.drawImage
+        window.roomDraws=0
+        c.drawImage=function(...args){window.roomDraws++;return draw.apply(this,args)}
+    }""")
+    stu.wait_for_function('window.roomDraws>0')
+    t.click('#studyPrepare')
+    stu.wait_for_selector('#studyWait:visible')
+    stu.wait_for_timeout(200)
+    draws=stu.evaluate('window.roomDraws')
+    stu.wait_for_timeout(500)
+    assert stu.evaluate('window.roomDraws')==draws
+    t.click('#studyCancel')
+    stu.wait_for_function(f'window.roomDraws>{draws}')
+    print('측정 준비 중 대장간 그리기 중단 및 취소 후 재개 통과')
     t.click('#studyPrepare')
     stu.wait_for_selector('#studyWait:visible')
     assert '측정 준비 중' in stu.inner_text('#studyWaitTitle')
