@@ -1414,6 +1414,18 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 .gi.px{image-rendering:pixelated}img.gi{display:inline-block;width:1.3em!important;height:1.3em!important;max-width:none;vertical-align:-.3em;margin:0 .08em;object-fit:contain;pointer-events:none}
 .btg div{justify-content:flex-start!important;align-items:center}.btg div b{margin-left:auto}
 .shopcard.one .shopcat{display:none}
+#studyRange{min-width:0;border:1px solid #815a37;border-radius:10px;margin:10px 0;padding:10px 12px}
+#studyRange legend,#studySelected{color:#ffda94;font-weight:700}
+#studyRange legend{font-family:inherit;font-size:17px}
+#studyRange input{width:18px;height:18px;min-height:0;flex:0 0 18px;padding:0;margin:0 5px 0 0;accent-color:#e5963a;vertical-align:middle}
+#studyRange .onlbar{margin:8px 0 12px}
+#studyRange .onlbar label{display:inline-flex;align-items:center;min-height:30px}
+#studyRange select{appearance:auto}
+#studyRange label{cursor:pointer;font-size:16px}
+#studyUnits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,196px),1fr));gap:6px}
+#studyUnits label{min-height:42px;justify-content:flex-start;text-align:left;padding:8px;border:1px solid #72513b;border-radius:6px;background:#36251e;display:flex;align-items:center;gap:6px}
+#studyUnits label:has(:checked){background:#533b1c;border-color:#ffca66;color:#ffe29f}
+#studySelected,.studyScope{margin:8px 0;line-height:1.5;max-height:6em;overflow:auto;overflow-wrap:anywhere}
 #studyModal{z-index:1050}#studyModal .gbox h2{color:#ffdc9d}#studyModal .note{color:#ded0be;line-height:1.6}
 #studyModal button.ghost{color:#ffe7c5;background:#3d271f;border-color:#987044}
 #studyModal .gbox{width:min(94vw,760px);margin:0;background:#241a16;color:#fff1d9;border:1px solid #946534;max-height:92dvh;overflow:auto;font-family:'Gowun Dodum',sans-serif}
@@ -1698,6 +1710,19 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
       <button class="btn" id="studyBegin">▶ 측정 시작</button>
       <button class="ghost" id="studyEnd" hidden>지금 종료</button>
     </div>
+    <fieldset id="studyRange">
+      <legend>이번 측정의 출제 범위</legend>
+      <div class="onlbar"><label><input type="radio" name="studyMode" id="studyDefault" checked> 기존 출제 범위</label>
+      <label><input type="radio" name="studyMode" id="studyCustom"> 단원 직접 선택</label></div>
+      <div id="studyOptions" hidden>
+        <div class="onlbar"><select id="studySem" aria-label="학년과 학기"></select>
+        <button type="button" class="ghost" id="studyAll">이 학기 전체</button>
+        <button type="button" class="ghost" id="studyClear">모두 해제</button></div>
+        <div id="studyUnits"></div>
+        <div id="studySelected" aria-live="polite"></div>
+        <div class="note">반 전체에 선택한 단원만 출제해요. 개별 범위와 다른 단원의 특훈은 측정 후 다시 적용돼요.</div>
+      </div>
+    </fieldset>
     <div id="studyState" role="status"></div>
     <p class="note" id="studyMsg"></p>
     <div class="onlbar"><label for="studyPast">측정 기록</label><select id="studyPast"></select>
@@ -2721,6 +2746,7 @@ function applyRange(){
 // 학생이 고른 단원(비어 있으면 선생님이 연 범위 전체)
 const freeRange=()=>isTeacher&&!stuView;
 function chosen(){
+  const locked=studyActive();if(locked)return locked.units;
   const list=(enabled.length?enabled:UNITS.map(u=>u.id)).filter(id=>U[id]);
   // 학생은 선생님이 연 범위에서 딱 1개 단원만 뺄 수 있어요(v1.8.5에 다시 되돌림)
   // 교사·창조주(학생 화면 보기 아닐 때)는 마음대로 고르고 풀 수 있어요. '-' = 아무것도 안 고름
@@ -3002,8 +3028,9 @@ const WP={
 };
 for(const id of Object.keys(WP)){const g0=GEN[id];if(g0)GEN[id]=()=>r(1,WP_RATE)===1?WP[id]():g0()}
 function gen(){
-  if(S.jail&&GEN[S.jail.u]&&me){const p=GEN[S.jail.u]();p.unit=S.jail.u;p.jail=true;return p}
-  {const lq=lessonQ();if(lq)return lq}
+  const locked=studyActive();
+  if(S.jail&&GEN[S.jail.u]&&me&&(!locked||locked.units.includes(S.jail.u))){const p=GEN[S.jail.u]();p.unit=S.jail.u;p.jail=true;return p}
+  if(!locked){const lq=lessonQ();if(lq)return lq}
   const pool=chosen();
   if(!pool.length)return {none:true,unit:null,q:'위에서 풀고 싶은 단원을 골라 주세요.',ans:null};
   const id=pick(pool);
@@ -3013,6 +3040,12 @@ let cur=gen();
 
 /* ---------- 화면 ---------- */
 function chips(){
+  const locked=studyActive();
+  if(locked){
+    $('rangeSum').textContent='학습 측정 · '+locked.units.length+'개 단원';
+    $('ops').textContent=studyScope(locked);
+    $('rangeNote').textContent='지금은 선생님이 정한 단원만 풀어요. 측정이 끝나면 원래 범위로 돌아가요.';return
+  }
   const list=enabled.filter(id=>U[id]);
   const c=chosen(),all=c.length===list.length,none=!c.length;
   const grades=SGR.filter(g=>list.some(id=>U[id].sem[0]===g));
@@ -4680,10 +4713,28 @@ function showNotice(title,html,ic){$('ntIc').textContent=ic||'⏳';$('ntTitle').
 document.addEventListener('click',e=>{if(e.target.id==='ntOk'||e.target.id==='ntModal'){$('ntModal').hidden=true;$('ntIc').textContent='⏳'}});
 function closeGr(){$('grModal').hidden=true;$('grCancel').hidden=true;grChange=false;$('grModal').querySelector('h2').textContent='몇 학년 몇 반 몇 번이에요?'}
 document.addEventListener('click',e=>{if(e.target.id==='chgGrade'&&me)openGradeChange();if(e.target.id==='grCancel')closeGr()});
-// 공개 반 설정에는 측정 시간만. 풀이 시각과 정오답은 학생 본인 문서에만 기록.
-let studyWindows=[],studyClass='',studyFlush=null;
+// 공개 반 설정에는 측정 시간과 선택한 단원 ID만. 풀이 시각과 정오답은 학생 본인 문서에만 기록.
+let studyWindows=[],studyClass='',studyFlush=null,studyApplied=0;
+function studyActive(){
+  if(!me||test||!studyClass||studyClass!==clsDoc(mySchool,myGrade,me.cls))return null;
+  const x=studyWindows[0],now=Date.now();
+  return x?.units?.length&&x.a<=now&&now<x.b?x:null
+}
+function studySync(){
+  if(!me)return false;
+  const active=studyActive(),key=active?.a||0;
+  if(key===studyApplied)return false;
+  studyApplied=key;
+  // 출제만 잠시 바꾼다. 저장된 범위와 특훈 진행도는 건드리지 않는다.
+  $('ans').value='';cur=gen();chips();render();return true
+}
+setInterval(()=>{if(me&&(studyApplied||studyWindows[0]?.units))studySync()},500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)studySync()});
 function studyTimes(doc){
-  return (Array.isArray(doc?.study)?doc.study:[]).filter(x=>x&&Number.isSafeInteger(x.a)&&Number.isSafeInteger(x.b)&&x.b>=x.a&&x.b-x.a<=3600000).slice(0,30)
+  return (Array.isArray(doc?.study)?doc.study:[]).filter(x=>x&&Number.isSafeInteger(x.a)&&Number.isSafeInteger(x.b)&&x.b>=x.a&&x.b-x.a<=3600000).slice(0,30).map(x=>{
+    const units=Array.isArray(x.units)?UNITS.filter(u=>x.units.includes(u.id)&&typeof GEN[u.id]==='function').map(u=>u.id):[];
+    return units.length?{a:x.a,b:x.b,units}:{a:x.a,b:x.b}
+  })
 }
 function studyRecord(recent){
   if(!me||test||mode!=='fb'||studyClass!==clsDoc(mySchool,myGrade,me.cls)||!studyWindows.length)return;
@@ -4691,7 +4742,7 @@ function studyRecord(recent){
   let changed=false;
   for(const r of (recent?q:q.slice(-1))){
     if(!r||!Number.isSafeInteger(r.t))continue;
-    const win=studyWindows.find(x=>r.t>=x.a&&r.t<x.b);if(!win)continue;
+    const win=studyWindows.find(x=>r.t>=x.a&&r.t<x.b);if(!win||(win.units&&!win.units.includes(r.u)))continue;
     if(!Array.isArray(S.lessons))S.lessons=[];
     let row=S.lessons.find(z=>z?.a===win.a&&z.k===studyClass);
     if(!row){row={k:studyClass,a:win.a,v:'',last:0};S.lessons.unshift(row);S.lessons.length=Math.min(30,S.lessons.length)}
@@ -4716,10 +4767,11 @@ function subClassDoc(){
   unsubLs=FF.onSnapshot(FF.doc(fs,COL_LS,clsDoc(mySchool,myGrade,me.cls)),d=>{lessonCfg=d.exists()?d.data():null},()=>{});
   unsubCls=FF.onSnapshot(FF.doc(fs,COL_SET,clsDoc(mySchool,myGrade,me.cls)),d=>{if(!me)return;
     studyClass=clsDoc(mySchool,myGrade,me.cls);studyWindows=studyTimes(d.data());studyRecord(true);
-    const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];myClassUnits=u.length?u:null;applyRange();topNewsOn=!(d.exists()&&d.data().topNews===false);if(d.exists())clsNotice(d.data().ntc);
+    const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];myClassUnits=u.length?u:null;applyRange();studySync();topNewsOn=!(d.exists()&&d.data().topNews===false);if(d.exists())clsNotice(d.data().ntc);
     {const dd=d.exists()?d.data():{},on=dd.boss!==false,n=+dd.n||0;{const tw=dd.tower!==false;if(tw!==clsTowerOn){clsTowerOn=tw;twTab()}}if(on!==clsBossOn||n!==clsN||!bossKey){clsBossOn=on;clsN=n;subBoss()}}},()=>{});
 }
 function enterStudent(id,data){
+  studyApplied=0;studyClass='';studyWindows=[];
   test=false;beforeTest=null;
   if(data&&data.blk){showBlocked(id,data);return}
   subMyMsg(id);
@@ -6165,6 +6217,37 @@ const studyDoc=k=>clsDoc(...k.split('|'));
 const studyName=k=>{const [s,g,c]=k.split('|');return schName(s)+' '+g+'-'+c+'반'};
 const studyClock=t=>new Date(t+9*3600000).toISOString().slice(0,19).replace('T',' ');
 const studySpan=x=>studyClock(x.a)+' ~ '+studyClock(x.b).slice(11);
+const studyDraft=new Set();
+const studyCatalog=UNITS.filter(u=>typeof GEN[u.id]==='function');
+function studyScope(x){
+  if(!x?.units?.length)return '기존 출제 범위';
+  return x.units.map(id=>U[id].sem+' '+U[id].name).join(' · ')
+}
+function studySelection(){
+  const units=studyCatalog.filter(u=>studyDraft.has(u.id)).map(u=>u.id);
+  $('studySelected').textContent=units.length?units.length+'개 선택 · '+studyScope({units}):'측정할 단원을 한 개 이상 골라 주세요.';
+  studyTick()
+}
+function studyOptions(){
+  $('studyOptions').hidden=!$('studyCustom').checked;
+  $('studyUnits').innerHTML=studyCatalog.filter(u=>u.sem===$('studySem').value).map(u=>
+    '<label><input type="checkbox" value="'+esc(u.id)+'" '+(studyDraft.has(u.id)?'checked':'')+'>'+esc(u.name)+'</label>').join('');
+  studySelection()
+}
+function studyDefaults(k){
+  studyDraft.clear();$('studyDefault').checked=true;
+  const grade=k.split('|')[1],sem=grade+'-'+semNow();
+  $('studySem').replaceChildren(...[...new Set(studyCatalog.map(u=>u.sem))].sort().map(s=>new Option(s[0]+'학년 '+s[2]+'학기',s)));
+  if(studyCatalog.some(u=>u.sem===sem))$('studySem').value=sem;
+  $('studyOptions').hidden=true
+}
+$('studyDefault').onchange=$('studyCustom').onchange=$('studySem').onchange=studyOptions;
+$('studyUnits').onchange=e=>{
+  const b=e.target;if(!b.matches('input[type=checkbox]'))return;
+  b.checked?studyDraft.add(b.value):studyDraft.delete(b.value);studySelection()
+};
+$('studyAll').onclick=()=>{for(const u of studyCatalog)if(u.sem===$('studySem').value)studyDraft.add(u.id);studyOptions()};
+$('studyClear').onclick=()=>{studyDraft.clear();studyOptions()};
 function studyReset(){
   study.off?.();Object.assign(study,{key:'',list:[],off:null,ready:false,busy:false,chosen:0});
   $('studyModal').hidden=true;$('studyReport').replaceChildren();$('studyPick').replaceChildren();$('studyPast').replaceChildren();
@@ -6182,11 +6265,11 @@ function studyRefresh(){
   sel.value=k;$('studyLabel').textContent=tClass?studyName(k):'';
   if(k!==study.key||k&&!study.off){
     study.off?.();Object.assign(study,{key:k,list:[],ready:false,chosen:0,off:null});
-    $('studyMsg').textContent='';
+    $('studyMsg').textContent='';studyDefaults(k);
     if(k)study.off=FF.onSnapshot(FF.doc(fs,COL_SET,studyDoc(k)),d=>{
       if(study.key!==k||!studyAllowed())return;
       const list=studyTimes(d.data());
-      if(list[0]?.a!==study.list[0]?.a)study.chosen=0;
+      if(list[0]?.a!==study.list[0]?.a){study.chosen=0;studyDefaults(k)}
       study.list=list;study.ready=true;studyDraw()
     },()=>{if(study.key===k){study.ready=false;$('studyMsg').textContent='측정 기록을 불러오지 못했어요. 새로고침해 주세요.';studyDraw()}})
   }
@@ -6204,7 +6287,9 @@ function studyTick(){
   if($('studyModal').hidden)return;
   $('studyState').textContent=!study.key?'측정할 반이 없어요.':!study.ready?'기록 확인 중…':s?'측정 중 · 남은 시간 '+remain:x?'측정 종료 · '+studyClock(x.b).slice(5):'측정 시간을 선택하고 시작하세요.';
   $('studyBegin').hidden=$('studyLen').hidden=!!s;$('studyEnd').hidden=!s;
+  $('studyRange').hidden=!!s||!study.ready;$('studyRange').disabled=study.busy;
   $('studyEnd').disabled=$('studyBegin').disabled=study.busy||!study.ready;
+  if(!s&&$('studyCustom').checked&&!studyDraft.size)$('studyBegin').disabled=true;
   $('studyPick').disabled=study.busy;
   $('studyPast').title=s?'최신 기록을 선택하면 진행 중인 결과를 볼 수 있어요.':'지난 측정 결과'
 }
@@ -6236,13 +6321,15 @@ function studyDraw(){
   const out=$('studyReport');
   if(!r){out.replaceChildren();return}
   p.value=String(r.x.a);
-  const html='<div class="studySum">'+(r.x.a!==study.list[0]?.a?'지난 기록 · ':'')+r.sum+'</div><div class="studyGrid"><table><thead><tr>'+r.head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(String(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  const html='<div class="studyScope">출제 범위 · '+esc(studyScope(r.x))+'</div><div class="studySum">'+(r.x.a!==study.list[0]?.a?'지난 기록 · ':'')+r.sum+'</div><div class="studyGrid"><table><thead><tr>'+r.head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(String(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   if(out.innerHTML!==html){const grid=out.lastElementChild,top=grid?.scrollTop||0,left=grid?.scrollLeft||0;out.innerHTML=html;out.lastElementChild.scrollTo(left,top)}
 }
 async function studyChange(stop){
   if(!studyAllowed()||study.busy||!study.ready)return;
   const k=study.key,prior=study.list[0]?.a||0,min=parseInt($('studyLen').value,10);
   if(!k||tClass&&onlKey(tClass)!==k||![10,20,30,40,60].includes(min))return;
+  const units=!stop&&$('studyCustom').checked?[...studyDraft]:[];
+  if(!stop&&$('studyCustom').checked&&!units.length){$('studyMsg').textContent='단원을 한 개 이상 선택해 주세요.';return}
   if(stop&&!confirm(studyName(k)+' 측정을 지금 종료할까요? 지금까지의 기록은 남아요.'))return;
   study.busy=true;$('studyMsg').textContent='저장 중…';studyTick();
   try{
@@ -6250,8 +6337,8 @@ async function studyChange(stop){
     await FF.runTransaction(fs,async tx=>{
       const snap=await tx.get(ref),list=studyTimes(snap.data()),x=list[0],now=Date.now();
       if((x?.a||0)!==prior||!!(x&&x.b>now)!==stop||!studyAllowed()||study.key!==k)throw Error('changed');
-      if(stop)list[0]={a:x.a,b:Math.max(x.a,now)};
-      else list.unshift({a:now,b:now+min*60000});
+      if(stop)list[0]={...x,b:Math.max(x.a,now)};
+      else list.unshift({a:now,b:now+min*60000,...(units.length?{units}:{})});
       tx.set(ref,{study:list.slice(0,30)},{merge:true})
     });
     if(k===study.key){study.chosen=0;$('studyMsg').textContent=''}
@@ -6291,7 +6378,7 @@ $('studyXls').onclick=()=>{
   if(!studyAllowed()||!study.ready)return;
   const r=studyReport();if(!r)return;
   const title=studyName(study.key)+' 학습 측정',now=Date.now();
-  const data=[[title],[studySpan(r.x)+' (한국 시간)'],[r.sum],[now<r.x.b?'측정 중 · '+studyClock(now)+' 기준':'종료'],r.head,...r.rows];
+  const data=[[title],[studySpan(r.x)+' (한국 시간)'],['출제 범위 · '+studyScope(r.x)],[r.sum],[now<r.x.b?'측정 중 · '+studyClock(now)+' 기준':'종료'],r.head,...r.rows];
   const sheet=data.map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,j)=>{
     const ref=String.fromCharCode(65+j)+(i+1);
     return typeof v==='number'?'<c r="'+ref+'"><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t>'+esc(String(v).replace(/[\x00-\x1f]/g,' '))+'</t></is></c>'
@@ -7673,8 +7760,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.10.12';
+const APP_VER='1.10.13';
 const PATCH=[
+ {v:'1.10.13',d:'2026-12-16',items:[['학습 측정에서 이번 시간에만 풀 단원을 따로 고를 수 있어요. 측정이 끝나면 원래 범위로 돌아가요.',true]]},
  {v:'1.10.12',d:'2026-12-16',items:[['⏱ 학습 측정에서 수업 시간 동안 학생별 풀이 수와 정답률을 확인하고 지난 결과를 엑셀로 받을 수 있어요.',true]]},
  {v:'1.10.11',d:'2026-12-16',items:[['대장장이가 쉬거나 걸을 때 더 자연스럽게 움직여요. 망토와 날개가 살랑이고 펫도 상점에 따라와요.'],['강화할 때 망치를 힘껏 내리쳐요. 시험의 탑에서는 베기와 달리기가 부드럽게 이어져요.']]},
  {v:'1.10.10',d:'2026-12-15',items:[['대장간과 상점에서 걸을 때 모자와 옷이 몸에 맞게 따라오고, 망토와 날개가 발걸음에 맞춰 움직여요.']]},
@@ -8791,6 +8879,7 @@ $('allowRank').addEventListener('change',async e=>{
 document.addEventListener('click',e=>{
   const un=e.target.closest('[data-unit]'),ch=e.target.closest('[data-ch]');
   if(un){
+    if(studyActive())return;
     const list=(enabled.length?enabled:UNITS.map(u=>u.id)).filter(id=>U[id]),c=chosen(),id=un.dataset.unit;
     /* 학생은 1개 단원만 뺄 수 있어요(v1.8.5): 켜진 단원을 누르면 그 단원만 꺼지고, 꺼진 단원·학년·전체를 누르면 다시 모두 켜져요 */
     let next;const fb=$('fb');
@@ -8832,6 +8921,7 @@ function aLogAdd(ok,given){try{const L=aLogGet(),c=cur,cut=(v,n)=>plainQ(String(
     u:String(c.unit||''),q:cut(c.q,80),ch:c.choices?c.choices.slice(0,5).map(x=>cut(x,20)):null,a:cut(c.ans,30),m:cut(given,30),ok:!!ok,s:c._t?Math.min(3600,Math.round((Date.now()-c._t)/1000)):null,b:!!c.boss,j:!!c.jail});
   localStorage.setItem(aLogKey(),JSON.stringify(L.slice(-20)))}catch(e){}}
 function answer(ok,given){
+  if(studySync())return;
   if(cur.none||!$('exModal').hidden)return;aLogAdd(ok,given);
   try{const qh=$('q').innerHTML.replace(/<span class="bqtag">.*?<\/span>(<br>)?/,''),chs=cur.choices?[...document.querySelectorAll('#choices [data-ch],[data-ch]')].map(b=>b.innerHTML.replace(/<span class="key"[^>]*>.*?<\/span>/,'')):null;
     const exh=ok?'':exFr(explain(plainQ(cur.q),plainQ(cur.ans),plainQ(String(given??'')),cur.ex,cur.wx));lastEx=exh?`<div class="exq">방금 문제: <b>${esc(plainQ(cur.q).replace(/\?$/,'□').slice(0,80))}</b> · 정답 <b class="exok">${esc(plainQ(String(cur.ans)))}</b> · 내 답 <s>${esc(plainQ(String(given??'')))}</s></div>`+exh:'';
@@ -8848,7 +8938,7 @@ function answer(ok,given){
     if(S.jail.ok>=3){const u=S.jail.u;S.jail=null;S.wr={};S.tk+=2;jailMsg='escape';jailSosClear();}
     else if(S.jail.n>10&&!S.jail.sos){S.jail.sos=new Date().toISOString();jailSosSend()}
     else if(S.jail.sos)jailSosSend()}
-  else if(me&&GEN[u]&&!test){if(ok)delete S.wr[u];else{S.wr[u]=(+S.wr[u]||0)+1;if(S.wr[u]>=(myCare?5:3)){S.jail={u,n:0,ok:0,at:new Date().toISOString(),w:[]};S.wr={};jailMsg='enter'}}}
+  else if(me&&GEN[u]&&!test&&!S.jail){if(ok)delete S.wr[u];else{S.wr[u]=(+S.wr[u]||0)+1;if(S.wr[u]>=(myCare?5:3)){S.jail={u,n:0,ok:0,at:new Date().toISOString(),w:[]};S.wr={};jailMsg='enter'}}}
   if(ok&&wasJail){S.right++;fb.className='feedback ok';fb.textContent=jailMsg==='escape'?'🔓 탈출 성공! 탈출 보상 강화권 +2':`정답! 탈출까지 ${3-S.jail.ok}문제 남았어요 (특훈 중에는 강화권이 없어요)`}
   else if(ok){
     S.right++;S.combo++;const c=S.combo;if(c>S.maxCombo)S.maxCombo=c;let g=cur.hard?2:1;const notes=[],tags=[];
