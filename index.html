@@ -1512,7 +1512,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 #studyReport th{position:sticky;top:0;background:#503322;color:#ffdf9e}
 #studyReport td:nth-child(2),#studyReport th:nth-child(2){text-align:left}
 #studyReport tr:nth-child(even){background:#ffffff08}
-#studyReport .studySum{padding:10px 12px;margin-bottom:10px;border-radius:9px;background:#89ffe514;color:#acf5d4;font-weight:bold}
+#studyReport .studySum{padding:10px 12px;margin-bottom:10px;border:1px solid #845634;background:#352419;color:#ffdc94;font-weight:bold}
 @media(max-width:600px),(max-height:510px){
  #studyModal{padding:6px}#studyModal .gbox{padding:14px;max-height:96dvh}
  #studyModal .onlbar{gap:6px}#studyModal select{font-size:14px}
@@ -1796,35 +1796,33 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 <style id="guideStyle">
 #studyHeading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 32px 14px 0}
 #studyHeading h2{margin:0}
-#studyReplay{font:700 15px/1.4 sans-serif;padding:7px 13px;border-radius:20px;border:1px solid #90c8b5;background:#e3f6ef;color:#125448;cursor:pointer}
-#studyReplay:hover{background:#c8efdf}
-#teachGuide{width:min(620px,94vw);max-width:none;max-height:94dvh;box-sizing:border-box;padding:0;border:1px solid #dfbe82;border-radius:20px;box-shadow:0 24px 90px #0008;background:#fffbf2;color:#262f3b;font:17px/1.55 "Gowun Dodum",sans-serif;text-align:left;word-break:keep-all}
-#teachGuide::backdrop{background:#101921b8;backdrop-filter:blur(4px)}
+#studyModal #studyReplay,#studyTV,#teachGuide #guideNext,#guideDemo .action{font:bold 16px Warhaven,sans-serif;cursor:pointer;border:6px solid transparent;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch;background:none;color:#ffe2ab;padding:6px 12px;text-decoration:none;box-shadow:0 2px #160b04}
+#studyTV,#teachGuide #guideNext,#guideDemo .action{border-image:url(img/ui/f_btn_normal.png) 9 6 fill/8px 6px stretch;color:#fff3da;text-shadow:0 2px #682300}
+#studyTV:hover,#studyModal #studyReplay:hover,#teachGuide #guideNext:hover{filter:brightness(1.2)}
+#teachGuide{width:min(620px,94vw);max-width:none;max-height:94dvh;box-sizing:border-box;padding:0;border:12px solid transparent;border-image:url(img/ui/f_panel.png) 12 fill/12px stretch;box-shadow:0 24px 90px #0008;background:#23160f;color:#ffedcc;font:17px/1.55 "Gowun Dodum",sans-serif;text-align:left;word-break:keep-all}
+#teachGuide::backdrop{background:#120905bd;backdrop-filter:blur(4px)}
 #teachGuide *{box-sizing:border-box}
-#teachGuide header{display:flex;align-items:center;justify-content:space-between;position:static;background:#173a3d;color:#ffe1a5;padding:15px 28px;font:bold 18px Warhaven,sans-serif;letter-spacing:.4px}
-#teachGuide button{font:700 16px inherit;font-family:inherit;font-size:16px;font-weight:bold;color:#425759;background:none;border:none;padding:11px 16px;border-radius:10px;cursor:pointer;box-shadow:none}
+#teachGuide header{display:flex;align-items:center;justify-content:space-between;position:static;background:#3b2617;color:#ffe1a5;padding:15px 28px;font:bold 18px Warhaven,sans-serif;letter-spacing:.4px}
+#teachGuide button{font-family:inherit;font-size:16px;font-weight:bold;color:#f4ce90;background:none;border:none;padding:11px 16px;border-radius:10px;cursor:pointer;box-shadow:none}
 #teachGuide button:hover{background:#0001}
 #teachGuide #guideSkip{color:#fff8e8;font-size:15px;padding:6px 0;font-weight:400}
 #teachGuide section{padding:24px 30px 0}
-#teachGuide h2{font:bold clamp(22px,4vw,30px)/1.3 Warhaven,sans-serif;color:#163637;margin:9px 0 10px;text-align:left;text-shadow:none}
-#teachGuide p{margin:0;color:#405051;font-size:17px;line-height:1.6}
-#teachGuide small{color:#936024;font-weight:bold;font-size:15px}
-#guideDemo{margin:20px 0 0;border-radius:13px;padding:17px 20px;background:#e8efea;border:1px solid #ccdcd1;font-size:16px}
+#teachGuide h2{font:bold clamp(22px,4vw,30px)/1.3 Warhaven,sans-serif;color:#ffda91;margin:9px 0 10px;text-align:left;text-shadow:none}
+#teachGuide p{margin:0;color:#f3dfc5;font-size:17px;line-height:1.6}
+#teachGuide small{color:#ffbf66;font-weight:bold;font-size:15px}
+#guideDemo{margin:20px 0 0;border-radius:2px;padding:17px 20px;background:#302015;border:1px solid #855d34;font-size:16px}
 #guideDemo .row,#teachGuide footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #guideDemo .row+.row{margin-top:14px}
-#guideDemo .field{background:white;border:1px solid #bdcec5;border-radius:7px;padding:6px 12px}
-#guideDemo .action{background:#f7c869;color:#422909;border-radius:8px;padding:8px 14px;font-weight:bold;box-shadow:0 3px #bc8331}
-#guideDemo .units{color:#176050;display:flex;gap:10px;flex-wrap:wrap}
-#guideDemo .screen{background:#291b16;color:#ffebca;text-align:center;margin-top:13px;padding:14px;border:2px solid #ba8644;border-radius:9px;font:18px/1.5 Warhaven,sans-serif}
+#guideDemo .field{background:#20150e;border:1px solid #8e603a;border-radius:2px;padding:6px 12px}
+#guideDemo .units{color:#ffda91;display:flex;gap:10px;flex-wrap:wrap}
+#guideDemo .screen{background:#291b16;color:#ffebca;text-align:center;margin-top:13px;padding:14px;border:2px solid #ba8644;border-radius:2px;font:18px/1.5 Warhaven,sans-serif}
 #guideDemo .screen b{display:block;color:#ffd17b;font-size:23px}
 #guideDemo .line{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:5px 0}
-#guideDemo .line:first-child{border-bottom:1px solid #c3d5cb;color:#46615c;font-size:14px}
+#guideDemo .line:first-child{border-bottom:1px solid #855d34;color:#ffe1ae;font-size:14px}
 #teachGuide footer{padding:20px 30px 24px;background:none}
-#teachGuide #guideNext{background:#126452;color:white;padding:12px 22px}
-#teachGuide #guideNext:hover{background:#0e5144}
 #guideDots{display:flex;gap:6px}
-#guideDots i{width:8px;height:8px;background:#c8d2ca;border-radius:8px}
-#guideDots .on{width:24px;background:#18826b}
+#guideDots i{width:8px;height:8px;background:#765337;border-radius:8px}
+#guideDots .on{width:24px;background:#ffc65e}
 @media(max-width:500px){#teachGuide section,#teachGuide header,#teachGuide footer{padding-left:16px;padding-right:16px}#guideDemo{padding:12px}#teachGuide button{padding:9px}#teachGuide #guideNext{padding:10px 12px}#teachGuide p{font-size:16px}}
 </style>
 <dialog id="teachGuide" aria-labelledby="guideTitle">
@@ -1841,9 +1839,9 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 #studyModal .gbox:has(#studyBoard:not([hidden])){width:min(1480px,98vw);max-width:98vw;max-height:97dvh;padding:14px}
 #studyModal .gbox:has(#studyBoard:not([hidden])) #studyHeading{margin-bottom:6px}
 #studyModal .gbox:has(#studyBoard:not([hidden])) .onlbar{margin:4px 0}
-#studyTV{color:#412b0a;background:#ffda83;border-radius:12px;font-weight:bold;padding:8px 12px;text-decoration:none}
+#studyModal #studyReplay{padding:6px 12px;border-radius:0}
 #studyTV[hidden]{display:none}
-#studyBoard{overflow:hidden;border-radius:12px;margin:8px 0}
+#studyBoard{margin:8px 0}
 #studyMsg:empty{display:none}
 @media(min-width:1100px){
  #studyModal .gbox.liveBoard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
@@ -6828,25 +6826,40 @@ function studyAnswers(s,x,key,details=false){
 const studyPanel=(()=>{
   const host=$('studyBoard'),root=host.attachShadow({mode:'open'}),el=id=>root.getElementById(id);
   root.innerHTML=`<style>
-*{box-sizing:border-box}:host{margin:0;background:#eef3f4;color:#163236;font:16px/1.45 "Malgun Gothic",sans-serif;word-break:keep-all}main,header{max-width:1480px;margin:auto;padding:16px 3%}header,nav,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{color:white}header img{width:48px}header strong{font:24px Warhaven}header span{color:#c8efdc}.sp{flex:1}aside{background:#143c40}button,a{cursor:pointer;text-decoration:none;border:none;font:inherit;font-weight:bold;border-radius:9px;padding:9px 15px;background:white;color:#21484b}button:hover,a:hover{box-shadow:0 0 0 2px #69b49e}a{background:#ffda83;color:#48320c}header button{background:#31565b;color:white}h1,h2{font:26px Warhaven;margin:0}#time{font:32px Warhaven;color:#ffda83}.stats,#grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(202px,1fr))}.stats{grid-template-columns:repeat(4,1fr);margin:12px 0}.stats div,.panel{background:white;padding:12px 18px;border-radius:13px}.stats b{display:block;font:29px Warhaven;margin-top:5px}.stats div:last-child b{color:#ad4c26}nav{margin:16px 0}nav .on{background:#126854;color:white}#grid button{text-align:left;padding:11px 13px;border:1px solid #d5e1df;border-top:4px solid var(--c);font-weight:normal;box-shadow:0 2px 3px #12252005}#grid button:hover{outline:2px solid var(--c)}#grid b{font-size:18px}small{color:#52666c;font-size:14px}.tag{color:var(--c);font-size:14px;font-weight:bold;margin-left:auto}.nums{margin:6px 0 4px;display:flex;justify-content:space-between}dialog{width:min(540px,94vw);border:0;border-radius:18px;color:inherit;padding:24px}dialog::backdrop{background:#09282eb0}dialog button{background:#eff4f4}.graph{display:flex;gap:12px;align-items:end;text-align:center;margin:20px 0}.graph div{flex:1}.graph i{display:block;background:#a6d8c9;border-radius:6px 6px 0 0;margin:4px 0}.graph div:last-child i{background:#177961}.note{padding:16px;background:#fff4d9;color:#704008;border-radius:10px}progress{accent-color:#137b67;width:100%;height:15px}.panel{margin:12px 0}#report{max-width:840px;margin:auto}#report b{font-size:18px}p{margin:10px 0}#grid:empty:after{content:'해당 학생이 없습니다.'}#grid[hidden]{display:none}
-@media(max-width:800px){.stats,#grid{grid-template-columns:repeat(2,1fr)}button,a{padding:8px;font-size:14px}.stats b{font-size:22px}.flex{gap:5px}#grid b{font-size:16px}#grid button{padding:9px}.tag,small{font-size:13px}}
-@media(min-width:1100px){
-#grid{grid-template-columns:repeat(5,1fr);gap:8px}
-header,main{padding-block:8px}header img{width:40px}
-.stats,nav{margin:8px 0}.stats div{padding:6px 14px}.stats b{font-size:24px;margin:0}
-#grid button{padding:6px 12px}#grid .nums{margin:1px 0}nav button{padding:6px 14px}
-}
-@media(min-width:1100px) and (max-height:780px){
-#grid button{line-height:1.25;padding:5px 12px}#grid b{font-size:17px}
-}
-
-  :host([hidden]){display:none}main{text-align:left;padding:10px 14px}
-  #grid button{min-width:0;overflow-wrap:anywhere}#grid b{overflow-wrap:anywhere}
-  #grid .flex{word-break:normal}#grid .flex b{max-width:100%}
-  #detail{background:#f8fcfa;color:#173c38;max-height:90dvh;overflow:auto;text-align:left;overflow-wrap:anywhere}
-  .graph div{min-width:0}.graph small{font-size:12px}
-  #report:empty:after{content:'아직 유형별로 분석할 기록이 없어요.'}
-  @media(max-width:520px){main{padding:8px}.stats div{padding:8px}#grid{gap:6px}.stats b{font-size:20px}#detail{padding:12px}.graph{gap:4px}}
+  :host{display:block;color:#fff1d8;font:16px/1.4 "Gowun Dodum",sans-serif;text-align:left;word-break:keep-all;font-variant-numeric:tabular-nums}
+  *{box-sizing:border-box}:host([hidden]),[hidden]{display:none!important}
+  main{padding:2px 0}.flex,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+  h2{font:bold 24px Warhaven,sans-serif;color:#ffda94;margin:6px 0 12px}
+  p{margin:7px 0}small{color:#dbc2a4;font-size:14px}
+  .stats,#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats div{position:relative;padding:7px 6px 7px 62px;border:1px solid #85562c;box-shadow:inset 0 0 0 3px #25150d,inset 0 0 0 4px #54361d;background:linear-gradient(#462d1c,#301e13);color:#edcf9c;font-weight:bold}
+  .stats img{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:36px;image-rendering:pixelated}
+  .stats b{display:block;font:bold 26px/1.12 "DNF Blade",Warhaven,sans-serif;color:#ffe4a2;text-shadow:0 2px #1b0d04}
+  .stats div:last-child b{color:#ffa47e}
+  button,.panel,.note{border:6px solid transparent;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch;color:#ffebc7;background:none;padding:5px 12px}
+  button{font:bold 16px Warhaven,sans-serif;cursor:pointer;box-shadow:0 2px #140b05}
+  button:hover{filter:brightness(1.24)}button:focus-visible{outline:2px solid #ffdb80;outline-offset:-2px}
+  nav{margin:9px 0;gap:6px}nav .on{border-image:url(img/ui/f_btn_normal.png) 9 6 fill/7px 6px stretch;text-shadow:0 2px #682300;color:#fff9dc}
+  #grid button{position:relative;text-align:left;min-width:0;padding:3px 9px 4px;font:16px/1.32 "Gowun Dodum",sans-serif;overflow-wrap:anywhere;border:1px solid #765030;background:linear-gradient(110deg,#37251a,#2c1f17);box-shadow:inset 3px 0 var(--c),inset 0 1px #ffffff0a,0 2px #110906}
+  #grid button[data-state="1"]{background:linear-gradient(110deg,#542618,#381d15);border-color:#ae5635}
+  #grid button[data-state="2"]{background:#27211e;border-color:#594a3d}
+  #grid .flex{gap:3px;word-break:normal}#grid b{font:bold 18px Warhaven,sans-serif;color:#fff1d7;max-width:100%}
+  .tag{color:var(--c);margin-left:auto;font-size:14px;font-weight:bold}.tag:before{content:'◆';font-size:10px;margin-right:4px}
+  .nums{display:flex;justify-content:space-between;align-items:center;color:#f5d7ac;margin:1px 0}
+  #grid .nums b{font-family:"DNF Blade",Warhaven,sans-serif;color:#ffcf79}
+  #grid:empty:after,#grid:not(:has(button:not([hidden])))::after{content:'해당 학생이 없습니다.';grid-column:1/-1;padding:12px}
+  #detail{width:min(550px,94vw);max-height:90dvh;overflow:auto;overflow-wrap:anywhere;background:#24170f;color:#fff1d6;border:12px solid transparent;border-image:url(img/ui/f_panel.png) 12 fill/12px stretch;padding:18px;box-shadow:0 16px 60px #000b}
+  #detail::backdrop{background:#100a07bc}.note{padding:10px;color:#ffe2a5}
+  .graph{display:flex;align-items:end;gap:10px;margin:14px 0;text-align:center}.graph div{flex:1;min-width:0}.graph small{font-size:13px}
+  .graph i{display:block;margin:5px 0;background:linear-gradient(#c89b58,#89613a)}.graph div:last-child i{background:linear-gradient(#ffda72,#e85d18)}
+  #report{max-width:920px;margin:auto}#report:empty:after{content:'아직 유형별로 분석할 기록이 없어요.'}
+  .panel{padding:12px;margin:9px 0;color:#f4e3ca}.panel b{color:#ffd18a;font-size:18px}
+  progress{width:100%;height:12px;accent-color:#f7ac45}progress::-webkit-progress-bar{background:#160e0b}progress::-webkit-progress-value{background:linear-gradient(#ffcc5b,#d57521)}
+  @media(max-width:1099px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stats div{padding-left:46px}.stats img{width:26px;left:12px}}
+  @media(max-width:860px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stats b{font-size:21px}.stats div{font-size:14px}}
+  @media(max-width:720px){.stats,#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#grid button{padding:6px 8px}#grid b,button{font-size:15px}.tag,small{font-size:13px}#detail{padding:10px}.graph{gap:4px}nav button{padding:6px}}
+  @media(max-width:360px){.stats div{padding:8px}.stats img{display:none}#grid{grid-template-columns:1fr}}
   </style><main><div class="stats" id="stats"></div><nav id="filters"></nav>
   <div id="grid"></div><section id="report" hidden></section>
   <p><small>확인 필요는 최근 3문제 연속 오답, 미참여는 제출 기록이 없는 경우예요. 저장 후 반영까지 시간이 걸릴 수 있어요.</small></p>
@@ -6877,7 +6890,7 @@ header,main{padding-block:8px}header img{width:40px}
     if(!channel){
       const token=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
       channel=new BroadcastChannel(token);channel.onmessage=e=>{if(e.data==='ready')send()};
-      $('studyTV').href='study-tv.html#'+token
+      $('studyTV').href='study-tv.html?v='+APP_VER+'#'+token
     }
     $('studyTV').hidden=false;
     const p=study.prep,x=r?.x,rows=r?.rows||students.filter(s=>!s.blk&&onlKey(s)===study.key);
@@ -6913,7 +6926,7 @@ header,main{padding-block:8px}header img{width:40px}
   function render(){
     const all=pupils.flatMap(s=>s.q),warn=pupils.filter(s=>state(s)===1).length;
     const values=[pupils.filter(s=>s.q.length).length+' / '+pupils.length+'명',all.length+'문제',all.length?rate(all)+'%':'–',warn+'명'];
-    el('stats').innerHTML=['참여 학생','누적 풀이','전체 정답률','확인 필요'].map((v,i)=>'<div>'+v+'<b>'+values[i]+'</b></div>').join('');
+    el('stats').innerHTML=['참여 학생','누적 풀이','전체 정답률','확인 필요'].map((v,i)=>'<div><img alt="" src="img/ui/gi_'+['prof','book','target','warn'][i]+'.png">'+v+'<b>'+values[i]+'</b></div>').join('');
     [...el('filters').children].forEach((b,i)=>b.classList.toggle('on',i===filter));
     el('grid').hidden=filter===3;el('report').hidden=filter!==3;
     const grid=el('grid');
@@ -6922,7 +6935,7 @@ header,main{padding-block:8px}header img{width:40px}
       const q=s.q,k=state(s),b=grid.children[i]||grid.appendChild(document.createElement('button'));
       const timed=q.filter(a=>Number.isFinite(a.sec));
       const avg=timed.length?'평균 '+Math.round(timed.reduce((n,a)=>n+a.sec,0)/timed.length)+'초':'시간 기록 없음';
-      b.hidden=filter!==0&&k!==filter;b.style.setProperty('--c',['#107459','#b04426','#607580'][k]);
+      b.hidden=filter!==0&&k!==filter;b.dataset.state=k;b.style.setProperty('--c',['#b5df99','#ff9a73','#c9bfb5'][k]);
       b.innerHTML='<div class="flex"><b>'+s.label+'</b><span class="tag">'+[ended?'제출함':'학습 중','확인 필요','미참여'][k]+'</span></div><div class="nums"><span>'+q.length+'문제</span><b>'+(q.length?rate(q)+'%':'–')+'</b></div><small>'+(k===1?'최근 3문제 연속 오답':k===2?'아직 제출 기록 없음':avg+' · 오답 '+(q.length-right(q))+'개')+'</small>';
       b.onclick=()=>{selected=s.source.id;personal();el('detail').showModal()}
     });
@@ -8436,8 +8449,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.11.0';
+const APP_VER='1.11.1';
 const PATCH=[
+ {v:'1.11.1',d:'2026-12-17',items:[['학습 측정 현황판, 분석창, 교사 안내와 교실 TV에 대장간 디자인을 적용했어요.',true]]},
  {v:'1.11.0',d:'2026-12-17',items:[['학습 측정에서 학생별 풀이 현황, 성장 그래프, 지도 의견과 학급 분석을 확인하세요. 교실 TV에는 반 전체 결과만 표시됩니다.',true],['학습 측정 때 문제 유형과 풀이 시간도 함께 기록해요.']]},
  {v:'1.10.19',d:'2026-12-17',items:[['10분 이상 화면을 떠났거나 새 버전이 나오면 돌아올 때 기록을 저장하고 자동으로 새로고침해요. 학습 측정과 전투 중에는 기다려요.']]},
  {v:'1.10.18',d:'2026-12-17',items:[['가볍게 모드에서 대장간을 더 가볍게 만들었어요. 측정 준비 중에는 뒤쪽 대장간이 잠시 쉬어요.']]},
