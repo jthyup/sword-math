@@ -20,7 +20,7 @@ with sync_playwright() as p:
         pg.click('#teacherLogin')
         pg.wait_for_timeout(1850)
         pg.click('#studyTop')
-        pg.wait_for_selector('#studyBegin:enabled:visible,#studyEnd:enabled:visible')
+        pg.wait_for_selector('#studyPrepare:enabled:visible,#studyEnd:enabled:visible')
         return pg
     stu.goto(url)
     stu.wait_for_timeout(800)
@@ -38,10 +38,22 @@ with sync_playwright() as p:
     t=teacher()
     assert not t.is_visible('#studyPick')
     assert t.input_value('#studyLen')=='60분'
+    t.click('#studyPrepare')
+    stu.wait_for_selector('#studyWait:visible')
+    t.click('#studyCancel')
+    stu.wait_for_selector('#studyWait',state='hidden')
+    t.click('#studyPrepare')
+    stu.wait_for_selector('#studyWait:visible')
+    assert '측정 준비 중' in stu.inner_text('#studyWaitTitle')
+    assert '나눗셈' in stu.inner_text('#studyWaitUnits') if t.is_checked('#studyCustom') else stu.inner_text('#studyWaitUnits')
+    if os.getenv('STUDY_SHOT'): stu.screenshot(path='study-ready.png')
     t.click('#studyBegin')
+    for n in (3,2,1):
+        stu.wait_for_function(f"document.querySelector('#studyCount').textContent=='{n}'")
+    stu.wait_for_selector('#studyWait',state='hidden')
     t.wait_for_selector('#studyEnd:visible')
     doc=store(t,'sm_settings/c3_2')['sm_settings/c3_2']
-    assert doc['units']==['a1'] and set(doc['study'][0])=={'a','b'}
+    assert doc['units']==['a1'] and set(doc['study'][0])=={'a','b','guided'}
     assert doc['study'][0]['b']-doc['study'][0]['a']==3600000
     t.close()
     stu.wait_for_timeout(300)
@@ -69,13 +81,13 @@ with sync_playwright() as p:
             t.screenshot(path=f'study-{width}.png')
     t.set_viewport_size({'width':1152,'height':740})
     t.click('#studyEnd')
-    t.wait_for_selector('#studyBegin:visible')
+    t.wait_for_selector('#studyPrepare:visible')
     stu.click('#exlOk')
     solve(stu)
     t.select_option('#studyLen','10분')
     assert t.is_checked('#studyDefault')
     t.check('#studyCustom')
-    assert t.is_disabled('#studyBegin')
+    assert t.is_disabled('#studyPrepare')
     t.select_option('#studySem','3-1')
     t.click('#studyAll')
     assert t.locator('#studyUnits input:checked').count()==6
@@ -87,7 +99,15 @@ with sync_playwright() as p:
     if os.getenv('STUDY_SHOT'):
         t.screenshot(path='study-scope.png')
     stu.evaluate("__smTest.hm({jail:{u:'a1',n:2,ok:1},units:['a1']})")
+    t.click('#studyPrepare')
+    stu.wait_for_selector('#studyWait:visible')
+    assert '측정 준비 중' in stu.inner_text('#studyWaitTitle')
+    assert '나눗셈' in stu.inner_text('#studyWaitUnits') if t.is_checked('#studyCustom') else stu.inner_text('#studyWaitUnits')
+    if os.getenv('STUDY_SHOT'): stu.screenshot(path='study-ready.png')
     t.click('#studyBegin')
+    for n in (3,2,1):
+        stu.wait_for_function(f"document.querySelector('#studyCount').textContent=='{n}'")
+    stu.wait_for_selector('#studyWait',state='hidden')
     t.wait_for_selector('#studyEnd:visible')
     stu.wait_for_function("['a3','c1'].includes(__smTest.jail().cur)",timeout=4000)
     assert set(stu.evaluate('Array.from({length:100},()=>__smTest.gq()[2])'))=={'a3','c1'}
@@ -109,16 +129,21 @@ with sync_playwright() as p:
         text=z.read('xl/worksheets/sheet1.xml').decode()
         assert '김가람' in text and '총 12문제' in text and '다른학교' not in text
     stu.evaluate('__smTest.hm({jail:null})')
+    stu.evaluate("document.querySelector('#tabGame').click()")
     t.check('#studyCustom')
     t.select_option('#studySem','3-1')
     t.check('#studyUnits input[value=a4]')
+    t.click('#studyPrepare')
+    stu.wait_for_selector('#studyWait:visible')
+    assert '측정 준비 중' in stu.inner_text('#studyWaitTitle')
     t.click('#studyBegin')
     t.wait_for_selector('#studyEnd:visible')
     stu.wait_for_function("__smTest.jail().cur==='a4'",timeout=4000)
+    stu.wait_for_selector('#qClose:visible')
     assert set(stu.evaluate('Array.from({length:30},()=>__smTest.gq()[2])'))=={'a4'}
     for pg in (t,stu):
         pg.evaluate("()=>{const now=Date.now;Date.now=()=>now()+601000}")
-    t.wait_for_selector('#studyBegin:visible')
+    t.wait_for_selector('#studyPrepare:visible')
     stu.wait_for_function("__smTest.jail().cur==='a1'",timeout=4000)
     assert store(t,'sm_settings/c3_2')['sm_settings/c3_2']['units']==['a1']
     print('단원 직접 선택·특훈 보존·중간/자동 종료 후 복귀 통과')
@@ -127,7 +152,7 @@ with sync_playwright() as p:
     owner.click('#studyTop')
     assert owner.locator('#studyPick option').count()==2
     owner.select_option('#studyPick','other|3|2')
-    owner.wait_for_function("document.querySelector('#studyBegin').disabled===false")
+    owner.wait_for_function("document.querySelector('#studyPrepare').disabled===false")
     assert '김가람' not in owner.inner_text('#studyReport')
     assert not errors,errors
     print('학습 측정·창 닫기·중간 종료·지난 기록·엑셀·시간 종료·학교 분리 통과')

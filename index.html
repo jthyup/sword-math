@@ -1476,6 +1476,18 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 .gi.px{image-rendering:pixelated}img.gi{display:inline-block;width:1.3em!important;height:1.3em!important;max-width:none;vertical-align:-.3em;margin:0 .08em;object-fit:contain;pointer-events:none}
 .btg div{justify-content:flex-start!important;align-items:center}.btg div b{margin-left:auto}
 .shopcard.one .shopcat{display:none}
+#studyWait{max-width:none;max-height:none;width:100vw;height:100dvh;inset:0;margin:0;padding:12px;border:0;box-sizing:border-box;background:radial-gradient(ellipse at 50% 72%,#49251a,#170e10 75%);color:#ffeed8;text-align:center;font-family:Warhaven,sans-serif}
+#studyWait[open]{display:grid;place-items:center}
+#studyWait::backdrop{background:#110b0a}
+.studyWaitBox{box-sizing:border-box;width:min(94vw,730px);padding:clamp(14px,4vh,40px) clamp(12px,4vw,38px);background:#231610;border:12px solid transparent;border-image:url(img/ui/f_thin.png) 6 fill/10px stretch;box-shadow:0 14px 50px #0009}
+.studyKicker,#studyWaitInfo{font-size:clamp(16px,2vw,22px);color:#ffcc78}
+#studyWaitTitle{font-size:clamp(22px,3.4vw,38px);color:#fff2d5;word-break:keep-all;margin:12px auto 18px;line-height:1.3}
+#studyCount{font:bold clamp(60px,15vh,135px)/1 'DNF Blade',sans-serif;color:#ffce69;text-shadow:0 5px #933c1c,0 0 23px #ed702e88;margin-bottom:14px}
+#studyWaitUnits,#studyReadyInfo{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-height:32dvh;overflow:auto;margin:10px 0}
+#studyReadyInfo[hidden]{display:none}
+#studyWaitUnits span,#studyReadyInfo span{font-size:clamp(15px,1.8vw,20px);border:1px solid #855632;padding:6px 11px;background:#37251c;border-radius:7px;color:#ffefcf}
+#studyWaitNote{font-size:clamp(14px,1.7vw,18px);margin:16px 0 0;color:#ddc7b5}
+@media(max-height:480px){#studyWaitUnits{max-height:19dvh}#studyWaitTitle,#studyWaitNote,#studyCount{margin:4px auto}.studyWaitBox{padding:6px 12px}}
 #studyRange{min-width:0;border:1px solid #815a37;border-radius:10px;margin:10px 0;padding:10px 12px}
 #studyRange legend,#studySelected{color:#ffda94;font-weight:700}
 #studyRange legend{font-family:inherit;font-size:17px}
@@ -1772,13 +1784,24 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 </div>
 </section>
 
+<dialog id="studyWait" aria-labelledby="studyWaitTitle">
+  <div class="studyWaitBox"><div class="studyKicker">⏱ 학습 측정</div>
+    <h2 id="studyWaitTitle"></h2>
+    <div id="studyCount" role="status" hidden></div>
+    <div id="studyWaitInfo"></div>
+    <div id="studyWaitUnits"></div>
+    <p id="studyWaitNote">선생님이 시작하면 3초 뒤에 문제 창이 열려요.</p>
+  </div>
+</dialog>
 <div class="gate" id="studyModal" hidden>
   <div class="gbox onlbox" role="dialog" aria-modal="true" aria-labelledby="studyTitle">
     <button class="onlx" id="studyClose" aria-label="닫기">✕</button>
     <h2 id="studyTitle">⏱ 학습 측정</h2>
     <div class="onlbar"><select id="studyPick" aria-label="학교 및 학급"></select><b id="studyLabel"></b>
       <select id="studyLen" aria-label="측정 시간"><option>10분</option><option>20분</option><option>30분</option><option>40분</option><option selected>60분</option></select>
-      <button class="btn" id="studyBegin">▶ 측정 시작</button>
+      <button class="btn" id="studyPrepare">측정 준비</button>
+      <button class="btn" id="studyBegin" hidden>▶ 시작</button>
+      <button class="ghost" id="studyCancel" hidden>준비 취소</button>
       <button class="ghost" id="studyEnd" hidden>지금 종료</button>
     </div>
     <fieldset id="studyRange">
@@ -1795,6 +1818,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
       </div>
     </fieldset>
     <div id="studyState" role="status"></div>
+    <div id="studyReadyInfo" hidden></div>
     <p class="note" id="studyMsg"></p>
     <div class="onlbar"><label for="studyPast">측정 기록</label><select id="studyPast"></select>
       <button class="ghost" id="studyXls">엑셀 다운로드</button></div>
@@ -3148,7 +3172,7 @@ let qT={c:null,t0:0,hid:0,ha:0};
 const qNow=()=>performance.now();
 function qSec(){qPauseTick();const n=qNow();return Math.max(0,(n-qT.t0-qT.hid-(qT.ha?n-qT.ha:0))/1000)}
 /* 멈춤: 화면이 꺼졌거나, 강화·보관함 탭이 아니거나, 상점·장비·프로필 창이 열렸거나, 안내 창(범위 고르기·패치노트·해설 창 등)이 문제를 가리고 있을 때 */
-const qPaused=()=>{try{return document.hidden||tab!=='forge'||!!peCur||[...document.querySelectorAll('.gate')].some(g=>!g.hidden)}catch(e){return false}};
+const qPaused=()=>{try{return $('studyWait').open||document.hidden||tab!=='forge'||!!peCur||[...document.querySelectorAll('.gate')].some(g=>!g.hidden)}catch(e){return false}};
 function qPauseTick(){const p=qPaused();if(p&&!qT.ha)qT.ha=qNow();else if(!p&&qT.ha){qT.hid+=qNow()-qT.ha;qT.ha=0}}
 function qTimeReset(){qT.t0=qNow();qT.hid=0;qT.ha=0;qPauseTick()}
 document.addEventListener('visibilitychange',qPauseTick);setInterval(qPauseTick,200);
@@ -4934,7 +4958,71 @@ document.addEventListener('click',e=>{if(e.target.id==='ntOk'||e.target.id==='nt
 function closeGr(){$('grModal').hidden=true;$('grCancel').hidden=true;grChange=false;$('grModal').querySelector('h2').textContent='몇 학년 몇 반 몇 번이에요?'}
 document.addEventListener('click',e=>{if(e.target.id==='chgGrade'&&me)openGradeChange();if(e.target.id==='grCancel')closeGr()});
 // 공개 반 설정에는 측정 시간과 선택한 단원 ID만. 풀이 시각과 정오답은 학생 본인 문서에만 기록.
-let studyWindows=[],studyClass='',studyFlush=null,studyApplied=0;
+let studyWindows=[],studyClass='',studyFlush=null,studyApplied=0,studyPrep=null,studyOpened=0;
+const STUDY_PREP_MS=600000;
+function readStudyPrep(d,now=Date.now()){
+  const p=d?.studyPrep;
+  if(!Number.isSafeInteger(p?.at)||p.at+STUDY_PREP_MS<=now||![10,20,30,40,60].includes(p.min))return null;
+  const units=Array.isArray(p.units)?UNITS.filter(u=>p.units.includes(u.id)&&GEN[u.id]).map(u=>u.id):[];
+  return {at:p.at,min:p.min,units}
+}
+function studyPills(box,units){
+  const names=units.map(id=>U[id]).filter(Boolean).map(u=>u.sem+' '+u.name);
+  const key=names.join('|');if(box.dataset.names===key)return;
+  box.dataset.names=key;box.replaceChildren(...names.map(t=>{const span=document.createElement('span');span.textContent=t;return span}))
+}
+function studyDismiss(){
+  const box=$('studyWait');if(box.open)box.close()
+}
+$('studyWait').addEventListener('cancel',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if(!$('studyWait').open)return;
+  e.stopImmediatePropagation();if(!['ArrowDown','ArrowUp','PageDown','PageUp','Tab'].includes(e.key))e.preventDefault()
+},true);
+function studyLaunch(){
+  if(multiRun)multiRun.stop=true;
+  twAutoClr();$('gMenu').hidden=true;closeEq();
+  if(tutOn){tutOn=false;$('tut').hidden=true}
+  for(const id of ['pcModal','pnModal','urModal','curModal','bhModal','bpModal','bugModal','chatModal','mnModal','instModal','ntModal','btReceipt','twUnlock','btModal','bkModal']){
+    const node=$(id);if(node)node.hidden=true
+  }
+  if(!$('exModal').hidden){
+    clearInterval(exLockT);$('exModal').hidden=true;$('exlOk').disabled=false
+  }
+  studyApplied=studyActive()?.a||0;chips();
+  setTab('forge');qSel=-1;$('ans').value='';cur=gen();render();renderQNav();if(document.body.classList.contains('roomMode'))$('qFab').click();qTimeReset();
+  if(!document.body.classList.contains('roomMode'))$('q').scrollIntoView({block:'center'});
+  focusAns()
+}
+function studyStudentTick(){
+  if(!me||test||!$('gate').hidden||studyClass!==clsDoc(mySchool,myGrade,me.cls)){studyDismiss();return}
+  const now=Date.now(),x=studyWindows[0],live=x?.guided&&now<x.b?x:null;
+  const p=studyPrep&&now<studyPrep.at+STUDY_PREP_MS?studyPrep:null;
+  if(!live&&!p){studyDismiss();return}
+  if(live&&now>=live.a){
+    studyDismiss();
+    if(studyOpened!==live.a&&!document.hidden&&$('grModal').hidden&&$('dpModal').hidden){
+      studyOpened=live.a;studyLaunch()
+    }
+    return
+  }
+  if(document.hidden)return;
+  const box=$('studyWait'),range=live||p,secs=live?Math.min(3,Math.ceil((live.a-now)/1000)):0;
+  if(!box.open){if(multiRun)multiRun.stop=true;twAutoClr();box.showModal()}
+  if(box.dataset.phase!==String(secs)){
+    box.dataset.phase=String(secs);
+    $('studyWaitTitle').textContent=secs?'측정을 시작합니다':'담임선생님이 측정 준비 중입니다.';
+    $('studyCount').hidden=!secs;$('studyCount').textContent=secs||'';
+    $('studyWaitNote').textContent=secs?'잠시 후 첫 문제가 나와요.':'선생님이 시작하면 3초 뒤에 문제 창이 열려요.'
+  }
+  const min=live?Math.round((live.b-live.a)/60000):p.min;
+  const scope=range.units?.length?range.units:chosen();
+  const label=min+'분 · '+(range.units?.length?'측정 단원':'나의 출제 범위');
+  if($('studyWaitInfo').textContent!==label)$('studyWaitInfo').textContent=label;
+  studyPills($('studyWaitUnits'),scope)
+}
+setInterval(()=>{const x=studyWindows[0];if($('studyWait').open||studyPrep&&Date.now()<studyPrep.at+STUDY_PREP_MS||x?.guided&&x.a!==studyOpened&&Date.now()<x.b)studyStudentTick()},100);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)studyStudentTick()});
 function studyActive(){
   if(!me||test||!studyClass||studyClass!==clsDoc(mySchool,myGrade,me.cls))return null;
   const x=studyWindows[0],now=Date.now();
@@ -4953,7 +5041,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)studyS
 function studyTimes(doc){
   return (Array.isArray(doc?.study)?doc.study:[]).filter(x=>x&&Number.isSafeInteger(x.a)&&Number.isSafeInteger(x.b)&&x.b>=x.a&&x.b-x.a<=3600000).slice(0,30).map(x=>{
     const units=Array.isArray(x.units)?UNITS.filter(u=>x.units.includes(u.id)&&typeof GEN[u.id]==='function').map(u=>u.id):[];
-    return units.length?{a:x.a,b:x.b,units}:{a:x.a,b:x.b}
+    return {a:x.a,b:x.b,...(units.length?{units}:{}),...(x.guided===true?{guided:true}:{})}
   })
 }
 function studyRecord(recent){
@@ -4980,18 +5068,18 @@ function studyRecord(recent){
   }
 }
 function subClassDoc(){
-  studyWindows=[];studyClass='';
+  studyWindows=[];studyClass='';studyPrep=null;studyDismiss();
   if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;
   if(!me||!myGrade||!me.cls){if(typeof subBoss==='function')subBoss();return}
   bossKey='';if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;
   unsubLs=FF.onSnapshot(FF.doc(fs,COL_LS,clsDoc(mySchool,myGrade,me.cls)),d=>{lessonCfg=d.exists()?d.data():null},()=>{});
   unsubCls=FF.onSnapshot(FF.doc(fs,COL_SET,clsDoc(mySchool,myGrade,me.cls)),d=>{if(!me)return;
-    studyClass=clsDoc(mySchool,myGrade,me.cls);studyWindows=studyTimes(d.data());studyRecord(true);
-    const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];myClassUnits=u.length?u:null;applyRange();studySync();topNewsOn=!(d.exists()&&d.data().topNews===false);if(d.exists())clsNotice(d.data().ntc);
+    studyClass=clsDoc(mySchool,myGrade,me.cls);studyWindows=studyTimes(d.data());studyPrep=readStudyPrep(d.data());studyRecord(true);
+    const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];myClassUnits=u.length?u:null;applyRange();studySync();studyStudentTick();topNewsOn=!(d.exists()&&d.data().topNews===false);if(d.exists())clsNotice(d.data().ntc);
     {const dd=d.exists()?d.data():{},on=dd.boss!==false,n=+dd.n||0;{const tw=dd.tower!==false;if(tw!==clsTowerOn){clsTowerOn=tw;twTab()}}if(on!==clsBossOn||n!==clsN||!bossKey){clsBossOn=on;clsN=n;subBoss()}}},()=>{});
 }
 function enterStudent(id,data){
-  studyApplied=0;studyClass='';studyWindows=[];
+  studyApplied=0;studyOpened=0;studyClass='';studyWindows=[];studyPrep=null;studyDismiss();
   test=false;beforeTest=null;
   if(data&&data.blk){showBlocked(id,data);return}
   subMyMsg(id);
@@ -5042,7 +5130,7 @@ async function onAuth(u){
   if(!u){
     stuView=false;svCls=null;svUnits=null;document.body.classList.remove('stuView');me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();stopFb();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();$('tabTAcct').hidden=true;$('tacct').hidden=true;$('tabTAcct').querySelector('.reqdot')?.remove();if(tab==='admin'||tab==='tacct')setTab('forge');$('teacher').hidden=true;subRank();
     if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;stopTop();stopBoss();stopMyMsg();$('tabBoss').hidden=true;$('tabTower').hidden=true;bossKey='';tpId=null;if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;lsKey='';
-    if(unsubMe){unsubMe();unsubMe=null}myRange=null;myCare=false;myGrade=0;mySchool='main';$('grModal').hidden=true;$('ntModal').hidden=true;$('btReceipt').hidden=true;applyRange();$('urModal').hidden=true;
+    if(unsubMe){unsubMe();unsubMe=null}myRange=null;myCare=false;myGrade=0;mySchool='main';$('grModal').hidden=true;$('ntModal').hidden=true;$('btReceipt').hidden=true;studyPrep=null;studyWindows=[];studyDismiss();applyRange();$('urModal').hidden=true;
     S=fresh();render();renderWho();showGate(gateMsg);gateMsg='';return;
   }
   const google=(u.providerData||[]).some(x=>x.providerId==='google.com');
@@ -6431,7 +6519,7 @@ function rngSum(){if(!tClass)return '';const L=(Array.isArray(clsCfg.units)?clsC
 let onlSel='';
 const onlKey=x=>`${x.school||'main'}|${+x.grade||0}|${+x.cls||0}`;
 // 학습 측정. 학생별 자료는 이미 담임에게 전달되는 명단에서만 읽는다.
-const study={key:'',list:[],off:null,ready:false,busy:false,chosen:0};
+const study={key:'',list:[],prep:null,off:null,ready:false,busy:false,chosen:0};
 const studyAllowed=()=>mode==='fb'&&isTeacher&&canManage&&!stuView&&!test&&!!(tClass||isAdmin);
 const studyDoc=k=>clsDoc(...k.split('|'));
 const studyName=k=>{const [s,g,c]=k.split('|');return schName(s)+' '+g+'-'+c+'반'};
@@ -6469,7 +6557,7 @@ $('studyUnits').onchange=e=>{
 $('studyAll').onclick=()=>{for(const u of studyCatalog)if(u.sem===$('studySem').value)studyDraft.add(u.id);studyOptions()};
 $('studyClear').onclick=()=>{studyDraft.clear();studyOptions()};
 function studyReset(){
-  study.off?.();Object.assign(study,{key:'',list:[],off:null,ready:false,busy:false,chosen:0});
+  study.off?.();Object.assign(study,{key:'',list:[],prep:null,off:null,ready:false,busy:false,chosen:0});
   $('studyModal').hidden=true;$('studyReport').replaceChildren();$('studyPick').replaceChildren();$('studyPast').replaceChildren();
   for(const id of ['studyTop','studyHud','studyTab'])$(id).hidden=true
 }
@@ -6484,32 +6572,40 @@ function studyRefresh(){
   }
   sel.value=k;$('studyLabel').textContent=tClass?studyName(k):'';
   if(k!==study.key||k&&!study.off){
-    study.off?.();Object.assign(study,{key:k,list:[],ready:false,chosen:0,off:null});
+    study.off?.();Object.assign(study,{key:k,list:[],prep:null,ready:false,chosen:0,off:null});
     $('studyMsg').textContent='';studyDefaults(k);
     if(k)study.off=FF.onSnapshot(FF.doc(fs,COL_SET,studyDoc(k)),d=>{
       if(study.key!==k||!studyAllowed())return;
       const list=studyTimes(d.data());
       if(list[0]?.a!==study.list[0]?.a){study.chosen=0;studyDefaults(k)}
-      study.list=list;study.ready=true;studyDraw()
+      study.list=list;study.prep=readStudyPrep(d.data());study.ready=true;studyDraw()
     },()=>{if(study.key===k){study.ready=false;$('studyMsg').textContent='측정 기록을 불러오지 못했어요. 새로고침해 주세요.';studyDraw()}})
   }
   studyDraw()
 }
 function studyTick(){
   if(!studyAllowed()){if(study.key||!$('studyModal').hidden)studyReset();return}
-  const x=study.list[0],s=x?Math.max(0,Math.ceil((x.b-Date.now())/1000)):0;
+  const x=study.list[0],now=Date.now(),s=x?Math.max(0,Math.ceil((x.b-now)/1000)):0;
+  if(study.prep&&study.prep.at+STUDY_PREP_MS<=now)study.prep=null;
+  const p=study.prep,count=x&&x.a>now?Math.min(3,Math.ceil((x.a-now)/1000)):0;
   const remain=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
   for(const id of ['studyHud','studyTop','studyTab']){
     const b=$(id);b.hidden=false;b.classList.toggle('running',!!s);
-    const text=s?'⏱ 측정 중 '+remain:id==='studyHud'?'⏱<span class="ht"> 학습 측정</span>':'⏱ 학습 측정';
+    const text=p?'⏱ 준비 중':count?'⏱ 시작 '+count:s?'⏱ 측정 중 '+remain:id==='studyHud'?'⏱<span class="ht"> 학습 측정</span>':'⏱ 학습 측정';
     if(b.dataset.state!==text){b.innerHTML=text;b.dataset.state=text}
   }
   if($('studyModal').hidden)return;
-  $('studyState').textContent=!study.key?'측정할 반이 없어요.':!study.ready?'기록 확인 중…':s?'측정 중 · 남은 시간 '+remain:x?'측정 종료 · '+studyClock(x.b).slice(5):'측정 시간을 선택하고 시작하세요.';
-  $('studyBegin').hidden=$('studyLen').hidden=!!s;$('studyEnd').hidden=!s;
-  $('studyRange').hidden=!!s||!study.ready;$('studyRange').disabled=study.busy;
-  $('studyEnd').disabled=$('studyBegin').disabled=study.busy||!study.ready;
-  if(!s&&$('studyCustom').checked&&!studyDraft.size)$('studyBegin').disabled=true;
+  $('studyState').textContent=!study.key?'측정할 반이 없어요.':!study.ready?'기록 확인 중…':p?'측정 준비 중 · '+p.min+'분 · '+studyClock(p.at+STUDY_PREP_MS).slice(11)+' 자동 취소':count?'측정을 시작합니다 · '+count:s?'측정 중 · 남은 시간 '+remain:x?'측정 종료 · '+studyClock(x.b).slice(5):'측정 시간을 선택하고 시작하세요.';
+  $('studyBegin').hidden=$('studyCancel').hidden=!p;
+  $('studyPrepare').hidden=$('studyLen').hidden=!!(s||p);$('studyEnd').hidden=!s||!!count;
+  $('studyRange').hidden=!!(p||s)||!study.ready;$('studyRange').disabled=study.busy;
+  $('studyReadyInfo').hidden=!p;
+  if(p){
+    if(p.units.length)studyPills($('studyReadyInfo'),p.units);
+    else{$('studyReadyInfo').textContent='기존 출제 범위 · 학생별로 적용';delete $('studyReadyInfo').dataset.names}
+  }
+  for(const id of ['studyEnd','studyBegin','studyPrepare','studyCancel','studyLen'])$(id).disabled=study.busy||!study.ready;
+  if(!s&&$('studyCustom').checked&&!studyDraft.size)$('studyPrepare').disabled=true;
   $('studyPick').disabled=study.busy;
   $('studyPast').title=s?'최신 기록을 선택하면 진행 중인 결과를 볼 수 있어요.':'지난 측정 결과'
 }
@@ -6544,28 +6640,43 @@ function studyDraw(){
   const html='<div class="studyScope">출제 범위 · '+esc(studyScope(r.x))+'</div><div class="studySum">'+(r.x.a!==study.list[0]?.a?'지난 기록 · ':'')+r.sum+'</div><div class="studyGrid"><table><thead><tr>'+r.head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(String(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   if(out.innerHTML!==html){const grid=out.lastElementChild,top=grid?.scrollTop||0,left=grid?.scrollLeft||0;out.innerHTML=html;out.lastElementChild.scrollTo(left,top)}
 }
-async function studyChange(stop){
+async function studyChange(action){
   if(!studyAllowed()||study.busy||!study.ready)return;
-  const k=study.key,prior=study.list[0]?.a||0,min=parseInt($('studyLen').value,10);
+  const k=study.key,prior=study.list[0]?.a||0,min=parseInt($('studyLen').value,10),token=study.prep?.at||0;
   if(!k||tClass&&onlKey(tClass)!==k||![10,20,30,40,60].includes(min))return;
-  const units=!stop&&$('studyCustom').checked?[...studyDraft]:[];
-  if(!stop&&$('studyCustom').checked&&!units.length){$('studyMsg').textContent='단원을 한 개 이상 선택해 주세요.';return}
-  if(stop&&!confirm(studyName(k)+' 측정을 지금 종료할까요? 지금까지의 기록은 남아요.'))return;
+  const units=$('studyCustom').checked?[...studyDraft]:[];
+  if(action==='prepare'&&$('studyCustom').checked&&!units.length){$('studyMsg').textContent='단원을 한 개 이상 선택해 주세요.';return}
+  if(action==='stop'&&!confirm(studyName(k)+' 측정을 지금 종료할까요? 지금까지의 기록은 남아요.'))return;
   study.busy=true;$('studyMsg').textContent='저장 중…';studyTick();
   try{
     const ref=FF.doc(fs,COL_SET,studyDoc(k));
     await FF.runTransaction(fs,async tx=>{
-      const snap=await tx.get(ref),list=studyTimes(snap.data()),x=list[0],now=Date.now();
-      if((x?.a||0)!==prior||!!(x&&x.b>now)!==stop||!studyAllowed()||study.key!==k)throw Error('changed');
-      if(stop)list[0]={...x,b:Math.max(x.a,now)};
-      else list.unshift({a:now,b:now+min*60000,...(units.length?{units}:{})});
-      tx.set(ref,{study:list.slice(0,30)},{merge:true})
+      const snap=await tx.get(ref),list=studyTimes(snap.data()),x=list[0],now=Date.now(),p=readStudyPrep(snap.data(),now);
+      if((x?.a||0)!==prior||(p?.at||0)!==token||!studyAllowed()||study.key!==k)throw Error('changed');
+      if(action==='stop'){
+        if(!x||now<x.a||now>=x.b)throw Error('changed');
+        list[0]={...x,b:now};tx.set(ref,{study:list},{merge:true});return
+      }
+      if(x&&x.b>now)throw Error('changed');
+      if(action==='prepare'){
+        if(p)throw Error('changed');
+        tx.set(ref,{studyPrep:{at:now,min,units}},{merge:true});return
+      }
+      if(!p)throw Error('changed');
+      if(action==='cancel'){tx.set(ref,{studyPrep:null},{merge:true});return}
+      // 반 전체에 같은 시작 시각을 전송한다. 카운트다운은 풀이 시간에서 제외한다.
+      const a=now+3000;
+      list.unshift({a,b:a+p.min*60000,guided:true,...(p.units.length?{units:p.units}:{})});
+      tx.set(ref,{study:list.slice(0,30),studyPrep:null},{merge:true})
     });
     if(k===study.key){study.chosen=0;$('studyMsg').textContent=''}
-  }catch(e){if(k===study.key)$('studyMsg').textContent=e.message==='changed'?'다른 화면에서 측정 상태가 바뀌었어요. 확인해 주세요.':'저장하지 못했어요. 연결과 권한을 확인해 주세요.'}
+  }catch(e){if(k===study.key)$('studyMsg').textContent=e.message==='changed'?'측정 상태가 바뀌었어요. 다시 확인해 주세요.':'저장하지 못했어요. 연결과 권한을 확인해 주세요.'}
   finally{study.busy=false;studyDraw()}
 }
-$('studyBegin').onclick=()=>studyChange(false);$('studyEnd').onclick=()=>studyChange(true);
+$('studyPrepare').onclick=()=>studyChange('prepare');
+$('studyBegin').onclick=()=>studyChange('start');
+$('studyCancel').onclick=()=>studyChange('cancel');
+$('studyEnd').onclick=()=>studyChange('stop');
 $('studyPick').onchange=e=>{if(!isAdmin||tClass)return;study.off?.();study.off=null;study.key=e.target.value;studyRefresh()};
 $('studyPast').onchange=e=>{study.chosen=+e.target.value;studyDraw()};
 document.addEventListener('click',e=>{
@@ -7980,8 +8091,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.10.16';
+const APP_VER='1.10.17';
 const PATCH=[
+ {v:'1.10.17',d:'2026-12-16',items:[['선생님이 학습 측정을 준비하면 출제 범위가 보여요. 3, 2, 1 뒤에 문제 창이 열려요.'],['학습 측정에서 시간과 단원을 정한 뒤 측정 준비 → 시작을 눌러 주세요. 준비는 10분 후 자동 해제돼요.',true]]},
  {v:'1.10.16',d:'2026-12-16',items:[['푸른·초록·보라·무지개 불꽃을 장착하면 강화대에서 검 주변에 불꽃이 피어올라요. 강화에 성공하면 1.5초 동안 더 크게 빛나요.'],['연속 강화 중 망치 동작이 가끔 멈추는 문제를 고쳤어요.']]},
  {v:'1.10.15',d:'2026-12-16',items:[['보스전에서 공격권 교환 시간을 확인할 수 있어요. 월요일 아침 8시 이후 남은 공격권이 골드로 바뀌면 몇 장을 얼마로 바꿨는지 알려 줘요.']]},
  {v:'1.10.14',d:'2026-12-16',items:[['📖 나의 학습에서 내 단원별 정답률과 최근 10문제를 확인해요. 오답 노트에서 다시 맞히면 복습 완료 표시가 남아요.']]},
@@ -9167,7 +9279,7 @@ function aLogAdd(ok,given){try{const L=aLogGet(),c=cur,cut=(v,n)=>plainQ(String(
     u:String(c.unit||''),q:cut(c.q,80),ch:c.choices?c.choices.slice(0,5).map(x=>cut(x,20)):null,a:cut(c.ans,30),m:cut(given,30),ok:!!ok,s:c._t?Math.min(3600,Math.round((Date.now()-c._t)/1000)):null,b:!!c.boss,j:!!c.jail});
   localStorage.setItem(aLogKey(),JSON.stringify(L.slice(-20)))}catch(e){}}
 function answer(ok,given){
-  if(peCur==='learn'||studySync())return;
+  if($('studyWait').open||peCur==='learn'||studySync())return;
   if(cur.none||!$('exModal').hidden)return;lastEx='';aLogAdd(ok,given);
   try{const qh=$('q').innerHTML.replace(/<span class="bqtag">.*?<\/span>(<br>)?/,''),chs=cur.choices?[...document.querySelectorAll('#choices [data-ch],[data-ch]')].map(b=>b.innerHTML.replace(/<span class="key"[^>]*>.*?<\/span>/,'')):null;
     const exh=ok?'':exFr(explain(plainQ(cur.q),plainQ(cur.ans),plainQ(String(given??'')),cur.ex,cur.wx));lastEx=exh?`<div class="exq">방금 문제: <b>${esc(plainQ(cur.q).replace(/\?$/,'□').slice(0,80))}</b> · 정답 <b class="exok">${esc(plainQ(String(cur.ans)))}</b> · 내 답 <s>${esc(plainQ(String(given??'')))}</s></div>`+exh:'';
