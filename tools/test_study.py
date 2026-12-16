@@ -73,6 +73,23 @@ with sync_playwright() as p:
     assert '다른학교' not in t.inner_text('#studyReport')
     assert '참여 1/2명' in t.inner_text('#studyReport')
     assert '92%' in t.inner_text('#studyReport')
+    assert t.locator('#studyBoard #grid button').count()==2
+    with t.context.expect_page() as popup:
+        t.click('#studyTV')
+    tv=popup.value
+    tv.wait_for_function("document.getElementById('count').innerText==='12개'",timeout=5000)
+    assert tv.inner_text('#accuracy')=='92%' and tv.evaluate('!window.opener')
+    t.locator('#studyBoard #grid button').first.click()
+    assert '지도 참고' in t.inner_text('#studyBoard #personal')
+    assert '12 정답' in t.inner_text('#studyBoard #personal') or ' / ' in t.inner_text('#studyBoard #personal')
+    assert '김가람' not in tv.inner_text('body')
+    t.click('#studyBoard #detail button')
+    t.click('#studyReplay')
+    t.click('#guideSkip')
+    t.click('#studyBoard #filters button:last-child')
+    assert '어려워한 유형' in t.inner_text('#studyBoard #report')
+    t.click('#studyBoard #filters button:first-child')
+    print('학생 카드·지도 의견·학급 분석·TV 집계와 개인 정보 분리 통과')
     for width,height in [(1152,740),(390,780),(844,390)]:
         t.set_viewport_size({'width':width,'height':height})
         t.wait_for_timeout(180)
@@ -82,6 +99,7 @@ with sync_playwright() as p:
     t.set_viewport_size({'width':1152,'height':740})
     t.click('#studyEnd')
     t.wait_for_selector('#studyPrepare:visible')
+    tv.wait_for_function("document.getElementById('time').innerText==='측정 종료'",timeout=4000)
     stu.click('#exlOk')
     solve(stu)
     t.select_option('#studyLen','10분')
@@ -110,6 +128,7 @@ with sync_playwright() as p:
     stu.wait_for_selector('#studyWait',state='hidden')
     t.wait_for_selector('#studyEnd:visible')
     stu.wait_for_function("['a3','c1'].includes(__smTest.jail().cur)",timeout=4000)
+    tv.wait_for_function("document.getElementById('time').innerText.includes(':')",timeout=4000)
     assert set(stu.evaluate('Array.from({length:100},()=>__smTest.gq()[2])'))=={'a3','c1'}
     assert not stu.evaluate('__smTest.jail().cj')
     assert '나눗셈' in t.inner_text('#studyReport')
@@ -121,6 +140,7 @@ with sync_playwright() as p:
     assert stu.evaluate('__smTest.jail().jail.ok')==1
     assert '나눗셈' in t.inner_text('#studyReport')
     t.select_option('#studyPast',index=1)
+    assert tv.inner_text('#count')=='1개'
     assert '총 12문제' in t.inner_text('#studyReport')
     with t.expect_download() as dl: t.click('#studyXls')
     with zipfile.ZipFile(dl.value.path()) as z:

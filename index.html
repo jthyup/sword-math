@@ -1793,10 +1793,72 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
     <p id="studyWaitNote">선생님이 시작하면 3초 뒤에 문제 창이 열려요.</p>
   </div>
 </dialog>
+<style id="guideStyle">
+#studyHeading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 32px 14px 0}
+#studyHeading h2{margin:0}
+#studyReplay{font:700 15px/1.4 sans-serif;padding:7px 13px;border-radius:20px;border:1px solid #90c8b5;background:#e3f6ef;color:#125448;cursor:pointer}
+#studyReplay:hover{background:#c8efdf}
+#teachGuide{width:min(620px,94vw);max-width:none;max-height:94dvh;box-sizing:border-box;padding:0;border:1px solid #dfbe82;border-radius:20px;box-shadow:0 24px 90px #0008;background:#fffbf2;color:#262f3b;font:17px/1.55 "Gowun Dodum",sans-serif;text-align:left;word-break:keep-all}
+#teachGuide::backdrop{background:#101921b8;backdrop-filter:blur(4px)}
+#teachGuide *{box-sizing:border-box}
+#teachGuide header{display:flex;align-items:center;justify-content:space-between;position:static;background:#173a3d;color:#ffe1a5;padding:15px 28px;font:bold 18px Warhaven,sans-serif;letter-spacing:.4px}
+#teachGuide button{font:700 16px inherit;font-family:inherit;font-size:16px;font-weight:bold;color:#425759;background:none;border:none;padding:11px 16px;border-radius:10px;cursor:pointer;box-shadow:none}
+#teachGuide button:hover{background:#0001}
+#teachGuide #guideSkip{color:#fff8e8;font-size:15px;padding:6px 0;font-weight:400}
+#teachGuide section{padding:24px 30px 0}
+#teachGuide h2{font:bold clamp(22px,4vw,30px)/1.3 Warhaven,sans-serif;color:#163637;margin:9px 0 10px;text-align:left;text-shadow:none}
+#teachGuide p{margin:0;color:#405051;font-size:17px;line-height:1.6}
+#teachGuide small{color:#936024;font-weight:bold;font-size:15px}
+#guideDemo{margin:20px 0 0;border-radius:13px;padding:17px 20px;background:#e8efea;border:1px solid #ccdcd1;font-size:16px}
+#guideDemo .row,#teachGuide footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#guideDemo .row+.row{margin-top:14px}
+#guideDemo .field{background:white;border:1px solid #bdcec5;border-radius:7px;padding:6px 12px}
+#guideDemo .action{background:#f7c869;color:#422909;border-radius:8px;padding:8px 14px;font-weight:bold;box-shadow:0 3px #bc8331}
+#guideDemo .units{color:#176050;display:flex;gap:10px;flex-wrap:wrap}
+#guideDemo .screen{background:#291b16;color:#ffebca;text-align:center;margin-top:13px;padding:14px;border:2px solid #ba8644;border-radius:9px;font:18px/1.5 Warhaven,sans-serif}
+#guideDemo .screen b{display:block;color:#ffd17b;font-size:23px}
+#guideDemo .line{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:5px 0}
+#guideDemo .line:first-child{border-bottom:1px solid #c3d5cb;color:#46615c;font-size:14px}
+#teachGuide footer{padding:20px 30px 24px;background:none}
+#teachGuide #guideNext{background:#126452;color:white;padding:12px 22px}
+#teachGuide #guideNext:hover{background:#0e5144}
+#guideDots{display:flex;gap:6px}
+#guideDots i{width:8px;height:8px;background:#c8d2ca;border-radius:8px}
+#guideDots .on{width:24px;background:#18826b}
+@media(max-width:500px){#teachGuide section,#teachGuide header,#teachGuide footer{padding-left:16px;padding-right:16px}#guideDemo{padding:12px}#teachGuide button{padding:9px}#teachGuide #guideNext{padding:10px 12px}#teachGuide p{font-size:16px}}
+</style>
+<dialog id="teachGuide" aria-labelledby="guideTitle">
+  <header><span>✦ 소드매스 · 교사 업데이트</span><button id="guideSkip">건너뛰기 ✕</button></header>
+  <section aria-live="polite">
+    <small id="guideStep"></small>
+    <h2 id="guideTitle"></h2>
+    <p id="guideCopy"></p>
+    <div id="guideDemo"></div>
+  </section>
+  <footer><button id="guideBack">이전</button><div id="guideDots"></div><button id="guideNext">다음 →</button></footer>
+</dialog>
+<style>
+#studyModal .gbox:has(#studyBoard:not([hidden])){width:min(1480px,98vw);max-width:98vw;max-height:97dvh;padding:14px}
+#studyModal .gbox:has(#studyBoard:not([hidden])) #studyHeading{margin-bottom:6px}
+#studyModal .gbox:has(#studyBoard:not([hidden])) .onlbar{margin:4px 0}
+#studyTV{color:#412b0a;background:#ffda83;border-radius:12px;font-weight:bold;padding:8px 12px;text-decoration:none}
+#studyTV[hidden]{display:none}
+#studyBoard{overflow:hidden;border-radius:12px;margin:8px 0}
+#studyMsg:empty{display:none}
+@media(min-width:1100px){
+ #studyModal .gbox.liveBoard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+ #studyModal .liveBoard>*{grid-column:1/-1}
+ #studyModal .liveBoard #studyHeading,#studyModal .liveBoard #studyState{grid-column:1;margin:0}
+ #studyModal .liveBoard>.onlbar{grid-column:2;justify-content:flex-end;margin:0}
+ #studyModal .gbox.liveBoard #studyHeading+.onlbar{padding-right:42px}
+ #studyModal .liveBoard #studyState{font-size:21px}
+ #studyModal .liveBoard #studyClose{grid-column:auto}
+}
+</style>
 <div class="gate" id="studyModal" hidden>
   <div class="gbox onlbox" role="dialog" aria-modal="true" aria-labelledby="studyTitle">
     <button class="onlx" id="studyClose" aria-label="닫기">✕</button>
-    <h2 id="studyTitle">⏱ 학습 측정</h2>
+    <div id="studyHeading"><h2 id="studyTitle">⏱ 학습 측정</h2><button type="button" id="studyReplay">↻ 튜토리얼 다시 보기</button><a id="studyTV" hidden target="_blank" rel="noopener noreferrer">▣ 교실 TV 열기 ↗</a></div>
     <div class="onlbar"><select id="studyPick" aria-label="학교 및 학급"></select><b id="studyLabel"></b>
       <select id="studyLen" aria-label="측정 시간"><option>10분</option><option>20분</option><option>30분</option><option>40분</option><option selected>60분</option></select>
       <button class="btn" id="studyPrepare">측정 준비</button>
@@ -1822,6 +1884,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
     <p class="note" id="studyMsg"></p>
     <div class="onlbar"><label for="studyPast">측정 기록</label><select id="studyPast"></select>
       <button class="ghost" id="studyXls">엑셀 다운로드</button></div>
+    <div id="studyBoard" hidden></div>
     <div id="studyReport"></div>
     <p class="note">최근 30회 · 한국 시간 · 현재 반 명단 기준<br>학생은 새로고침 후 참여해 주세요. 답을 제출한 시각으로 세며 저장과 연결 상태에 따라 늦게 반영될 수 있어요.</p>
   </div>
@@ -5119,7 +5182,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)studyS
 function studyTimes(doc){
   return (Array.isArray(doc?.study)?doc.study:[]).filter(x=>x&&Number.isSafeInteger(x.a)&&Number.isSafeInteger(x.b)&&x.b>=x.a&&x.b-x.a<=3600000).slice(0,30).map(x=>{
     const units=Array.isArray(x.units)?UNITS.filter(u=>x.units.includes(u.id)&&typeof GEN[u.id]==='function').map(u=>u.id):[];
-    return {a:x.a,b:x.b,...(units.length?{units}:{}),...(x.guided===true?{guided:true}:{})}
+    return {a:x.a,b:x.b,...([10,20,30,40,60].includes(x.min)?{min:x.min}:{}),...(units.length?{units}:{}),...(x.guided===true?{guided:true}:{})}
   })
 }
 function studyRecord(recent){
@@ -5134,7 +5197,14 @@ function studyRecord(recent){
     if(!row){row={k:studyClass,a:win.a,v:'',last:0};S.lessons.unshift(row);S.lessons.length=Math.min(30,S.lessons.length)}
     if(r.t<=row.last)continue;
     if(typeof row.v!=='string')row.v='';
-    row.v+=(r.o?'+':'-')+(r.t-win.a).toString(36);row.last=r.t;changed=true
+    const offset=(r.t-win.a).toString(36);
+    row.v+=(r.o?'+':'-')+offset;row.last=r.t;changed=true;
+    // 기존 정오답 문자열을 유지하고, 제출 시각으로 추가 정보를 연결한다.
+    if(typeof row.meta!=='string')row.meta='';
+    if(row.meta.length<12000&&/^[a-z0-9]+$/i.test(r.u)){
+      const kind=r.w?'w':/나머지/.test(r.q)?'r':/^\s*[\d.,]+\s*[×÷+−–-]\s*[\d.,]+\s*=/.test(r.q)?'c':'n';
+      row.meta+=offset+':'+r.u+':'+kind+Math.round(Math.max(0,Math.min(999,+r.s||0))*10).toString(36)+';'
+    }
   }
   if(changed){
     // 연속 정답으로 기본 저장 타이머가 계속 밀릴 때도 측정 결과를 전송한다.
@@ -6607,6 +6677,50 @@ const studyClock=t=>new Date(t+9*3600000).toISOString().slice(0,19).replace('T',
 const studySpan=x=>studyClock(x.a)+' ~ '+studyClock(x.b).slice(11);
 const studyDraft=new Set();
 const studyCatalog=UNITS.filter(u=>typeof GEN[u.id]==='function');
+// 교사 업데이트 안내
+const teacherGuide={
+  id:'study-1',name:'학습 측정',
+  pages:[
+    ['우리 반이 몇 문제를 풀었을까요?',
+     '화면 위 <b>학습 측정</b>에서 시간을 정하세요. <b>단원 직접 선택</b>을 누르면 이번 측정에 한해 반 전체가 선택한 단원만 풀어요.',
+     '<div class="row"><b>⏱ 학습 측정</b><small>설정 예시</small></div><div class="row"><span class="field">20분 ⌄</span><b>◉ 단원 직접 선택</b></div><div class="row"><div class="units"><b>✓ 곱셈</b><b>✓ 나눗셈</b></div><span class="action">측정 준비</span></div>'],
+    ['준비가 되면 함께 시작해요',
+     '<b>측정 준비</b>를 누르면 학생 화면에 시간과 단원이 떠요. 모두 준비되면 <b>시작</b>을 누르세요. 3초 뒤 문제 창이 열리고 측정 시간이 흐릅니다.',
+     '<div class="row"><b>학생 화면 예시</b><span>20분 · 곱셈, 나눗셈</span></div><div class="screen">담임선생님이 측정 준비 중입니다.</div><div class="row" style="margin-top:12px"><span class="action">▶ 시작</span><b>3 → 2 → 1 → 문제 풀기</b></div>'],
+    ['학생별 결과를 확인하세요',
+     '학생 카드를 누르면 성장 그래프와 지도 의견이 나와요. <b>학급 분석</b>에서 취약 유형을 확인하고, <b>교실 TV 열기</b>로 반 전체 결과만 공유하세요.',
+     '<div class="row" style="margin-bottom:8px"><b>측정 기록 예시</b><span class="field">↓ 엑셀 다운로드</span></div><div class="line"><span>학생</span><span>풀이</span><span>정답률</span></div><div class="line"><span>학생 1</span><b>20문제</b><b>90%</b></div><div class="line"><span>학생 2</span><b>16문제</b><b>75%</b></div>']
+  ]
+};
+function teacherWalkthrough(key,openTab){
+  const dlg=$('teachGuide'),pages=teacherGuide.pages;
+  let i=0;
+  function paint(){
+    $('guideStep').textContent=teacherGuide.name+'　'+(i+1)+' / '+pages.length;
+    $('guideTitle').textContent=pages[i][0];$('guideCopy').innerHTML=pages[i][1];$('guideDemo').innerHTML=pages[i][2];
+    $('guideBack').style.visibility=i?'visible':'hidden';
+    $('guideDots').innerHTML=pages.map((_,n)=>'<i class="'+(n===i?'on':'')+'"></i>').join('');
+    $('guideNext').textContent=i===pages.length-1?(openTab?'학습 측정 열기':'학습 측정으로 돌아가기'):'다음 →';
+    $('guideSkip').textContent=i===pages.length-1?'닫기 ✕':'건너뛰기 ✕';
+    dlg.scrollTop=0
+  }
+  $('guideBack').onclick=()=>{if(i){i--;paint()}};
+  $('guideNext').onclick=()=>{if(i===pages.length-1){dlg.close();openTab?.()}else{i++;paint()}};
+  $('guideSkip').onclick=()=>dlg.close();
+  dlg.onclose=()=>{try{if(key)localStorage.setItem(key,'1')}catch(e){}};
+  dlg.onkeydown=e=>e.stopPropagation();
+  paint();dlg.showModal();$('guideNext').focus({preventScroll:true})
+}
+$('studyReplay').onclick=()=>{if(studyAllowed())teacherWalkthrough(null)};
+function offerTeacherGuide(){
+  if(!studyAllowed()||!auth.currentUser||!$('gate').hidden)return;
+  const key='sm-teach-'+teacherGuide.id+'-'+auth.currentUser.uid;
+  try{if(localStorage.getItem(key))return}catch(e){}
+  if(study.list[0]?.b>Date.now()||study.prep||!$('studyModal').hidden)return;
+  if(document.querySelector('.gate:not([hidden]),dialog[open]')){setTimeout(offerTeacherGuide,800);return}
+  teacherWalkthrough(key,()=>$('studyTop').click())
+}
+
 function studyScope(x){
   if(!x?.units?.length)return '기존 출제 범위';
   return x.units.map(id=>U[id].sem+' '+U[id].name).join(' · ')
@@ -6637,6 +6751,7 @@ $('studyUnits').onchange=e=>{
 $('studyAll').onclick=()=>{for(const u of studyCatalog)if(u.sem===$('studySem').value)studyDraft.add(u.id);studyOptions()};
 $('studyClear').onclick=()=>{studyDraft.clear();studyOptions()};
 function studyReset(){
+  studyPanel.clear();$('teachGuide').close();
   study.off?.();Object.assign(study,{key:'',list:[],prep:null,off:null,ready:false,busy:false,chosen:0});
   $('studyModal').hidden=true;$('studyReport').replaceChildren();$('studyPick').replaceChildren();$('studyPast').replaceChildren();
   for(const id of ['studyTop','studyHud','studyTab'])$(id).hidden=true
@@ -6665,8 +6780,10 @@ function studyRefresh(){
 }
 function studyTick(){
   if(!studyAllowed()){if(study.key||!$('studyModal').hidden)studyReset();return}
+  studyPanel.tick();
   const x=study.list[0],now=Date.now(),s=x?Math.max(0,Math.ceil((x.b-now)/1000)):0;
-  if(study.prep&&study.prep.at+STUDY_PREP_MS<=now)study.prep=null;
+  $('studyHeading').parentElement.classList.toggle('liveBoard',!!s);
+  if(study.prep&&study.prep.at+STUDY_PREP_MS<=now){study.prep=null;studyPanel.update(studyReport())}
   const p=study.prep,count=x&&x.a>now?Math.min(3,Math.ceil((x.a-now)/1000)):0;
   const remain=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
   for(const id of ['studyHud','studyTop','studyTab']){
@@ -6689,27 +6806,174 @@ function studyTick(){
   $('studyPick').disabled=study.busy;
   $('studyPast').title=s?'최신 기록을 선택하면 진행 중인 결과를 볼 수 있어요.':'지난 측정 결과'
 }
-function studyReport(){
-  const x=study.list.find(w=>w.a===study.chosen)||study.list[0];
+// 측정 원자료를 읽는 곳은 교사 화면뿐이다. TV에는 숫자 합계만 보낸다.
+function studyAnswers(s,x,key,details=false){
+  const row=Array.isArray(s.lessons)&&s.lessons.find(v=>v?.k===key&&v.a===x.a);
+  if(typeof row?.v!=='string')return [];
+  const meta=new Map();
+  if(details&&typeof row.meta==='string'){
+    for(const m of row.meta.matchAll(/([0-9a-z]+):([a-z0-9]+):([wrcn])([0-9a-z]+);/g)){
+      const u=U[m[2]],sec=parseInt(m[4],36)/10;
+      if(!u?.sem||!u.name||sec>999)continue;
+      const label={w:'문장제',r:'나머지',c:'계산',n:'기타 문제'}[m[3]];
+      meta.set(m[1],{title:u.sem+' '+u.name+' · '+label,kind:m[3],sec})
+    }
+  }
+  const q=[];
+  for(const m of row.v.matchAll(/([+-])([0-9a-z]+)/g)){
+    if(parseInt(m[2],36)<x.b-x.a)q.push({ok:m[1]==='+',...meta.get(m[2])})
+  }
+  return q
+}
+const studyPanel=(()=>{
+  const host=$('studyBoard'),root=host.attachShadow({mode:'open'}),el=id=>root.getElementById(id);
+  root.innerHTML=`<style>
+*{box-sizing:border-box}:host{margin:0;background:#eef3f4;color:#163236;font:16px/1.45 "Malgun Gothic",sans-serif;word-break:keep-all}main,header{max-width:1480px;margin:auto;padding:16px 3%}header,nav,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{color:white}header img{width:48px}header strong{font:24px Warhaven}header span{color:#c8efdc}.sp{flex:1}aside{background:#143c40}button,a{cursor:pointer;text-decoration:none;border:none;font:inherit;font-weight:bold;border-radius:9px;padding:9px 15px;background:white;color:#21484b}button:hover,a:hover{box-shadow:0 0 0 2px #69b49e}a{background:#ffda83;color:#48320c}header button{background:#31565b;color:white}h1,h2{font:26px Warhaven;margin:0}#time{font:32px Warhaven;color:#ffda83}.stats,#grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(202px,1fr))}.stats{grid-template-columns:repeat(4,1fr);margin:12px 0}.stats div,.panel{background:white;padding:12px 18px;border-radius:13px}.stats b{display:block;font:29px Warhaven;margin-top:5px}.stats div:last-child b{color:#ad4c26}nav{margin:16px 0}nav .on{background:#126854;color:white}#grid button{text-align:left;padding:11px 13px;border:1px solid #d5e1df;border-top:4px solid var(--c);font-weight:normal;box-shadow:0 2px 3px #12252005}#grid button:hover{outline:2px solid var(--c)}#grid b{font-size:18px}small{color:#52666c;font-size:14px}.tag{color:var(--c);font-size:14px;font-weight:bold;margin-left:auto}.nums{margin:6px 0 4px;display:flex;justify-content:space-between}dialog{width:min(540px,94vw);border:0;border-radius:18px;color:inherit;padding:24px}dialog::backdrop{background:#09282eb0}dialog button{background:#eff4f4}.graph{display:flex;gap:12px;align-items:end;text-align:center;margin:20px 0}.graph div{flex:1}.graph i{display:block;background:#a6d8c9;border-radius:6px 6px 0 0;margin:4px 0}.graph div:last-child i{background:#177961}.note{padding:16px;background:#fff4d9;color:#704008;border-radius:10px}progress{accent-color:#137b67;width:100%;height:15px}.panel{margin:12px 0}#report{max-width:840px;margin:auto}#report b{font-size:18px}p{margin:10px 0}#grid:empty:after{content:'해당 학생이 없습니다.'}#grid[hidden]{display:none}
+@media(max-width:800px){.stats,#grid{grid-template-columns:repeat(2,1fr)}button,a{padding:8px;font-size:14px}.stats b{font-size:22px}.flex{gap:5px}#grid b{font-size:16px}#grid button{padding:9px}.tag,small{font-size:13px}}
+@media(min-width:1100px){
+#grid{grid-template-columns:repeat(5,1fr);gap:8px}
+header,main{padding-block:8px}header img{width:40px}
+.stats,nav{margin:8px 0}.stats div{padding:6px 14px}.stats b{font-size:24px;margin:0}
+#grid button{padding:6px 12px}#grid .nums{margin:1px 0}nav button{padding:6px 14px}
+}
+@media(min-width:1100px) and (max-height:780px){
+#grid button{line-height:1.25;padding:5px 12px}#grid b{font-size:17px}
+}
+
+  :host([hidden]){display:none}main{text-align:left;padding:10px 14px}
+  #grid button{min-width:0;overflow-wrap:anywhere}#grid b{overflow-wrap:anywhere}
+  #grid .flex{word-break:normal}#grid .flex b{max-width:100%}
+  #detail{background:#f8fcfa;color:#173c38;max-height:90dvh;overflow:auto;text-align:left;overflow-wrap:anywhere}
+  .graph div{min-width:0}.graph small{font-size:12px}
+  #report:empty:after{content:'아직 유형별로 분석할 기록이 없어요.'}
+  @media(max-width:520px){main{padding:8px}.stats div{padding:8px}#grid{gap:6px}.stats b{font-size:20px}#detail{padding:12px}.graph{gap:4px}}
+  </style><main><div class="stats" id="stats"></div><nav id="filters"></nav>
+  <div id="grid"></div><section id="report" hidden></section>
+  <p><small>확인 필요는 최근 3문제 연속 오답, 미참여는 제출 기록이 없는 경우예요. 저장 후 반영까지 시간이 걸릴 수 있어요.</small></p>
+  <p><small>TV에는 화면 확장 모드로 TV 창만 옮기세요. 화면 복제 시 교사 화면도 보입니다. 공동 목표는 학생 1명당 분당 1문제로 계산해요.</small></p>
+  <dialog id="detail"><form method="dialog"><button style="float:right">닫기 ✕</button></form><div id="personal"></div></dialog></main>`;
+  const right=q=>q.reduce((n,a)=>n+Number(a.ok),0),rate=q=>q.length?Math.round(100*right(q)/q.length):0;
+  const state=s=>!s.q.length?2:s.q.length>=3&&s.q.slice(-3).every(a=>!a.ok)?1:0;
+  const tips={w:'한 묶음의 수와 구할 값을 먼저 표시해 보세요.',r:'나머지가 나누는 수보다 작은지 확인해 보세요.',c:'계산 과정을 한 줄씩 쓰고 어림한 값과 비교해 보세요.',n:'틀린 문제의 조건을 다시 읽고 풀이를 말로 설명해 보세요.'};
+  let pupils=[],filter=0,selected=null,session='',ended=false,channel=null,roomKey='',packet=null,lastSend=0;
+  function clear(){
+    if(channel){channel.postMessage({clear:true});channel.close()}
+    channel=null;packet=null;roomKey='';session='';pupils=[];host.hidden=true;
+    $('studyTV').hidden=true;$('studyTV').removeAttribute('href');
+    el('detail').close();el('personal').replaceChildren();el('grid').replaceChildren();el('report').replaceChildren()
+  }
+  function send(){
+    if(!channel||!packet||!studyAllowed()||study.key!==roomKey)return;
+    channel.postMessage(packet);lastSend=Date.now()
+  }
+  function tv(r){
+    if(roomKey!==study.key)clear();
+    roomKey=study.key;
+    if(!('BroadcastChannel' in window)||!study.ready||(!r&&!study.prep)){
+      $('studyTV').hidden=true;
+      if(packet)channel?.postMessage({clear:true});
+      packet=null;return
+    }
+    if(!channel){
+      const token=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+      channel=new BroadcastChannel(token);channel.onmessage=e=>{if(e.data==='ready')send()};
+      $('studyTV').href='study-tv.html#'+token
+    }
+    $('studyTV').hidden=false;
+    const p=study.prep,x=r?.x,rows=r?.rows||students.filter(s=>!s.blk&&onlKey(s)===study.key);
+    const count=p?0:rows.reduce((n,a)=>n+a[2],0),total=rows.length;
+    packet={prep:!!p,start:p?0:x.a,until:p?0:x.b,ended:!p&&x.b<=Date.now(),count,total,
+      accuracy:count?Math.round(rows.reduce((n,a)=>n+a[3],0)*100/count):0,
+      joined:p?0:rows.filter(a=>a[2]).length,goal:Math.max(1,Math.round(total*(p?p.min:x.min||(x.b-x.a)/60000)))};
+    send()
+  }
+  function groups(q){
+    const map=new Map();
+    for(const a of q)if(a.title){if(!map.has(a.title))map.set(a.title,[]);map.get(a.title).push(a)}
+    return [...map].map(([title,list])=>({title,q:list,kind:list[0].kind})).sort((a,b)=>rate(a.q)-rate(b.q)||b.q.length-a.q.length)
+  }
+  const heading=g=>esc(g.title)+'　'+right(g.q)+' / '+g.q.length+' 정답';
+  function personal(){
+    const s=pupils.find(a=>a.source.id===selected);
+    if(!s){el('detail').close();return}
+    const q=s.q,gs=groups(q),g=gs.find(v=>v.q.length>=3&&right(v.q)<v.q.length);
+    const x=study.list.find(w=>w.a===study.chosen)||study.list[0];
+    const past=study.list.filter(v=>v.a<x.a&&studyScope(v)===studyScope(x)).map(v=>({x:v,q:studyAnswers(s.source,v,studyDoc(study.key))})).filter(v=>v.q.length).slice(0,3).reverse();
+    const prev=past.at(-1),delta=prev&&q.length?rate(q)-rate(prev.q):null;
+    let advice=!q.length?'아직 제출한 답이 없어요. 접속 상태를 확인해 주세요.':g?esc(g.title)+'에서 '+(g.q.length-right(g.q))+'문제를 틀렸어요. '+tips[g.kind]:state(s)===1?'최근 세 문제의 풀이 과정을 함께 확인해 주세요.':'오답이 반복되는 유형이 있는지 조금 더 지켜보세요.';
+    const graph=[...past,{x,q}].map(v=>{
+      const pct=rate(v.q);
+      return '<div><b>'+(v.q.length?pct+'%':'–')+'</b><i style="height:'+pct+'px"></i><small>'+(v.x===x?'선택 기록':studyClock(v.x.a).slice(5,10))+'<br>'+v.q.length+'문제</small></div>'
+    }).join('');
+    el('personal').innerHTML='<h2>'+s.label+'</h2><p>같은 범위 설정의 정답률</p><div class="graph">'+graph+'</div><small>'+
+      (delta===null?'비교할 이전 기록 또는 이번 풀이가 부족해요.':'직전 기록 대비 '+(delta>0?'+':'')+delta+'%p')+
+      (!x.units?' · 기존 출제 범위는 날짜별로 다를 수 있어요.':'')+'</small><p>최근 풀이　'+q.slice(-10).map(a=>a.ok?'○':'×').join(' ')+'</p>'+
+      gs.map(v=>'<p>'+heading(v)+'</p>').join('')+'<div class="note"><b>지도 참고</b><br>'+advice+'</div>'
+  }
+  function render(){
+    const all=pupils.flatMap(s=>s.q),warn=pupils.filter(s=>state(s)===1).length;
+    const values=[pupils.filter(s=>s.q.length).length+' / '+pupils.length+'명',all.length+'문제',all.length?rate(all)+'%':'–',warn+'명'];
+    el('stats').innerHTML=['참여 학생','누적 풀이','전체 정답률','확인 필요'].map((v,i)=>'<div>'+v+'<b>'+values[i]+'</b></div>').join('');
+    [...el('filters').children].forEach((b,i)=>b.classList.toggle('on',i===filter));
+    el('grid').hidden=filter===3;el('report').hidden=filter!==3;
+    const grid=el('grid');
+    while(grid.children.length>pupils.length)grid.lastChild.remove();
+    pupils.forEach((s,i)=>{
+      const q=s.q,k=state(s),b=grid.children[i]||grid.appendChild(document.createElement('button'));
+      const timed=q.filter(a=>Number.isFinite(a.sec));
+      const avg=timed.length?'평균 '+Math.round(timed.reduce((n,a)=>n+a.sec,0)/timed.length)+'초':'시간 기록 없음';
+      b.hidden=filter!==0&&k!==filter;b.style.setProperty('--c',['#107459','#b04426','#607580'][k]);
+      b.innerHTML='<div class="flex"><b>'+s.label+'</b><span class="tag">'+[ended?'제출함':'학습 중','확인 필요','미참여'][k]+'</span></div><div class="nums"><span>'+q.length+'문제</span><b>'+(q.length?rate(q)+'%':'–')+'</b></div><small>'+(k===1?'최근 3문제 연속 오답':k===2?'아직 제출 기록 없음':avg+' · 오답 '+(q.length-right(q))+'개')+'</small>';
+      b.onclick=()=>{selected=s.source.id;personal();el('detail').showModal()}
+    });
+    if(filter===3){
+      const gs=groups(all);
+      el('report').innerHTML=gs.length?'<h2>우리 반에서 어려워한 유형</h2><small>유형 기록이 있는 '+gs.reduce((n,g)=>n+g.q.length,0)+'문제 기준 · 정답률이 낮은 순서</small>'+gs.map(g=>'<div class="panel"><div class="flex"><b>'+esc(g.title)+'</b><div class="sp"></div>정답률 '+rate(g.q)+'%</div><progress max="100" value="'+rate(g.q)+'"></progress><p>총 '+g.q.length+'문제 · 한 번 이상 틀린 학생 '+pupils.filter(s=>s.q.some(a=>a.title===g.title&&!a.ok)).length+'명</p>'+(right(g.q)===g.q.length?'':tips[g.kind])+'</div>').join(''):''
+    }
+    if(el('detail').open)personal()
+  }
+  ['전체','확인 필요','미참여','학급 분석'].forEach((v,i)=>{
+    const b=document.createElement('button');b.textContent=v;b.onclick=()=>{filter=i;render()};el('filters').append(b)
+  });
+  function update(r){
+    // TV는 교사가 지난 기록을 열어도 최신 측정을 유지한다.
+    tv(r&&r.x!==study.list[0]?studyReport(study.list[0]):r);
+    host.hidden=!r||!study.ready||!!study.prep||$('studyModal').hidden;
+    if(host.hidden){el('detail').close();return}
+    const id=study.key+'|'+r.x.a,done=r.x.b<=Date.now();
+    if(session!==id||done!==ended){
+      if(session!==id)el('detail').close();
+      session=id;ended=done;filter=done&&r.answers.some(q=>q.some(a=>a.title))?3:0
+    }
+    pupils=r.people.map((source,i)=>({source,q:r.answers[i],label:esc(r.rows[i][0])+' '+esc(r.rows[i][1])}));
+    render()
+  }
+  function tick(){
+    if(packet&&Date.now()-lastSend>4000)send();
+    if(!host.hidden&&!$('studyModal').hidden&&!ended&&study.list.find(x=>session===study.key+'|'+x.a)?.b<=Date.now())update(studyReport())
+  }
+  return {update,clear,tick,detailOpen:()=>el('detail').open}
+})();
+function studyReport(target){
+  const x=target||study.list.find(w=>w.a===study.chosen)||study.list[0];
   if(!x)return null;
-  const key=studyDoc(study.key),rows=students.filter(s=>!s.blk&&onlKey(s)===study.key)
-    .sort((a,b)=>(+a.no||999)-(+b.no||999)||String(a.name).localeCompare(String(b.name),'ko'))
-    .map(s=>{
-      let n=0,r=0;
-      const row=Array.isArray(s.lessons)&&s.lessons.find(v=>v?.k===key&&v.a===x.a);
-      if(typeof row?.v==='string')for(const m of row.v.matchAll(/([+-])([0-9a-z]+)/g)){
-        if(parseInt(m[2],36)>=x.b-x.a)continue;
-        n++;if(m[1]==='+')r++
-      }
+  const key=studyDoc(study.key),people=students.filter(s=>!s.blk&&onlKey(s)===study.key)
+    .sort((a,b)=>(+a.no||999)-(+b.no||999)||String(a.name).localeCompare(String(b.name),'ko'));
+  const answers=people.map(s=>studyAnswers(s,x,key,!$('studyModal').hidden));
+  const rows=people.map((s,i)=>{
+      const n=answers[i].length,r=answers[i].filter(a=>a.ok).length;
       return [+s.no||'–',String(s.name||'학생'),n,r,n-r,n?Math.round(100*r/n)+'%':'–']
     });
   const total=rows.reduce((a,r)=>a+r[2],0),right=rows.reduce((a,r)=>a+r[3],0);
   const sum='참여 '+rows.filter(r=>r[2]).length+'/'+rows.length+'명 · 총 '+total+'문제 · 반 평균 '+(total/(rows.length||1)).toFixed(1)+'문제 · 정답률 '+(total?Math.round(right*100/total)+'%':'–');
-  return {x,rows,sum,head:['번호','학생','풀이','정답','오답','정답률']}
+  return {x,rows,sum,people,answers,head:['번호','학생','풀이','정답','오답','정답률']}
 }
 function studyDraw(){
-  studyTick();if($('studyModal').hidden)return;
+  studyTick();if(!studyAllowed())return;
+  if($('studyModal').hidden&&$('studyTV').hidden)return;
   const p=$('studyPast'),r=studyReport();
+  studyPanel.update(r);
+  if($('studyModal').hidden)return;
   if(p.dataset.list!==JSON.stringify(study.list)||!p.options.length){
     p.replaceChildren(...study.list.map(x=>new Option(studySpan(x),x.a)));p.dataset.list=JSON.stringify(study.list)
   }
@@ -6735,7 +6999,7 @@ async function studyChange(action){
       if((x?.a||0)!==prior||(p?.at||0)!==token||!studyAllowed()||study.key!==k)throw Error('changed');
       if(action==='stop'){
         if(!x||now<x.a||now>=x.b)throw Error('changed');
-        list[0]={...x,b:now};tx.set(ref,{study:list},{merge:true});return
+        list[0]={...x,min:Math.round((x.b-x.a)/60000),b:now};tx.set(ref,{study:list},{merge:true});return
       }
       if(x&&x.b>now)throw Error('changed');
       if(action==='prepare'){
@@ -6763,7 +7027,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#studyTop,#studyHud,#studyTab')&&studyAllowed()){$('studyModal').hidden=false;studyRefresh()}
   if(e.target.id==='studyClose'||e.target.id==='studyModal')$('studyModal').hidden=true
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('studyModal').hidden){$('studyModal').hidden=true;e.stopImmediatePropagation()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('studyModal').hidden&&!$('teachGuide').open&&!studyPanel.detailOpen()){$('studyModal').hidden=true;e.stopImmediatePropagation()}},true);
 setInterval(()=>{if(studyAllowed()&&!study.key)studyRefresh();else studyTick()},1000);
 
 // 외부 서비스로 명단을 보내지 않고 브라우저에서 XLSX(압축하지 않은 ZIP)를 만든다.
@@ -6935,6 +7199,7 @@ function printCards(rows,T){const link=schLink(T.school),qr=qrSVG(link,96),sn=es
 
 function enterStaff(){
   isTeacher=true;canManage=true;me=null;S=fresh();$('gate').hidden=true;
+  if(!window.__noNews)setTimeout(offerTeacherGuide,2200);
   document.querySelectorAll('.adminonly').forEach(el=>el.classList.toggle('off',!isAdmin));
   $('tTitle').textContent=isAdmin?`선생님 관리 (관리자)${adminHome?` · ${schName(adminHome.school)} ${adminHome.grade}학년 ${adminHome.cls}반`:''}`:`${schName(tClass.school)} ${tClass.grade}학년 ${tClass.cls}반 담임 관리`;
   rgTarget=isAdmin?(adminHome&&adminHome.grade&&adminHome.cls?clsDoc(adminHome.school||'main',adminHome.grade,adminHome.cls):'class'):clsDoc(tClass.school,tClass.grade,tClass.cls);fillTargets();loadRangeTarget();
@@ -8171,8 +8436,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.10.19';
+const APP_VER='1.11.0';
 const PATCH=[
+ {v:'1.11.0',d:'2026-12-17',items:[['학습 측정에서 학생별 풀이 현황, 성장 그래프, 지도 의견과 학급 분석을 확인하세요. 교실 TV에는 반 전체 결과만 표시됩니다.',true],['학습 측정 때 문제 유형과 풀이 시간도 함께 기록해요.']]},
  {v:'1.10.19',d:'2026-12-17',items:[['10분 이상 화면을 떠났거나 새 버전이 나오면 돌아올 때 기록을 저장하고 자동으로 새로고침해요. 학습 측정과 전투 중에는 기다려요.']]},
  {v:'1.10.18',d:'2026-12-17',items:[['가볍게 모드에서 대장간을 더 가볍게 만들었어요. 측정 준비 중에는 뒤쪽 대장간이 잠시 쉬어요.']]},
  {v:'1.10.17',d:'2026-12-16',items:[['선생님이 학습 측정을 준비하면 출제 범위가 보여요. 3, 2, 1 뒤에 문제 창이 열려요.'],['학습 측정에서 시간과 단원을 정한 뒤 측정 준비 → 시작을 눌러 주세요. 준비는 10분 후 자동 해제돼요.',true]]},
