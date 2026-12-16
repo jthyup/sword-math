@@ -1,0 +1,98 @@
+"""학습 측정. 브라우저 탭끼리 공유하는 가짜 서버로만 시험."""
+from testlib import *
+import os, zipfile, xml.etree.ElementTree as ET
+
+with sync_playwright() as p:
+    b=browser(p)
+    url=serve(8897)
+    ctx,stu=page(b)
+    errors=stu.errs
+    def new():
+        pg=ctx.new_page()
+        pg.set_default_timeout(6500)
+        pg.on('pageerror',lambda e: errors.append(str(e)))
+        pg.goto(url)
+        pg.wait_for_timeout(700)
+        return pg
+    def teacher():
+        pg=new()
+        pg.evaluate("window.__googleEmail='kim@example.com'")
+        pg.click('#teacherLogin')
+        pg.wait_for_timeout(1850)
+        pg.click('#studyTop')
+        pg.wait_for_selector('#studyBegin:enabled:visible,#studyEnd:enabled:visible')
+        return pg
+    stu.goto(url)
+    stu.wait_for_timeout(800)
+    signup(stu,'김가람','1','1111')
+    assert not stu.is_visible('#studyTop')
+    solve(stu)
+    stu.evaluate("""()=>{
+        const s=JSON.parse(localStorage.__fbmock_store)
+        s.docs['sm_teachers/g_kim@example.com']={status:'approved',school:'main',grade:3,cls:2,name:'담임',email:'kim@example.com'}
+        s.docs['sm_settings/c3_2']={signup:true,bsSeen:true,units:['a1']}
+        s.docs['sm_students/s2']={school:'main',grade:3,cls:2,no:2,name:'이하늘'}
+        s.docs['sm_students/s3']={school:'other',grade:3,cls:2,no:3,name:'다른학교'}
+        localStorage.__fbmock_store=JSON.stringify(s)
+    }""")
+    t=teacher()
+    assert not t.is_visible('#studyPick')
+    assert t.input_value('#studyLen')=='60분'
+    t.click('#studyBegin')
+    t.wait_for_selector('#studyEnd:visible')
+    doc=store(t,'sm_settings/c3_2')['sm_settings/c3_2']
+    assert doc['units']==['a1'] and set(doc['study'][0])=={'a','b'}
+    assert doc['study'][0]['b']-doc['study'][0]['a']==3600000
+    t.close()
+    stu.wait_for_timeout(300)
+    for i in range(11): solve(stu)
+    if stu.evaluate('__smTest.choices()'):
+        stu.evaluate("""()=>[...document.querySelectorAll('[data-ch]')].find(b=>b.offsetParent&&
+        String(__smTest.choices()[+b.dataset.ch])!==String(__smTest.ans())).click()""")
+    else:
+        stu.fill('#ans','999999')
+        stu.press('#ans','Enter')
+    stu.wait_for_selector('#exModal:visible',timeout=2500)
+    stu.wait_for_timeout(3200)
+    t=teacher()
+    t.on('dialog',lambda d:d.accept())
+    t.wait_for_function("document.querySelector('#studyReport').textContent.includes('총 12문제')")
+    print(t.inner_text('#studyReport'),errors,flush=True)
+    assert '다른학교' not in t.inner_text('#studyReport')
+    assert '참여 1/2명' in t.inner_text('#studyReport')
+    assert '92%' in t.inner_text('#studyReport')
+    for width,height in [(1152,740),(390,780),(844,390)]:
+        t.set_viewport_size({'width':width,'height':height})
+        t.wait_for_timeout(180)
+        assert t.evaluate("document.querySelector('#studyModal .gbox').scrollWidth<=document.querySelector('#studyModal .gbox').clientWidth+1")
+        if os.getenv('STUDY_SHOT'):
+            t.screenshot(path=f'study-{width}.png')
+    t.set_viewport_size({'width':1152,'height':740})
+    t.click('#studyEnd')
+    t.wait_for_selector('#studyBegin:visible')
+    stu.click('#exlOk')
+    solve(stu)
+    t.select_option('#studyLen','10분')
+    t.click('#studyBegin')
+    t.wait_for_selector('#studyEnd:visible')
+    assert '총 0문제' in t.inner_text('#studyReport')
+    t.select_option('#studyPast',index=1)
+    assert '총 12문제' in t.inner_text('#studyReport')
+    with t.expect_download() as dl: t.click('#studyXls')
+    with zipfile.ZipFile(dl.value.path()) as z:
+        assert not z.testzip()
+        for f in z.namelist(): ET.fromstring(z.read(f))
+        text=z.read('xl/worksheets/sheet1.xml').decode()
+        assert '김가람' in text and '총 12문제' in text and '다른학교' not in text
+    t.evaluate("()=>{const now=Date.now;Date.now=()=>now()+601000}")
+    t.wait_for_selector('#studyBegin:visible')
+    owner=new()
+    admin(owner)
+    owner.click('#studyTop')
+    assert owner.locator('#studyPick option').count()==2
+    owner.select_option('#studyPick','other|3|2')
+    owner.wait_for_function("document.querySelector('#studyBegin').disabled===false")
+    assert '김가람' not in owner.inner_text('#studyReport')
+    assert not errors,errors
+    print('학습 측정·창 닫기·중간 종료·지난 기록·엑셀·시간 종료·학교 분리 통과')
+    b.close()
