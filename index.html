@@ -3364,7 +3364,9 @@ function setTab(t){
   if(t==='tower'&&$('tabTower').hidden)t='forge';
   if(t==='admin'&&$('tabAdmin').hidden)t='forge';
   if(t==='tacct'&&$('tabTAcct').hidden)t='forge';
+  const wasRankTab=tab==='rank';
   tab=t;try{localStorage.setItem('forge-tab',t)}catch(e){}
+  if(t==='rank')subRank();else if(wasRankTab)stopRank();
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   document.querySelectorAll('[data-panel]').forEach(el=>el.classList.toggle('tabhide',el.dataset.panel!==t));
   if(t==='forge'){fitAct();if(typeof wxStart==='function')wxStart()}
@@ -7086,7 +7088,7 @@ async function studyChange(action){
       tx.set(ref,{study:list.slice(0,30),studyPrep:null},{merge:true})
     });
     if(k===study.key){study.chosen=0;$('studyMsg').textContent=''}
-  }catch(e){if(k===study.key)$('studyMsg').textContent=e.message==='changed'?'측정 상태가 바뀌었어요. 다시 확인해 주세요.':'저장하지 못했어요. 연결과 권한을 확인해 주세요.'}
+  }catch(e){if(k===study.key)$('studyMsg').textContent=e.message==='changed'?'측정 상태가 바뀌었어요. 다시 확인해 주세요.':e.code==='resource-exhausted'?'서버 사용량 한도를 초과해 측정 설정을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.':'저장하지 못했어요. 연결과 권한을 확인해 주세요.'}
   finally{study.busy=false;studyDraw()}
 }
 $('studyPrepare').onclick=()=>studyChange('prepare');
@@ -8508,8 +8510,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.11.2';
+const APP_VER='1.11.3';
 const PATCH=[
+ {v:'1.11.3',d:'2026-12-17',items:[['랭킹을 볼 때만 실시간으로 불러오고 같은 범위의 순위는 다시 읽지 않도록 개선했어요.'],['측정 설정 저장 시 서버 사용량 한도 초과를 따로 안내해요.',true]]},
  {v:'1.11.2',d:'2026-12-17',items:[['학습 측정의 교실 TV에서 용 토벌전을 선택해 보세요. 우리 반 정답이 쌓이면 학생들이 꾸민 캐릭터가 용을 공격해요.',true]]},
  {v:'1.11.1',d:'2026-12-17',items:[['학습 측정 현황판, 분석창, 교사 안내와 교실 TV에 대장간 디자인을 적용했어요.',true]]},
  {v:'1.11.0',d:'2026-12-17',items:[['학습 측정에서 학생별 풀이 현황, 성장 그래프, 지도 의견과 학급 분석을 확인하세요. 교실 TV에는 반 전체 결과만 표시됩니다.',true],['학습 측정 때 문제 유형과 풀이 시간도 함께 기록해요.']]},
@@ -9541,20 +9544,34 @@ document.addEventListener('click',e=>{if(e.target.closest('.tnx')){const el=$('t
 function sfxFanfare(){if(!sndOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
   const t0=AC.currentTime;[[523,0],[659,.1],[784,.2],[1047,.32]].forEach(([f,d],i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t0+d,len=i===3?.5:.12;
     g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.16,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+len);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+len+.02)})}
-function subRank(){
+let rankFeed=null;
+function stopRank(){
+  rankFeed=null;clearTimeout(myRankT);rankPinA=null;rankAll=null;
   if(unsubRank){unsubRank();unsubRank=null}
   rankRows=[];
-  if(!rankVisible()||(me&&!S.nick)||rtab==='boss'){renderRank();return}
+}
+function subRank(){
+  if(tab!=='rank'||!rankVisible()||(me&&!S.nick)||rtab==='boss'){stopRank();renderRank();return}
   const col=FF.collection(fs,COL_RANK),f=rtab==='season'?'sn_'+seasonKey():'wn_'+weekKey(),[g,c]=rkGC();
   let sc=rscope;if(sc!=='all'&&!g)sc='all';if(sc==='class'&&!c)sc='grade';
   let q;const sch=rkSch();
   if(sc==='all'&&!sch)q=rtab==='best'?FF.query(col,FF.orderBy('best','desc'),FF.limit(rkStaff()?1000:10)):rtab==='tower'?FF.query(col,FF.where('tf','>',0),FF.orderBy('tf','desc'),FF.limit(rkStaff()?1000:10)):FF.query(col,FF.where(f,'>',0),FF.orderBy(f,'desc'),FF.limit(rkStaff()?1000:10));
   else if(sc==='all'){q=FF.query(col,FF.where('school','==',sch));sc='school'}
   else{const w=[FF.where('grade','==',g)];if(sc==='class')w.push(FF.where('cls','==',c));if(sch)w.unshift(FF.where('school','==',sch));q=FF.query(col,...w)}
+  // 학교·학년·반은 종목이 달라도 받는 문서가 같으므로 화면에서만 다시 정렬한다.
+  const key=JSON.stringify([playId(),rkStaff(),sch,sc,sc==='all'?[rtab,f]:sc==='school'?null:sc==='grade'?g:[g,c]]);
+  if(rankFeed?.key===key){rankPinA=null;if(rankFeed.rows)showRankRows(rankFeed.rows,sc,f);return}
+  stopRank();
+  const feed=rankFeed={key,rows:null};
   unsubRank=FF.onSnapshot(q,snap=>{
-    let rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(rankFeed!==feed)return;
+    feed.rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+    showRankRows(feed.rows,sc,rtab==='season'?'sn_'+seasonKey():'wn_'+weekKey());
+  },()=>{if(rankFeed!==feed)return;stopRank();rankRows=null;renderRank()});
+}
+function showRankRows(rows,sc,f){
     if(sc!=='all'){const v=r=>rtab==='best'?(+r.best||0):rtab==='tower'?(+r.tf||0):(+r[f]||0);rankAll=rows.filter(r=>rtab==='best'||v(r)>0).sort((a,b)=>v(b)-v(a));rows=rankAll.slice(0,rkStaff()?100000:10)}else rankAll=null;
-    rankRows=rows;renderRank();clearTimeout(myRankT);myRankT=setTimeout(myRank,400)},()=>{rankRows=null;renderRank()});
+    rankRows=rows;renderRank();clearTimeout(myRankT);myRankT=setTimeout(myRank,400);
 }
 /* 랭킹 한 줄(최고 무기·이번 주·시즌·탑). pin=목록 밖의 내 줄을 맨 아래에 붙일 때 */
 function rankLi(r,rk,i,showGC,pin){const b=Math.max(0,Math.floor(+r.best||0)),mine=!!playId()&&r.id===playId(),f=rtab==='season'?'sn_'+seasonKey():'wn_'+weekKey();
