@@ -84,7 +84,7 @@ const $=id=>document.getElementById(id),num=n=>n.toLocaleString('ko-KR'),round=n
 date=i=>new Date(i*day).toISOString().slice(0,10),short=i=>date(i).slice(5).replace('-','/'),wd=i=>'일월화수목금토'[new Date(i*day).getUTCDay()],
 escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let students=[],units=[],roomName='',base=0,compare=false
-function loadReport({group,labels,classes,k,today,update,close,replay}){
+function loadReport({group,showLow,labels,classes,k,today,update,close,replay}){
  students=group;units=labels;base=today;excluded.clear()
  $('room').replaceChildren(...classes.map(([v,name])=>new Option(name,v)))
  $('room').value=k;roomName=$('room').selectedOptions[0]?.text||'학급 없음'
@@ -92,7 +92,8 @@ function loadReport({group,labels,classes,k,today,update,close,replay}){
  $('room').onchange=e=>update(e.target.value)
  $('replay').onclick=replay
  $('refresh').onclick=()=>update(k);$('exit').onclick=close
- choose(mode===5?2:mode)
+ choose(showLow?0:mode===5?2:mode)
+ if(showLow)narrow('정답률 60% 미만')
 }
 function sum(log){let n=0,ok=0,sec=0,rev=0;for(let x of log){n+=x.n;ok+=x.ok;sec+=x.sec;rev+=x.rev}return{n,ok,sec,rev,acc:n?100*ok/n:null,days:new Set(log.filter(x=>x.n).map(x=>x.d)).size}}
 const span=(l,a,b)=>l.filter(x=>x.d>=a&&x.d<=b),diff=(a,b)=>a==null||b==null?null:round(a-b),fmtT=s=>s<60?round(s)+'초':Math.round(s/60)+'분'
