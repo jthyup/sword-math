@@ -1,0 +1,211 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>학급 학습 리포트 · 소드매스 마스터</title>
+<style>
+@font-face{font-family:wh;src:url(fonts/warhaven-b.woff);font-weight:700}
+*{box-sizing:border-box}body{margin:0;background:#f5f1e9;color:#362920;font:15px/1.55 'Malgun Gothic',sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+header{background:linear-gradient(105deg,#261b18,#472d22);border-bottom:4px solid #b57938;color:#fff3d5}
+main,.wrap{max-width:1210px;padding:0 28px;margin:auto}.wrap,.flex,.tools,.lead,.kpi,.tags,summary,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wrap{min-height:68px}.wrap b{font:700 21px wh,sans-serif}.wrap img{width:44px}.wrap span{color:#edd8b9}.wrap em{margin-left:auto;color:#ffda88;font-style:normal;font-weight:bold;border:1px solid #91663a;padding:4px 11px;border-radius:6px;font-size:13px}
+h1,h2,h3,p{margin:0}h1,h2,h3,.value{font-family:wh,'Malgun Gothic',sans-serif;font-weight:bold;line-height:1.25}h1{font-size:31px}h2{font-size:20px}h3{font-size:17px}small,.muted,footer{font-size:13px;color:#72665a}img{image-rendering:pixelated;vertical-align:middle}h2 img,.kpi img{width:24px;height:24px;margin-right:6px}
+button,input,select{font:inherit;color:inherit;background:#fffdf9;border:1px solid #d6c9b6;border-radius:7px;padding:8px 13px}button,select,summary{cursor:pointer}button{font-weight:bold}button:hover,select:hover{border-color:#94652e;background:#fff5d9}button:focus-visible,select:focus-visible{outline:3px solid #e8a945}button:disabled{opacity:.45;cursor:default}.on,.on:hover,.primary,.primary:hover{background:#345d51;color:white;border-color:#265044}.lead{justify-content:space-between;margin:27px 0 18px}.lead p{margin:4px 0 0;color:#716353}.tools{margin-bottom:16px;gap:6px}.tools span{margin-left:auto}.tools input{max-width:160px;padding:7px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.panel{background:#fffdf9;border:1px solid #dfd5c5;border-radius:13px;box-shadow:0 2px 3px #53341008;padding:19px 21px;min-width:0}
+.kpi{gap:3px;font-weight:bold;color:#645445}.value{font-size:32px;margin:8px 0 3px;letter-spacing:-.5px}.value span{font:700 16px 'Malgun Gothic';color:#756854}.delta{font-size:13px;color:#746558}.pos{color:#076957}.neg{color:#b14224}
+.split{display:grid;grid-template-columns:1.82fr 1fr;gap:14px;margin:14px 0}.between{justify-content:space-between}.legend{font-size:13px;color:#695c4b}.legend i{background:#397867;height:11px;width:11px;display:inline-block;border-radius:2px;margin-right:4px}.legend .dot{border-radius:100%;background:#be5b1b}.plot{margin-top:10px;position:relative}.plot svg{width:100%;display:block;overflow:visible}.plot text{font:13px 'Malgun Gothic';fill:#776552}.plot g:hover rect.bar{fill:#174a3e}#readout{text-align:center;background:#f5f2e9;border-radius:7px;padding:6px 4px;font-size:14px;color:#473b2e}.insight{border-top:3px solid #bb7937;padding-top:16px}.insight h2{margin-bottom:10px}.insight button{display:block;text-align:left;width:100%;border:0;border-radius:0;border-top:1px solid #eee3d2;padding:11px 2px;font-size:15px}.insight button:after{content:'›';float:right;font-size:22px;color:#aa7c49;margin-top:-36px}.insight button small{display:block;margin-top:2px;font-weight:normal;padding-right:18px}.insight .on{color:#573619;background:#fff2d3}
+.badge{font-size:12px;border-radius:5px;padding:3px 7px;display:inline-block;background:#e0efe8;color:#1c604b;font-weight:bold}.warn{background:#ffead6;color:#9e4719}.off{background:#efede8;color:#6c645a}.students{padding:20px 0 8px}.students>.flex,.students>p{padding:0 20px;margin-bottom:12px}.students input{width:134px}.link{border:0;background:none;color:#265e50;padding:5px 2px;text-decoration:underline;text-underline-offset:4px}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}th,td{padding:10px 15px;border-bottom:1px solid #ede7dd}th{background:#f5f0e5;font-size:14px;color:#5a4935}th button{border:0;background:none;font-size:14px;padding:1px 0}td:first-child,th:first-child{text-align:left;padding-left:20px}td:last-child,th:last-child{padding-right:20px}tbody tr:hover{background:#fbf7ed}td:first-child small{display:inline-block;width:24px}.track{height:7px;width:55px;display:inline-block;border-radius:4px;background:#eae4d8;vertical-align:middle;margin-right:8px}.track i{display:block;height:100%;border-radius:4px;background:#3c806b}.track i.low{background:#ce7634}summary{font-weight:bold;margin-top:20px}footer{padding:16px 0 42px}footer p{margin:6px 0}
+dialog{width:min(94vw,810px);padding:24px;border-radius:14px;border:1px solid #97734b;color:inherit;background:#fffdf9;max-height:93dvh}dialog::backdrop{background:#21150eba;backdrop-filter:blur(3px)}dialog .grid{margin:17px 0;gap:7px}dialog .panel{padding:12px}dialog .value{font-size:24px}dialog h3{margin:18px 0 8px}.choice{display:grid;grid-template-columns:repeat(4,1fr);margin:15px 0;gap:8px}.choice label{background:#f4efe6;padding:10px;border-radius:6px}input[type=checkbox]{accent-color:#265e50;transform:scale(1.2);margin-right:8px}.callout{background:#f4efe4;border-left:4px solid #ad7430;padding:11px 14px;margin-top:12px}.mini{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.mini div{font-size:13px;background:#ede9df;border-radius:6px;padding:5px}.mini b{display:block;font-size:16px}
+@media(max-width:940px){.split{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.tools span{margin:0}.wrap span{display:none}}
+@media(max-width:620px){main,.wrap{padding:0 12px}.wrap{min-height:58px;gap:5px}.wrap img{width:32px}.wrap b{font-size:17px}.wrap em{font-size:11px;padding:4px}.lead{margin-top:18px}h1{font-size:26px}.grid{gap:8px}.panel:not(.students){padding:13px}.value{font-size:25px}.tools button,.flex button,select,input{font-size:14px;padding:7px 8px}.kpi{font-size:14px}.kpi img{width:19px;height:19px}.choice{grid-template-columns:1fr 1fr}.tools input{max-width:135px}.students>.flex{padding:0 12px}.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:#fbf6eb;padding:8px}.track{display:none}dialog{padding:14px}.mini{grid-template-columns:repeat(4,1fr)}}
+@media print{header,.tools,.lead button,.students input,.students select,dialog button,footer,.insight button:after{display:none}body{background:white;font-size:11px}main{padding:0}.grid{grid-template-columns:repeat(4,1fr)}.split{grid-template-columns:1.6fr 1fr}.panel{padding:8px}.value{font-size:20px}td,th{padding:3px}td button,th button{font-size:11px}.track{display:none}.scroll{overflow:visible}tr{break-inside:avoid}body:has(dialog[open]) main{display:none}dialog[open]{position:static;width:100%;max-height:none;max-width:none;border:0;overflow:visible}dialog::backdrop{background:white}}
+@media screen{
+body{color-scheme:dark;background:radial-gradient(ellipse at 52% 0,#38231a 0,#1b120f 45%,#100c0a 98%) fixed;color:#f8e8d3;font:16px/1.48 'Gowun Dodum','Malgun Gothic',sans-serif}
+header{background:linear-gradient(#33221c,#211711);border-bottom:2px solid #86603a;box-shadow:0 3px 0 #100806,0 5px 0 #412818}
+.wrap{min-height:61px}.wrap b{color:#ffd991;text-shadow:0 2px #170904}.wrap span{color:#d7bda4}.wrap em{color:#ffdb94;border:1px solid #916139;background:#261912;border-radius:3px}
+.lead{margin:26px 0 16px}.lead p,.muted,.delta,footer,small{color:#dcc9b4;font-size:14px}.lead p{font-size:15px}
+h1,h2,h3{color:#ffdc9d;text-shadow:0 2px #130c08}h1{font-size:32px}h2{font-size:21px}h2 img{width:27px;height:27px}
+button,input,select{border-radius:4px;border:1px solid #987049;background:#271c19;color:#fff1d6}
+button:hover,select:hover{color:#ffe5ae;background:#4c3324;border-color:#e5a655}
+.lead button,.tools button,dialog button,.students #reset{border:6px solid transparent;border-image:url(img/ui/f_thin.png) 6 fill/6px stretch;font:700 16px wh,sans-serif;color:#f8dfbf;padding:6px 13px;background:none;image-rendering:pixelated}
+.tools button{padding:6px 17px}
+.tools button.on,.lead .primary,dialog button.primary{border-image:url(img/ui/f_btn_normal.png) 9 6 fill/6px stretch;color:#fff6de;text-shadow:0 2px #592407}
+button:hover{filter:brightness(1.17)}button:active{transform:translateY(2px)}:focus-visible{outline:2px solid #ffe395;outline-offset:1px}
+.grid,.split{gap:12px}.split{margin:12px 0}.tools{gap:5px;margin-bottom:14px}
+.panel,dialog{background:none;border:12px solid transparent;border-image:url(img/ui/f_panel.png) 12 fill/12px stretch;border-radius:0;box-shadow:0 4px 8px #0005;image-rendering:pixelated}
+.panel{padding:10px 12px}.grid .panel{padding:6px 11px}.kpi{color:#f2d7b6;font-size:16px}.kpi img{margin-right:4px}.value{font-size:34px;color:#fff3d5;text-shadow:0 3px #160d09;margin:5px 0 0}.value span{color:#ebceb0}.pos,.link{color:#85e7ca}.neg{color:#ffa38b}
+.legend{color:#edddc9;font-size:14px}.legend i{background:#e6aa4f}.legend .dot{background:#86efd1}
+.plot text{fill:#efdcc5;font-size:14px}.plot path{stroke:#624637}.plot .bar{fill:#dea049;rx:1px}.plot g:hover rect.bar{fill:#ffc869}.plot line{stroke:#87efce;stroke-width:3}.plot circle{fill:#87efce;stroke:#204a40}
+#readout,.callout{border-radius:3px;color:#ffe1a9;background:#170f0d;border:1px solid #68452e}#readout{font-size:15px}
+.insight button{color:#ffeacc;background:none;border-top:1px solid #674831;padding:12px 2px;font-size:16px}
+.insight button:hover,.insight button.selected{background:#4b301e}.insight button:after{color:#ffc16b;font-size:25px}.insight button small{font-size:14px;color:#dfc4a9}.insight button:nth-child(2){color:#ffb999}.insight button:nth-child(3){color:#8be3c7}
+.students{padding:9px 0 0}.students>.flex,.students>p{padding:0 13px}.students input,.students select{font-size:15px}.scroll{scrollbar-color:#906642 #221712}
+th,th button{background:#503322;color:#ffdf9e;font-size:15px}th,td{border-bottom:1px solid #ffffff1f}.scroll td:nth-child(4){font-weight:bold}tbody tr:nth-child(even){background:#ffffff04}tbody tr:hover{background:#513825}.track{background:#160f0c;box-shadow:0 0 0 1px #5f422b;height:8px;border-radius:1px}.track i{background:#7ad8bb;border-radius:1px}.track i.low{background:#ff9166}
+dialog{color:#fff0d5;background:#201611;padding:16px}dialog::backdrop{background:#0b0604c7}dialog .panel{border:1px solid #795235;background:#1a110e;box-shadow:none}dialog .value{font-size:25px}
+.choice label,.mini div{background:#3a291f!important;border:1px solid #65492f;color:#fff0d4;border-radius:4px}.mini div.active{background:#1c4037!important;border-color:#487765;color:#b4f7dc}
+.choice label:has(input:checked){background:#663317!important}input[type=checkbox]{accent-color:#e77832}summary{color:#f6ce8f}
+}
+@media screen and (max-width:620px){
+.wrap b{font-size:17px}h1{font-size:26px}.lead button,.tools button,.students #reset,dialog button{font-size:14px;padding:5px 8px}.panel:not(.students),.grid .panel{padding:6px}.grid,.split{gap:7px}
+.grid .panel{border-width:8px;border-image-width:8px}.kpi{font-size:14px}.kpi img{margin:0}.value{font-size:25px}.value span{font-size:14px}.scroll td:first-child{background:#2c1e18}.scroll th:first-child{background:#503322}
+.plot text{font-size:12px}.lead p,small,.delta{font-size:13px}.tools input{font-size:13px}.legend{font-size:13px}dialog{padding:6px}
+}
+@media print{
+@page{size:A4 portrait;margin:12mm}
+body{color:#171717;background:white}header,button:not(.link):not(th button):not(.insight button){display:none}
+.panel,dialog,.insight button,.mini div,.callout,#readout,th,td,.scroll td:first-child,.scroll th:first-child,th button{background:white!important;color:#222;border-color:#ccc;box-shadow:none}
+.insight button{font-size:12px;padding:7px 2px}.insight button small{font-size:11px}h2{font-size:16px}.panel{break-inside:avoid}.students{break-inside:auto}.students>.flex{margin-bottom:6px}.students .muted{display:none}
+dialog[open]{border:0;max-height:none;height:auto}.scroll{overflow:visible}.mini div,.track{border:1px solid #bbb}body:has(dialog[open]) .mini{grid-template-columns:repeat(7,1fr)}
+}
+@media screen{
+input::placeholder{color:#cbb59d}
+.plot text.amount{font-weight:bold;fill:#ffe5aa}
+.plot svg{overflow:visible}
+}
+@media print{
+main .lead{margin:0 0 8px}main .lead h1{font-size:23px}main .split{margin:8px 0}
+main table td,main table th{padding:1px 4px;font-size:12px}main table button.link{padding:1px;font-size:12px}
+main td:first-child small{font-size:11px}main .value{margin:1px 0}main .kpi img{width:18px;height:18px}
+main #readout{display:none}main .insight button{padding:4px}main .insight .muted,main .insight>.flex small{display:none}
+main .students>.flex{padding:0 8px}main .students{padding:5px}
+dialog[open]{font-size:15px}dialog td,dialog th{font-size:14px;padding:7px}
+dialog .panel{padding:11px}dialog h3{margin-top:24px}
+}
+@media screen{header .wrap{flex-wrap:wrap;height:auto;padding-block:8px;gap:8px}#room{max-width:100%}#exit{margin-left:auto}}
+</style>
+<header><div class="wrap"><img src="img/logo-mark-256.png" alt=""><b>소드매스 마스터</b><select id="room" aria-label="학급"></select><button id="refresh">새로고침</button><button id="exit">닫기 ×</button></div></header>
+<main><div class="lead"><div><h1>학급 학습 리포트</h1><p id="period"></p></div><div class="flex"><button id="exclude">학생 제외 설정</button><button onclick="print()">인쇄 / PDF</button><button class="primary" id="csv">표 저장 (CSV) ↓</button></div></div>
+<div class="tools" id="ranges"></div>
+<div id="metrics" class="grid"></div>
+<div class="split"><section class="panel"><div class="flex between"><h2><img src="img/ui/gi_flag.png">학급 활동 추이</h2><div class="legend"><span><i></i>풀이 수</span><span><i class="dot"></i>정답률</span></div></div><div class="plot" id="chart"></div><div id="readout" aria-live="polite"></div></section>
+<section class="panel insight"><div class="flex between"><h2><img src="img/ui/gi_tip.png">지도 포인트</h2><small>눌러서 명단 보기</small></div><div id="insights"></div></section></div>
+<section class="panel students"><div class="flex between"><h2><img src="img/ui/gi_teach.png">학생별 현황 <small id="count"></small></h2><div class="flex"><select id="filter" aria-label="학생 필터"></select><input id="search" placeholder="이름 검색" aria-label="이름 검색"><button id="reset">전체 보기</button></div></div>
+<p class="muted" id="hint"></p><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
+<footer><details open><summary>집계 기준</summary><p id="rules"></p><p>업데이트 후 저장된 최근 90일 기록입니다. 제외 설정은 이 화면을 닫거나 새로고침하면 초기화됩니다.</p></details></footer></main>
+<dialog id="modal"></dialog>
+<script>
+const $=id=>document.getElementById(id),num=n=>n.toLocaleString('ko-KR'),round=n=>Math.round(n*10)/10,pct=n=>n==null?'–':round(n)+'%',day=86400000,
+date=i=>new Date(i*day).toISOString().slice(0,10),short=i=>date(i).slice(5).replace('-','/'),wd=i=>'일월화수목금토'[new Date(i*day).getUTCDay()],
+escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let students=[],units=[],roomName='',base=0,compare=false
+function loadReport({group,labels,classes,k,today,update,close}){
+ students=group;units=labels;base=today;excluded.clear()
+ $('room').replaceChildren(...classes.map(([v,name])=>new Option(name,v)))
+ $('room').value=k;roomName=$('room').selectedOptions[0]?.text||'학급 없음'
+ $('room').disabled=classes.length<2
+ $('room').onchange=e=>update(e.target.value)
+ $('refresh').onclick=()=>update(k);$('exit').onclick=close
+ choose(mode===5?2:mode)
+}
+function sum(log){let n=0,ok=0,sec=0,rev=0;for(let x of log){n+=x.n;ok+=x.ok;sec+=x.sec;rev+=x.rev}return{n,ok,sec,rev,acc:n?100*ok/n:null,days:new Set(log.filter(x=>x.n).map(x=>x.d)).size}}
+const span=(l,a,b)=>l.filter(x=>x.d>=a&&x.d<=b),diff=(a,b)=>a==null||b==null?null:round(a-b),fmtT=s=>s<60?round(s)+'초':Math.round(s/60)+'분'
+let start=base-3,end=base,mode=2,excluded=new Set(),key='i',dir=1,filter='전체 학생',list=[],visible=[],weak=0,series=[],from,to
+const ranges=['오늘','어제','이번 주','지난주','이번 달','기간 선택']
+function rangeBar(){
+ $('ranges').innerHTML=ranges.map((s,i)=>'<button data-range="'+i+'" class="'+(mode===i?'on':'')+'">'+s+'</button>').join('')+'<span></span>'+(mode===5?'<input id="a" type="date" aria-label="시작일" min="'+date(base-89)+'" max="'+date(base)+'" value="'+date(start)+'"> ~ <input id="b" type="date" aria-label="종료일" min="'+date(base-89)+'" max="'+date(base)+'" value="'+date(end)+'"><button id="apply">적용</button>':'<small>한국 시간 · 업데이트 이후 저장된 최근 90일</small>')
+}
+function choose(i){
+ mode=i;rangeBar()
+ if(i===5){draw();return}
+ const mon=base-(base+3)%7,first=base-new Date(base*day).getUTCDate()+1
+ ;[start,end]=[[base,base],[base-1,base-1],[mon,base],[mon-7,mon-1],[first,base]][i]
+ reset();draw()
+}
+function trend(v,suffix){return !compare||v==null?'비교 기록 없음':v===0?'변동 없음':'<b class="'+(v>0?'pos':'neg')+'">'+(v>0?'▲ ':'▼ ')+Math.abs(v)+suffix+'</b>'}
+const icons={prof:'img/ui/gi_prof.png',book:'img/ui/gi_book.png',target:'img/ui/gi_target.png',scroll:'img/ui/gi_scroll.png',refresh:'img/ui/gi_refresh.png'}
+function card(icon,title,val,extra,detail){return '<div class="panel"><div class="kpi"><img src="'+icons[icon]+'">'+title+'</div><div class="value">'+val+'<span> '+extra+'</span></div><div class="delta">'+detail+'</div></div>'}
+const low=(x)=>x.n>=10&&x.acc<60,up=x=>x.change>=10&&x.n>=10&&x.prev.n>=10
+function draw(){
+ let len=end-start+1
+ from=mode===2||mode===3?start-7:mode===4?start-new Date((start-1)*day).getUTCDate():start-len;to=from+len-1
+ compare=from>=Math.max(base-89,Date.UTC(2026,11,17)/day)&&to<start&&students.some(s=>!excluded.has(s.i)&&span(s.log,from,to).some(x=>x.n))
+ const label=(a,b)=>short(a)+(a!==b?' ~ '+short(b):'')
+ $('period').textContent=roomName+' · '+label(start,end)+(compare?' / 비교 기간 '+label(from,to):' / 비교 기록 없음')
+ $('exclude').textContent='학생 제외 설정'+(excluded.size?' ('+excluded.size+'명)':'')
+ list=students.filter(s=>!excluded.has(s.i)).map(s=>{
+ let log=span(s.log,start,end),prev=sum(span(s.log,from,to)),a=sum(log)
+ return {...a,log,prev,i:s.i,no:s.no,name:s.name,change:diff(a.acc,prev.acc),growth:a.n-prev.n}
+ })
+ const logs=list.flatMap(s=>s.log),total=sum(logs),old=sum(list.flatMap(s=>span(students[s.i].log,from,to))),active=list.filter(s=>s.n).length,prior=list.filter(s=>s.prev.n).length,
+ t=active?round(total.sec/active/60):null,pt=prior?round(old.sec/prior/60):null
+ $('metrics').innerHTML=card('prof','학습 참여',active,'/ '+list.length+'명',trend(active-prior,'명'))+card('book','총 풀이',num(total.n),'문제',trend(total.n-old.n,'문제'))+card('target','학급 정답률',pct(total.acc),'',trend(diff(total.acc,old.acc),'%p'))+card('scroll','참여자 평균 풀이 시간',t??'–',t==null?'':'분',trend(diff(t,pt),'분'))
+ const by=units.map((name,u)=>({name,u,...sum(logs.filter(x=>x.u===u))})).filter(x=>x.n>=10).sort((a,b)=>a.acc-b.acc)
+ weak=by[0]?.u??-1
+ const missing=list.filter(s=>!s.n).length,better=list.filter(up).length
+ $('insights').innerHTML=[['단원 복습',by.length?by[0].name+' · '+pct(by[0].acc):'집계 대기',by.length?'학급 정답률이 가장 낮아요. '+num(by[0].n)+'문제 풀이':'단원당 10문제부터 비교해요.'],['풀이 기록 없음','풀이 기록 없음 '+missing+'명','이 기간에 문제 풀이 기록이 없어요.'],['성장','정답률 10%p 이상 상승 · '+better+'명','두 기간 모두 10문제 이상 푼 학생 기준']].map(([f,v,h])=>'<button data-filter="'+f+'">'+v+'<small>'+h+'</small></button>').join('')
+ $('filter').innerHTML=['전체 학생','단원 복습','풀이 기록 없음','성장','정답률 60% 미만'].map(v=>'<option>'+v+'</option>').join('')
+ const hourly=len===1
+ series=Array.from({length:hourly?24:len},(_,k)=>({label:hourly?k+'시':short(start+k)+' '+wd(start+k),...sum(logs.filter(x=>hourly?x.h===k:x.d===start+k))}))
+ graph();table()
+ $('rules').textContent='참여는 1문제 이상 풀이 기준입니다. 학급 정답률은 전체 정답 수를 총 풀이 수로 나눈 값입니다. 시간은 문제를 푸는 데 쓴 시간의 합계이며, 평균은 참여자 기준입니다. 증감은 위 비교 기간을 기준으로 계산합니다. 단원 복습은 해당 단원의 정답률이 낮은 순서로 확인할 수 있습니다.'
+}
+function graph(){
+ const w=Math.max(300,$('chart').clientWidth),h=198,left=w<440?34:45,top=18,bottom=167,width=w-left-44,dx=width/series.length,ceil=Math.ceil(Math.max(4,...series.map(s=>s.n))/4)
+ let peak=Math.ceil(ceil/(ceil>50?50:5))*(ceil>50?50:5)*4
+ const x=i=>left+(i+.5)*dx,y=a=>bottom-(bottom-top)*a
+ let svg='<svg viewBox="0 0 '+w+' '+h+'" aria-label="풀이 수와 정답률 추이">'
+ for(let i=0;i<=4;i++){let yy=y(i/4);svg+='<path stroke="#e9e2d8" d="M'+left+' '+yy+'h'+width+'"/><text x="'+(left-6)+'" text-anchor="end" y="'+(yy+4)+'">'+peak*i/4+'</text><text x="'+(left+width+5)+'" y="'+(yy+4)+'">'+i*25+'%</text>'}
+ let pts='',last=false
+ series.forEach((s,i)=>{let xx=x(i),yy=y(s.n/peak),bw=Math.min(56,dx*.54)
+ svg+='<g><rect class="bar" x="'+(xx-bw/2)+'" y="'+yy+'" width="'+bw+'" height="'+(bottom-yy)+'" rx="3" fill="#397867"/>'
+ if(i%Math.max(1,Math.ceil((series.length>12?42:60)/dx))===0)svg+='<text text-anchor="middle" x="'+xx+'" y="188">'+(dx<55?s.label.split(' ')[0]:s.label)+'</text>'
+ if(s.n&&dx>78){let label=yy-7;if(Math.abs(label-4-y(s.acc/100))<14)label=Math.max(12,y(s.acc/100)-13)
+ svg+='<text class="amount" text-anchor="middle" x="'+xx+'" y="'+label+'">'+num(s.n)+'</text>'}
+ if(s.n){if(last)pts+='<line x1="'+x(i-1)+'" y1="'+y(series[i-1].acc/100)+'" x2="'+xx+'" y2="'+y(s.acc/100)+'" stroke="#bd5a1a" stroke-width="2.5"/>'
+ pts+='<circle cx="'+xx+'" cy="'+y(s.acc/100)+'" r="4.5" fill="#c55b18" stroke="#fffaf2" stroke-width="1.5"/>'}
+ last=!!s.n
+ svg+='<rect data-point="'+i+'" tabindex="0" aria-label="'+s.label+' '+s.n+'문제" x="'+(xx-dx/2)+'" width="'+dx+'" height="195" fill="transparent"/></g>'
+ })
+ $('chart').innerHTML=svg+'<g pointer-events="none">'+pts+'</g></svg>'
+ read(series.reduce((a,v,i)=>v.n>=series[a].n?i:a,0))
+}
+function read(i){let s=series[i];$('readout').textContent=s.label+'　·　'+num(s.n)+'문제　·　정답률 '+pct(s.acc)}
+const cols=[['i','번호 · 이름'],['n','풀이'],['ok','정답'],['acc','정답률'],['sec','풀이 시간'],['days','참여일'],['growth','풀이 증감'],['change','정답률 증감']]
+function rate(a){return a==null?'–':'<span class="track"><i style="width:'+a+'%" class="'+(a<60?'low':'')+'"></i></span>'+pct(a)}
+function table(){
+ document.querySelectorAll('#insights button').forEach(b=>b.classList.toggle('selected',b.dataset.filter===filter))
+ $('filter').value=filter
+ let unit=filter==='단원 복습'
+ visible=list.filter(s=>s.name.includes($('search').value.trim())).map(s=>{
+ if(!unit)return s
+ let cur=sum(s.log.filter(x=>x.u===weak)),p=sum(span(students[s.i].log,from,to).filter(x=>x.u===weak))
+ return {...s,...cur,prev:p,growth:cur.n-p.n,change:diff(cur.acc,p.acc)}
+ }).filter(s=>unit?s.n:filter==='풀이 기록 없음'?!s.n:filter==='성장'?up(s):filter==='정답률 60% 미만'?low(s):true)
+ visible.sort((a,b)=>a[key]==null?b[key]==null?0:1:b[key]==null?-1:dir*(a[key]-b[key])||a.i-b.i)
+ $('count').textContent=visible.length+'명'
+ $('hint').textContent=(unit?(units[weak]||'기록 없음')+' 단원만 표시 · ':filter==='정답률 60% 미만'?'10문제 이상 기준 · ':'')+'이름을 누르면 개인 기록을 볼 수 있어요. 열 제목으로 정렬할 수 있어요.'
+ $('head').innerHTML='<tr>'+cols.map(([k,v])=>'<th><button data-sort="'+k+'">'+v+(key===k?(dir===1?' ↑':' ↓'):'')+'</button></th>').join('')+'</tr>'
+ $('rows').innerHTML=visible.map(s=>'<tr><td><small>'+s.no+'</small><button class="link" data-id="'+s.i+'">'+escapeText(s.name)+'</button></td><td><b>'+num(s.n)+'</b></td><td>'+num(s.ok)+'</td><td>'+rate(s.acc)+'</td><td>'+fmtT(s.sec)+'</td><td>'+s.days+'일</td><td>'+trend(s.growth,'')+'</td><td>'+trend(s.change,'%p')+'</td></tr>').join('')||'<tr><td colspan="8">해당하는 학생이 없어요.</td></tr>'
+}
+function reset(){filter='전체 학생';dir=1;key='i';$('search').value=''}
+function narrow(v){reset();filter=v;if(v==='단원 복습')key='acc';table();$('count').scrollIntoView({block:'center'})}
+function dialog(title,body){
+ $('modal').innerHTML='<div class="flex between"><h2>'+title+'</h2><button onclick="this.closest(\'dialog\').close()">닫기 ×</button></div>'+body
+ $('modal').showModal();$('modal').scrollTop=0
+}
+function person(id){
+ const s=list.find(x=>x.i===id),d=units.map((name,u)=>({name,...sum(s.log.filter(x=>x.u===u))})).filter(x=>x.n).sort((a,b)=>a.acc-b.acc)
+ let start7=end-6
+ const days=Array.from({length:7},(_,k)=>{let i=start7+k,z=sum(students[id].log.filter(x=>x.d===i));return '<div class="'+(z.n?'active':'')+'">'+short(i)+' '+wd(i)+'<b>'+z.n+'문제</b>'+pct(z.acc)+'</div>'}).join('')
+ dialog(s.no+'번 '+escapeText(s.name)+' · 개인 학습 리포트','<p class="muted">'+short(start)+' ~ '+short(end)+'　/　전체 단원</p><div class="grid">'+card('book','푼 문제',num(s.n),'문제',trend(s.growth,'문제'))+card('target','정답률',pct(s.acc),'',trend(s.change,'%p'))+card('scroll','풀이 시간',fmtT(s.sec),'',s.n?'문제당 '+Math.round(s.sec/s.n)+'초':'기록 없음')+card('refresh','오답 복습',s.rev,'회','참여 '+s.days+'일')+'</div><h3>단원별 기록</h3><div class="scroll"><table><thead><tr><th>단원</th><th>정답 / 풀이</th><th>정답률</th><th>오답 복습</th></tr></thead><tbody>'+d.map(x=>'<tr><td>'+x.name+'</td><td>'+x.ok+' / '+x.n+'</td><td>'+rate(x.acc)+'</td><td>'+x.rev+'회</td></tr>').join('')+'</tbody></table></div><div class="callout">'+(!d.length?'이 기간에는 문제를 푼 기록이 없어요.':d[0].n<10?'풀이 수가 적은 단원이 있어요. 더 풀어 본 뒤 정답률을 비교해 보세요.':d[0].acc<80?'‘'+d[0].name+'’ 단원에서 '+(d[0].n-d[0].ok)+'문제를 틀렸어요. 풀이 과정을 말로 설명해 보게 해 주세요.':'모든 학습 단원의 정답률이 80% 이상이에요. 실제 상황에 적용하는 문제를 함께 풀어 보세요.')+'</div><h3>종료일까지 최근 7일</h3><div class="mini">'+days+'</div><div class="flex" style="margin-top:20px"><button onclick="print()">개인 리포트 인쇄 / PDF</button></div>')
+}
+$('exclude').onclick=()=>{
+ dialog('집계에서 제외할 학생','<p class="muted">체크한 학생은 모든 기간의 집계와 표에서 빠져요. 실제 기록은 바뀌지 않아요.</p><div class="choice">'+students.map(({name:n,no},i)=>'<label><input type="checkbox" value="'+i+'" '+(excluded.has(i)?'checked':'')+'>'+no+' '+escapeText(n)+'</label>').join('')+'</div><div class="flex between"><button id="none">선택 해제</button><button class="primary" id="save">적용</button></div>')
+ $('none').onclick=()=>document.querySelectorAll('.choice input').forEach(x=>x.checked=false)
+ $('save').onclick=()=>{excluded=new Set([...document.querySelectorAll('.choice :checked')].map(x=>+x.value));$('modal').close();reset();draw()}
+}
+$('ranges').onclick=e=>{
+ let k=e.target.dataset.range
+ if(k!=null)choose(+k)
+ if(e.target.id==='apply'){let a=$('a').valueAsNumber/day,b=$('b').valueAsNumber/day;if(!(a<=b&&b<=base&&a>=base-89))return alert('최근 90일 이내의 기간을 선택하세요.');start=a;end=b;reset();draw()}
+}
+for(let type of ['pointerover','focusin','click'])$('chart').addEventListener(type,e=>{if(e.target.dataset.point!=null)read(+e.target.dataset.point)})
+$('insights').onclick=e=>{let b=e.target.closest('button');if(b)narrow(b.dataset.filter)}
+$('filter').onchange=e=>narrow(e.target.value)
+$('reset').onclick=()=>{reset();table()}
+$('search').oninput=table
+$('head').onclick=e=>{let k=e.target.dataset.sort;if(k){dir=k===key?-dir:k==='i'?1:-1;key=k;table()}}
+$('rows').onclick=e=>{if(e.target.dataset.id!=null)person(+e.target.dataset.id)}
+$('csv').onclick=()=>{
+ let data=[[roomName,date(start),date(end),filter,filter==='단원 복습'?units[weak]:'전체 단원'],['번호','이름','풀이','정답','정답률','풀이 시간(초)','참여일','풀이 증감','정답률 증감(%p)'],...visible.map(s=>[s.no,s.name,s.n,s.ok,pct(s.acc),round(s.sec),s.days,compare?s.growth:'',compare?s.change??'':''])]
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+data.map(r=>r.map(v=>{let t=String(v);if(typeof v==='string'&&/^\s*[=+@-]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'}).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='학습리포트_'+date(start)+'_'+date(end)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+window.onresize=()=>{if(series.length&&!window.matchMedia('print').matches)graph()}
+if(window===parent)document.body.textContent='교사 계정으로 로그인한 뒤 학습 리포트를 열어 주세요.'
+</script></html>
