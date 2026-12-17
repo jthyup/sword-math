@@ -6950,15 +6950,29 @@ const teacherGuide={
      '<div class="row" style="margin-bottom:8px"><b>측정 기록 예시</b><span class="field">↓ 엑셀 다운로드</span></div><div class="line"><span>학생</span><span>풀이</span><span>정답률</span></div><div class="line"><span>학생 1</span><b>20문제</b><b>90%</b></div><div class="line"><span>학생 2</span><b>16문제</b><b>75%</b></div>']
   ]
 };
-function teacherWalkthrough(key,openTab){
-  const dlg=$('teachGuide'),pages=teacherGuide.pages;
+const reportGuide={
+  id:'report-1',name:'학습 리포트',
+  pages:[
+    ['이번 주에 몇 문제를 풀었을까요?',
+     '화면 위 <b>학습 리포트</b>에서 기간을 고르세요. 학습 측정을 시작하지 않아도 학생이 업데이트 후 푼 문제가 자동으로 집계돼요. 최근 90일까지 볼 수 있어요.',
+     '<div class="row"><b>📊 학습 리포트</b><small>예시</small></div><div class="row"><span>오늘</span><span class="action">이번 주</span><span>이번 달</span><span>기간 선택</span></div><div class="row"><b>참여 21 / 24명</b><b>총 480문제</b><b>정답률 85%</b></div>'],
+    ['복습이 필요한 단원을 찾아보세요',
+     '<b>지도 포인트 → 단원 복습</b>을 누르면 학급에서 10문제 이상 푼 단원 중 정답률이 가장 낮은 단원과 학생별 결과가 보여요. <b>전체 보기</b>로 돌아올 수 있어요.',
+     '<div class="row"><b>지도 포인트</b><small>예시</small></div><div class="row"><span class="action">단원 복습</span><b>3-1 나눗셈 · 65%</b></div><div class="line"><span>학생 1</span><b>10문제</b><b>60%</b></div><div class="line"><span>학생 2</span><b>10문제</b><b>70%</b></div>'],
+    ['이름을 눌러 개인 기록을 열어 보세요',
+     '<b>학생별 현황</b>에서 이름을 누르면 단원별 정답률과 오답 복습 횟수를 볼 수 있어요. 학급·개인 리포트는 <b>인쇄 / PDF</b>로, 현재 표는 <b>표 저장</b>으로 내려받으세요.',
+     '<div class="row"><b>학생 1 · 개인 학습 리포트</b><small>예시</small></div><div class="line"><span>나눗셈</span><b>6 / 10</b><b>복습 2회</b></div><div class="row"><span>학급 집계에서 연습 계정을 빼려면</span><span class="field">학생 제외 설정</span></div>']
+  ]
+};
+function teacherWalkthrough(key,openTab,guide=teacherGuide){
+  const dlg=$('teachGuide'),pages=guide.pages;
   let i=0;
   function paint(){
-    $('guideStep').textContent=teacherGuide.name+'　'+(i+1)+' / '+pages.length;
+    $('guideStep').textContent=guide.name+'　'+(i+1)+' / '+pages.length;
     $('guideTitle').textContent=pages[i][0];$('guideCopy').innerHTML=pages[i][1];$('guideDemo').innerHTML=pages[i][2];
     $('guideBack').style.visibility=i?'visible':'hidden';
     $('guideDots').innerHTML=pages.map((_,n)=>'<i class="'+(n===i?'on':'')+'"></i>').join('');
-    $('guideNext').textContent=i===pages.length-1?(openTab?'학습 측정 열기':'학습 측정으로 돌아가기'):'다음 →';
+    $('guideNext').textContent=i===pages.length-1?guide.name+(openTab?' 열기':guide===reportGuide?'로 돌아가기':'으로 돌아가기'):'다음 →';
     $('guideSkip').textContent=i===pages.length-1?'닫기 ✕':'건너뛰기 ✕';
     dlg.scrollTop=0
   }
@@ -6972,11 +6986,13 @@ function teacherWalkthrough(key,openTab){
 $('studyReplay').onclick=()=>{if(studyAllowed())teacherWalkthrough(null)};
 function offerTeacherGuide(){
   if(!studyAllowed()||!auth.currentUser||!$('gate').hidden)return;
-  const key='sm-teach-'+teacherGuide.id+'-'+auth.currentUser.uid;
-  try{if(localStorage.getItem(key))return}catch(e){}
+  const keyFor=g=>'sm-teach-'+g.id+'-'+auth.currentUser.uid;
+  let guide=reportGuide;
+  try{guide=[reportGuide,teacherGuide].find(g=>!localStorage.getItem(keyFor(g)))}catch(e){}
+  if(!guide)return;
   if(study.list[0]?.b>Date.now()||study.prep||!$('studyModal').hidden)return;
   if(document.querySelector('.gate:not([hidden]),dialog[open]')){setTimeout(offerTeacherGuide,800);return}
-  teacherWalkthrough(key,()=>$('studyTop').click())
+  teacherWalkthrough(keyFor(guide),guide===reportGuide?openActivity:()=>$('studyTop').click(),guide)
 }
 
 function studyScope(x){
@@ -7056,10 +7072,10 @@ function openActivity(){
       }
       return {i,no:+s.no||0,name:String(s.name||''),log}
     });
-    frame.contentWindow.loadReport({group,labels:[...UNITS.map(u=>u.sem+' '+u.name),'기타 문제'],classes:keys.map(v=>[v,studyName(v)]),k,today:activityDay(Date.now()),update,close:closeActivity})
+    frame.contentWindow.loadReport({group,labels:[...UNITS.map(u=>u.sem+' '+u.name),'기타 문제'],classes:keys.map(v=>[v,studyName(v)]),k,today:activityDay(Date.now()),update,close:closeActivity,replay:()=>{if(activityWindow===dlg&&studyAllowed())teacherWalkthrough(auth.currentUser?'sm-teach-'+reportGuide.id+'-'+auth.currentUser.uid:null,null,reportGuide)}})
   };
   frame.onload=()=>{if(frame.contentWindow?.loadReport)update(study.key);else{closeActivity();alert('학습 리포트를 불러오지 못했어요. 새로고침 후 다시 열어 주세요.')}};
-  frame.src='report.html?v=1.14.0';dlg.append(frame);document.body.append(dlg);dlg.showModal();
+  frame.src='report.html?v=1.14.1';dlg.append(frame);document.body.append(dlg);dlg.showModal();
   dlg.onclose=()=>{if(activityWindow===dlg)closeActivity()}
 }
 for(const id of ['reportTop','reportTab','reportHud'])$(id).onclick=openActivity;
@@ -8895,8 +8911,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.14.0';
+const APP_VER='1.14.1';
 const PATCH=[
+ {v:'1.14.1',d:'2026-12-17',items:[['📊 학습 리포트 사용법을 첫 접속 때 안내해요. 리포트 상단에서 튜토리얼을 다시 볼 수 있어요.',true]]},
  {v:'1.14.0',d:'2026-12-17',items:[['📊 학습 리포트에서 업데이트 이후 우리 반의 일별·주별·월별 풀이와 학생별 성장을 보고 인쇄하거나 표로 저장할 수 있어요.',true]]},
  {v:'1.13.0',d:'2026-12-17',items:[['랭킹 → 명예의 전당에서 끝난 시즌의 우리 학교 10등까지 볼 수 있어요. 첫 시상식은 12월 21일이에요.'],['프로필에서 모은 시즌 배지를 보고 대장간에 표시할 대표 배지를 골라 보세요.']]},
  {v:'1.12.1',d:'2026-12-17',items:[['일반 파괴 방지 부적은 3개까지 모아 두고 파괴될 때 1개씩 써요. +150 이상 전용 고강 부적은 그대로 1개까지 보관해요.']]},

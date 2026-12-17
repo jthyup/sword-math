@@ -69,7 +69,7 @@ dialog .panel{padding:11px}dialog h3{margin-top:24px}
 }
 @media screen{header .wrap{flex-wrap:wrap;height:auto;padding-block:8px;gap:8px}#room{max-width:100%}#exit{margin-left:auto}}
 </style>
-<header><div class="wrap"><img src="img/logo-mark-256.png" alt=""><b>소드매스 마스터</b><select id="room" aria-label="학급"></select><button id="refresh">새로고침</button><button id="exit">닫기 ×</button></div></header>
+<header><div class="wrap"><img src="img/logo-mark-256.png" alt=""><b>소드매스 마스터</b><select id="room" aria-label="학급"></select><button id="replay">↻ 튜토리얼 다시 보기</button><button id="refresh">새로고침</button><button id="exit">닫기 ×</button></div></header>
 <main><div class="lead"><div><h1>학급 학습 리포트</h1><p id="period"></p></div><div class="flex"><button id="exclude">학생 제외 설정</button><button onclick="print()">인쇄 / PDF</button><button class="primary" id="csv">표 저장 (CSV) ↓</button></div></div>
 <div class="tools" id="ranges"></div>
 <div id="metrics" class="grid"></div>
@@ -84,12 +84,13 @@ const $=id=>document.getElementById(id),num=n=>n.toLocaleString('ko-KR'),round=n
 date=i=>new Date(i*day).toISOString().slice(0,10),short=i=>date(i).slice(5).replace('-','/'),wd=i=>'일월화수목금토'[new Date(i*day).getUTCDay()],
 escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let students=[],units=[],roomName='',base=0,compare=false
-function loadReport({group,labels,classes,k,today,update,close}){
+function loadReport({group,labels,classes,k,today,update,close,replay}){
  students=group;units=labels;base=today;excluded.clear()
  $('room').replaceChildren(...classes.map(([v,name])=>new Option(name,v)))
  $('room').value=k;roomName=$('room').selectedOptions[0]?.text||'학급 없음'
  $('room').disabled=classes.length<2
  $('room').onchange=e=>update(e.target.value)
+ $('replay').onclick=replay
  $('refresh').onclick=()=>update(k);$('exit').onclick=close
  choose(mode===5?2:mode)
 }

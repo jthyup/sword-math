@@ -32,15 +32,29 @@ with sync_playwright() as p:
     t.set_default_timeout(6500)
     t.goto(url)
     t.wait_for_timeout(800)
+    t.evaluate('window.__noNews=false')
     t.evaluate("window.__googleEmail='kim@example.com'")
     t.click('#teacherLogin')
-    t.wait_for_timeout(1850)
-    t.click('#reportTop')
+    t.wait_for_selector('#teachGuide[open]')
+    assert '학습 리포트' in t.inner_text('#guideStep')
+    t.click('#guideNext')
+    t.click('#guideBack')
+    t.click('#guideNext')
+    t.click('#guideNext')
+    assert t.inner_text('#guideNext')=='학습 리포트 열기'
+    t.click('#guideNext')
     f=t.frame_locator('iframe[title="학급 학습 리포트"]')
     def click(s): f.locator(s).click()
     def total(): return f.locator('#metrics .value').nth(1).inner_text().split()[0]
     click('[data-range="0"]')
     assert total()=='11',total()
+    t.wait_for_function("Object.keys(localStorage).some(k=>k.startsWith('sm-teach-report-1-')&&localStorage[k]==='1')")
+    click('#replay')
+    t.click('#guideNext')
+    t.click('#guideNext')
+    assert t.inner_text('#guideNext')=='학습 리포트로 돌아가기'
+    t.click('#guideNext')
+    assert total()=='11'
     assert f.locator('#rows tr').count()==2
     click('#rows [data-id="1"]')
     assert '7번 이하늘' in f.locator('#modal').inner_text() and '2회' in f.locator('#modal').inner_text()
