@@ -1499,7 +1499,7 @@ button.bt.use,button.bt.pvbtn,.qar,.lockbtn{border-width:6px!important;border-im
 @media(max-width:600px){.card:not(.towercard){padding:8px}.tabs button{padding:6px 10px;font-size:14px}.btn{font-size:17px}.wxcard,.hcard,.fcard{padding:6px!important}}
 .gi.px{image-rendering:pixelated}img.gi{display:inline-block;width:1.3em!important;height:1.3em!important;max-width:none;vertical-align:-.3em;margin:0 .08em;object-fit:contain;pointer-events:none}
 .btg div{justify-content:flex-start!important;align-items:center}.btg div b{margin-left:auto}
-.shopcard.one .shopcat{display:none}
+.shopcard.one .shopcat,.shopcard:not(.one) #merchant:not([hidden]){display:none}
 #studyWait{max-width:none;max-height:none;width:100vw;height:100dvh;inset:0;margin:0;padding:12px;border:0;box-sizing:border-box;background:radial-gradient(ellipse at 50% 72%,#49251a,#170e10 75%);color:#ffeed8;text-align:center;font-family:Warhaven,sans-serif}
 #studyWait[open]{display:grid;place-items:center}
 #studyWait::backdrop{background:#110b0a}
@@ -1681,7 +1681,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 </section>
 <section class="card shelfcard shopcard" data-panel="shop">
   <div class="shelfhead"><h2><i class="pi big" style="--i:url(img/ui/ic_bag.png)" aria-hidden="true"></i> <span id="shopTitle">상점</span></h2><span class="goldpill">가진 골드 <b id="shopGold">0</b></span><button class="ghost eqx pex" type="button" aria-label="닫기">✕ 닫기</button></div>
-  <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true"><i class="pi" style="--i:url(img/ui/ic2_pic.png)" aria-hidden="true"></i>강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_hammer.png)" aria-hidden="true"></i>망치</button><button class="chip" data-stab="sword" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_sword.png)" aria-hidden="true"></i>검</button><button class="chip" data-stab="frag" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_puzzle.png)" aria-hidden="true"></i>검 조각·복구</button><button class="chip" data-stab="cos" aria-pressed="false"><i class="pi" style="--i:url(img/ui/co_hat_wizard.png)" aria-hidden="true"></i>꾸미기·강화권</button><button class="chip" data-stab="etc" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_gift.png)" aria-hidden="true"></i>기타</button></div>
+  <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true"><i class="pi" style="--i:url(img/ui/ic2_pic.png)" aria-hidden="true"></i>강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_hammer.png)" aria-hidden="true"></i>망치</button><button class="chip" data-stab="sword" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_sword.png)" aria-hidden="true"></i>검</button><button class="chip" data-stab="frag" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_puzzle.png)" aria-hidden="true"></i>검 조각·복구</button><button class="chip" data-stab="cos" aria-pressed="false"><i class="pi" style="--i:url(img/ui/co_hat_wizard.png)" aria-hidden="true"></i>골드 꾸미기</button><button class="chip" data-stab="ticket" aria-pressed="false">🎟 강화권 상점</button><button class="chip" data-stab="etc" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_gift.png)" aria-hidden="true"></i>기타</button></div>
   <div class="shoppv" id="shopPv"><canvas class="wxcv" id="pvWxCv" aria-hidden="true"></canvas><span id="shopPvName"></span></div>
   <div id="wxBox" hidden></div>
   <div class="shopgrid" id="shopGrid"></div>
@@ -5315,7 +5315,7 @@ document.addEventListener('submit',async e=>{
 const CUR={
  tk:{ic:'🎫',nm:'강화권',n:()=>test?'∞':S.tk,
   get:['문제 맞히기: 1장 (📝 문장제·어려운 문제는 2장)','특훈의 방 탈출: +2장','시험의 탑 10층마다 첫 돌파 보상','시즌 순위 보상 (1~10등)','상점 「검 조각」: 조각 10개 → 1장','보스 정수 상점: 정수 4개 → 5장'],
-  use:['강화 1번에 1장 (5장·10장·연속 강화도 1번에 1장씩)','상점 주인 → 강화권 상점에서 고강 파괴 방지 부적과 신화 꾸미기 구입']},
+  use:['강화 1번에 1장 (5장·10장·연속 강화도 1번에 1장씩)','메뉴 → 상점 → 강화권 상점 또는 상점 주인에게서 고강 파괴 방지 부적과 신화 꾸미기 구입']},
  gold:{ic:'🪙',nm:'골드',n:()=>S.gold,
   get:['검 팔기 (단계가 높을수록 많이)','반 협동 보스 처치 보상','시험의 탑 10층마다 첫 돌파 보상','남은 보스 공격권: 주가 바뀌면 1장에 100골드','상점 「검 조각」: 조각 10개 → 300골드','보스 정수 상점: 정수 6개 → 2만 골드'],
   use:['상점: 강화대 배경·망치·검·꾸미기·기타','망치 강화 (장비 탭 망치 가방)','부서진 검 되살리기 (상점 「검 조각·복구」)'],go:['상점 가기',()=>setTab('shop')]},
@@ -8911,8 +8911,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.14.1';
+const APP_VER='1.14.2';
 const PATCH=[
+ {v:'1.14.2',d:'2026-12-17',items:[['메뉴 → 상점에서 🎟 강화권 상점을 바로 열어 고강 파괴 방지 부적과 신화 꾸미기를 살 수 있어요.']]},
  {v:'1.14.1',d:'2026-12-17',items:[['📊 학습 리포트 사용법을 첫 접속 때 안내해요. 리포트 상단에서 튜토리얼을 다시 볼 수 있어요.',true]]},
  {v:'1.14.0',d:'2026-12-17',items:[['📊 학습 리포트에서 업데이트 이후 우리 반의 일별·주별·월별 풀이와 학생별 성장을 보고 인쇄하거나 표로 저장할 수 있어요.',true]]},
  {v:'1.13.0',d:'2026-12-17',items:[['랭킹 → 명예의 전당에서 끝난 시즌의 우리 학교 10등까지 볼 수 있어요. 첫 시상식은 12월 21일이에요.'],['프로필에서 모은 시즌 배지를 보고 대장간에 표시할 대표 배지를 골라 보세요.']]},
@@ -10358,7 +10359,7 @@ document.addEventListener('click',e=>{
   const co=e.target.closest('[data-cosoff]');
   if(co){if(S.wear)delete S.wear[co.dataset.cosoff];render();save();$('shopMsg').textContent='벗었어요.';return}
   const stb=e.target.closest('[data-stab]');
-  if(stb){shopTab=stb.dataset.stab;ticketPv='';renderShop();$('shopMsg').textContent=shopTab==='cos'?'골드 꾸미기와 강화권 상점을 골라 보세요.':shopTab==='etc'?'처음 정하는 랭킹 별명은 무료예요. 그 뒤로 바꾸려면 변경권이 필요해요.':shopTab==='sword'?'검이 깨져서 처음부터 하기 힘들 때, 골드나 검 조각으로 +10·+15·+20 검을 사서 다시 시작할 수 있어요.':shopTab==='frag'?'검이 부서지면 그 강화 단계만큼 검 조각을 받아요. 조각은 강화권·골드·주문서·부적·방패·검으로 바꾸거나 업적을 채우는 데 써요.':shopTab==='ham'?'망치를 바꾸면 강화 확률이 오르고 특별한 효과가 생겨요. 비싼 망치일수록 강해요.':'보관함의 무기를 팔면 골드를 받아요. 산 배경은 언제든 바꿔 쓸 수 있고, 그림을 누르면 위에서 크게 볼 수 있어요.';return}
+  if(stb){shopTab=stb.dataset.stab;ticketPv='';renderShop();$('shopMsg').textContent=shopTab==='ticket'?'강화권으로 사면 꾸미기는 바로 입고, 부적은 필요할 때 자동으로 써요.':shopTab==='cos'?'그림을 누르면 미리 입어 볼 수 있어요.':shopTab==='etc'?'처음 정하는 랭킹 별명은 무료예요. 그 뒤로 바꾸려면 변경권이 필요해요.':shopTab==='sword'?'검이 깨져서 처음부터 하기 힘들 때, 골드나 검 조각으로 +10·+15·+20 검을 사서 다시 시작할 수 있어요.':shopTab==='frag'?'검이 부서지면 그 강화 단계만큼 검 조각을 받아요. 조각은 강화권·골드·주문서·부적·방패·검으로 바꾸거나 업적을 채우는 데 써요.':shopTab==='ham'?'망치를 바꾸면 강화 확률이 오르고 특별한 효과가 생겨요. 비싼 망치일수록 강해요.':'보관함의 무기를 팔면 골드를 받아요. 산 배경은 언제든 바꿔 쓸 수 있고, 그림을 누르면 위에서 크게 볼 수 있어요.';return}
   const uh=e.target.closest('[data-useham]');
   if(uh){S.ham=uh.dataset.useham==='wood'?'':uh.dataset.useham;if(S.ham2===S.ham)S.ham2='';render();save();$('shopMsg').textContent=`'${curHam().name}'(으)로 바꿨어요.`;return}
   const shb=e.target.closest('[data-subham]');
