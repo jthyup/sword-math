@@ -20,6 +20,9 @@ with sync_playwright() as p:
         assert t.locator('#mnSearch').bounding_box()['height']<=50
         assert t.locator('#mnView').bounding_box()['height']>350
         assert role in t.get_attribute('#mnDl','href')
+        assert t.is_visible('#mnPrint') == (role == 'student')
+        if role == 'student':
+            assert t.request.get(t.eval_on_selector('#mnPrint','a=>a.href')).body().startswith(b'%PDF-')
         if '--export' in sys.argv:
             t.wait_for_timeout(350)
             t.screenshot(path='tmp/manual-'+role+'.png')

@@ -1018,6 +1018,9 @@ body.roomMode section.game:not(.tabhide) .side .combo i{font-size:11px;padding:2
 @media(prefers-reduced-motion:reduce){.bosscard *{animation-duration:.01s!important;transition:none!important}}
 .mnbtn{border-color:#74c0fc!important;color:#d0ebff!important;background:rgba(116,192,252,.12)!important}
 #mnModal{z-index:1200}
+#mnModal .mnFiles{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+#mnModal #mnPrint[hidden]{display:none!important}
+@media(max-width:530px){#mnModal .mnFiles{gap:4px}#mnModal .mnFiles>*{font-size:14px;padding:7px 5px}}
 #mnModal .mnbox{height:min(92dvh,900px);max-height:92dvh;width:min(100%,800px);max-width:800px}
 #mnModal #mnSearch{flex:0 0 42px!important;min-height:42px!important;max-height:42px!important;width:100%;margin:4px 0 10px;padding:9px 12px;background:#1a100b;color:#fff2dd;border:1px solid #8b6340;border-radius:5px;font:16px 'Malgun Gothic',sans-serif;box-sizing:border-box}
 #mnSearch::placeholder{color:#d8c1a7}
@@ -9476,8 +9479,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.16.0';
+const APP_VER='1.16.1';
 const PATCH=[
+ {v:'1.16.1',d:'2026-12-17',items:[['학생용 설명서에서 A4 한 장짜리 흑백 인쇄용 PDF를 열 수 있어요.']]},
  {v:'1.16.0',d:'2026-12-17',items:[['로그인 화면에서 학생용·선생님용 사용 설명서를 검색하고 새 안내 이미지를 내려받을 수 있어요.'],['관리 홈, 소드매스 길잡이, 자동 오류 처리 안내를 추가했어요. 관리 홈에서 다시 보거나 오른쪽 아래 마법사에게 기능을 물어보세요.',true]]},
  {v:'1.15.1',d:'2026-12-17',items:[['오류 신고 때 대장장이가 도와줄 수 있는 내용은 먼저 알려 줘요. 해결되지 않으면 선생님께 보낼 수 있어요.'],['관리 홈과 오류 신고에서 날짜별 자동 안내와 학생 해결 결과를 확인할 수 있어요.','a']]},
  {v:'1.15.0',d:'2026-12-17',items:[['다른 창에 잠깐 다녀오면 같은 버전에서도 새로고침되던 문제를 고쳤어요.'],['관리 홈에서 오늘의 학습 현황과 최근 7일 추이, 도움 요청을 확인하고 왼쪽 메뉴에서 학습 측정과 리포트를 열 수 있어요.',true],['전체 학교 현황과 교사 승인, 오류 신고를 관리 홈에서 확인할 수 있어요.','a']]},
@@ -9835,7 +9839,7 @@ function mnRender(){
   $('mnView').scrollTop=0
 }
 function mnShow(k){
-  mnRole=k;$('mnSearch').value='';
+  mnRole=k;$('mnSearch').value='';$('mnPrint').hidden=k!=='student';
   $('mnDl').href='img/manual/manual-'+k+'.jpg?v=1.16.0';
   $('mnDl').download='소드매스마스터_'+(k==='teacher'?'선생님':'학생')+'설명서.jpg';
   document.querySelectorAll('[data-mn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mn===k));
@@ -11233,7 +11237,7 @@ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')giNode(
 <div class="gate" id="mnModal" hidden><div class="gbox mnbox" role="dialog" aria-modal="true" aria-labelledby="mnT"><h2 id="mnT">📖 소드매스 마스터 사용 설명서</h2><div class="chips mnchips"><button class="chip" data-mn="student" aria-pressed="true" type="button">🧒 학생용</button><button class="chip" data-mn="teacher" aria-pressed="false" type="button">🧑‍🏫 선생님용</button></div>
   <input id="mnSearch" type="search" placeholder="기능 검색 · 비밀번호, 측정, 오류 신고" aria-label="사용 설명서 검색" maxlength="40">
   <div class="mnview" id="mnView" tabindex="0"></div>
-  <div class="actions"><span class="note">전체 설명서는 JPG로 저장할 수 있어요.</span><span style="display:flex;gap:8px"><a class="btn mndl" id="mnDl" href="img/manual/manual-student.jpg" download="소드매스마스터_학생설명서.jpg">⬇️ JPG 내려받기</a><button class="ghost" id="mnClose" type="button">닫기</button></span></div></div></div>
+  <div class="actions"><span class="mnFiles"><a id="mnPrint" class="btn mndl" href="output/pdf/student-manual.pdf" target="_blank" rel="noopener">흑백 인쇄용 PDF</a><a class="btn mndl" id="mnDl" href="img/manual/manual-student.jpg" download="소드매스마스터_학생설명서.jpg">⬇️ JPG 내려받기</a><button class="ghost" id="mnClose" type="button">닫기</button></span></div></div></div>
 <div class="gate" id="btModal" hidden><div class="gbox btbox" role="dialog" aria-modal="true" aria-labelledby="btT">
   <h2 id="btT"><img class="gi" src="img/ui/gi_boom.png" alt="">검이 부서졌어요… 하지만 괜찮아요!</h2>
   <p class="lead">부서진 검은 <b style="color:#74c0fc"><img class="gi" src="img/ui/gi_frag.png" alt="">검 조각</b>이 돼요. 강화 단계만큼 조각을 받아요. (+30 검 → 조각 30개)</p>
