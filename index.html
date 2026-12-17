@@ -1017,7 +1017,20 @@ body.roomMode section.game:not(.tabhide) .side .combo i{font-size:11px;padding:2
 @media(max-width:860px){.bwrap{grid-template-columns:1fr}.bwrap>.brwc{grid-column:auto}.bwrap>.bgate,.bwrap>.barena{grid-row:auto}.barena{height:500px}.bboss{width:290px;height:290px;margin-left:-145px;top:86px}.bme{width:100px;height:100px;right:8px}.bme .arc{left:-38px;top:0;width:176px;height:176px}.bdmg{font-size:24px}.bdmg.crit{font-size:34px}.bdmg.crit::before{font-size:16px}.bweeks{gap:5px}.bwk img{height:52px}.bwk .n{font-size:11px}.bhero{height:160px}.bhero img{height:150px}.bctrl{max-width:62%;gap:5px}.bmy{font-size:12px;padding:5px 8px}.bmy .f{display:none}.bbtn{font-size:17px;min-height:44px;padding:0 18px}.bbtn.gray{min-height:36px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.bosscard *{animation-duration:.01s!important;transition:none!important}}
 .mnbtn{border-color:#74c0fc!important;color:#d0ebff!important;background:rgba(116,192,252,.12)!important}
-#mnModal{z-index:40}.mnbox{width:min(100%,720px);display:flex;flex-direction:column;max-height:94vh}.mnbox h2{color:#ffd27a;margin:0 0 6px}
+#mnModal{z-index:1200}
+#mnModal .mnbox{height:min(92dvh,900px);max-height:92dvh;width:min(100%,800px);max-width:800px}
+#mnModal #mnSearch{flex:0 0 42px!important;min-height:42px!important;max-height:42px!important;width:100%;margin:4px 0 10px;padding:9px 12px;background:#1a100b;color:#fff2dd;border:1px solid #8b6340;border-radius:5px;font:16px 'Malgun Gothic',sans-serif;box-sizing:border-box}
+#mnSearch::placeholder{color:#d8c1a7}
+#mnPaper{font:16px/1.65 'Malgun Gothic',sans-serif;text-align:left;color:#fff0d8;background:#1e1410;padding:13px;word-break:keep-all;overflow-wrap:anywhere}
+#mnPaper .mnCover{font:bold 28px/1.4 Warhaven,sans-serif;background:linear-gradient(90deg,#291a11 0%,#291a11ee 35%,transparent 85%),url(img/forge/room.webp) -47% 65% / 144% auto;border:2px solid #926238;padding:14px 18px;color:#ffedcb}
+#mnPaper .mnCover b{font:700 16px Warhaven,sans-serif;color:#ffcf7e}
+#mnPaper section{background:#302019;border:1px solid #67452e;padding:14px 17px;margin-top:10px;border-radius:5px}
+#mnPaper h3{font:700 20px Warhaven,sans-serif;color:#ffda96;margin:0;display:flex;align-items:center;gap:8px}
+#mnPaper h3 img{width:26px;height:26px;image-rendering:pixelated}
+#mnPaper p{margin:7px 0;color:#fff0d8;font:inherit}
+#mnPaper strong{display:block;color:#9be2c8;font-size:15px}
+@media(max-width:530px){#mnPaper{padding:6px;font-size:15px}#mnPaper section{padding:11px}#mnPaper h3{font-size:18px}#mnModal .actions .note{display:none}#mnPaper .mnCover{font-size:22px}}
+.mnbox{width:min(100%,720px);display:flex;flex-direction:column;max-height:94vh}.mnbox h2{color:#ffd27a;margin:0 0 6px}
 .mnview{flex:1;min-height:0;overflow:auto;border-radius:12px;border:1.5px solid var(--line);background:#140c08;-webkit-overflow-scrolling:touch}
 .mnview img{display:block;width:100%;height:auto}
 .mnbox .actions{margin-top:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.mnbox .note{margin:0}
@@ -1764,6 +1777,12 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
   <div id="schBox"></div>
 </section>
 <style id="dhStyle">
+#teacher .staffQuickTitle{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;margin:12px 0}
+#teacher .staffQuickTitle .section{margin:0}
+#teacher .staffQuickTitle button{font-size:14px;padding:5px 9px;color:#ffe3ab}
+.guideFocus{outline:3px solid #ffc464!important;outline-offset:3px}
+#teacher #dhContent{padding-bottom:105px}
+#teacher .dhLayout #dhContent.home{padding-bottom:105px}
 body:has(#teacher:not([hidden]):not(.tabhide)) main.band{padding-block:0!important;border-top:0}
 body:has(#teacher:not([hidden]):not(.tabhide)) #gHud .hs{display:none}
 @media(max-width:1170px){
@@ -1968,7 +1987,7 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
   <details id="dhLinks"><summary>학생용 링크 확인 · 복사</summary><div id="linkBox" class="linkbox" hidden></div></details>
   <div class="apane dh" data-ap="home" id="dhHome">
     <div id="dhSummary"></div>
-    <h2 class="section">자주 쓰는 기능</h2>
+    <div class="staffQuickTitle"><h2 class="section">자주 쓰는 기능</h2><div><button type="button" id="staffReplay">↻ 새 기능 다시 보기</button> <button type="button" id="helperLaunch">길잡이 열기</button></div></div>
     <div class="shortcuts" id="dhQuick"></div><div id="dhDigest" aria-live="polite"></div>
     <div class="split">
       <section class="panel box" id="dhPlot"></section>
@@ -5632,7 +5651,7 @@ function showGate(msg){
       <div class="actions"><button class="btn">들어가기</button>${cfg.signup!==false?'<button type="button" class="ghost" id="toJoin">처음 왔어요 · 가입하기</button>':''}</div>
     </form>
     <div class="actions" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><button class="ghost" id="teacherLogin">선생님 로그인 (구글)</button><button class="ghost" id="teacherReq">선생님 계정 요청하기</button><button class="ghost" id="tryLocal">로그인 없이 체험하기</button></div>`;
-  g.insertAdjacentHTML('beforeend','<div class="gmn"><button class="ghost mnbtn" id="mnOpen" type="button">📖 사용 설명서 보기 · 내려받기</button></div><p class="privlink"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></p>');
+  g.insertAdjacentHTML('beforeend','<div class="gmn"><button class="ghost mnbtn" id="mnOpen" type="button">📖 학생·선생님 사용 설명서 보기 · 내려받기</button></div><p class="privlink"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리 안내</a></p>');
   if(msg)$('liErr').textContent=msg;
   setTimeout(()=>$('liName')&&$('liName').focus(),0);
 }
@@ -7313,6 +7332,90 @@ const reportGuide={
      '<div class="row"><b>학생 1 · 개인 학습 리포트</b><small>예시</small></div><div class="line"><span>나눗셈</span><b>6 / 10</b><b>복습 2회</b></div><div class="row"><span>학급 집계에서 연습 계정을 빼려면</span><span class="field">학생 제외 설정</span></div>']
   ]
 };
+function newStaffTour(){
+  return {id:'admin-1',name:'교사 새 기능',pages:[
+    ['관리 홈에서 오늘의 활동을 확인하세요',
+     isAdmin?'전체 학교의 접속 현황과 풀이 수를 확인하세요. <b>학교 관리</b>에서 학교를 누르면 학급별 명단으로 이어져요.':'<b>관리 홈</b>에서 최근 5분 동안 활동한 학생 수와 오늘의 풀이 수를 확인하세요. 정답률 60% 미만을 누르면 오늘 10문제 이상 푼 학생 중 해당하는 명단이 열려요.',
+     '<div class="row"><b>관리 홈</b><small>화면 예시</small></div><div class="row"><span>현재 접속 18명</span><b>오늘 정답률 85%</b></div><div class="row"><span class="action">'+(isAdmin?'학교 관리':'학습 측정')+'</span><span class="field">'+(isAdmin?'교사 승인':'학습 리포트')+'</span></div>'],
+    ['오른쪽 아래 마법사에게 물어보세요',
+     '<b>소드매스 길잡이</b>가 기능의 위치를 알려 줘요. 답변 아래 버튼을 누르면 해당 화면으로 이동해요. 학생 이름이나 비밀번호는 입력하지 마세요.',
+     '<div class="row"><b>선생님</b><span>문제 측정 어디 있어?</span></div><div class="row"><b>길잡이</b><span>학습 관리에서 시간을 정하세요.</span></div><div class="row"><span></span><span class="action">학습 측정 열기　›</span></div>'],
+    ['오류 신고는 이렇게 처리돼요',
+     '학생이 신고할 때 게임 규칙으로 설명할 수 있는 내용은 대장장이가 먼저 안내해요. <b>해결됐어요</b>를 눌러야 완료돼요. 나머지는 운영자에게 전달돼요.'+(isAdmin?' <b>관리 홈 → 오늘의 신고 리포트</b>에서 처리 결과를 확인하세요.':' 신고 원문과 처리 리포트는 운영자만 볼 수 있어요.'),
+     '<div class="row"><b>대장장이 자동 안내</b><small>학생 화면 예시</small></div><div class="row">일반 부적은 +150강 미만에서 쓸 수 있어요.</div><div class="row"><span class="field">해결됐어요</span><span class="action">아직 안 돼요</span></div>']
+  ]}
+}
+let staffHelper=null,helperRequest=null;
+function helperOff(){
+  staffHelper?.dispose();staffHelper=null;helperRequest=null
+}
+function helperSync(){
+  const allowed=studyAllowed()&&$('gate')?.hidden,place=activityWindow||document.body;
+  const visible=allowed&&!$('teachGuide').open&&$('mnModal')?.hidden&&!peCur&&(activityWindow?.open||!$('studyModal').hidden||tab==='admin'||tab==='tacct');
+  if(!visible){if(staffHelper)staffHelper.host.hidden=true;return}
+  if(!staffHelper){
+    if(!helperRequest){
+      const token=helperRequest={};
+      import('./teacher-helper.js?v=1.16.0').then(({createHelper})=>{
+        if(token!==helperRequest)return;
+        helperRequest=null;
+        if(!studyAllowed())return;
+        const key='sm-helper-intro-'+auth.currentUser.uid;
+        let first=false;
+        try{first=!localStorage.getItem(key);if(first)localStorage.setItem(key,'1')}catch{}
+        staffHelper=createHelper({admin:isAdmin,first,jumpTo:helperJump});helperSync();if(token.open)staffHelper.open()
+      }).catch(()=>{if(token===helperRequest)$('helperLaunch').textContent='길잡이 다시 불러오기'})
+    }
+    return
+  }
+  const host=staffHelper.host;
+  if(host.parentElement!==place)place.append(host);
+  host.hidden=false
+}
+function helperOpen(){
+  if(!studyAllowed())return;
+  if(!staffHelper)helperRequest=null;
+  helperSync();
+  if(staffHelper)staffHelper.open();
+  else if(helperRequest)helperRequest.open=true
+}
+function helperJump(k){
+  if(!studyAllowed())return;
+  if(k==='report'&&activityWindow)return;
+  if(k==='measure'&&!$('studyModal').hidden)return;
+  closeActivity();$('studyModal').hidden=true;
+  setTab('admin');
+  const panes={kids:'ros',learn:'ros',edit:'ros',games:'ros',help:'msg',inbox:'msg',settings:'acct',questions:'ls',bugs:'bug'};
+  if(k==='measure')$('studyTab').click();
+  else if(k==='report')openActivity();
+  else if(k==='tour')staffTour();
+  else if(k==='manual'){mnLast=$('helperLaunch');mnShow('teacher');$('mnModal').hidden=false;$('mnClose').focus()}
+  else if(k==='view')$('hStu').click();
+  else if(k==='approve'&&isAdmin)setTab('tacct');
+  else{
+    const pane=panes[k]||k;
+    if(!['home','ros','range','msg','acct','ls','bug','schools'].includes(pane))return;
+    admSub(pane);
+    if(pane==='msg')$('msgBox').open=true;
+    const rt={learn:'learn',games:'game',edit:'edit',kids:'acct'}[k];
+    if(rt)document.querySelector('[data-rost="'+rt+'"]').click()
+  }
+  helperSync();
+  const el=k==='measure'?$('studyHeading'):k==='approve'?$('reqBox'):k==='help'&&!$('sosBox').hidden?$('sosBox'):document.querySelector('#teacher .apane.on');
+  if(el&&!['tour','manual','report','view'].includes(k)){
+    el.classList.add('guideFocus');setTimeout(()=>el.classList.remove('guideFocus'),2200)
+  }
+}
+function staffTour(){
+  if(studyAllowed())teacherWalkthrough('sm-teach-admin-1-'+auth.currentUser.uid,helperOpen,newStaffTour())
+}
+$('staffReplay').onclick=staffTour;$('helperLaunch').onclick=helperOpen;
+const helperObserver=new MutationObserver(helperSync);
+for(const id of ['teacher','tacct','gate','studyModal','mnModal','teachGuide']){
+  if($(id))helperObserver.observe($(id),{attributes:true,attributeFilter:['hidden','class','open']})
+}
+helperObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+
 function teacherWalkthrough(key,openTab,guide=teacherGuide){
   const dlg=$('teachGuide'),pages=guide.pages;
   let i=0;
@@ -7321,7 +7424,7 @@ function teacherWalkthrough(key,openTab,guide=teacherGuide){
     $('guideTitle').textContent=pages[i][0];$('guideCopy').innerHTML=pages[i][1];$('guideDemo').innerHTML=pages[i][2];
     $('guideBack').style.visibility=i?'visible':'hidden';
     $('guideDots').innerHTML=pages.map((_,n)=>'<i class="'+(n===i?'on':'')+'"></i>').join('');
-    $('guideNext').textContent=i===pages.length-1?guide.name+(openTab?' 열기':guide===reportGuide?'로 돌아가기':'으로 돌아가기'):'다음 →';
+    $('guideNext').textContent=i===pages.length-1?guide.id==='admin-1'?'길잡이 열기':guide.name+(openTab?' 열기':guide===reportGuide?'로 돌아가기':'으로 돌아가기'):'다음 →';
     $('guideSkip').textContent=i===pages.length-1?'닫기 ✕':'건너뛰기 ✕';
     dlg.scrollTop=0
   }
@@ -7336,12 +7439,12 @@ $('studyReplay').onclick=()=>{if(studyAllowed())teacherWalkthrough(null)};
 function offerTeacherGuide(){
   if(!studyAllowed()||!auth.currentUser||!$('gate').hidden)return;
   const keyFor=g=>'sm-teach-'+g.id+'-'+auth.currentUser.uid;
-  let guide=reportGuide;
-  try{guide=[reportGuide,teacherGuide].find(g=>!localStorage.getItem(keyFor(g)))}catch(e){}
+  let guide=newStaffTour();
+  try{guide=[guide,reportGuide,teacherGuide].find(g=>!localStorage.getItem(keyFor(g)))}catch(e){}
   if(!guide)return;
   if(study.list[0]?.b>Date.now()||study.prep||!$('studyModal').hidden)return;
   if(document.querySelector('.gate:not([hidden]),dialog[open]')){setTimeout(offerTeacherGuide,800);return}
-  teacherWalkthrough(keyFor(guide),guide===reportGuide?openActivity:()=>$('studyTop').click(),guide)
+  teacherWalkthrough(keyFor(guide),guide.id==='admin-1'?helperOpen:guide===reportGuide?openActivity:()=>$('studyTop').click(),guide)
 }
 
 function studyScope(x){
@@ -7399,7 +7502,7 @@ function recordActivity(x,review=false){
 let activityWindow=null;
 function closeActivity(){
   const el=activityWindow;activityWindow=null;
-  if(el){el.close();el.remove()}
+  if(el){el.close();el.remove();helperSync()}
 }
 function dashRosterKey(){
   return isAdmin&&tab==='admin'&&aSub==='ros'&&cfgCls&&rosGC&&rosGC!=='*'&&rosGC!=='?'?onlKey(cfgCls):''
@@ -7427,7 +7530,7 @@ function openActivity(showLow=false){
     frame.contentWindow.loadReport({group,showLow:showLow===true,labels:[...UNITS.map(u=>u.sem+' '+u.name),'기타 문제'],classes:keys.map(v=>[v,studyName(v)]),k,today:activityDay(Date.now()),update,close:closeActivity,replay:()=>{if(activityWindow===dlg&&studyAllowed())teacherWalkthrough(auth.currentUser?'sm-teach-'+reportGuide.id+'-'+auth.currentUser.uid:null,null,reportGuide)}})
   };
   frame.onload=()=>{if(frame.contentWindow?.loadReport)update(dashRosterKey()||study.key);else{closeActivity();alert('학습 리포트를 불러오지 못했어요. 새로고침 후 다시 열어 주세요.')}};
-  frame.src='report.html?v=1.15.0';dlg.append(frame);document.body.append(dlg);dlg.showModal();
+  frame.src='report.html?v=1.15.0';dlg.append(frame);document.body.append(dlg);dlg.showModal();helperSync();
   dlg.onclose=()=>{if(activityWindow===dlg)closeActivity()}
 }
 for(const id of ['reportTop','reportTab','reportHud'])$(id).onclick=openActivity;
@@ -7791,7 +7894,7 @@ document.addEventListener('click',e=>{
   }
   if(e.target.id==='studyClose'||e.target.id==='studyModal')$('studyModal').hidden=true
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('studyModal').hidden&&!$('teachGuide').open&&!studyPanel.detailOpen()){$('studyModal').hidden=true;e.stopImmediatePropagation()}},true);
+document.addEventListener('keydown',e=>{if(e.target.id!=='teacherHelper'&&e.key==='Escape'&&!$('studyModal').hidden&&!$('teachGuide').open&&!studyPanel.detailOpen()){$('studyModal').hidden=true;e.stopImmediatePropagation()}},true);
 setInterval(()=>{if(studyAllowed()&&!study.key)studyRefresh();else studyTick()},1000);
 
 // 외부 서비스로 명단을 보내지 않고 브라우저에서 XLSX(압축하지 않은 ZIP)를 만든다.
@@ -8208,7 +8311,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-schs
   if(!n){$('tMsg').textContent='학교 이름을 써 주세요.';return}
   if(schools.some(x=>x.id!==id&&x.name===n)){$('tMsg').textContent='같은 이름의 학교가 이미 있어요.';return}
   try{await FF.setDoc(FF.doc(fs,COL_SCH,id),{name:n},{merge:true});$('tMsg').textContent=`학교 이름을 '${n}'(으)로 저장했어요.`}catch(x){$('tMsg').textContent='저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}});
-function stopRoster(){dash.reset();$('bugDetail').replaceChildren();$('bugTotals').textContent='';$('bugDay').replaceChildren();$('bugBox').replaceChildren();$('bugHelp').close();studyReset();if(unsubRoster){unsubRoster();unsubRoster=null}students=[];if(unsubAp){unsubAp();unsubAp=null}appeals=[];if(unsubTMsg){unsubTMsg();unsubTMsg=null}tMsgs={};if(unsubSos){unsubSos();unsubSos=null}sosList=[];if(unsubBug){unsubBug();unsubBug=null}bugList=[]}
+function stopRoster(){helperOff();dash.reset();$('bugDetail').replaceChildren();$('bugTotals').textContent='';$('bugDay').replaceChildren();$('bugBox').replaceChildren();$('bugHelp').close();studyReset();if(unsubRoster){unsubRoster();unsubRoster=null}students=[];if(unsubAp){unsubAp();unsubAp=null}appeals=[];if(unsubTMsg){unsubTMsg();unsubTMsg=null}tMsgs={};if(unsubSos){unsubSos();unsubSos=null}sosList=[];if(unsubBug){unsubBug();unsubBug=null}bugList=[]}
 /* 기록 점검: 앞뒤가 안 맞는 기록 찾기 (개발자 도구로 고친 흔적) */
 function audit(s){
   const st=fromRaw(s),why=[];
@@ -9373,8 +9476,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.15.1';
+const APP_VER='1.16.0';
 const PATCH=[
+ {v:'1.16.0',d:'2026-12-17',items:[['로그인 화면에서 학생용·선생님용 사용 설명서를 검색하고 새 안내 이미지를 내려받을 수 있어요.'],['관리 홈, 소드매스 길잡이, 자동 오류 처리 안내를 추가했어요. 관리 홈에서 다시 보거나 오른쪽 아래 마법사에게 기능을 물어보세요.',true]]},
  {v:'1.15.1',d:'2026-12-17',items:[['오류 신고 때 대장장이가 도와줄 수 있는 내용은 먼저 알려 줘요. 해결되지 않으면 선생님께 보낼 수 있어요.'],['관리 홈과 오류 신고에서 날짜별 자동 안내와 학생 해결 결과를 확인할 수 있어요.','a']]},
  {v:'1.15.0',d:'2026-12-17',items:[['다른 창에 잠깐 다녀오면 같은 버전에서도 새로고침되던 문제를 고쳤어요.'],['관리 홈에서 오늘의 학습 현황과 최근 7일 추이, 도움 요청을 확인하고 왼쪽 메뉴에서 학습 측정과 리포트를 열 수 있어요.',true],['전체 학교 현황과 교사 승인, 오류 신고를 관리 홈에서 확인할 수 있어요.','a']]},
  {v:'1.14.2',d:'2026-12-17',items:[['메뉴 → 상점에서 🎟 강화권 상점을 바로 열어 고강 파괴 방지 부적과 신화 꾸미기를 살 수 있어요.']]},
@@ -9695,11 +9799,53 @@ async function startTPlay(){tpId=null;tpSkipNick=false;const u=auth&&auth.curren
   tpId=u.uid;
   // 이 기기에 서버보다 새 백업이 있으면(저장이 안 됐던 기록) 되찾아서 다시 저장해요
   {const bk=bakLoad();if(bk&&bk.S&&bk.t>srvLast+1500){const b=fromRaw(bk.S);if(b.best>=S.best||b.solved>=S.solved){S=b;setTimeout(()=>{dirty=true;flush();$('fb').className='feedback good';$('fb').textContent='💾 이 기기에 남아 있던 선생님 강화 기록을 되찾아 저장했어요!'},800)}}}lastRankJ='';applyRange();render();renderWho();subTop();if(S.nick){dirty=true;flush()}renderRank()}
-/* 사용 설명서 (JPG 보기·내려받기) */
-let mnLast=null;
-function mnShow(k){const f=k==='teacher'?'manual-teacher.jpg':'manual-student.jpg';$('mnImg').src='img/manual/'+f;$('mnImg').alt=k==='teacher'?'소드매스 마스터 선생님 사용 설명서':'소드매스 마스터 학생 사용 설명서';
-  $('mnDl').href='img/manual/'+f;$('mnDl').setAttribute('download',k==='teacher'?'소드매스마스터_선생님설명서.jpg':'소드매스마스터_학생설명서.jpg');$('mnView').scrollTop=0;
-  document.querySelectorAll('[data-mn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mn===k))}
+/* 로그인 사용 설명서. 같은 본문으로 내려받기용 이미지도 만든다. */
+let mnLast=null,mnRole='student';
+const manualPages={
+ student:[
+ ['key','처음 들어갈 때','선생님이 알려 준 학교를 골라요. 계정이 있으면 이름과 숫자 4자리 비밀번호를 입력해요. 처음이라면 「처음 왔어요」를 누르고 학년·반·번호를 확인해요.','로그인 · 매일 오전 7시부터 오후 8시까지'],
+ ['book','수학 문제를 풀어요','대장간 오른쪽 아래에서 문제를 열어요. 보기를 누르거나 직접 답을 써요. 틀렸을 때는 해설을 읽고 다음 문제에 도전해요.','정답 1개에 강화권 1장 · ★ 어려운 문제는 2장'],
+ ['hammer','검을 강화해요','강화대에 다가가 강화 버튼을 누르세요. 검이 부서지면 검 조각을 받아요. 연속 강화는 중간에 멈출 수 있어요.','일반 부적은 +150 미만 · 고강 부적은 +150부터 · 파멸의 망치에는 부적이 작동하지 않아요.'],
+ ['chest','검을 보관하고 합쳐요','강화 단계가 같은 검 두 자루를 합치면 한 단계 올라가요. 소중한 검은 자물쇠로 잠가서 실수로 팔거나 합치지 않게 해요.','메뉴 → 보관함 · 예를 들어 +12 두 자루를 합치면 +13'],
+ ['ticket','상점에서 꾸며요','골드 꾸미기에서 옷과 펫, 강화 불꽃을 고를 수 있어요. 강화권 상점에서는 고강 파괴 방지 부적과 특별한 꾸미기를 살 수 있어요.','메뉴 → 상점 → 골드 꾸미기 또는 강화권 상점'],
+ ['swords','친구들과 보스에 도전해요','보스 문제를 맞혀 공격권을 얻고 우리 반 친구들과 함께 공격해요. 월요일 오전 8시에 남은 공격권은 한 장당 100골드로 바뀌어요.','메뉴 → 보스전 · 매주 새로운 도전'],
+ ['trophy','시험의 탑과 시즌 랭킹','검 최고 기록이 +30 이상이면 열린 탑에 들어갈 수 있어요. 특훈 밖에서 정답 10개마다 입장권을 받아요. 지난 시즌 학교 순위는 명예의 전당에서 볼 수 있어요.','메뉴 → 시험의 탑 또는 랭킹'],
+ ['flag','학습 측정에 참여해요','선생님이 준비하면 화면에 시간과 문제 범위가 떠요. 시작 신호가 나오면 3, 2, 1 뒤에 문제를 풀어요. 준비 화면에서는 기다려 주세요.','속도보다 정확하게 읽고 풀기'],
+ ['help','문제가 생기면 알려 주세요','문제 화면에서 오류 신고를 누르고 어떤 일이 있었는지 적어요. 자동 안내가 도움이 됐다면 「해결됐어요」를, 더 도움이 필요하면 「아직 안 돼요」를 눌러요.','비밀번호는 친구에게 알려 주거나 신고 글에 적지 마세요. 잊었다면 선생님께 물어보세요.']
+ ],
+ teacher:[
+ ['key','교사 계정과 첫 로그인','로그인 화면의 선생님 계정 요청에서 학교와 담당 학급을 확인해 신청하세요. 승인 후 같은 구글 계정으로 선생님 로그인을 선택하세요.','계정·설정 → 학생 계정 한꺼번에 만들기'],
+ ['home','관리 홈에서 오늘의 수업 확인','상단에 학생 수와 최근 5분 내 접속 인원, 오늘 풀이 수와 정답률이 나옵니다. 활동 그래프의 막대를 누르면 그날의 기록을 볼 수 있어요.','학생 링크 복사 → 학생에게 공유 · 작은 화면은 ☰ 관리 메뉴'],
+ ['tip','마법사에게 기능 물어보기','관리 화면 오른쪽 아래 소드매스 길잡이에 “측정 어디 있어?”처럼 물어보세요. 답변 아래 버튼으로 이동할 수 있어요. 학생 이름과 비밀번호는 입력하지 마세요.','관리 홈 → 새 기능 다시 보기 · 길잡이는 등록된 질문에 답해요.'],
+ ['prof','학생 관리와 비밀번호 재설정','학습 탭에서 학생 이름을 눌러 최근 문제와 단원별 정답률을 살펴보세요. 비밀번호를 잊었다면 학생 창 아래의 비밀번호 새로 정하기를 사용하세요.','학생 관리 → 학습 → 학생 이름 · 기초 지원도 학습 탭에서 설정'],
+ ['book','출제 범위와 우리 반 문제','평소에 풀 단원을 출제 범위에서 선택하고 저장하세요. 직접 만든 문제는 우리 반 문제에서 학기와 단원을 골라 추가하세요.','특정 수업에만 적용하려면 학습 측정 → 단원 직접 선택'],
+ ['flag','학습 측정과 교실 TV','시간과 범위를 정하고 측정 준비를 누르세요. 접속한 학생과 제외할 학생을 확인하고 시작하면 3초 뒤 문제가 열립니다. 교실 TV는 기본 통계나 용 토벌전을 선택하세요.','학습 측정 → 측정 준비 → 시작 · 교사 화면의 학생 정보는 TV에 공유하지 마세요.'],
+ ['scroll','학습 리포트 읽기','측정 외의 풀이도 포함합니다. 오늘·이번 주·이번 달 또는 최근 90일 내 기간을 선택하세요. 이름을 누르면 개인별 기록이 열립니다.','학습 리포트 → 학생 제외 설정 · 인쇄 / PDF · 표 저장 (CSV)'],
+ ['letter','학급 공지와 특훈 요청','메시지·알림에서 반 공지와 개인 메시지를 보낼 수 있습니다. 특훈 도움 요청이 오면 최근 오답을 살피고 필요한 도움을 주세요.','학급 운영 → 메시지·알림 또는 특훈 도움 요청'],
+ ['warn','학생 오류 신고와 자동 안내','게임 규칙으로 확인 가능한 경우에만 대장장이가 안내합니다. 학생이 해결을 확인하지 않은 신고는 운영자가 검토합니다. 신고 내용을 외부 AI에 전송하지 않습니다.','창조주 전용 · 관리 홈 → 오늘의 신고 리포트 → 날짜별 처리 결과']
+ ]
+};
+function mnRender(){
+  const k=mnRole,term=$('mnSearch').value.replace(/\s/g,'').toLowerCase(),pages=manualPages[k];
+  const list=pages.map(([icon,title,body,tip],i)=>{
+    if(term&&!(title+body+tip).toLowerCase().replace(/\s/g,'').includes(term))return '';
+    return '<section><h3><img alt="" src="img/ui/gi_'+icon+'.png">'+(i+1)+'. '+esc(title)+'</h3><p>'+esc(body)+'</p><strong>'+esc(tip)+'</strong></section>'
+  }).join('');
+  $('mnView').innerHTML='<div id="mnPaper"><div class="mnCover"><b>소드매스 마스터</b><div>'+(k==='teacher'?'선생님':'학생')+' 사용 설명서</div></div>'+(list||'<p>일치하는 항목이 없어요. 짧은 단어로 다시 검색해 보세요.</p>')+'</div>';
+  $('mnView').scrollTop=0
+}
+function mnShow(k){
+  mnRole=k;$('mnSearch').value='';
+  $('mnDl').href='img/manual/manual-'+k+'.jpg?v=1.16.0';
+  $('mnDl').download='소드매스마스터_'+(k==='teacher'?'선생님':'학생')+'설명서.jpg';
+  document.querySelectorAll('[data-mn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mn===k));
+  mnRender()
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  $('mnSearch').addEventListener('input',mnRender);
+  $('mnSearch').addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
+  helperObserver.observe($('mnModal'),{attributes:true,attributeFilter:['hidden']})
+});
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
   if(t.id==='mnOpen'){mnLast=t;mnShow(mode==='fb'&&isTeacher&&!me?'teacher':'student');$('mnModal').hidden=false;setTimeout(()=>$('mnClose').focus(),0)}
   if(t.dataset.mn)mnShow(t.dataset.mn);
@@ -11085,8 +11231,9 @@ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')giNode(
 </script>
 <div class="tut" id="tut" hidden><div class="tut-hole" id="tutHole"></div><div class="tut-box" id="tutBox" role="dialog" aria-live="polite"><div class="tut-step" id="tutStep"></div><h3 id="tutTitle"></h3><p id="tutText"></p><div class="tut-btns"><button class="ghost" id="tutSkip">건너뛰기</button><span style="flex:1"></span><button class="ghost" id="tutPrev">이전</button><button class="btn sm" id="tutNext">다음</button></div></div></div>
 <div class="gate" id="mnModal" hidden><div class="gbox mnbox" role="dialog" aria-modal="true" aria-labelledby="mnT"><h2 id="mnT">📖 소드매스 마스터 사용 설명서</h2><div class="chips mnchips"><button class="chip" data-mn="student" aria-pressed="true" type="button">🧒 학생용</button><button class="chip" data-mn="teacher" aria-pressed="false" type="button">🧑‍🏫 선생님용</button></div>
-  <div class="mnview" id="mnView"><img id="mnImg" alt="소드매스 마스터 학생 사용 설명서: 들어가기, 문제 풀기, 강화, 보관·합치기·판매, 반 협동 보스전, 탭 안내, 약속" loading="lazy"></div>
-  <div class="actions"><span class="note">아래로 내려 보세요 · 휴대폰은 내려받은 뒤 사진첩에서 크게 볼 수 있어요</span><span style="display:flex;gap:8px"><a class="btn mndl" id="mnDl" href="img/manual/manual-student.jpg" download="소드매스마스터_학생설명서.jpg">⬇️ JPG 내려받기</a><button class="ghost" id="mnClose" type="button">닫기</button></span></div></div></div>
+  <input id="mnSearch" type="search" placeholder="기능 검색 · 비밀번호, 측정, 오류 신고" aria-label="사용 설명서 검색" maxlength="40">
+  <div class="mnview" id="mnView" tabindex="0"></div>
+  <div class="actions"><span class="note">전체 설명서는 JPG로 저장할 수 있어요.</span><span style="display:flex;gap:8px"><a class="btn mndl" id="mnDl" href="img/manual/manual-student.jpg" download="소드매스마스터_학생설명서.jpg">⬇️ JPG 내려받기</a><button class="ghost" id="mnClose" type="button">닫기</button></span></div></div></div>
 <div class="gate" id="btModal" hidden><div class="gbox btbox" role="dialog" aria-modal="true" aria-labelledby="btT">
   <h2 id="btT"><img class="gi" src="img/ui/gi_boom.png" alt="">검이 부서졌어요… 하지만 괜찮아요!</h2>
   <p class="lead">부서진 검은 <b style="color:#74c0fc"><img class="gi" src="img/ui/gi_frag.png" alt="">검 조각</b>이 돼요. 강화 단계만큼 조각을 받아요. (+30 검 → 조각 30개)</p>
