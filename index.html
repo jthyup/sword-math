@@ -992,7 +992,15 @@ button.seasonFlag,#gHud button.seasonFlag,#seasonToast{background:linear-gradien
 #seasonContent .srPrize{display:grid;grid-template-columns:auto 1fr;gap:0 12px;background:#160f0a;padding:5px 12px;margin:7px 0}
 #seasonContent .srPrize>*{padding:3px 0}
 #seasonContent .srKeep{color:#a7e1b4}
+@media(min-width:881px) and (max-width:2000px){
+  #gHud.staffSeason{gap:4px;padding-inline:6px}
+  #gHud.staffSeason :is(button,.hs){padding-inline:6px}
+}
+@media(max-width:1740px){#gHud.staffSeason .seasonFlag span{display:none}}
+@media(max-width:1520px){#gHud.staffSeason .hs{gap:3px}#gHud.staffSeason .hs i,#gHud.staffSeason #hRe .ht{display:none}}
+@media(max-width:1365px){#gHud.staffSeason .ht{display:none}}
 @media(max-width:1150px){#gHud .seasonFlag span{display:none}}
+@media(max-width:1100px){#gHud.staffSeason button.seasonFlag{position:fixed;top:calc(var(--hudH) + 6px);left:7px;font-size:14px;padding:4px 7px}}
 @media(max-width:880px){#gHud button.seasonFlag{position:fixed;top:calc(var(--hudH) + 6px);left:7px;font-size:14px;padding:4px 7px}}
 @media(max-width:530px){#seasonInfo header,#seasonInfo footer,#seasonContent{padding:10px}#seasonInfo h2{font-size:21px}#seasonInfo article{font-size:15px}}
 @media(prefers-reduced-motion:no-preference){body:not(.lite) #seasonToast:not([hidden]){animation:seasonUnfold .42s ease-out;transform-origin:top}}
@@ -9465,7 +9473,8 @@ function keepSeason(k,n){
 let seasonSource=null,seasonTimer=0,seasonReceipt=null,seasonToastTimer=0;
 function seasonDays(n=seasonNo()){return (SEASON0+(n-1)*14*864e5-seasonDay(new Date()))/864e5-1}
 function seasonFlags(){
-  const n=seasonNo(),left=seasonDays(n),on=!!me&&n>0&&!test&&tab==='forge';
+  const n=seasonNo(),left=seasonDays(n),on=(isTeacher||isAdmin||(!!me&&!test))&&n>0&&tab==='forge';
+  $('gHud').classList.toggle('staffSeason',on&&isTeacher);
   for(const b of document.querySelectorAll('.seasonFlag')){
     b.hidden=!on;
     if(!on)continue;
@@ -9596,8 +9605,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.0';
+const APP_VER='1.17.1';
 const PATCH=[
+ {v:'1.17.1',d:'2026-12-17',items:[['선생님과 관리자도 대장간 위쪽의 시즌 깃발을 눌러 기간과 보상, 초기화 안내를 볼 수 있어요.',true]]},
  {v:'1.17.0',d:'2026-12-17',items:[['대장간의 시즌 깃발을 누르면 기간, 우리 학교 순위 보상, 새 시즌에도 남는 기록을 볼 수 있어요.'],['12월 21일 시즌 2에는 탑을 이어서 올라가요. 1월 4일 시즌 3부터는 두 시즌마다 새 탑이 열려요. 역대 최고 층과 해금한 능력은 남고, 10층마다 돌파 보상을 다시 받을 수 있어요.']]},
  {v:'1.16.1',d:'2026-12-17',items:[['학생용 설명서에서 A4 한 장짜리 흑백 인쇄용 PDF를 열 수 있어요.']]},
  {v:'1.16.0',d:'2026-12-17',items:[['로그인 화면에서 학생용·선생님용 사용 설명서를 검색하고 새 안내 이미지를 내려받을 수 있어요.'],['관리 홈, 소드매스 길잡이, 자동 오류 처리 안내를 추가했어요. 관리 홈에서 다시 보거나 오른쪽 아래 마법사에게 기능을 물어보세요.',true]]},
