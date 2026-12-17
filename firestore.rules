@@ -243,8 +243,8 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.u == request.auth.uid
         && id.matches(request.auth.uid + '_[0-9]+')
         && exists(/databases/$(database)/documents/sm_students/$(request.auth.uid)) && notBlk()
-        && request.resource.data.keys().hasOnly(['u','n','sc','g','c','no','cat','tx','tab','v','t','sk','ua','q','err','bl','st','lg'])
-        && request.resource.data.st == 'new'
+        && request.resource.data.keys().hasOnly(['u','n','sc','g','c','no','cat','tx','tab','v','t','sk','ua','q','err','bl','st','lg','assist'])
+        && bugResult(request.resource.data)
         && request.resource.data.cat in ['q','forge','boss','tower','screen','etc']
         && request.resource.data.tx is string && request.resource.data.tx.size() <= 100
         && request.resource.data.n is string && request.resource.data.n.size() <= 20
@@ -253,6 +253,16 @@ service cloud.firestore {
         && request.resource.data.q is list && request.resource.data.q.size() <= 3
         && request.resource.data.err is list && request.resource.data.err.size() <= 5
         && (!('lg' in request.resource.data) || (request.resource.data.lg is list && request.resource.data.lg.size() <= 20));
+      // Only the initial submission. Students cannot read or update reports.
+      function bugResult(d) {
+        return (!('assist' in d) && d.st == 'new') ||
+          ('assist' in d && d.assist is map
+            && d.assist.keys().hasOnly(['topic','answer','solved'])
+            && d.assist.topic in ['tower','ward','boss','cos','frag','ticket']
+            && d.assist.answer is string && d.assist.answer.size() > 0 && d.assist.answer.size() <= 300
+            && d.assist.solved is bool
+            && ((d.assist.solved && d.st == 'done') || (!d.assist.solved && d.st == 'new')));
+      }
       allow read, update, delete: if isTeacher();
     }
 

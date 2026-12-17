@@ -1969,7 +1969,7 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
   <div class="apane dh" data-ap="home" id="dhHome">
     <div id="dhSummary"></div>
     <h2 class="section">자주 쓰는 기능</h2>
-    <div class="shortcuts" id="dhQuick"></div>
+    <div class="shortcuts" id="dhQuick"></div><div id="dhDigest" aria-live="polite"></div>
     <div class="split">
       <section class="panel box" id="dhPlot"></section>
       <section class="panel box" id="dhNotices"></section>
@@ -2016,7 +2016,10 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
   <div class="apane" data-ap="ls">
   <div class="card lsbox" id="lsBox" hidden></div>
   </div>
-  <div class="apane" data-ap="bug"><div id="bugBox" class="sosbox bugbox" hidden></div><p class="note" id="bugNone">아직 들어온 오류 신고가 없어요. 학생이 🐞 오류 신고를 보내면 여기에 떠요.</p></div>
+  <div class="apane" data-ap="bug"><section id="bugDigest" class="sosbox"><h3>오류 신고 처리 리포트</h3>
+<div class="row"><select class="tin" id="bugDay" aria-label="신고 날짜"></select><button class="ghost" id="bugSummaryCopy">요약 복사</button></div>
+<div tabindex="-1" id="bugTotals" style="white-space:pre-line;line-height:1.8;margin:10px 0"></div>
+<details><summary>건별 안내 내용과 처리 결과 보기</summary><div id="bugDetail"></div></details></section><div id="bugBox" class="sosbox bugbox" hidden></div><p class="note" id="bugNone">아직 들어온 오류 신고가 없어요. 학생이 🐞 오류 신고를 보내면 여기에 떠요.</p></div>
   <div class="apane" data-ap="msg">
     <div id="sosBox" class="sosbox" hidden></div>
     <div id="apBox" hidden></div>
@@ -2572,8 +2575,8 @@ const dash={
     if(focus)Array.from(el.querySelectorAll('[data-dash]')).find(b=>b.dataset.dash===focus)?.focus({preventScroll:true})
   },
   reset(){
-    this.cache=null;this.offset=0;this.point=6;this.ready=false;
-    for(const id of ['dhSummary','dhQuick','dhPlot','dhNotices','dhSchools'])this.put(id,'');
+    this.cache=null;this.bugs=null;this.result=null;this.offset=0;this.point=6;this.ready=false;
+    for(const id of ['dhSummary','dhQuick','dhPlot','dhNotices','dhSchools','dhDigest'])this.put(id,'');
     $('dhLinks').open=false;$('dhPend').textContent=$('dhSos').textContent='';
     $('tMsg').classList.remove('dhError')
   },
@@ -2646,6 +2649,12 @@ const dash={
     const alerts=isAdmin?[['approval','shield','가입 신청','담임 계정 승인 대기',pending,'건'],['bug','warn','학생 오류 신고','아직 해결하지 않은 신고',bugs,'건'],['schools','teach','학교별 접속 현황','학교를 골라 학급별로 확인',ids.length,'곳']]:
       [['sos','help','특훈 도움 요청','도움 요청 내역 보기',sosList.length,'명'],['low','target','정답률 60% 미만','오늘 10문제 이상 푼 학생 기준',low,'명'],['msg','letter','읽지 않은 메시지','학생이 보낸 메시지 확인',unread,'건']];
     this.put('dhNotices','<div class="title"><h2>'+this.pic('tip')+(isAdmin?'운영 알림':'확인이 필요해요')+'</h2></div>'+alerts.map(([k,ic,h,d,n,u],i)=>'<button class="dhAlert" data-dash="'+k+'">'+this.pic(ic)+'<div><b>'+h+'</b><small>'+d+'</small></div><span class="total '+['red','gold','mint'][i]+'">'+n+u+'</span><span class="arr">›</span></button>').join(''));
+    if(isAdmin){
+      const day=kstDay();
+      if(this.digestDate!==day||this.bugs!==bugList){this.digestDate=day;this.bugs=bugList;this.result=bugDigest(day)}
+      const r=this.result;
+      this.put('dhDigest','<button class="dhAlert" style="margin-top:14px;padding:10px;background:#372618;flex-wrap:wrap" data-dash="digest">'+this.pic('scroll')+'오늘의 신고 리포트　접수 '+r.list.length+'건 · 자동 안내 '+r.auto+'건 · 학생 해결 '+r.ok+'건 · 확인 필요 '+r.open+'건<span class="arr">›</span></button>')
+    }
     this.chart(data)
   }
 };
@@ -2665,6 +2674,7 @@ $('teacher').addEventListener('click',e=>{
   }
   if(k==='report'||k==='low'){openActivity(k==='low');return}
   if(k==='study'){$('studyTab').click();return}
+  if(k==='digest'&&isAdmin){$('bugDay').value=kstDay();bugDigestDraw();admSub('bug');window.scrollTo(0,0);return}
   if(k==='schoolEdit'||k==='approval'){
     if(!isAdmin)return;
     setTab('tacct');
@@ -8198,7 +8208,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-schs
   if(!n){$('tMsg').textContent='학교 이름을 써 주세요.';return}
   if(schools.some(x=>x.id!==id&&x.name===n)){$('tMsg').textContent='같은 이름의 학교가 이미 있어요.';return}
   try{await FF.setDoc(FF.doc(fs,COL_SCH,id),{name:n},{merge:true});$('tMsg').textContent=`학교 이름을 '${n}'(으)로 저장했어요.`}catch(x){$('tMsg').textContent='저장하지 못했어요. 새 보안 규칙을 넣었는지 확인해 주세요.'}});
-function stopRoster(){dash.reset();studyReset();if(unsubRoster){unsubRoster();unsubRoster=null}students=[];if(unsubAp){unsubAp();unsubAp=null}appeals=[];if(unsubTMsg){unsubTMsg();unsubTMsg=null}tMsgs={};if(unsubSos){unsubSos();unsubSos=null}sosList=[];if(unsubBug){unsubBug();unsubBug=null}bugList=[]}
+function stopRoster(){dash.reset();$('bugDetail').replaceChildren();$('bugTotals').textContent='';$('bugDay').replaceChildren();$('bugBox').replaceChildren();$('bugHelp').close();studyReset();if(unsubRoster){unsubRoster();unsubRoster=null}students=[];if(unsubAp){unsubAp();unsubAp=null}appeals=[];if(unsubTMsg){unsubTMsg();unsubTMsg=null}tMsgs={};if(unsubSos){unsubSos();unsubSos=null}sosList=[];if(unsubBug){unsubBug();unsubBug=null}bugList=[]}
 /* 기록 점검: 앞뒤가 안 맞는 기록 찾기 (개발자 도구로 고친 흔적) */
 function audit(s){
   const st=fromRaw(s),why=[];
@@ -8970,7 +8980,98 @@ function bugQFill(sel){const L=bugQList();sel._L=L;const def=qSel>=0?String(qHis
 function bugQGet(sel){const v=sel.value;return (sel._L||[]).find(x=>x.k===v)||null}
 function openBug(){if(!me)return;bugQFill($('bugQ'));bugCat='';$('bugTx').value='';$('bugMsg').textContent='';renderBugCats();const {n}=bugCnt();
   $('bugLeft').textContent=n>=BUG_DAY?'오늘은 3번 다 보냈어요. 내일 다시 보낼 수 있어요.':`오늘 ${BUG_DAY-n}번 더 보낼 수 있어요.`;$('bugModal').hidden=false}
-async function sendBug(){if(!me||!bugCat)return;const c=bugCnt(),m=$('bugMsg');
+// 학생 기기에서만 진단한다. 원인을 확정할 수 없는 경우 현재 확인 가능한 사실만 안내한다.
+const BUG_TOPICS={tower:'시험의 탑',ward:'파괴 방지 부적',boss:'보스 공격권',cos:'꾸미기',frag:'검 조각',ticket:'강화권 상점'};
+function bugAdvice(b,s){
+  if(b.cat==='q'||b.err.length||!b.tx)return null;
+  const text=b.tx.normalize('NFKC').replace(/[\s!?.,~ㅠㅜㅋㅎ]+/g,'').replaceAll('잇는데','있는데');
+  if(/비밀|계정|신고할|괴롭|욕설|결제|해킹|정답|오답|개인정보|선생님께|튕|멈춤/.test(text))return null;
+  const picks=[];
+  const add=(topic,answer)=>picks.push({topic,answer});
+  if(/부적|부젹/.test(text)&&/파괴|터[짐지졌졋져]|깨[짐지졌져]|부서|안[돼되먹]|몇|어디|사용/.test(text)){
+    add('ward','일반 부적은 +'+WARD_MAX+' 미만, 고강 부적은 +'+WARD_MAX+'부터 파괴를 한 번 막아요. 파멸의 망치에는 두 부적 모두 작동하지 않아요. 지금 가진 부적은 일반 '+(+s.ward||0)+'개, 고강 '+(+s.highWard||0)+'개예요. 파괴 당시 기록은 선생님 확인이 필요해요.')
+  }
+  if(/공격권|보스권|보스티켓/.test(text)&&/없|사라|초기화|환급|어디|골드|날아/.test(text)){
+    const r=s.btReceipt;
+    add('boss',r&&r.w===bossWeek()&&r.n>0?'이번 주 환급 기록에 지난주 공격권 '+r.n+'장이 '+(r.n*BT_GOLD)+'골드로 바뀌었다고 나와요.':
+      '보스 공격권은 월요일 아침 8시에 주가 바뀌면 남은 한 장당 '+BT_GOLD+'골드로 바뀌어요. 지금은 공격권이 '+(+s.bt||0)+'장 있어요. 이번에 실제로 환급됐는지는 여기서 확인할 수 없어요.')
+  }
+  if(/시험의탑|탑입장|탑에|탑이|탑못|탑안|탑티켓/.test(text)&&/입장|못|안|없|어떻게|잠/.test(text)){
+    const t=s.tw||{};
+    if(!towerOn())add('tower','지금은 시험의 탑이 열려 있지 않아요. 선생님께 우리 반 탑 설정을 확인해 달라고 말씀드려요.');
+    else if(twLocked())add('tower','시험의 탑은 검 최고 기록이 +'+TW_REQ+' 이상일 때 열려요. 지금 최고 기록은 +'+(+s.best||0)+'이에요.');
+    else if(/입장권|티켓/.test(text)||!t.tk){
+      const used=t.tkd===kstDay()?+t.tkn||0:0;
+      add('tower','지금 입장권은 '+(+t.tk||0)+'장이고 오늘 '+used+'장을 얻었어요. 특훈 밖에서 정답 10개마다 1장씩, 하루 '+TW_DAY+'장까지 받고 '+TW_HOLD+'장까지 모을 수 있어요.')
+    }
+  }
+  if(/검조각|조각/.test(text)&&/터|파괴|깨|부서|적게|몇개|안들어/.test(text)){
+    const last=(s.fl||[]).slice().reverse().find(x=>x.r==='boom'&&x.d>0&&x.t<=Date.now()&&x.t>Date.now()-86400000);
+    if(last)add('frag','최근 하루 동안 마지막으로 검이 파괴됐을 때 조각 '+Number(last.d)+'개가 들어왔고, 그 직후 총 '+Number(last.f)+'개였어요. 다른 기록을 물어본 거라면 선생님께 알려 주세요.')
+  }
+  if(/강화권상점/.test(text)&&/어디|찾|들어|가는|위치/.test(text))add('ticket','화면 위 메뉴를 누르고 상점 → 강화권 상점을 골라 보세요. 상점 방에서 주인에게 다가가도 열 수 있어요.');
+  if(/안보|안떠|안나|없|어디|안돼|안되|안바|장착|어떻게|안뜨/.test(text)){
+    const matches=COS.filter(c=>['fx','pet','aura','trail','acc'].includes(c.slot)&&text.includes(c.name.replace(/\s/g,'')));
+    if(!matches.length&&/파란색?불꽃|푸른불꼿/.test(text))matches.push(cosOf('fx_blue'));
+    if(matches.length===1&&matches[0]){
+      const c=matches[0];
+      if(cosHas(c)){
+        const on=s.wear?.[c.slot]===c.id;
+        const where={fx:'강화대의 검 주변과 강화 성공 순간을 살펴보세요.',pet:'대장간 방에서 캐릭터 옆을 살펴보세요.',aura:'대장간 방에서 캐릭터 주변을 살펴보세요.',trail:'대장간 방에서 걸어 보세요.',acc:'대장간 방에서 캐릭터의 옷차림을 확인해 보세요.'};
+        add('cos',c.name+(on?' 장착 중이에요. '+where[c.slot]:' 아이템을 갖고 있지만 지금 장착하지 않았어요. 메뉴 → 상점 → '+(c.tickets?'강화권 상점':'골드 꾸미기')+'에서 해당 아이템을 골라 착용해 보세요.'))
+      }
+    }
+  }
+  return picks.length===1?picks[0]:null
+}
+function askBugHelp(a){
+  return new Promise(resolve=>{
+    const dlg=$('bugHelp');
+    $('bugAdvice').textContent=a.answer;
+    dlg.returnValue='';dlg.onclose=()=>resolve(dlg.returnValue);
+    dlg.showModal()
+  })
+}
+function bugDayOf(b){
+  const d=new Date(b.t);
+  return Number.isFinite(+d)?kstDay(d):''
+}
+function bugDigest(day){
+  const list=bugList.filter(b=>bugDayOf(b)===day),auto=list.filter(b=>b.assist),ok=auto.filter(b=>b.assist.solved).length;
+  const open=list.filter(b=>b.st!=='done').length;
+  const lines=[day.slice(0,4)+'.'+day.slice(4,6)+'.'+day.slice(6)+' 오류 신고 처리 리포트',
+    '접수 '+list.length+'건 · 자동 안내 '+auto.length+'건 · 바로 전달 '+(list.length-auto.length)+'건',
+    '안내 후 학생 해결 '+ok+'건 · 미해결로 전달 '+(auto.length-ok)+'건',
+    '현재 처리 완료 '+(list.length-open)+'건 · 직접 확인 필요 '+open+'건'];
+  for(const [k,v] of Object.entries(BUG_TOPICS)){
+    const rows=auto.filter(b=>b.assist.topic===k);
+    if(rows.length)lines.push('• '+v+'　'+rows.length+'건 중 학생 해결 '+rows.filter(b=>b.assist.solved).length+'건')
+  }
+  return {list,lines,open,ok,auto:auto.length}
+}
+function bugDigestDraw(){
+  if(!isAdmin)return;
+  const el=$('bugDay'),today=kstDay(),days=[...new Set([today,kstDay(new Date(Date.now()-86400000)),...bugList.map(bugDayOf).filter(Boolean)])].sort().reverse();
+  const day=days.includes(el.value)?el.value:today;
+  el.replaceChildren(...days.map(d=>new Option(d===today?'오늘':d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6),d)));
+  el.value=day;
+  const {lines,list}=bugDigest(day);
+  $('bugTotals').textContent=lines.join('\n');
+  $('bugDetail').innerHTML=list.map(b=>'<p><b>'+esc(hhmm(b.t))+' · '+esc(b.assist?BUG_TOPICS[b.assist.topic]:bugCatN(b.cat))+' · '+(b.st==='done'?'완료':'직접 확인')+'</b><br>'+ (b.assist?esc(b.assist.answer)+'<br>학생 선택　'+(b.assist.solved?'해결됐어요':'아직 안 돼요'):'자동 안내 없이 전달')+'</p>').join('')
+}
+$('bugDay').onchange=bugDigestDraw;
+$('bugSummaryCopy').onclick=async()=>{
+  const text=bugDigest($('bugDay').value).lines.join('\n');
+  try{await navigator.clipboard.writeText(text);$('bugSummaryCopy').textContent='복사했어요';setTimeout(()=>$('bugSummaryCopy').textContent='요약 복사',1500)}
+  catch{$('bugTotals').focus();const r=document.createRange();r.selectNodeContents($('bugTotals'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
+};
+let bugSending=false;
+async function sendBug(){
+  if(bugSending)return;
+  bugSending=true;
+  try{await submitBug()}finally{bugSending=false}
+}
+async function submitBug(){if(!me||!bugCat)return;const c=bugCnt(),m=$('bugMsg');
   if(test){m.textContent='테스트 모드에서는 보내지지 않아요.';return}
   if(c.n>=BUG_DAY){m.textContent='오늘은 3번 다 보냈어요. 내일 다시 보내 주세요.';return}
   if(Date.now()-bugLastT<60e3){m.textContent='방금 보냈어요. 1분 뒤에 다시 보낼 수 있어요.';return}
@@ -8979,13 +9080,21 @@ async function sendBug(){if(!me||!bugCat)return;const c=bugCnt(),m=$('bugMsg');
   const body={u:me.id,n:String(me.name||'').slice(0,20),sc:mySchool||'main',g:+myGrade||0,c:+me.cls||0,no:+me.no||0,cat:bugCat,tx:String($('bugTx').value||'').trim().slice(0,100),
     tab:String(tab||'').slice(0,20),v:APP_VER,t:new Date().toISOString(),sk:clkSkew==null?null:Math.round(clkSkew/6e4),ua:String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,120),q,err:bugErrs.slice(-5),bl:String(bugBoss).slice(0,80),st:'new'};
   body.lg=aLogGet().slice(-20);{const x=bugQGet($('bugQ')),k=x&&/^[1-3]$/.test(x.k)?+x.k:0;if(k&&body.lg.length>=k)body.lg[body.lg.length-k].p=true}
+  let advice=null;
+  try{advice=bugAdvice(body,S)}catch{} // 진단 실패 시에도 신고는 전달한다.
+  if(advice){
+    const result=await askBugHelp(advice);
+    if(!['ok','send'].includes(result)||me?.id!==body.u||test||$('bugModal').hidden)return;
+    body.assist={...advice,solved:result==='ok'};
+    if(body.assist.solved)body.st='done'
+  }
   $('bugSend').disabled=true;m.textContent='보내는 중…';
   try{const id=me.id+'_'+Date.now();try{await FF.setDoc(FF.doc(fs,COL_BUG,id),body)}catch(x){if(!body.lg.length)throw x;delete body.lg;await FF.setDoc(FF.doc(fs,COL_BUG,id),body)}bugLastT=Date.now();try{localStorage.setItem(c.k,String(c.n+1))}catch(e){}
-    $('bugModal').hidden=true;const fb=$('fb');fb.className='feedback good';fb.textContent='🐞 선생님께 보냈어요! 알려 줘서 고마워요.'}
+    $('bugModal').hidden=true;const fb=$('fb');fb.className='feedback good';fb.textContent=body.assist?.solved?'해결됐다고 기록했어요. 알려 줘서 고마워요!':'🐞 선생님께 보냈어요! 알려 줘서 고마워요.'}
   catch(e){m.textContent='보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';$('bugSend').disabled=false}}
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('#bugOpen'))openBug();if(t.id==='bugCancel'||t.id==='bugModal')$('bugModal').hidden=true;if(t.id==='bugSend')sendBug();
   const c=t.closest('[data-bugcat]');if(c){bugCat=c.dataset.bugcat;renderBugCats()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bugModal').hidden)$('bugModal').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bugHelp').open&&!$('bugModal').hidden)$('bugModal').hidden=true});
 /* 창조주: 신고 목록 */
 function startBug(){if(unsubBug){unsubBug();unsubBug=null}bugList=[];if(!isAdmin||mode!=='fb'){renderBug();return}
   unsubBug=FF.onSnapshot(FF.collection(fs,COL_BUG),snap=>{bugList=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.t).localeCompare(String(a.t)));renderBug()},()=>{bugList=[];renderBug()})}
@@ -8997,13 +9106,14 @@ function bugLogHtml(b){const L=Array.isArray(b.lg)?b.lg:[];if(!L.length)return '
   const pk=L.some(x=>x.p),un=id=>U[id]?`${U[id].sem} ${U[id].name}`:id;
   return `<details class="buglog"${pk?' open':''}><summary>📜 답 고른 기록 ${L.length}문제 (오래된 것 → 최근)</summary><div class="tbl"><table class="rtbl bltbl"><tr><th>시각</th><th>단원</th><th>문제</th><th>보기</th><th>정답</th><th>학생 답</th><th></th><th>걸린 시간</th></tr>${L.map(x=>{
     return `<tr class="${x.ok?'ok':'no'}${x.p?' pick':''}"><td>${x.p?'👉 ':''}${esc(x.t||'')}</td><td>${esc(un(x.u))}</td><td>${x.b?'👹 ':''}${x.j?'⛓ ':''}${esc(x.q)}</td><td>${x.ch?x.ch.map(c=>`<span class="blch${c===x.a?' a':''}${c===x.m?' m':''}">${esc(c)}</span>`).join(''):'<span class="note">직접 입력</span>'}</td><td><b>${esc(x.a)}</b></td><td><b>${esc(x.m)}</b></td><td>${x.ok?'⭕':'❌'}</td><td>${x.s==null?'-':x.s+'초'}</td></tr>`}).join('')}</table></div></details>`}
-function renderBug(){const box=$('bugBox');if(!box)return;const nw=bugList.filter(b=>b.st!=='done'),t=$('tabAdmin');let dot=t&&t.querySelector('.bugdot');
+function renderBug(){bugDigestDraw();const box=$('bugBox');if(!box)return;const nw=bugList.filter(b=>b.st!=='done'),t=$('tabAdmin');let dot=t&&t.querySelector('.bugdot');
   if(t){if(nw.length){if(!dot){dot=document.createElement('span');dot.className='reqdot bugdot';t.appendChild(dot)}dot.textContent=nw.length;dot.title=`버그 신고 ${nw.length}개`}else if(dot)dot.remove()}
   box.hidden=!bugList.length;if(!bugList.length){box.innerHTML='';try{admDots()}catch(e){}return}
   const L=bugAll?bugList:nw;
   box.innerHTML=`<h3>🐞 버그 신고 ${nw.length?`<span class="reqdot">${nw.length}</span>`:''}<label class="note bugall"><input type="checkbox" id="bugAllCk"${bugAll?' checked':''}> 해결한 것도 보기 (${bugList.length-nw.length})</label></h3>`+
    (L.length?L.slice(0,40).map(b=>{const done=b.st==='done';return `<div class="apit${done?' done':' new'}"><div class="h"><span><b style="color:#ffd27a">${esc(b.n||'')}</b> ${schTag(b.sc)} ${+b.g||'?'}-${+b.c||'?'}-${+b.no||'?'} · ${esc(bugCatN(b.cat))}</span><span>${hhmm(b.t)}${done?' · ✅ 해결':''}</span></div>
     ${(()=>{const x=(b.q||[]).find(y=>y.p);return x?`<div class="bugpick">🎯 고른 문제: <b>${x.k==='now'?'지금 푸는 문제':esc(x.k)+'번 문제'}</b> · ${esc(x.q)} / 정답 ${esc(x.ans)}${x.k!=='now'?` / 학생 답 ${esc(x.my)} ${x.ok?'⭕':'❌'}`:''}</div>`:''})()}<div class="bugtx">${b.tx?esc(b.tx):'<span class="note">(쓴 내용 없음)</span>'}</div>
+    ${b.assist?'<p class="note">🔨 자동 안내 · '+(b.assist.solved?'학생 해결':'추가 확인 요청')+'<br>'+esc(b.assist.answer)+'</p>':''}
     <details class="note"><summary>자동으로 담긴 정보</summary><div>v${esc(b.v||'?')} · ${esc(devOf(b.ua||''))} · 기기 시계 ${skewTxt(b.sk==null?null:b.sk)} · 보던 탭 ${esc(b.tab||'?')}</div>
      ${(b.q||[]).map(x=>`<div>${x.ok?'✅':'❌'} ${x.boss?'[보스] ':''}${esc(x.q)} · 정답 <b>${esc(x.ans)}</b> · 학생 답 <b>${esc(x.my)}</b></div>`).join('')}
      ${(b.err||[]).length?`<div>⚠️ 화면 오류: ${(b.err||[]).map(esc).join(' · ')}</div>`:''}${b.bl?`<div>👹 ${esc(b.bl)}</div>`:''}</details>
@@ -9263,8 +9373,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.15.0';
+const APP_VER='1.15.1';
 const PATCH=[
+ {v:'1.15.1',d:'2026-12-17',items:[['오류 신고 때 대장장이가 도와줄 수 있는 내용은 먼저 알려 줘요. 해결되지 않으면 선생님께 보낼 수 있어요.'],['관리 홈과 오류 신고에서 날짜별 자동 안내와 학생 해결 결과를 확인할 수 있어요.','a']]},
  {v:'1.15.0',d:'2026-12-17',items:[['다른 창에 잠깐 다녀오면 같은 버전에서도 새로고침되던 문제를 고쳤어요.'],['관리 홈에서 오늘의 학습 현황과 최근 7일 추이, 도움 요청을 확인하고 왼쪽 메뉴에서 학습 측정과 리포트를 열 수 있어요.',true],['전체 학교 현황과 교사 승인, 오류 신고를 관리 홈에서 확인할 수 있어요.','a']]},
  {v:'1.14.2',d:'2026-12-17',items:[['메뉴 → 상점에서 🎟 강화권 상점을 바로 열어 고강 파괴 방지 부적과 신화 꾸미기를 살 수 있어요.']]},
  {v:'1.14.1',d:'2026-12-17',items:[['📊 학습 리포트 사용법을 첫 접속 때 안내해요. 리포트 상단에서 튜토리얼을 다시 볼 수 있어요.',true]]},
@@ -10993,6 +11104,10 @@ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')giNode(
 </div></div>
 <div class="gate" id="twUnlock" hidden><div class="gbox twunbox" role="dialog" aria-modal="true" aria-labelledby="twUnT"><img src="img/tower/gate.webp" alt=""><h2 id="twUnT">🗼 시험의 탑이 열렸어요!</h2><p>검을 +30까지 강화했어요. 이제 장착한 검으로 탑을 오를 수 있어요.<br>10층마다 강화권·검 조각·골드 보상이 기다려요!</p><div class="btbtns"><button class="ghost" id="twUnLater" type="button">나중에</button><button class="btn" id="twUnGo" type="button">탑으로 가기</button></div></div></div>
 <div class="gate" id="bdModal" hidden><div class="gbox srbox bdbox" role="dialog" aria-modal="true" aria-labelledby="bdT"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="bdT">🩺 보스전 진단</h2><button class="ghost" id="bdClose" type="button">✕ 닫기</button></div><div id="bdBody"></div></div></div>
+<dialog id="bugHelp" aria-labelledby="assistHeading" style="color:#fff1d7;width:min(480px,94vw);padding:20px;background:#24160e;border:3px solid #bd844c">
+<h2 id="assistHeading">🔨 대장장이의 자동 안내</h2><p id="bugAdvice" style="line-height:1.7"></p>
+<p class="note">아래에서 고르면 신고와 답변이 함께 저장돼요. 더 도움이 필요하면 선생님께 보내 주세요.</p>
+<form method="dialog" style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn sm" value="send">아직 안 돼요 · 선생님께 보내기</button><button class="ghost" value="ok">해결됐어요</button><button class="ghost" value="cancel">작성으로 돌아가기</button></form></dialog>
 <div class="gate" id="bugModal" hidden><div class="gbox bugmbox" role="dialog" aria-modal="true" aria-labelledby="bugT"><h2 id="bugT">🐞 버그 신고</h2>
   <p class="note" style="margin:0 0 10px">이상한 점이 있으면 선생님께 알려 주세요. 방금 푼 문제와 기기 정보가 함께 가요.</p>
   <label for="bugQ"><b>어떤 문제인가요?</b></label><span class="bugqw"><select id="bugQ" class="bugq"></select></span>
