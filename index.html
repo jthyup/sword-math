@@ -1657,7 +1657,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 </section>
 <section class="card shelfcard shopcard" data-panel="shop">
   <div class="shelfhead"><h2><i class="pi big" style="--i:url(img/ui/ic_bag.png)" aria-hidden="true"></i> <span id="shopTitle">상점</span></h2><span class="goldpill">가진 골드 <b id="shopGold">0</b></span><button class="ghost eqx pex" type="button" aria-label="닫기">✕ 닫기</button></div>
-  <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true"><i class="pi" style="--i:url(img/ui/ic2_pic.png)" aria-hidden="true"></i>강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_hammer.png)" aria-hidden="true"></i>망치</button><button class="chip" data-stab="sword" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_sword.png)" aria-hidden="true"></i>검</button><button class="chip" data-stab="frag" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_puzzle.png)" aria-hidden="true"></i>검 조각·복구</button><button class="chip" data-stab="cos" aria-pressed="false"><i class="pi" style="--i:url(img/ui/co_hat_wizard.png)" aria-hidden="true"></i>꾸미기</button><button class="chip" data-stab="etc" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_gift.png)" aria-hidden="true"></i>기타</button></div>
+  <div class="chips shopcat"><button class="chip" data-stab="bg" aria-pressed="true"><i class="pi" style="--i:url(img/ui/ic2_pic.png)" aria-hidden="true"></i>강화대 배경</button><button class="chip" data-stab="ham" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_hammer.png)" aria-hidden="true"></i>망치</button><button class="chip" data-stab="sword" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_sword.png)" aria-hidden="true"></i>검</button><button class="chip" data-stab="frag" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_puzzle.png)" aria-hidden="true"></i>검 조각·복구</button><button class="chip" data-stab="cos" aria-pressed="false"><i class="pi" style="--i:url(img/ui/co_hat_wizard.png)" aria-hidden="true"></i>꾸미기·강화권</button><button class="chip" data-stab="etc" aria-pressed="false"><i class="pi" style="--i:url(img/ui/ic2_gift.png)" aria-hidden="true"></i>기타</button></div>
   <div class="shoppv" id="shopPv"><canvas class="wxcv" id="pvWxCv" aria-hidden="true"></canvas><span id="shopPvName"></span></div>
   <div id="wxBox" hidden></div>
   <div class="shopgrid" id="shopGrid"></div>
@@ -1665,6 +1665,23 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
   <div class="hamgrid" id="swGrid" hidden></div>
   <div class="fragbox" id="fragBox" hidden></div>
   <div class="fragbox" id="etcBox" hidden></div>
+  <style>
+#merchant:not([hidden]){display:flex;gap:8px;justify-content:center;margin:10px 0}
+#merchant .chip[aria-pressed=true]{background:#863b19;color:#fff3bf;border-color:#efab47}
+.tkmain{display:grid;grid-template-columns: minmax(0,1fr) minmax(300px,1.15fr);gap:12px;color:#fff3d6;text-align:left}
+.tkshow,.tkrow{border:1px solid #936442;border-radius:10px;background:#261912;padding:10px}
+.tkshow{align-self:start;display:grid;gap:6px;text-align:center;background:radial-gradient(ellipse at center,#492d44,#1a1220 75%);position:sticky;top:4px}
+.tkshow canvas{width:100%;max-height:300px;object-fit:contain}
+.tkmain strong{color:#ffcd65;font-size:17px}
+.tkmain small{display:block;color:#decab4;font-size:13px;line-height:1.45;margin:3px 0}
+.tkrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.tkrow.trying{border-color:#ffcd65;background:#47301e}
+.tktry{font:inherit;font-weight:bold;color:#fff1cf;cursor:pointer;border:0;background:transparent;padding:3px 0;text-decoration:underline;text-underline-offset:3px}
+.tkrow .bt{flex:0 0 auto;max-width:105px}
+@media(max-width:680px){.tkmain{grid-template-columns:1fr}.tkshow{position:static}.tkshow canvas{height:150px}}
+</style>
+  <div id="merchant" hidden><button class="chip" data-merchant="cos">골드 꾸미기</button><button class="chip" data-merchant="ticket">🎟 강화권 상점</button></div>
+  <div class="fragbox" id="ticketBox" hidden></div>
   <div class="fragbox" id="cosBox" hidden></div>
   <p class="note" id="shopMsg">보관함의 무기를 팔면 골드를 받아요. 산 배경은 언제든 바꿔 쓸 수 있고, 그림을 누르면 위에서 크게 볼 수 있어요.</p>
 </section>
@@ -2026,7 +2043,7 @@ const GRADES=[
  ['심판의 성검','myth16','#fff3bf','#fff3bf','#ffffff','#f2c94c','#5c3d00','#fff9db'],
  ['창세신의 검','myth17','#ffe8a3','#ffe8a3','#ffffff','#ffb000','#3d2600','#fff3bf']
 ].map(([name,shape,b0,b1,edge,guard,grip,glow])=>({name,shape,blade:[b0,b1],edge,guard,grip,glow}));
-const LAST=GRADES.length-1,MYTH0=20,WARD_MAX=150; // +150 이상 검은 파괴 방지 부적이 막지 못해요 // 20번째 등급(+100)부터 신화
+const LAST=GRADES.length-1,MYTH0=20,WARD_MAX=150; // +150 이상은 고강 부적만 사용 // 20번째 등급(+100)부터 신화
 const gv=g=>GRADES[Math.min(g,LAST)];
 const gname=g=>g<=LAST?GRADES[g].name:`${GRADES[LAST].name} ★${g-LAST}`;
 function baseRate(L){
@@ -2121,7 +2138,12 @@ const SHOP_BG=[
 const mySex=()=>{if(typeof S!=='undefined'&&S&&(S.sex==='m'||S.sex==='f'))return S.sex;try{return localStorage.getItem('sm-hero')==='f'?'f':'m'}catch(e){return 'm'}};
 function setSex(x){if(x!=='m'&&x!=='f')return;S.sex=x;try{localStorage.setItem('sm-hero',x)}catch(_){}save();window.__heroRedo&&window.__heroRedo();if(typeof render==='function')render();const b=$('hSex');if(b)b.querySelectorAll('[data-sex]').forEach(e=>e.classList.toggle('on',e.dataset.sex===x))}
 const COS_SLOT=[['hair','머리 모양'],['dye','염색'],['hat','모자'],['body','상의'],['leg','하의'],['shoe','신발'],['acc','장신구'],['aura','오라'],['pet','펫'],['trail','발자국'],['fx','강화 불꽃']];
+const HIGH_WARD_PRICE=200;
 const COS=[
+ {id:'aura_stars',name:'별빛 마법진',tickets:200},
+ {id:'acc_phoenix',name:'불사조의 날개',tickets:300},
+ {id:'acc_galaxy',name:'은하수 날개',tickets:500},
+ {id:'pet_shinryong',name:'황금 신룡',tickets:2000},
  {id:'hat_straw',name:'밀짚모자',price:3000},{id:'hat_pirate',name:'해적 모자',price:6000},{id:'hat_viking',name:'바이킹 투구',price:10000},{id:'hat_knight',name:'기사 투구',price:15000},{id:'hat_wizard',name:'마법사 모자',price:25000},
  {id:'hat_wreath',name:'수호목 화관',price:0,ess:20,gi:1},{id:'hat_rock',name:'화산 바위 투구',price:0,ess:20,gi:1},{id:'hat_crown',name:'시즌 1등 왕관',price:0,sea:1,gi:1},
  {id:'body_apron',name:'가죽 앞치마',price:3000},{id:'body_chain',name:'사슬 갑옷',price:8000},{id:'body_robe',name:'마법사 로브',price:12000},{id:'body_royal',name:'왕실 코트',price:18000},{id:'body_lava',name:'용암 갑옷',price:30000},
@@ -2210,7 +2232,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',btReceipt:null,ess:0,bdN:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[],lessons:[]};
+const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',btReceipt:null,ess:0,bdN:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,highWard:0,shield:0,wrong:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[],lessons:[]};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -2394,7 +2416,7 @@ let test=false,beforeTest=null,forceWin=false;
 const SU={open:false,ans:false,noBoom:false,oneKill:false,boss:null,round:0,wear0:null};
 let stuView=false,svCls=null,svUnits=null,svBoss=true,svTower=true; // 교사·창조주의 「학생 화면 보기」
 /* 잃으면 안 되는 것들: 하나라도 바뀌면 기다리지 않고 저장해요(강화권·정답 수처럼 매번 바뀌는 값은 뺐어요) */
-const saveKey=()=>JSON.stringify([S.best,S.frag,S.booms,S.inv,S.ham,S.ham2,S.hams,S.hamLv,S.bgs,S.wx,S.cos,S.ward,S.shield,S.scroll,S.nick,S.ess,S.bt,S.btw,S.btReceipt,S.tw&&[S.tw.tk,S.tw.med,S.tw.best,S.tw.lv],S.w.lk,S.lessons?.[0]?.a,S.wrong.filter(w=>w.done).map(w=>w.t)]);
+const saveKey=()=>JSON.stringify([S.best,S.frag,S.booms,S.inv,S.ham,S.ham2,S.hams,S.hamLv,S.bgs,S.wx,S.cos,S.wear,S.ward,S.highWard,S.shield,S.scroll,S.nick,S.ess,S.bt,S.btw,S.btReceipt,S.tw&&[S.tw.tk,S.tw.med,S.tw.best,S.tw.lv],S.w.lk,S.lessons?.[0]?.a,S.wrong.filter(w=>w.done).map(w=>w.t)]);
 function save(){
   if(test)return;
   if(mode==='local'){saveLocal();return}
@@ -2409,6 +2431,8 @@ async function flush(){
   const body=T?{...S,name:(tInfo&&tInfo.name)||'선생님',school:psch,last:new Date().toISOString()}:{...S,name:me.name,school:mySchool,last:new Date().toISOString(),sess:SESS};if(!T)seenLast=body.last;
   // merge 저장은 안쪽 칸을 지우지 못해서, 잠금(lk)을 풀거나 무기를 바꿔도 서버에 lk:true가 남았어요. 항상 true/false로 적어요.
   body.w={...S.w,lk:!!S.w.lk};
+  // merge 저장 뒤 벗은 장비가 다시 나타나지 않도록 빈 칸도 쓴다.
+  body.wear=Object.fromEntries(COS_SLOT.map(([k])=>[k,S.wear?.[k]||'']));
   const rb=S.nick?{uid:pid,nick:S.nick,best:S.best,school:psch,grade:T?tpGC()[0]:(myGrade||0),cls:T?tpGC()[1]:(me.cls||0),wk,['wn_'+wk]:S.wk===wk?S.wn:0,...(()=>{seasonRoll();return {['sn_'+S.sk]:S.sn,sp:S.sp||0,spk:S.spk||''}})(),...(T?{}:{tf:S.tw?S.tw.best:0}),p:pubProf(),...(T?{t:true}:{})}:null;
   if(!T){histNote();body.hist=hist}
   try{
@@ -2532,7 +2556,7 @@ function fromRaw(raw){
   if(!o.jail||typeof o.jail!=='object'||!o.jail.u)o.jail=null;if(!o.wr||typeof o.wr!=='object'||Array.isArray(o.wr))o.wr={};o.jfr=typeof o.jfr==='string'?o.jfr.slice(0,40):'';o.bq=o.bq===true;o.tw=twNorm(o.tw);o.tipBoom=o.tipBoom===true;
   if(typeof raw.jfree==='string'&&raw.jfree&&raw.jfree!==o.jfr){o.jail=null;o.jfr=raw.jfree;o.wr={}}
   for(const k of ['bt','btn','bslN','bdN','ess','sn','sp'])o[k]=Math.max(0,Math.floor(+o[k]||0));for(const k of ['btd','brw','bsl','btw','sk','spk','srw','sbd'])o[k]=typeof o[k]==='string'?o[k].slice(0,60):'';
-  for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
+  for(const k of ['tk','gold','nickTk','frag','fragTotal','scroll','ward','highWard','shield','maxCombo','solved','right','combo','fails','booms','wn'])o[k]=Math.max(0,Math.floor(+o[k]||0));
   return o;
 }
 const r1=v=>+(+v).toFixed(1);
@@ -3385,7 +3409,7 @@ function fitAct(){
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
 let myCare=false;
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>exFr(explain(q,a,my)),exfr:h=>exFr(h),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex,p.wx)]},wp:id=>{const p=WP[id]();return {q:plainQ(p.q),ans:plainQ(p.ans),ch:p.choices.map(plainQ),hard:!!p.hard,wp:!!p.wp,ex:explain(plainQ(p.q),plainQ(p.ans),'0',p.ex,p.wx)}},wpIds:()=>Object.keys(WP),wpGen:id=>!!GEN[id]().wp,jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},fl:()=>JSON.parse(JSON.stringify(S.fl||[])),st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},cosSt:()=>({sex:S.sex,ess:S.ess,tk:S.tk,cos:[...S.cos],wear:{...S.wear},gold:S.gold}),setGold:n=>{S.gold=n;save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__smTest={rq:()=>showReqForm({email:'new.teacher@gmail.com'},null),twg:()=>JSON.parse(JSON.stringify(TW())),tw:o=>{const lv0=Object.assign({},TW().lv,o.lv||{});Object.assign(TW(),o);TW().lv=lv0;save();if(typeof renderTower==='function'&&tab==='tower')renderTower();return TW()},exq:(q,a,my)=>exFr(explain(q,a,my)),exfr:h=>exFr(h),ex:(id,wrong)=>{const p=GEN[id]();const q=plainQ(p.q),a=plainQ(p.ans);let my=wrong;if(my==null){if(p.choices){my=plainQ(p.choices.find(c=>c!==p.ans))}else{const n=Number(a);my=isNaN(n)?'1':String(n+1)}}return [q,a,my,explain(q,a,my,p.ex,p.wx)]},wp:id=>{const p=WP[id]();return {q:plainQ(p.q),ans:plainQ(p.ans),ch:p.choices.map(plainQ),hard:!!p.hard,wp:!!p.wp,ex:explain(plainQ(p.q),plainQ(p.ans),'0',p.ex,p.wx)}},wpIds:()=>Object.keys(WP),wpGen:id=>!!GEN[id]().wp,jail:()=>({jail:S.jail,wr:S.wr,tk:S.tk,cur:cur.unit,cj:!!cur.jail}),gu:id=>{const p=GEN[id]();return [plainQ(p.q),String(p.ans),p.choices?p.choices.map(plainQ).join(' | '):'',!!p.hard,typeof p.ex==='string'?p.ex:'']},setWard:()=>{S.ward=1;render()},tk:()=>{S.tk=5;render()},pc:()=>profCard({uid:'x',nick:'김가람',best:S.best,p:pubProf(S)}),bt:n=>{S.bt=n;render();renderBossDot();renderBoss()},fl:()=>JSON.parse(JSON.stringify(S.fl||[])),st:()=>({tk:S.tk,best:S.best,solved:S.solved,bt:S.bt,btn:S.btn,gold:S.gold,frag:S.frag,brw:S.brw,bsl:S.bsl,boss:!!cur.boss,left:bossLeft}),sw:(L,anim)=>swordSVG(gOf(L),0,'x'+L,L,!!anim),tn:(L,mine)=>{topLast=0;topNews({uid:mine?playId():'zz',nick:'번개손',best:L},null,false)},ans:()=>cur.ans,choices:()=>cur.choices||null,setBest:n=>{S.best=n;S.w={L:n};save();render()},ticketState:()=>({tk:S.tk,high:S.highWard,ward:S.ward,L:S.w.L}),cosSt:()=>({sex:S.sex,ess:S.ess,tk:S.tk,cos:[...S.cos],wear:{...S.wear},gold:S.gold}),setGold:n=>{S.gold=n;save();render()},rr:()=>renderRoster(),lg:()=>({LG,LS,LSU}),hb:()=>Object.keys(HAM_BUF),gq:()=>{const p=gen();return [plainQ(p.q),p.ls||'',p.unit]},go:t=>setTab(t),units:()=>UNITS.map(u=>({id:u.id,sem:u.sem,name:u.name})),hm:o=>{if(o){Object.assign(S,o);save();render()}const m=curHam(),b=baseRate(150).boom,od=oddsOf(150,0);return {gold:S.gold,frag:S.frag,hamLv:S.hamLv,cur:{boomCut:m.boomCut||0,up:m.up||0},cut:b?1-od.boom/b:0}}};
 // ---- 걸어 다니는 대장간 방(예시): 바닥을 누르면 걸어가고, 가까이 가면 버튼이 떠요 ----
 {
 const room=$('room'),cv=$('roomCv'),ctx=cv.getContext('2d'),goB=$('roomGo'),backB=$('roomBack'),hint=$('roomHint');
@@ -3478,7 +3502,7 @@ function layout(){
   /* 상점 방(그림 rooms2.webp) 물건 자리: [x, 버튼 아래끝 y] */
   {const sy=166,SH=(id,x,top,label,k)=>({id,x,y:sy,rx:30,ry:16,top,label,go:()=>shopOpen(k)});
    shopSpots=[{id:'exit',x:51,y:sy,rx:26,ry:16,top:66,label:'🚪 대장간으로 나가기',go:()=>shopExit()},
-    SH('s_bg',155,60,'🖼 강화대 배경 사기','bg'),SH('s_ham',235,60,'🔨 망치 사기','ham'),SH('s_cos',357,72,'🧔 주인에게 꾸미기 사기','cos'),
+    SH('s_bg',155,60,'🖼 강화대 배경 사기','bg'),SH('s_ham',235,60,'🔨 망치 사기','ham'),SH('s_cos',357,72,'🧔 주인 · 꾸미기 / 강화권 상점','cos'),
     SH('s_sw',455,64,'🗡 검 사기','sword'),SH('s_frag',531,76,'💎 검 조각 쓰기','frag'),SH('s_etc',623,62,'🎒 기타 물건 사기','etc')]}
   spots=scene==='shop'?shopSpots:forgeSpots;
   if(!pc)pc={x:A.x-40,y:Math.min(H-10,A.y+26)};
@@ -3967,7 +3991,7 @@ function petDraw(c,t){const p=cfx.pet;if(!p)return;const P=PET[p.id],u=HERO.u,fr
   if(P.glow)cfxGlow(c,p.x,p.y-lift-cv.height*u/2,9,9,P.glow,.35+.1*Math.sin(t*6));
   c.save();c.translate(Math.round(p.x/u)*u,Math.round((p.y-lift)/u)*u);if(p.f<0)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(cv,-cv.width*u/2,-(cv.height-1)*u,cv.width*u,cv.height*u);c.restore()}
 function heroDraw(c){const fr=(north?5:0)+(walking?1+((walkT/7|0)%4):0);
-  const st=cfxUpdate(fr,face<0);trailDraw(c);const pb=cfx.pet&&cfx.pet.y<pc.y;if(pb)petDraw(c,st.t);auraDraw(c,0,st);cfxParts(c,false);
+  const st=cfxUpdate(fr,face<0);trailDraw(c);mythDraw(c,S.wear,pc.x,pc.y,HERO.u*50,st.t,north,false);const pb=cfx.pet&&cfx.pet.y<pc.y;if(pb)petDraw(c,st.t);auraDraw(c,0,st);cfxParts(c,false);
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(pc.x,pc.y,11,2.6,0,0,Math.PI*2);c.fill();
   c.save();
   if(!walking&&!RM&&!LITE){
@@ -3988,7 +4012,7 @@ function heroDraw(c){const fr=(north?5:0)+(walking?1+((walkT/7|0)%4):0);
   if(hmHand){const [hx,hy]=HHAND[fr]||HHAND[0],u=HERO.u;c.save();c.translate(Math.round(pc.x*Q)/Q+face*(hx+.5-HERO.w/2)*u,Math.round(pc.y*Q)/Q+(hy+.5-HERO.b)*u);c.scale(face,1);c.rotate(HANG[fr]||.3);c.imageSmoothingEnabled=true;c.drawImage(hmHand,-14,-24,28,28);/* 망치 크기 28(손잡이 아래쪽을 쥐어요) */c.restore();
     const m=heroPrep(heroCur());if(m.hand){c.save();c.translate(Math.round(pc.x*Q)/Q,Math.round(pc.y*Q)/Q);if(face<0)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(m.hand,fr*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);c.restore()}}
   }
-  c.restore();auraDraw(c,1,st);cfxParts(c,true);if(!pb)petDraw(c,st.t)}
+  c.restore();mythDraw(c,S.wear,pc.x,pc.y,HERO.u*50,st.t,north,true);auraDraw(c,1,st);cfxParts(c,true);if(!pb)petDraw(c,st.t)}
 function hero(c){
   if(HNEW()){heroDraw(c);return}
   /* 그림 방(대장간·상점)은 그림 도트 한 칸 ≈ 방 2.3칸이라 캐릭터도 HK배 */
@@ -4035,7 +4059,7 @@ function shopBgs(c){
     c.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,x0,y0,w,h);c.fillStyle='rgba(20,10,4,.18)';c.fillRect(x0,y0,w,h)});
   c.restore()}
 /* 상점 방 진열대로 열면 그 칸만 보여요(위 칸 고르기 줄은 숨김) */
-function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(!b)return;b.click();const c=peCard('shop');if(c)c.classList.add('one');$('shopTitle').textContent=b.textContent.trim()}
+function shopOpen(k){setTab('shop');const b=document.querySelector(`[data-stab="${k}"]`);if(!b)return;b.click();const c=peCard('shop');if(c)c.classList.add('one');$('shopTitle').textContent=k==='cos'?'주인의 상점':b.textContent.trim()}
 function sceneGo(s){north=false;drift=0;scene=s;spots=s==='shop'?shopSpots:forgeSpots;cur=null;goB.hidden=true;walking=false;joy=null;for(const k in keys)keys[k]=0;if(joyEl)joyEl.hidden=true;
   if(s==='shop'){pc.x=48;pc.y=182;face=1;shopBgPick=[]}else{pc.x=L_.door+(FG?24:14);pc.y=FG?L_.doorY+4:wallH+14;face=1}
   camX=Math.round(Math.min(Math.max(pc.x-W/2,0),WW-W));fadeA={t0:performance.now(),d:RM?150:450};start()}
@@ -4546,6 +4570,7 @@ function renderEquip(){const el=$('eqBody');if(!el)return;
   if(hEff('double'))rows.push(['성공 시 +2강 확률',`${pct(hEff('double'))}%`]);
   if(hEff('sellBonus'))rows.push(['무기 판매 골드',`+${pct(hEff('sellBonus'))}%`]);
   if(step!==PITY_STEP)rows.push(['실패할 때 쌓이는 보정',`+${step}%p`]);
+  rows.push(['🧿 고강 부적 (+150부터)',S.highWard?(m.ruin?'1개 · 파멸 중 사용 불가':'1개'):'0개','ward']);
   rows.push(['🧿 파괴 방지 부적',`${S.ward}개${m.ruin&&S.ward?' (파멸 중엔 쉬어요)':S.ward&&S.w.L>=WARD_MAX?` (+${WARD_MAX} 이상은 못 막아요)`:''}`,'ward'],['🛡️ 콤보 방패',`${S.shield}개`,'shield']);
   const sel=eqSel&&own.find(h=>h.id===eqSel);
   const canSub=h=>h.eff&&!h.noSub&&h.id!==m.id;
@@ -4746,7 +4771,7 @@ function renderCos(){
   $('cosBox').innerHTML=`<div class="coshead"><canvas id="cosCv" width="22" height="30"></canvas><div><b>내 캐릭터</b><span class="cossex">${[['m','👦 남자'],['f','👧 여자']].map(([x,n])=>`<button type="button" class="bt${mySex()===x?'':' use'}" data-cossex="${x}" aria-pressed="${mySex()===x}">${n}</button>`).join('')}</span><span>대장간 방을 걸어 다니는 캐릭터에 입혀져요.</span><span>그림을 누르면 미리 입어 볼 수 있어요.</span>${pv?`<span style="color:#7fc8ff">미리 보기: ${esc(pv.name)}</span><button class="bt" data-cospv="">미리 보기 끄기</button>`:''}</div></div>`+
   `<h3 class="fsub">🧩 세트 모으기 <small>같은 줄의 모자·상의·하의·신발 4개를 모두 사면 세트 오라가 생겨요</small></h3><div class="setgrid">${COS_SETS.map(st=>{const n=setGot(st.n),au=COS.find(c=>c.set===st.n);
     return `<div class="setcard${n===4?' done':''}"><b>${esc(st.name)} 세트</b><span class="setic">${st.ids.map(id=>{const c=cosOf(id);return `<img src="${cosIcon(c)}" alt="${esc(c.name)}" title="${esc(c.name)}"${S.cos.includes(id)?'':' class="no"'}>`}).join('')}</span><span class="setrw">${n===4?'✨ 완성!':`${n}/4`} → <b>${esc(au.name)}</b></span></div>`}).join('')}</div>`+
-  COS_SLOT.map(([k,nm])=>`<h3 class="fsub">${nm}${COS_TIP[k]?` <small>${COS_TIP[k]}</small>`:''}</h3><div class="cosgrid">${COS.filter(c=>c.slot===k).map(c=>{const own=cosHas(c),on=W[k]===c.id,lk=cosLock(c);
+  COS_SLOT.map(([k,nm])=>`<h3 class="fsub">${nm}${COS_TIP[k]?` <small>${COS_TIP[k]}</small>`:''}</h3><div class="cosgrid">${COS.filter(c=>c.slot===k&&!c.tickets).map(c=>{const own=cosHas(c),on=W[k]===c.id,lk=cosLock(c);
     const btn=on?`<button class="bt use" data-cosoff="${k}">벗기</button>`:own?`<button class="bt" data-coswear="${c.id}">입기</button>`:c.ess?`<button class="bt" disabled>보스 정수 상점에서</button>`:lk?`<button class="bt" disabled>${lk}</button>`:S.gold>=c.price?`<button class="bt" data-cosbuy="${c.id}">사기</button>`:`<button class="bt" disabled>${fmt(c.price-S.gold)} 골드 부족</button>`;
     return `<div class="hcard${on?' on':''}${cosPv===c.id?' pv':''}"><button class="cosic" data-cospv="${c.id}" aria-label="${esc(c.name)} 미리 입어 보기"><img src="${cosIcon(c)}" alt=""${cosDyn(c)?' class="cohead"':''}></button><span class="nm">${esc(c.name)}</span><span class="pr">${on?'입는 중':own?'보유':c.ess?`💠 정수 ${c.ess}`:c.set?'세트 보상':c.tw?'시험의 탑 보상':c.sea?'시즌 보상':fmt(c.price)+' 골드'}</span>${btn}</div>`}).join('')}</div>`).join('');
   const cv=$('cosCv');if(cv&&window.smHero){const w={...W};if(pv)w[pv.slot]=pv.id;cosPvDraw(cv,w)}
@@ -4760,6 +4785,206 @@ function cosPvDraw(cv,w){const sp=smHero(w),pw=sp.width+28,ph=sp.height+8;cv.wid
   x.drawImage(sp,6,2);
   if(w.fx&&(FXC[w.fx]||w.fx==='fx_rainbow'))for(let i=0;i<8;i++){x.fillStyle=w.fx==='fx_rainbow'?`hsl(${i*45} 100% 62%)`:FXC[w.fx][i%2];x.fillRect(pw-14+Math.round(Math.cos(i*.8)*5),12+Math.round(Math.sin(i*.8)*5),1,1)}
   const pc2=PET[w.pet]&&petCv(w.pet,0);if(pc2)x.drawImage(pc2,pw-pc2.width-1,ph-pc2.height-1)}
+/* 강화권 상점. 기존 착용 칸과 보유 목록을 공유한다. */
+let ticketPv='',ticketFrame=0;
+const ticketItems=COS.filter(c=>c.tickets);
+const wardItem={id:'highWard',name:'고강 파괴 방지 부적',tickets:HIGH_WARD_PRICE};
+const ticketGoods=[wardItem,...ticketItems];
+function merchantRender(){
+  const open=shopTab==='ticket';
+  $('merchant').hidden=!open&&shopTab!=='cos';
+  $('ticketBox').hidden=!open;
+  for(const b of $('merchant').children)b.setAttribute('aria-pressed',b.dataset.merchant===shopTab);
+  cancelAnimationFrame(ticketFrame);
+  if(!open)return;
+  const fmt=n=>n.toLocaleString('ko-KR')+'장';
+  const pv=ticketItems.find(x=>x.id===ticketPv);
+  const wear={...S.wear};if(pv)wear[pv.slot]=pv.id;
+  $('ticketBox').innerHTML=`<div class="tkmain"><div class="tkshow">
+    <strong>🎟 가진 강화권 ${fmt(S.tk)}</strong>
+    <canvas width="600" height="400" id="ticketCv" aria-label="내 캐릭터 착용 모습"></canvas>
+    <b>${pv?pv.name+' 미리 보기':'지금 내 모습'}</b>
+    ${pv?'<button class="ghost" data-trytk="">미리 보기 끄기</button>':'<small>이름을 눌러 미리 입어 보세요.</small>'}
+    <small>날개는 장신구와 같은 칸에 입어요.</small>
+    </div><div class="tklist">${ticketGoods.map(it=>{
+      const special=it===wardItem,own=special?S.highWard>0:cosHas(it),on=!special&&S.wear[it.slot]===it.id;
+      const attr=own?(special?'disabled':on?'data-cosoff="'+it.slot+'"':'data-coswear="'+it.id+'"'):S.tk<it.tickets?'disabled':'data-buytk="'+it.id+'"';
+      const label=own?(special?'보유 중':on?'벗기':'입기'):S.tk<it.tickets?fmt(it.tickets-S.tk)+' 부족':'사기';
+      return `<div class="tkrow${pv===it?' trying':''}"><div>${special?'<b>🧿 고강 파괴 방지 부적</b>':'<button class="tktry" data-trytk="'+it.id+'">'+it.name+'  ◇</button>'}
+        <small>${special?'+150 이상에서 파괴를 한 번 막고 1강 하락 · 1개까지 보유 · 파멸의 망치 제외':({pet:'펫 · 강화 성공 시 여의주가 빛나요',acc:'장신구 · 날개',aura:'오라 · 회전하는 별자리'})[it.slot]}</small>
+        <strong>${own&&!special?(on?'착용 중':'보유 중'):fmt(it.tickets)}</strong></div><button class="bt" ${attr}>${label}</button></div>`
+    }).join('')}</div></div>`;
+  const cv=$('ticketCv'),ctx=cv.getContext('2d'),sp=window.smHero?.(wear);
+  let last=-Infinity;
+  function draw(ms){
+    if(!cv.isConnected||shopTab!=='ticket'||peCur!=='shop')return;
+    if(ms-last>=(LITE?100:40)){
+      last=ms;ctx.clearRect(0,0,600,400);ctx.imageSmoothingEnabled=false;
+      mythDraw(ctx,wear,300,301,180,ms/1000,false,false);
+      if(sp)ctx.drawImage(sp,221,96,158,216);
+      mythDraw(ctx,wear,300,301,180,ms/1000,false,true);
+    }
+    if(!RM&&Object.values(wear).some(id=>ticketItems.some(it=>it.id===id)))ticketFrame=requestAnimationFrame(draw)
+  }
+  draw(performance.now())
+}
+$('merchant').onclick=e=>{
+  const b=e.target.closest('[data-merchant]');if(!b)return;
+  shopTab=b.dataset.merchant;ticketPv='';renderShop();
+  $('shopMsg').textContent=shopTab==='ticket'?'강화권으로 사면 꾸미기는 바로 입고, 부적은 필요할 때 자동으로 써요.':'그림을 누르면 미리 입어 볼 수 있어요.';
+};
+$('ticketBox').onclick=e=>{
+  const b=e.target.closest('button');if(!b||shopTab!=='ticket')return;
+  if(b.hasAttribute('data-trytk')){ticketPv=ticketPv===b.dataset.trytk?'':b.dataset.trytk;merchantRender();return}
+  ticketPv='';
+  const it=ticketGoods.find(x=>x.id===b.dataset.buytk);
+  if(!it||busy||multiRun||S.tk<it.tickets||(it===wardItem?S.highWard:cosHas(it)))return;
+  if(!confirm(it.name+'을(를) 강화권 '+it.tickets.toLocaleString('ko-KR')+'장으로 살까요?\n구매 후 '+(S.tk-it.tickets).toLocaleString('ko-KR')+'장이 남아요.'))return;
+  S.tk-=it.tickets;
+  if(it===wardItem)S.highWard=1;
+  else{S.cos.push(it.id);S.wear[it.slot]=it.id}
+  render();save();flushNow();$('shopMsg').textContent=it.name+' 구매 완료!'
+};
+function mythDraw(c,w,x,y,h,t,back,front){
+ if(!w)return;
+ const circle=w.aura==='aura_stars',pet=w.pet==='pet_shinryong',gal=w.acc==='acc_galaxy',wing=gal||w.acc==='acc_phoenix';
+ if(!circle&&!pet&&!wing)return;
+ const age=(performance.now()-(window.__petJoy||-5000))/1000;
+ const p=!RM&&age>=0&&age<1.2?Math.sin(Math.PI*age/1.2):0;
+ if(RM)t=1.5;
+ c.save();c.translate(x,y-h*.43);c.scale(h/200,h/200);
+ if(!front&&circle)mythArt.magic(c,t,p);
+ if(!front&&pet)mythArt.dragon(c,t,false,p);
+ if(wing&&front===!!back)mythArt.wings(c,t,gal,p);
+ if(front&&pet)mythArt.dragon(c,t,true,p);
+ c.restore()
+}
+const mythArt=(()=>{
+ const pi=Math.PI,tau=pi*2,{sin,cos}=Math;
+ let c;
+const noise=i=>{const n=sin(i*91.714+1.1)*43847;return n-Math.floor(n)};
+function path(pts,fill,stroke,width=1,closed=true){
+ c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+ if(closed)c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function line(pts,color,w=1){path(pts,null,color,w,false)}
+function dot(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,tau);c.fill()}
+function ring(r,color,w){c.beginPath();c.arc(0,0,r,0,tau);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+function glow(x,y,r,col){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+function star(x,y,r,col){path([x,y-r,x+r*.18,y-r*.2,x+r*.75,y,x+r*.17,y+r*.17,x,y+r,x-r*.17,y+r*.18,x-r*.75,y,x-r*.17,y-r*.17],col)}
+function magic(t,p){
+ c.save();c.translate(0,84);c.scale(1+p*.15,.32+p*.03);
+ glow(0,0,190,'#4574ff9a');c.rotate(t*.25);
+ for(const r of [162,156,129,123,83,78])ring(r,'#4f6bff88',7);
+ for(const r of [162,156,129,123,83,78])ring(r,'#bffaff',1.6);
+ for(let j=0;j<48;j++){
+  c.rotate(tau/48);
+  if(j%6===0){path([0,171,8,144,0,123,-8,144],'#448cdd','#fffbc1',2);star(0,144,8,'white')}
+  else if(j%2)line([-4,137,0,149,4,137,-4,143,4,143],'#a6ecff',2);
+  else line([0,139,0,147],'#dffcff',3)
+ }
+ c.rotate(-t*.6);
+ for(let j=0;j<8;j++){c.rotate(pi/4);line([-83,83,83,83,83,-83],'#79eaff',1.8);dot(0,117,5,'#ffffcc')}
+ c.restore();
+ for(let i=0;i<(LITE?6:28);i++){
+  const k=(noise(i)+t*.45)%1,a=i*2.4+t*.3,x=149*cos(a),y=84+46*sin(a)-k*74;
+  c.save();c.globalAlpha=sin(k*pi);line([x,y,x,y+12],'#6ce7ff87',1.4);star(x,y,3,'#d5ffff');c.restore()
+ }
+}
+function feather(x,y,len,w,a,gal,t,i,layer){
+ c.save();c.translate(x,y);c.rotate(a);
+ const bend=len*(.065+.035*sin(t*3-i*.22));
+ const colors=gal?['#291c64','#5337bb','#9964ff','#86e4ff']:['#8c1522','#e73a0e','#ff9d14','#ffed83'];
+ const g=c.createLinearGradient(0,0,len,0);g.addColorStop(0,colors[0]);g.addColorStop(.42,colors[1]);g.addColorStop(.82,colors[2]);g.addColorStop(1,colors[3]);
+ const points=[0,0,len*.2,-w*.84,len*.56,-w-bend,len*.82,-w*.57-bend,len,-bend*1.55,len*.84,-bend*.52,len*.86,-bend*.85,len*.66,w*.5-bend*.2,len*.72,-bend*.26,len*.42,w*.75,len*.18,w*.8];
+ path(points,g,gal?'#272057':'#771b16',2);
+ path([0,0,len*.38,-w*.42,len*.59,-w*.54-bend*.74,len,-bend*1.55,len*.61,-bend*.54,len*.36,w*.16],layer===2?'#fff5b7':colors[3]);
+ line([len*.26,-w*.87,len*.56,-w-bend,len*.82,-w*.57-bend,len,-bend*1.55],gal?'#e2c4ff':'#ffda5d',1.6);
+ if(gal){
+  c.save();c.beginPath();for(let j=0;j<points.length;j+=2)c.lineTo(points[j],points[j+1]);c.closePath();c.clip();
+  glow(len*.54,-bend*.5,w*1.7,'#fb74ff8f');
+  for(let k=0;k<15;k++){
+   const f=(noise(i*83+k)+t*.035)%1,sx=f*len,sy=(noise(k*29+i)-.55)*w*1.6-f*bend;
+   star(sx,sy,(k%5?1.5:4)*(.65+.34*sin(t*4+k+i)),'#fffaff')
+  }c.restore()
+ }
+ c.restore()
+}
+function wings(t,gal,p){
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);c.translate(16,-10);
+  const beat=sin(t*(gal?1.75:2.55)),up=beat*.13+p*.19;
+  c.scale(1+.04*cos(t*2)+.06*p,1);glow(110,-60,165,gal?'#814aff6a':'#ff580046');
+  for(let j=0;j<(LITE?1:3);j++){
+   const n=[11,9,6][j];
+   for(let i=n-1;i>=0;i--){
+    const f=i/(n-1),x=8+(1-f)*48-j*9,y=-6-(1-f)*48+j*8;
+    const len=(206-90*f+26*sin(f*4.3))*(1-j*.245);
+    const angle=-.72+1.57*f-up+.056*sin(t*2.5-f*3+j*.45)-j*.06;
+    feather(x,y,len,19-j*2.5,angle,gal,t,i+j*17,j)
+   }
+  }
+  c.rotate(-up*.55);
+  path([0,6,11,-35,46,-72,90,-86,73,-67,53,-60,32,-32,18,4],gal?'#5243a0':'#ae400d','#ffd879',3);
+  path([6,-4,20,-37,51,-66,81,-80,48,-58,25,-27],'#fff0a1');
+  path([22,-28,47,-65,64,-66,59,-45,39,-28],gal?'#47308c':'#d43a13','#ffe68f',2);
+  star(45,-48,14,gal?'#9df7ff':'#fffbb6');c.restore();
+  for(let i=0;i<(LITE?6:40);i++){
+   const a=(noise(i*23)+t*(gal?.19:.34))%1;
+   const x=side*(60+noise(i)*171+a*36),y=-135+noise(i+51)*180+(gal?1:-1)*a*70;
+   c.save();c.globalAlpha=sin(pi*a);
+   if(gal&&i%9===0)line([x,y,x+side*24,y-16],'#b4d8ff8f',1);
+   if(!gal&&i%7===0){c.translate(x,y+124*a);c.rotate(a*5);path([-3,0,0,-11,4,0,0,10],'#ff942a')}
+   else star(x,y,2+noise(i+23)*4,gal?'#b9e8ff':'#ffd754');c.restore()
+  }
+ }
+}
+function head(t,p){
+ for(const side of [1,-1]){
+  c.save();c.scale(1,side);
+  line([-8,-11,-26,-24,-40,-22,-54,-35],'#713418',7);
+  line([-8,-11,-26,-24,-40,-22,-54,-35],'#ffe997',4);
+  line([-26,-24,-30,-36],'#ffdc6f',4);
+  path([0,-5,-16,-26,-17,-18,-38,-28,-31,-16,-48,-17,-28,-2], '#ed7c13','#813610',2);
+  path([-8,-9,-24,-16,-37,-14,-18,-6],'#ffda4c');
+  c.restore()
+ }
+ path([-25,0,-13,-16,8,-17,21,-8,34,-9,41,-3,39,8,15,14,-8,18,-18,12],'#ffb626','#7b330f',2);
+ path([-12,10,13,4,36,5,28,14,8,17,-6,16],'#fff1a8');
+ path([-4,6,12,5,37,3,30,10,14,9],'#722216');path([19,4,24,4,21,12],'#ffffec');
+ path([-9,-10,9,-6,15,-1,4,4,-4,2],'#4f201c');dot(6,-1,4,'#28fddd');dot(7,-2,1.9,'#fff');
+ path([-19,-20,1,-16,14,-6,-2,-10],'#fff593');
+ path([26,-8,36,-10,40,-4,31,-3],'#8a400d');dot(31,-6,1.6,'#2c1510');
+ for(let j=0;j<2;j++){
+  c.beginPath();c.moveTo(27,3);c.bezierCurveTo(40,24,-6,18+j*8,-26,30+sin(t*4+j)*9);c.strokeStyle='#fff3a4';c.lineWidth=1.8;c.stroke()
+ }
+ glow(55,3,23+p*17,'#ffb120b0');dot(55,3,7+p*3,'#ffe85e');dot(54,2,4,'#ffffd2')
+}
+function dragon(t,front,p){
+ const a=t*.83-.87;
+ const points=Array.from({length:54},(_,i)=>{
+  const f=i/53,u=a-f*1.75;
+  return {x:201*sin(u),y:-15+cos(u)*73+21*sin(3*u-t*1.9)-p*18,z:cos(u),r:(1.02+.15*cos(u))*(1-f**3*.76)}
+ });
+ for(let i=53;i>=0;i--){
+  const v=points[i];if((v.z>=0)!==front)continue;
+  const prev=points[Math.min(53,i+1)],next=points[Math.max(0,i-1)],ang=Math.atan2(next.y-prev.y,next.x-prev.x);
+  c.save();c.translate(v.x,v.y);c.rotate(ang);c.scale(v.r,v.r);
+  if(i%2===0)path([-5,-7,-15,-22,4,-11,8,-6],'#ff9417','#753714',1.4);
+  dot(0,0,13,'#74320c');dot(0,0,11.2,'#ffc52c');dot(0,-3,8,'#e98712');
+  path([-9,-3,-3,-10,5,-9,8,-4,0,-1],'#fff489');
+  line([-8,5,-3,9,4,9],'#fff3ab',3);
+  if(i===53)path([1,-2,-25,-17,-20,-6,-43,2,-15,5,-25,12,0,5],'#ffe57c','#ff9a25',2);
+  if(i===15||i===38){line([0,4,5,20,16,17],'#994414',7);line([0,4,5,20,16,17],'#ffce4b',4);for(let k=0;k<3;k++)line([15,17,22,12+4*k],'#fff6b2',2)}
+  c.restore()
+ }
+ const h=points[0];
+ if((h.z>=0)===front){
+  c.save();c.translate(h.x,h.y);c.scale(Math.tanh(h.z*5),1);c.rotate(.17*sin(t*3));head(t,p);c.restore()
+ }
+}
+ return {magic(ctx,...args){c=ctx;magic(...args)},wings(ctx,...args){c=ctx;wings(...args)},dragon(ctx,...args){c=ctx;dragon(...args)}}
+})();
 function renderShop(){
   const fmt=n=>n.toLocaleString('ko-KR'),cur=S.bg;
   const card=(id,name,price,th)=>{const own=!id||S.bgs.includes(id),on=cur===id,ach=(SHOP_BG.find(b=>b.id===id)||{}).ach;
@@ -4768,6 +4993,7 @@ function renderShop(){
     return `<div class="item${on?' on':''}"><button class="th${id?'':' def'}" data-pvbg="${id}" ${id?`style="background-image:url(img/bg-${id}-s.webp)"`:''} aria-label="${name} 미리 보기">${on?'<span class="badge">사용 중</span>':own?'<span class="badge">보유</span>':''}</button><div class="bd"><span class="nm">${name}</span><span class="pr">${ach?'업적: '+ach:price?fmt(price)+' 골드':'기본 제공'}</span>${bi.tag?`<small class="bgtag">${bi.tag.replace('날씨 포함','날씨도 같이 받아요')}</small>`:''}${btn}</div></div>`};
   document.querySelectorAll('[data-stab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stab===shopTab));
   const isBg=shopTab==='bg';$('shopGrid').hidden=!isBg;$('shopPv').hidden=!isBg;$('hamGrid').hidden=shopTab!=='ham';$('fragBox').hidden=shopTab!=='frag';$('swGrid').hidden=shopTab!=='sword';$('etcBox').hidden=shopTab!=='etc';$('cosBox').hidden=shopTab!=='cos';if(shopTab==='cos')renderCos();
+  merchantRender();
   $('etcBox').innerHTML=`<div class="fgrid"><div class="fcard"><div><b>🏷️ 랭킹 별명 변경권</b><span>랭킹 별명을 한 번 바꿀 수 있어요.</span><span>가진 변경권 ${S.nickTk}/1 (1장까지)</span><span class="pr" style="margin-top:4px">${fmt(NICK_PRICE)} 골드</span></div>${S.nickTk>=1?'<button class="bt" disabled>이미 있어요</button>':S.gold>=NICK_PRICE?'<button class="bt" data-buynick="1">사기</button>':`<button class="bt" disabled>${fmt(NICK_PRICE-S.gold)} 골드 부족</button>`}</div></div>`;
   $('swGrid').innerHTML=SHOP_SW.map(L=>{const pr=swPrice(L);return `<div class="hcard"><svg viewBox="0 0 128 128" style="width:92px;height:92px;margin:0 auto;display:block">${swordSVG(gOf(L),0,'shop'+L,L)}</svg><span class="nm">${esc(gname(gOf(L)))} +${L}</span><span class="st">+${L}부터 시작</span><span class="ef">작업대에 바로 올라가요. 지금 검은 보관함으로 옮겨요.</span><span class="pr">${fmt(pr)} 골드<br><small style="color:#a5d8ff">또는 검 조각 ${SW_FRAG[L]}개</small></span><div class="swbuy">${S.gold>=pr?`<button class="bt" data-buysw="${L}">${fmt(pr)}골드로 사기</button>`:`<button class="bt" disabled>골드 ${fmt(pr-S.gold)} 부족</button>`}${S.frag>=SW_FRAG[L]?`<button class="bt fragbt" data-buysw="${L}" data-cur="frag">조각 ${SW_FRAG[L]}개로 사기</button>`:`<button class="bt fragbt" disabled>조각 ${fmt(SW_FRAG[L]-S.frag)}개 부족</button>`}</div></div>`}).join('');
   {const lb=S.lastBroken,rp=lb?restorePrice(lb.L):0;
@@ -5058,7 +5284,7 @@ document.addEventListener('submit',async e=>{
 const CUR={
  tk:{ic:'🎫',nm:'강화권',n:()=>test?'∞':S.tk,
   get:['문제 맞히기: 1장 (📝 문장제·어려운 문제는 2장)','특훈의 방 탈출: +2장','시험의 탑 10층마다 첫 돌파 보상','시즌 순위 보상 (1~10등)','상점 「검 조각」: 조각 10개 → 1장','보스 정수 상점: 정수 4개 → 5장'],
-  use:['강화 1번에 1장 (5장·10장·연속 강화도 1번에 1장씩)']},
+  use:['강화 1번에 1장 (5장·10장·연속 강화도 1번에 1장씩)','상점 주인 → 강화권 상점에서 고강 파괴 방지 부적과 신화 꾸미기 구입']},
  gold:{ic:'🪙',nm:'골드',n:()=>S.gold,
   get:['검 팔기 (단계가 높을수록 많이)','반 협동 보스 처치 보상','시험의 탑 10층마다 첫 돌파 보상','남은 보스 공격권: 주가 바뀌면 1장에 100골드','상점 「검 조각」: 조각 10개 → 300골드','보스 정수 상점: 정수 6개 → 2만 골드'],
   use:['상점: 강화대 배경·망치·검·꾸미기·기타','망치 강화 (장비 탭 망치 가방)','부서진 검 되살리기 (상점 「검 조각·복구」)'],go:['상점 가기',()=>setTab('shop')]},
@@ -7655,7 +7881,7 @@ function mergeSt(a,b){ // a(남길 계정) 기록에 b 기록을 더해요
   const A=fromRaw(a),B=fromRaw(b),o=JSON.parse(JSON.stringify(A));
   for(const k of ['gold','frag','fragTotal','solved','right','booms','tk','nickTk'])o[k]=A[k]+B[k];
   o.best=Math.max(A.best,B.best);o.maxCombo=Math.max(A.maxCombo,B.maxCombo);
-  o.scroll=Math.min(5,A.scroll+B.scroll);o.ward=Math.min(1,A.ward+B.ward);o.shield=Math.min(3,A.shield+B.shield);
+  o.scroll=Math.min(5,A.scroll+B.scroll);o.ward=Math.min(1,A.ward+B.ward);o.highWard=Math.min(1,A.highWard+B.highWard);o.shield=Math.min(3,A.shield+B.shield);
   if(A.wk===B.wk)o.wn=A.wn+B.wn;else if(B.wk>A.wk){o.wk=B.wk;o.wn=B.wn}
   const extra=[...(B.w.L>0?[B.w]:[]),...B.inv].sort((x,y)=>y.L-x.L),room=INV_MAX-A.inv.length;
   o.inv=[...A.inv,...extra.slice(0,Math.max(0,room))];const lost=extra.slice(Math.max(0,room));
@@ -8510,8 +8736,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.11.3';
+const APP_VER='1.12.0';
 const PATCH=[
+ {v:'1.12.0',d:'2026-12-17',items:[['상점 주인의 강화권 상점에서 별빛 마법진, 불사조의 날개, 은하수 날개, 황금 신룡을 만나 보세요!'],['고강 파괴 방지 부적은 +150 이상에서 파괴를 한 번 막고 1강만 내려가요. 파멸의 망치에는 쓸 수 없어요.']]},
  {v:'1.11.3',d:'2026-12-17',items:[['랭킹을 볼 때만 실시간으로 불러오고 같은 범위의 순위는 다시 읽지 않도록 개선했어요.'],['측정 설정 저장 시 서버 사용량 한도 초과를 따로 안내해요.',true]]},
  {v:'1.11.2',d:'2026-12-17',items:[['학습 측정의 교실 TV에서 용 토벌전을 선택해 보세요. 우리 반 정답이 쌓이면 학생들이 꾸민 캐릭터가 용을 공격해요.',true]]},
  {v:'1.11.1',d:'2026-12-17',items:[['학습 측정 현황판, 분석창, 교사 안내와 교실 TV에 대장간 디자인을 적용했어요.',true]]},
@@ -9798,9 +10025,12 @@ async function hitOnce(){
     w.L=nl;S.best=Math.max(S.best,nl);sparks(26);flash(`강화 성공! +${nl}`,'#ffd27a');res='up';
   }
   else if(roll<o.up+o.keep){S.fails++;sparks(6);flash('실패… 단계 유지','#c9cfd6');res='keep'}
-  else if(S.ward>0&&w.L>0&&w.L<WARD_MAX&&!hm.ruin){S.ward=0;S.fails=0;res='ward';const was=w.L,nl=was-1;sparks(18);
+  else if(!hm.ruin&&w.L>0&&(w.L>=WARD_MAX?S.highWard:S.ward)>0){
+    const high=w.L>=WARD_MAX;
+    if(high)S.highWard=0;else S.ward=0;
+    S.fails=0;res='ward';const was=w.L,nl=was-1;sparks(18);
     if(gOf(nl)<gOf(was))await morph(()=>{S.w.L=nl},false,`부적이 지켜줬어요! +${nl}`);else w.L=nl;
-    flash(`🧿 부적이 막았어요! +${was} → +${nl}`,'#b197fc');$('fb').className='feedback ok';$('fb').textContent=`파괴될 뻔했지만 파괴 방지 부적이 검을 지켜줬어요. 1단계만 내려가서 +${nl}(으)로 버텼어요.`}
+    flash(`🧿 ${high?'고강 ':''}부적이 막았어요! +${was} → +${nl}`,'#b197fc');$('fb').className='feedback ok';$('fb').textContent=`파괴될 뻔했지만 ${high?'고강 ':''}파괴 방지 부적이 검을 지켜줬어요. 1단계만 내려가서 +${nl}(으)로 버텼어요.`}
   else{S.booms++;S.fails=0;res='boom';const was=w.L;if(S.wear?.fx)sparks(12);sfxBoom();
     if(RM){sw.classList.add('broken');setTimeout(()=>sw.classList.remove('broken'),1200)}else{await boomCrack();boomFx=true;fragHold=was}
     w.L=0;flash(`파괴! +${was} → 나무 검 +0`,'#ff8787');
@@ -9913,7 +10143,7 @@ document.addEventListener('click',e=>{
   const cp=e.target.closest('[data-cospv]');
   if(cp){cosPv=cosPv===cp.dataset.cospv?'':cp.dataset.cospv;renderCos();return}
   const cb=e.target.closest('[data-cosbuy]');
-  if(cb){const it=cosOf(cb.dataset.cosbuy);if(!it||S.cos.includes(it.id)||S.gold<it.price)return;
+  if(cb){const it=cosOf(cb.dataset.cosbuy);if(!it||it.tickets||S.cos.includes(it.id)||S.gold<it.price)return;
     if(!cb.dataset.ok){cb.dataset.ok=1;cb.textContent='정말 살까요? 한 번 더';return}
     const st0=COS_SETS.find(x=>x.ids.includes(it.id)),had=st0&&setGot(st0.n)===4;
     S.gold-=it.price;S.cos.push(it.id);(S.wear||(S.wear={}))[it.slot]=it.id;if(cosPv===it.id)cosPv='';
@@ -9925,7 +10155,7 @@ document.addEventListener('click',e=>{
   const co=e.target.closest('[data-cosoff]');
   if(co){if(S.wear)delete S.wear[co.dataset.cosoff];render();save();$('shopMsg').textContent='벗었어요.';return}
   const stb=e.target.closest('[data-stab]');
-  if(stb){shopTab=stb.dataset.stab;renderShop();$('shopMsg').textContent=shopTab==='etc'?'처음 정하는 랭킹 별명은 무료예요. 그 뒤로 바꾸려면 변경권이 필요해요.':shopTab==='sword'?'검이 깨져서 처음부터 하기 힘들 때, 골드나 검 조각으로 +10·+15·+20 검을 사서 다시 시작할 수 있어요.':shopTab==='frag'?'검이 부서지면 그 강화 단계만큼 검 조각을 받아요. 조각은 강화권·골드·주문서·부적·방패·검으로 바꾸거나 업적을 채우는 데 써요.':shopTab==='ham'?'망치를 바꾸면 강화 확률이 오르고 특별한 효과가 생겨요. 비싼 망치일수록 강해요.':'보관함의 무기를 팔면 골드를 받아요. 산 배경은 언제든 바꿔 쓸 수 있고, 그림을 누르면 위에서 크게 볼 수 있어요.';return}
+  if(stb){shopTab=stb.dataset.stab;ticketPv='';renderShop();$('shopMsg').textContent=shopTab==='cos'?'골드 꾸미기와 강화권 상점을 골라 보세요.':shopTab==='etc'?'처음 정하는 랭킹 별명은 무료예요. 그 뒤로 바꾸려면 변경권이 필요해요.':shopTab==='sword'?'검이 깨져서 처음부터 하기 힘들 때, 골드나 검 조각으로 +10·+15·+20 검을 사서 다시 시작할 수 있어요.':shopTab==='frag'?'검이 부서지면 그 강화 단계만큼 검 조각을 받아요. 조각은 강화권·골드·주문서·부적·방패·검으로 바꾸거나 업적을 채우는 데 써요.':shopTab==='ham'?'망치를 바꾸면 강화 확률이 오르고 특별한 효과가 생겨요. 비싼 망치일수록 강해요.':'보관함의 무기를 팔면 골드를 받아요. 산 배경은 언제든 바꿔 쓸 수 있고, 그림을 누르면 위에서 크게 볼 수 있어요.';return}
   const uh=e.target.closest('[data-useham]');
   if(uh){S.ham=uh.dataset.useham==='wood'?'':uh.dataset.useham;if(S.ham2===S.ham)S.ham2='';render();save();$('shopMsg').textContent=`'${curHam().name}'(으)로 바꿨어요.`;return}
   const shb=e.target.closest('[data-subham]');
@@ -10201,7 +10431,7 @@ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')giNode(
     <li>조각 60개를 모아 <b><img class="gi" src="img/ui/gi_ward.png" alt="">파괴 방지 부적</b>을 사요.</li>
     <li><b>부적이 있을 때만</b> 아껴 둔 검을 꺼내서 강화해요. 부서질 뻔해도 부적이 막아 줘서 <b>1단계만</b> 내려가요.</li>
   </ol>
-  <p class="btwarn"><img class="gi" src="img/ui/gi_warn.png" alt="">+150 이상 검은 부적으로도 막을 수 없어요. 아주 높은 검은 더 신중하게!</p>
+  <p class="btwarn"><img class="gi" src="img/ui/gi_warn.png" alt="">+150 이상은 강화권 상점의 고강 부적만 쓸 수 있어요. 파멸의 망치에는 부적이 작동하지 않아요.</p>
   <div class="btbtns"><button class="ghost" id="btShop" type="button"><img class="gi" src="img/ui/gi_frag.png" alt="">검 조각 상점 보기</button><button class="btn" id="btOk" type="button">알겠어요!</button></div>
 </div></div>
 <div class="gate" id="twUnlock" hidden><div class="gbox twunbox" role="dialog" aria-modal="true" aria-labelledby="twUnT"><img src="img/tower/gate.webp" alt=""><h2 id="twUnT">🗼 시험의 탑이 열렸어요!</h2><p>검을 +30까지 강화했어요. 이제 장착한 검으로 탑을 오를 수 있어요.<br>10층마다 강화권·검 조각·골드 보상이 기다려요!</p><div class="btbtns"><button class="ghost" id="twUnLater" type="button">나중에</button><button class="btn" id="twUnGo" type="button">탑으로 가기</button></div></div></div>
