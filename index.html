@@ -1709,7 +1709,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
       <li>정답 1개 → 강화권 1장 (★ 어려운 문제는 2장)</li>
       <li>5연속 정답마다 → 보너스 강화권 1장</li>
       <li>검이 부서지면 강화 단계만큼 검 조각을 받아요 (+23 → 조각 23개). 조각은 상점에서 강화권·골드·강화 주문서로 바꿀 수 있고, 많이 모으면 업적 보상을 받아요</li>
-      <li>🧿 파괴 방지 부적(조각 60개): 파괴될 때 한 번 막아주고 1단계만 내려가요. <b>+150 이상 검은 부적으로도 막을 수 없어요.</b> 🛡️ 콤보 방패(조각 20개): 3콤보 이상에서 한 번 틀려도 콤보가 이어져요</li>
+      <li>🧿 파괴 방지 부적(조각 60개): 파괴될 때 한 번 막아주고 1단계만 내려가요. 일반 부적은 3개까지 보관해요. <b>+150 이상 검은 고강 부적(최대 1개)만 쓸 수 있어요.</b> 파멸의 망치에는 두 부적 모두 작동하지 않아요. 🛡️ 콤보 방패(조각 20개): 3콤보 이상에서 한 번 틀려도 콤보가 이어져요</li>
       <li>프로필 탭에서 대표 검·칭호·배경·한마디를 고르면, 랭킹에서 친구가 내 별명을 눌렀을 때 보여요 (실명·학년·반·정답률은 안 보여요)</li>
       <li>망치마다 내려칠 때 효과와 소리가 달라요 (효과 그림: PVFX Foundry Thirteen, Sinestesia · 모두 CC0)</li>
       <li>상점 강화대 배경 탭에서 날씨 효과(불티·눈·비·반딧불·벚꽃잎·마법 입자)를 사면 아무 배경에나 켤 수 있어요. 겨울·봄 한정 배경도 있어요</li>
@@ -2084,11 +2084,13 @@ const curHam=()=>hamL(HAM.find(h=>h.id===S.ham)||HAM[0]);
 const subHam=()=>{const h=HAM.find(x=>x.id===S.ham2);return h&&h.eff&&!h.noSub&&h.id!==S.ham&&S.hams.includes(h.id)?hamL(h):null};
 const colBonus=()=>Math.round(S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length*2)/10;
 const hEff=k=>{const a=curHam()[k]||0,s=subHam();return a+(s&&s[k]?s[k]/2:0)};
+const WARD_CAP=3;
+const canBuyWard=s=>s.ward<WARD_CAP;
 const FRAG_SHOP=[
   {id:'tk',  name:'강화권 1장',              cost:10, desc:'문제를 안 풀어도 망치를 한 번 더 두드릴 수 있어요.', give:s=>{s.tk+=1}},
   {id:'gold',name:'골드 300',                cost:10, desc:'조각 10개를 골드 300으로 바꿔요. 망치·배경을 살 때 써요.', give:s=>{s.gold+=300}},
   {id:'scroll',name:'📜 강화 주문서 (+10%p, 1회)',cost:30, desc:'다음 강화 1번만 성공 확률이 10%p 올라가요. 강화할 때 저절로 써져요.', give:s=>{s.scroll=Math.min(5,s.scroll+1)}, can:s=>s.scroll<5, have:s=>`가진 주문서 ${s.scroll}/5`},
-  {id:'ward',name:'🧿 파괴 방지 부적',cost:60, desc:'검이 파괴될 때 한 번 막아줘요. 대신 1단계 내려가요. (+150 이상 검은 못 막아요)', give:s=>{s.ward=1}, can:s=>s.ward<1, have:s=>`가진 부적 ${s.ward}/1`},
+  {id:'ward',name:'🧿 파괴 방지 부적',cost:60, desc:'검이 파괴될 때 한 번 막아줘요. 대신 1단계 내려가요. (+150 이상 검은 못 막아요)', give:s=>{s.ward++}, can:canBuyWard, have:s=>`가진 부적 ${s.ward}/${WARD_CAP}`},
   {id:'shield',name:'🛡️ 콤보 방패',cost:20, desc:'3콤보 이상일 때 한 번 틀려도 콤보가 이어져요.', give:s=>{s.shield=Math.min(3,s.shield+1)}, can:s=>s.shield<3, have:s=>`가진 방패 ${s.shield}/3`}];
 const TITLES=[
   {id:'combo',  name:'🔥 콤보 장인',          how:'21콤보 달성',            ok:s=>s.maxCombo>=21},
@@ -4571,7 +4573,7 @@ function renderEquip(){const el=$('eqBody');if(!el)return;
   if(hEff('sellBonus'))rows.push(['무기 판매 골드',`+${pct(hEff('sellBonus'))}%`]);
   if(step!==PITY_STEP)rows.push(['실패할 때 쌓이는 보정',`+${step}%p`]);
   rows.push(['🧿 고강 부적 (+150부터)',S.highWard?(m.ruin?'1개 · 파멸 중 사용 불가':'1개'):'0개','ward']);
-  rows.push(['🧿 파괴 방지 부적',`${S.ward}개${m.ruin&&S.ward?' (파멸 중엔 쉬어요)':S.ward&&S.w.L>=WARD_MAX?` (+${WARD_MAX} 이상은 못 막아요)`:''}`,'ward'],['🛡️ 콤보 방패',`${S.shield}개`,'shield']);
+  rows.push(['🧿 일반 파괴 방지 부적',`${S.ward}/${WARD_CAP}개${m.ruin&&S.ward?' (파멸 중엔 쉬어요)':S.ward&&S.w.L>=WARD_MAX?` (+${WARD_MAX} 이상은 못 막아요)`:''}`,'ward'],['🛡️ 콤보 방패',`${S.shield}개`,'shield']);
   const sel=eqSel&&own.find(h=>h.id===eqSel);
   const canSub=h=>h.eff&&!h.noSub&&h.id!==m.id;
   el.innerHTML=`<div class="eqtop"><div class="eqpanel"><h3>장착 중인 망치</h3><div class="eqslots">
@@ -5059,7 +5061,7 @@ function render(){wearFix();bladeFire();if(typeof twTab==='function'&&me)try{twT
   const bars=$('oddbar').children,o=suOdds(L,S.fails);
   [[0,o.up,'강화'],[1,o.keep,'유지'],[2,o.boom,'파괴']].forEach(([i,v,n])=>{bars[i].style.width=v+'%';bars[i].textContent=v>=14?`${n} ${v}%`:''});
   $('pUp').textContent=o.up+'%';$('pKeep').textContent=o.keep+'%';$('pBoom').textContent=o.boom+'%';
-  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치${curHam().lv?' +'+curHam().lv:''}: 파괴 ${o.boom}% · 부서지면 조각 ${curHam().fragMul||1.5}배 · 부적 작동 안 함`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?`⚠️ +${WARD_MAX} 이상 검은 🧿 부적으로도 지킬 수 없어요`:S.ward>0?'🧿 부적이 있어서 파괴돼도 1단계만 내려가요':'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
+  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치${curHam().lv?' +'+curHam().lv:''}: 파괴 ${o.boom}% · 부서지면 조각 ${curHam().fragMul||1.5}배 · 부적 작동 안 함`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?(S.highWard?'🧿 고강 부적 1개 · 파괴 시 1단계만 내려가요':`⚠️ +${WARD_MAX} 이상은 고강 부적만 쓸 수 있어요`):S.ward>0?`🧿 일반 부적 ${S.ward}개 · 파괴 시 1단계만 내려가요`:'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
   $('next').textContent=`다음 변신까지 ${STEP-k}강 · '${gname(g+1)}'`;
   $('nextBar').style.width=(k/STEP*100)+'%';
   $('tk').textContent=test?'∞':S.tk;
@@ -7881,7 +7883,7 @@ function mergeSt(a,b){ // a(남길 계정) 기록에 b 기록을 더해요
   const A=fromRaw(a),B=fromRaw(b),o=JSON.parse(JSON.stringify(A));
   for(const k of ['gold','frag','fragTotal','solved','right','booms','tk','nickTk'])o[k]=A[k]+B[k];
   o.best=Math.max(A.best,B.best);o.maxCombo=Math.max(A.maxCombo,B.maxCombo);
-  o.scroll=Math.min(5,A.scroll+B.scroll);o.ward=Math.min(1,A.ward+B.ward);o.highWard=Math.min(1,A.highWard+B.highWard);o.shield=Math.min(3,A.shield+B.shield);
+  o.scroll=Math.min(5,A.scroll+B.scroll);o.ward=Math.min(Math.max(WARD_CAP,A.ward,B.ward),A.ward+B.ward);o.highWard=Math.min(1,A.highWard+B.highWard);o.shield=Math.min(3,A.shield+B.shield);
   if(A.wk===B.wk)o.wn=A.wn+B.wn;else if(B.wk>A.wk){o.wk=B.wk;o.wn=B.wn}
   const extra=[...(B.w.L>0?[B.w]:[]),...B.inv].sort((x,y)=>y.L-x.L),room=INV_MAX-A.inv.length;
   o.inv=[...A.inv,...extra.slice(0,Math.max(0,room))];const lost=extra.slice(Math.max(0,room));
@@ -8736,8 +8738,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.12.0';
+const APP_VER='1.12.1';
 const PATCH=[
+ {v:'1.12.1',d:'2026-12-17',items:[['일반 파괴 방지 부적은 3개까지 모아 두고 파괴될 때 1개씩 써요. +150 이상 전용 고강 부적은 그대로 1개까지 보관해요.']]},
  {v:'1.12.0',d:'2026-12-17',items:[['상점 주인의 강화권 상점에서 별빛 마법진, 불사조의 날개, 은하수 날개, 황금 신룡을 만나 보세요!'],['고강 파괴 방지 부적은 +150 이상에서 파괴를 한 번 막고 1강만 내려가요. 파멸의 망치에는 쓸 수 없어요.']]},
  {v:'1.11.3',d:'2026-12-17',items:[['랭킹을 볼 때만 실시간으로 불러오고 같은 범위의 순위는 다시 읽지 않도록 개선했어요.'],['측정 설정 저장 시 서버 사용량 한도 초과를 따로 안내해요.',true]]},
  {v:'1.11.2',d:'2026-12-17',items:[['학습 측정의 교실 TV에서 용 토벌전을 선택해 보세요. 우리 반 정답이 쌓이면 학생들이 꾸민 캐릭터가 용을 공격해요.',true]]},
@@ -9177,15 +9180,15 @@ const B_RW={all:[20,5000],r1:[30,10000],r23:[15,5000]};
 /* 💠 보스 정수(보스 전용 재화, v1.8.6 예시): 처치 보상 때 참여 3 · 딜 1등 +3 · 2~3등 +2 · 마지막 한 방 +2. 보스 입구의 「정수 상점」에서 써요 */
 const ESS_RW={all:3,r1:3,r23:2,slay:2},essOf=(i,slay)=>ESS_RW.all+(i===0?ESS_RW.r1:i<3?ESS_RW.r23:0)+(slay?ESS_RW.slay:0);
 const ESS_SHOP=[{id:'tk',ic:'🎫',nm:'강화권 5장',c:4,give:()=>{S.tk+=5}},{id:'fr',ic:'🧩',nm:'검 조각 40개',c:5,give:()=>{S.frag+=40;S.fragTotal+=40;fragLog(40,'shop','보스 정수 상점')}},
-  {id:'wd',ic:'🧿',nm:'파괴 방지 부적 1개',c:8,give:()=>{S.ward=(+S.ward||0)+1}},{id:'gd',ic:'💰',nm:'골드 2만',c:6,give:()=>{S.gold+=20000}}];
+  {id:'wd',ic:'🧿',nm:'파괴 방지 부적 1개',c:8,can:canBuyWard,give:()=>{S.ward++}},{id:'gd',ic:'💰',nm:'골드 2만',c:6,give:()=>{S.gold+=20000}}];
 function essShopHTML(){const own=c=>S.cos.includes(c.id),dy=COS.filter(c=>c.ess);
   return `<div class="essbox"><div class="esshd"><h3>💠 보스 정수 상점</h3><span class="essme" data-cur="ess" role="button" tabindex="0">내 정수 <b>${S.ess||0}</b>개</span></div>
    <p class="esssub">보스를 쓰러뜨리면 받아요: 참여 ${ESS_RW.all} · 딜 1등 +${ESS_RW.r1} · 2~3등 +${ESS_RW.r23} · 마지막 한 방 +${ESS_RW.slay}</p>
-   <div class="essgrid">${ESS_SHOP.map(x=>`<button type="button" class="essit" data-essbuy="${x.id}" ${(S.ess||0)<x.c?'disabled':''}><span class="ic">${x.ic}</span><span class="nm">${x.nm}</span><span class="pr">💠 ${x.c}</span></button>`).join('')}
+   <div class="essgrid">${ESS_SHOP.map(x=>`<button type="button" class="essit" data-essbuy="${x.id}" ${(S.ess||0)<x.c||(x.can&&!x.can(S))?'disabled':''}><span class="ic">${x.ic}</span><span class="nm">${x.nm}${x.id==='wd'?`<small>보유 ${S.ward}/${WARD_CAP}</small>`:''}</span><span class="pr">💠 ${x.c}</span></button>`).join('')}
    ${dy.map(c=>`<button type="button" class="essit${own(c)?' own':''}" data-essbuy="${c.id}" ${own(c)||(S.ess||0)<c.ess?'disabled':''}><span class="ic"><img class="cohead" src="${cosIcon(c)}" alt=""></span><span class="nm">${esc(c.name)}<small>${c.slot==='dye'?'보스 전용 염색':'보스 전용 꾸미기'}</small></span><span class="pr">${own(c)?'보유 · 꾸미기에서 입기':`💠 ${c.ess}`}</span></button>`).join('')}</div>
    <p class="essmsg" id="essMsg" role="status"></p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-essbuy]');if(!b||b.disabled)return;const id=b.dataset.essbuy,it=ESS_SHOP.find(x=>x.id===id),co=COS.find(c=>c.id===id&&c.ess);
-  if(it){if((S.ess||0)<it.c)return;S.ess-=it.c;it.give();save();render();renderBoss();const m=$('essMsg');if(m)m.textContent=`${it.nm}을(를) 받았어요!`;return}
+  if(it){if((S.ess||0)<it.c||(it.can&&!it.can(S)))return;S.ess-=it.c;it.give();save();render();renderBoss();const m=$('essMsg');if(m)m.textContent=`${it.nm}을(를) 받았어요!`;return}
   if(co){if((S.ess||0)<co.ess||S.cos.includes(co.id))return;S.ess-=co.ess;S.cos.push(co.id);(S.wear||(S.wear={}))[co.slot]=co.id;window.__heroRedo&&window.__heroRedo();save();render();renderBoss();const m=$('essMsg');if(m)m.textContent=co.slot==='dye'?`'${co.name}'을(를) 샀어요! 바로 물들였어요.`:`'${co.name}'을(를) 샀어요! 바로 입었어요.`}});
 let bossErr=null,bossTOff=false,clsBossOn=true,clsN=0,bossDoc=null,bossKey='',unsubBoss=null,bossView='gate',bossBusy=false,bossLeft=10+Math.floor(Math.random()*11),bossSeen=null,bossLocal=null,bossPrevChk=false;
 function kstDay(d=new Date()){return new Date(d.getTime()+9*3600e3).toISOString().slice(0,10).replace(/-/g,'')}
@@ -10027,7 +10030,7 @@ async function hitOnce(){
   else if(roll<o.up+o.keep){S.fails++;sparks(6);flash('실패… 단계 유지','#c9cfd6');res='keep'}
   else if(!hm.ruin&&w.L>0&&(w.L>=WARD_MAX?S.highWard:S.ward)>0){
     const high=w.L>=WARD_MAX;
-    if(high)S.highWard=0;else S.ward=0;
+    if(high)S.highWard=0;else S.ward--;
     S.fails=0;res='ward';const was=w.L,nl=was-1;sparks(18);
     if(gOf(nl)<gOf(was))await morph(()=>{S.w.L=nl},false,`부적이 지켜줬어요! +${nl}`);else w.L=nl;
     flash(`🧿 ${high?'고강 ':''}부적이 막았어요! +${was} → +${nl}`,'#b197fc');$('fb').className='feedback ok';$('fb').textContent=`파괴될 뻔했지만 ${high?'고강 ':''}파괴 방지 부적이 검을 지켜줬어요. 1단계만 내려가서 +${nl}(으)로 버텼어요.`}
@@ -10205,7 +10208,7 @@ document.addEventListener('click',e=>{
    ===================================================================== */
 const SU_MAXL=180;
 const SU_CUR=[['tk','🎫 강화권',9999999],['gold','💰 골드',999999999],['frag','💎 검 조각',9999999],['ess','💠 보스 정수',99999],['bt','👹 보스 공격권',999],
-  ['med','🏅 탑 메달',9999999],['ttk','🎟 탑 입장권',TW_HOLD],['scroll','📜 강화 주문서',5],['ward','🧿 파괴 방지 부적',99],['shield','🛡️ 콤보 방패',3]];
+  ['med','🏅 탑 메달',9999999],['ttk','🎟 탑 입장권',TW_HOLD],['scroll','📜 강화 주문서',5],['ward','🧿 파괴 방지 부적',WARD_CAP],['shield','🛡️ 콤보 방패',3]];
 /* 강화 확률: 100% 성공(forceWin) · 파괴 방지(파괴 확률을 유지로 옮김, 성공 확률은 그대로) */
 function suOdds(L,fails){if(test&&forceWin)return {up:100,keep:0,boom:0,bonus:0};const o=oddsOf(L,fails);
   return test&&SU.noBoom&&o.boom?{...o,keep:+(o.keep+o.boom).toFixed(1),boom:0}:o}
