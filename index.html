@@ -1783,7 +1783,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
       <li>정답 1개 → 강화권 1장 (★ 어려운 문제는 2장)</li>
       <li>5연속 정답마다 → 보너스 강화권 1장</li>
       <li>검이 부서지면 강화 단계만큼 검 조각을 받아요 (+23 → 조각 23개). 조각은 상점에서 강화권·골드·강화 주문서로 바꿀 수 있고, 많이 모으면 업적 보상을 받아요</li>
-      <li>🧿 파괴 방지 부적(조각 60개): 파괴될 때 한 번 막아주고 1단계만 내려가요. 일반 부적은 3개까지 보관해요. <b>+150 이상 검은 고강 부적(최대 1개)만 쓸 수 있어요.</b> 파멸의 망치에는 두 부적 모두 작동하지 않아요. 🛡️ 콤보 방패(조각 20개): 3콤보 이상에서 한 번 틀려도 콤보가 이어져요</li>
+      <li>🧿 파괴 방지 부적(조각 60개): 파괴될 때 한 번 막아주고 1단계만 내려가요. 일반 부적은 3개까지 보관해요. <b>현재 +150~+199인 검은 고강 부적(최대 1개)만 쓸 수 있어요. +200부터는 보호되지 않아요.</b> 파멸의 망치에는 두 부적 모두 작동하지 않아요. 🛡️ 콤보 방패(조각 20개): 3콤보 이상에서 한 번 틀려도 콤보가 이어져요</li>
       <li>프로필 탭에서 대표 검·칭호·배경·한마디를 고르면, 랭킹에서 친구가 내 별명을 눌렀을 때 보여요 (실명·학년·반·정답률은 안 보여요)</li>
       <li>망치마다 내려칠 때 효과와 소리가 달라요 (효과 그림: PVFX Foundry Thirteen, Sinestesia · 모두 CC0)</li>
       <li>상점 강화대 배경 탭에서 날씨 효과(불티·눈·비·반딧불·벚꽃잎·마법 입자)를 사면 아무 배경에나 켤 수 있어요. 겨울·봄 한정 배경도 있어요</li>
@@ -2359,7 +2359,7 @@ const GRADES=[
  ['심판의 성검','myth16','#fff3bf','#fff3bf','#ffffff','#f2c94c','#5c3d00','#fff9db'],
  ['창세신의 검','myth17','#ffe8a3','#ffe8a3','#ffffff','#ffb000','#3d2600','#fff3bf']
 ].map(([name,shape,b0,b1,edge,guard,grip,glow])=>({name,shape,blade:[b0,b1],edge,guard,grip,glow}));
-const LAST=GRADES.length-1,MYTH0=20,WARD_MAX=150; // +150 이상은 고강 부적만 사용 // 20번째 등급(+100)부터 신화
+const LAST=GRADES.length-1,MYTH0=20,WARD_MAX=150,HIGH_WARD_MAX=200; // 강화 전 단계 기준, 각 상한 미만까지 보호 // 20번째 등급(+100)부터 신화
 const gv=g=>GRADES[Math.min(g,LAST)];
 const gname=g=>g<=LAST?GRADES[g].name:`${GRADES[LAST].name} ★${g-LAST}`;
 function baseRate(L){
@@ -5062,7 +5062,7 @@ function renderEquip(){const el=$('eqBody');if(!el)return;
   if(hEff('double'))rows.push(['성공 시 +2강 확률',`${pct(hEff('double'))}%`]);
   if(hEff('sellBonus'))rows.push(['무기 판매 골드',`+${pct(hEff('sellBonus'))}%`]);
   if(step!==PITY_STEP)rows.push(['실패할 때 쌓이는 보정',`+${step}%p`]);
-  rows.push(['🧿 고강 부적 (+150부터)',S.highWard?(m.ruin?'1개 · 파멸 중 사용 불가':'1개'):'0개','ward']);
+  rows.push(['🧿 고강 부적 (+150~+199)',S.highWard?(m.ruin?'1개 · 파멸 중 사용 불가':'1개'):'0개','ward']);
   rows.push(['🧿 일반 파괴 방지 부적',`${S.ward}/${WARD_CAP}개${m.ruin&&S.ward?' (파멸 중엔 쉬어요)':S.ward&&S.w.L>=WARD_MAX?` (+${WARD_MAX} 이상은 못 막아요)`:''}`,'ward'],['🛡️ 콤보 방패',`${S.shield}개`,'shield']);
   const sel=eqSel&&own.find(h=>h.id===eqSel);
   const canSub=h=>h.eff&&!h.noSub&&h.id!==m.id;
@@ -5306,7 +5306,7 @@ function merchantRender(){
       const attr=own?(special?'disabled':on?'data-cosoff="'+it.slot+'"':'data-coswear="'+it.id+'"'):S.tk<it.tickets?'disabled':'data-buytk="'+it.id+'"';
       const label=own?(special?'보유 중':on?'벗기':'입기'):S.tk<it.tickets?fmt(it.tickets-S.tk)+' 부족':'사기';
       return `<div class="tkrow${pv===it?' trying':''}"><div>${special?'<b>🧿 고강 파괴 방지 부적</b>':'<button class="tktry" data-trytk="'+it.id+'">'+it.name+'  ◇</button>'}
-        <small>${special?'+150 이상에서 파괴를 한 번 막고 1강 하락 · 1개까지 보유 · 파멸의 망치 제외':({pet:'펫 · 강화 성공 시 여의주가 빛나요',acc:'장신구 · 날개',aura:'오라 · 회전하는 별자리'})[it.slot]}</small>
+        <small>${special?'현재 +150~+199인 검만 보호 (+200 도전까지) · 파괴를 한 번 막고 1강 하락 · 1개까지 보유 · 파멸의 망치 제외':({pet:'펫 · 강화 성공 시 여의주가 빛나요',acc:'장신구 · 날개',aura:'오라 · 회전하는 별자리'})[it.slot]}</small>
         <strong>${own&&!special?(on?'착용 중':'보유 중'):fmt(it.tickets)}</strong></div><button class="bt" ${attr}>${label}</button></div>`
     }).join('')}</div></div>`;
   const cv=$('ticketCv'),ctx=cv.getContext('2d'),sp=window.smHero?.(wear);
@@ -5554,7 +5554,7 @@ function render(){wearFix();bladeFire();if(typeof twTab==='function'&&me)try{twT
   const bars=$('oddbar').children,o=suOdds(L,S.fails);
   [[0,o.up,'강화'],[1,o.keep,'유지'],[2,o.boom,'파괴']].forEach(([i,v,n])=>{bars[i].style.width=v+'%';bars[i].textContent=v>=14?`${n} ${v}%`:''});
   $('pUp').textContent=o.up+'%';$('pKeep').textContent=o.keep+'%';$('pBoom').textContent=o.boom+'%';
-  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치${curHam().lv?' +'+curHam().lv:''}: 파괴 ${o.boom}% · 부서지면 조각 ${curHam().fragMul||1.5}배 · 부적 작동 안 함`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?(S.highWard?'🧿 고강 부적 1개 · 파괴 시 1단계만 내려가요':`⚠️ +${WARD_MAX} 이상은 고강 부적만 쓸 수 있어요`):S.ward>0?`🧿 일반 부적 ${S.ward}개 · 파괴 시 1단계만 내려가요`:'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
+  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치${curHam().lv?' +'+curHam().lv:''}: 파괴 ${o.boom}% · 부서지면 조각 ${curHam().fragMul||1.5}배 · 부적 작동 안 함`:S.w.L>=HIGH_WARD_MAX?`⚠️ +${HIGH_WARD_MAX}부터는 부적이 작동하지 않아요${o.bonus?' · 강화 확률 +'+o.bonus+'%p 보정 중':''}`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?(S.highWard?'🧿 고강 부적 1개 · 파괴 시 1단계만 내려가요':`⚠️ +${WARD_MAX}~+${HIGH_WARD_MAX-1}은 고강 부적만 쓸 수 있어요`):S.ward>0?`🧿 일반 부적 ${S.ward}개 · 파괴 시 1단계만 내려가요`:'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
   $('next').textContent=`다음 변신까지 ${STEP-k}강 · '${gname(g+1)}'`;
   $('nextBar').style.width=(k/STEP*100)+'%';
   $('tk').textContent=test?'∞':S.tk;
@@ -7456,7 +7456,7 @@ function helperSync(){
   if(!staffHelper){
     if(!helperRequest){
       const token=helperRequest={};
-      import('./teacher-helper.js?v=1.16.0').then(({createHelper})=>{
+      import('./teacher-helper.js?v=1.17.5').then(({createHelper})=>{
         if(token!==helperRequest)return;
         helperRequest=null;
         if(!studyAllowed())return;
@@ -9222,7 +9222,7 @@ function bugAdvice(b,s){
   const picks=[];
   const add=(topic,answer)=>picks.push({topic,answer});
   if(/부적|부젹/.test(text)&&/파괴|터[짐지졌졋져]|깨[짐지졌져]|부서|안[돼되먹]|몇|어디|사용/.test(text)){
-    add('ward','일반 부적은 +'+WARD_MAX+' 미만, 고강 부적은 +'+WARD_MAX+'부터 파괴를 한 번 막아요. 파멸의 망치에는 두 부적 모두 작동하지 않아요. 지금 가진 부적은 일반 '+(+s.ward||0)+'개, 고강 '+(+s.highWard||0)+'개예요. 파괴 당시 기록은 선생님 확인이 필요해요.')
+    add('ward','일반 부적은 +'+WARD_MAX+' 미만, 고강 부적은 현재 +'+WARD_MAX+'~+'+(HIGH_WARD_MAX-1)+'인 검의 파괴를 한 번 막아요. +'+HIGH_WARD_MAX+'부터는 보호되지 않아요. 파멸의 망치에는 두 부적 모두 작동하지 않아요. 지금 가진 부적은 일반 '+(+s.ward||0)+'개, 고강 '+(+s.highWard||0)+'개예요. 파괴 당시 기록은 선생님 확인이 필요해요.')
   }
   if(/공격권|보스권|보스티켓/.test(text)&&/없|사라|초기화|환급|어디|골드|날아/.test(text)){
     const r=s.btReceipt;
@@ -9687,8 +9687,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.4';
+const APP_VER='1.17.5';
 const PATCH=[
+ {v:'1.17.5',d:'2026-12-18',items:[['고강 부적은 +199에서 +200에 도전할 때까지만 검을 지켜요. 현재 +200 이상인 검은 파괴돼도 부적을 쓰지 않아요.']]},
  {v:'1.17.4',d:'2026-12-18',items:[['교실 TV 용 토벌전에 지난 세 번의 측정 기록과 다음 목표가 나와요. 종료하면 직전 도전과 이번 기록을 비교할 수 있어요.',true]]},
  {v:'1.17.3',d:'2026-12-18',items:[['관리 홈과 학교별 현황에서 현재 접속을 누르면 학생 명단이, 오늘 푼 문제를 누르면 반별 풀이 수가 열려요.',true]]},
  {v:'1.17.2',d:'2026-12-18',items:[['테스트 모드에서도 교실 TV에 우리 반 측정 결과가 계속 나와요. 연결이 끊기면 TV에서 다시 연결할 수 있어요.',true]]},
@@ -10022,7 +10023,7 @@ const manualPages={
  student:[
  ['key','처음 들어갈 때','선생님이 알려 준 학교를 골라요. 계정이 있으면 이름과 숫자 4자리 비밀번호를 입력해요. 처음이라면 「처음 왔어요」를 누르고 학년·반·번호를 확인해요.','로그인 · 매일 오전 7시부터 오후 8시까지'],
  ['book','수학 문제를 풀어요','대장간 오른쪽 아래에서 문제를 열어요. 보기를 누르거나 직접 답을 써요. 틀렸을 때는 해설을 읽고 다음 문제에 도전해요.','정답 1개에 강화권 1장 · ★ 어려운 문제는 2장'],
- ['hammer','검을 강화해요','강화대에 다가가 강화 버튼을 누르세요. 검이 부서지면 검 조각을 받아요. 연속 강화는 중간에 멈출 수 있어요.','일반 부적은 +150 미만 · 고강 부적은 +150부터 · 파멸의 망치에는 부적이 작동하지 않아요.'],
+ ['hammer','검을 강화해요','강화대에 다가가 강화 버튼을 누르세요. 검이 부서지면 검 조각을 받아요. 연속 강화는 중간에 멈출 수 있어요.','일반 부적은 +150 미만 · 고강 부적은 +150~+199 · +200부터는 보호되지 않아요. 파멸의 망치에는 부적이 작동하지 않아요.'],
  ['chest','검을 보관하고 합쳐요','강화 단계가 같은 검 두 자루를 합치면 한 단계 올라가요. 소중한 검은 자물쇠로 잠가서 실수로 팔거나 합치지 않게 해요.','메뉴 → 보관함 · 예를 들어 +12 두 자루를 합치면 +13'],
  ['ticket','상점에서 꾸며요','골드 꾸미기에서 옷과 펫, 강화 불꽃을 고를 수 있어요. 강화권 상점에서는 고강 파괴 방지 부적과 특별한 꾸미기를 살 수 있어요.','메뉴 → 상점 → 골드 꾸미기 또는 강화권 상점'],
  ['swords','친구들과 보스에 도전해요','보스 문제를 맞혀 공격권을 얻고 우리 반 친구들과 함께 공격해요. 월요일 오전 8시에 남은 공격권은 한 장당 100골드로 바뀌어요.','메뉴 → 보스전 · 매주 새로운 도전'],
@@ -11066,7 +11067,7 @@ async function hitOnce(){
     w.L=nl;S.best=Math.max(S.best,nl);sparks(26);flash(`강화 성공! +${nl}`,'#ffd27a');res='up';
   }
   else if(roll<o.up+o.keep){S.fails++;sparks(6);flash('실패… 단계 유지','#c9cfd6');res='keep'}
-  else if(!hm.ruin&&w.L>0&&(w.L>=WARD_MAX?S.highWard:S.ward)>0){
+  else if(!hm.ruin&&w.L>0&&w.L<HIGH_WARD_MAX&&(w.L>=WARD_MAX?S.highWard:S.ward)>0){
     const high=w.L>=WARD_MAX;
     if(high)S.highWard=0;else S.ward--;
     S.fails=0;res='ward';const was=w.L,nl=was-1;sparks(18);
@@ -11473,7 +11474,7 @@ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')giNode(
     <li>조각 60개를 모아 <b><img class="gi" src="img/ui/gi_ward.png" alt="">파괴 방지 부적</b>을 사요.</li>
     <li><b>부적이 있을 때만</b> 아껴 둔 검을 꺼내서 강화해요. 부서질 뻔해도 부적이 막아 줘서 <b>1단계만</b> 내려가요.</li>
   </ol>
-  <p class="btwarn"><img class="gi" src="img/ui/gi_warn.png" alt="">+150 이상은 강화권 상점의 고강 부적만 쓸 수 있어요. 파멸의 망치에는 부적이 작동하지 않아요.</p>
+  <p class="btwarn"><img class="gi" src="img/ui/gi_warn.png" alt="">현재 +150~+199인 검은 강화권 상점의 고강 부적만 쓸 수 있어요. +200부터는 보호되지 않아요. 파멸의 망치에는 부적이 작동하지 않아요.</p>
   <div class="btbtns"><button class="ghost" id="btShop" type="button"><img class="gi" src="img/ui/gi_frag.png" alt="">검 조각 상점 보기</button><button class="btn" id="btOk" type="button">알겠어요!</button></div>
 </div></div>
 <div class="gate" id="twUnlock" hidden><div class="gbox twunbox" role="dialog" aria-modal="true" aria-labelledby="twUnT"><img src="img/tower/gate.webp" alt=""><h2 id="twUnT">🗼 시험의 탑이 열렸어요!</h2><p>검을 +30까지 강화했어요. 이제 장착한 검으로 탑을 오를 수 있어요.<br>10층마다 강화권·검 조각·골드 보상이 기다려요!</p><div class="btbtns"><button class="ghost" id="twUnLater" type="button">나중에</button><button class="btn" id="twUnGo" type="button">탑으로 가기</button></div></div></div>
