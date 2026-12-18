@@ -53,6 +53,12 @@ with sync_playwright() as p:
     assert tv.evaluate("data.correct===67 && !JSON.stringify(data).includes('학생1')")
     tv.wait_for_timeout(1200)
     tv.screenshot(path=os.path.join(os.environ.get('TEMP',HERE),'raid.png'))
+    pg.click('#studyClose')
+    pg.click('#suFab')
+    pg.wait_for_selector('#suEnd',timeout=4000)
+    pg.wait_for_timeout(1500)
+    assert tv.inner_text('#count')=='92개'
+    assert pg.is_hidden('#studyTop')
     pg.evaluate("""()=>{
       const st=JSON.parse(localStorage.__fbmock_store)
       const a=st.docs['sm_students/s1']
@@ -62,6 +68,13 @@ with sync_playwright() as p:
     }""")
     tv.wait_for_function("data.correct===70",timeout=5000)
     tv.wait_for_function("document.querySelector('#hp').innerText==='30 / 40'",timeout=5000)
+    tv.evaluate("channel.close();last=0;attempt=Date.now();tick()")
+    tv.click('#retry')
+    tv.wait_for_function("document.querySelector('#count').innerText==='95개' && document.querySelector('#retry').innerText.includes('연결됨')",timeout=2500)
+    pg.click('#suEnd')
+    pg.click('#studyTop')
+    assert len(ctx.pages)==2
+    print('테스트 모드 중 실시간 집계와 TV 창 재연결 통과')
     tv.reload()
     tv.wait_for_function("document.querySelector('#hp').innerText==='30 / 40'",timeout=5000)
     pg.evaluate("""()=>{
@@ -74,6 +87,13 @@ with sync_playwright() as p:
     assert tv.inner_text('#won')=='4마리'
     pg.select_option('#studyModeTV','stats')
     tv.wait_for_selector('#battle',state='hidden',timeout=4000)
+    pg.reload()
+    tv.evaluate("last=0;attempt=Date.now();tick()")
+    pg.evaluate("window.__googleEmail='kim@example.com'")
+    pg.click('#teacherLogin')
+    tv.wait_for_function("document.querySelector('#count').innerText==='126개'",timeout=8000)
+    assert len(ctx.pages)==2
+    print('같은 교사 창 새로고침 후 자동 복구 통과')
     print('용 토벌전 착장 전송, 정답 반영, 재접속, 기본 통계 전환 통과')
     assert not pg.errs,pg.errs
     print('25명 한 화면, 3연속 오답, 이전 기록 비교, TV 최신 기록 유지 통과')

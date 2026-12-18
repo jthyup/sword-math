@@ -7344,7 +7344,9 @@ let onlSel='';
 const onlKey=x=>`${x.school||'main'}|${+x.grade||0}|${+x.cls||0}`;
 // 학습 측정. 학생별 자료는 이미 담임에게 전달되는 명단에서만 읽는다.
 const study={key:'',list:[],prep:null,off:null,ready:false,busy:false,chosen:0};
-const studyAllowed=()=>mode==='fb'&&isTeacher&&canManage&&!stuView&&!test&&!!(tClass||isAdmin);
+// 테스트 중에도 실제 반의 읽기와 TV 송출만 유지한다.
+const studyReadable=()=>mode==='fb'&&isTeacher&&canManage&&!stuView&&!!(tClass||isAdmin);
+const studyAllowed=()=>studyReadable()&&!test;
 const studyDoc=k=>clsDoc(...k.split('|'));
 const studyName=k=>{const [s,g,c]=k.split('|');return schName(s)+' '+g+'-'+c+'반'};
 const studyClock=t=>new Date(t+9*3600000).toISOString().slice(0,19).replace('T',' ');
@@ -7591,7 +7593,8 @@ function studyReset(){
   for(const id of ['studyTop','studyHud','studyTab'])$(id).hidden=true
 }
 function studyRefresh(){
-  if(!studyAllowed()){if(study.key||!$('studyModal').hidden)studyReset();return}
+  if(!studyReadable()){if(study.key||!$('studyModal').hidden)studyReset();return}
+  if(test&&!study.key)return;
   const keys=tClass?[onlKey(tClass)]:[...new Set(students.filter(s=>+s.grade&&+s.cls&&!s.blk).map(onlKey))].sort();
   const sel=$('studyPick'),preferred=adminHome?onlKey(adminHome):'';
   const k=keys.includes(study.key)?study.key:keys.includes(preferred)?preferred:keys[0]||'';
@@ -7604,7 +7607,7 @@ function studyRefresh(){
     study.off?.();Object.assign(study,{key:k,list:[],prep:null,ready:false,chosen:0,off:null});
     $('studyMsg').textContent='';studyDefaults(k);
     if(k)study.off=FF.onSnapshot(FF.doc(fs,COL_SET,studyDoc(k)),d=>{
-      if(study.key!==k||!studyAllowed())return;
+      if(study.key!==k||!studyReadable())return;
       const list=studyTimes(d.data());
       if(list[0]?.a!==study.list[0]?.a){study.chosen=0;studyDefaults(k)}
       study.list=list;study.prep=readStudyPrep(d.data());study.ready=true;studyDraw()
@@ -7613,12 +7616,16 @@ function studyRefresh(){
   studyDraw()
 }
 function studyTick(){
-  if(!studyAllowed()){if(study.key||!$('studyModal').hidden)studyReset();return}
-  for(const id of ['reportTop','reportTab','reportHud'])$(id).hidden=false;
+  if(!studyReadable()){if(study.key||!$('studyModal').hidden)studyReset();return}
+  for(const id of ['reportTop','reportTab','reportHud'])$(id).hidden=test;
   studyPanel.tick();
   const x=study.list[0],now=Date.now(),s=x?Math.max(0,Math.ceil((x.b-now)/1000)):0;
   $('studyHeading').parentElement.classList.toggle('liveBoard',!!s);
   if(study.prep&&study.prep.at+STUDY_PREP_MS<=now){study.prep=null;studyPanel.update(studyReport())}
+  if(test){
+    for(const id of ['studyTop','studyHud','studyTab','studyModal'])$(id).hidden=true;
+    return
+  }
   const p=study.prep,count=x&&x.a>now?Math.min(3,Math.ceil((x.a-now)/1000)):0;
   const remain=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
   for(const id of ['studyHud','studyTop','studyTab']){
@@ -7763,13 +7770,16 @@ const studyPanel=(()=>{
     el('detail').close();el('personal').replaceChildren();el('grid').replaceChildren();el('report').replaceChildren()
   }
   function send(withArt=false,hits=[]){
-    if(!channel||!packet||!studyAllowed()||study.key!==roomKey)return;
+    if(!channel||!packet||!studyReadable()||study.key!==roomKey)return;
     let image='';
     if(packet.dragon&&(withArt||!art)){
       try{image=partyImage()}catch(e){art=''}
     }
     channel.postMessage({...packet,image,hits});lastSend=Date.now()
   }
+  // 같은 교사 탭을 새로고침해도 계정과 반이 같을 때만 기존 TV와 연결한다.
+  const tvKey=()=> 'sm-tv:'+auth.currentUser?.uid+':'+study.key;
+  function savedTV(){try{return sessionStorage.getItem(tvKey())}catch{return null}}
   function tv(r){
     if(roomKey!==study.key)clear();
     roomKey=study.key;
@@ -7779,8 +7789,12 @@ const studyPanel=(()=>{
       packet=null;return
     }
     if(!channel){
-      const token=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-      channel=new BroadcastChannel(token);channel.onmessage=e=>{if(e.data==='ready')send(true)};
+      const token=savedTV()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+      channel=new BroadcastChannel(token);channel.onmessage=e=>{
+        if(e.data!=='ready'||e.target!==channel||study.key!==roomKey||!studyReadable())return;
+        try{sessionStorage.setItem(tvKey(),token)}catch{}
+        send(true)
+      };
       $('studyTV').href='study-tv.html?v='+APP_VER+'#'+token
     }
     $('studyTV').hidden=false;
@@ -7861,7 +7875,7 @@ const studyPanel=(()=>{
     if(packet&&Date.now()-lastSend>4000)send();
     if(!host.hidden&&!$('studyModal').hidden&&!ended&&study.list.find(x=>session===study.key+'|'+x.a)?.b<=Date.now())update(studyReport())
   }
-  return {update,clear,tick,detailOpen:()=>el('detail').open}
+  return {update,clear,tick,savedTV,detailOpen:()=>el('detail').open}
 })();
 function studyReport(target){
   const x=target||study.list.find(w=>w.a===study.chosen)||study.list[0];
@@ -7878,8 +7892,8 @@ function studyReport(target){
   return {x,rows,sum,people,answers,head:['번호','학생','풀이','정답','오답','정답률']}
 }
 function studyDraw(){
-  studyTick();if(!studyAllowed())return;
-  if($('studyModal').hidden&&$('studyTV').hidden)return;
+  studyTick();if(!studyReadable())return;
+  if($('studyModal').hidden&&$('studyTV').hidden&&!studyPanel.savedTV())return;
   const p=$('studyPast'),r=studyReport();
   studyPanel.update(r);
   if($('studyModal').hidden)return;
@@ -9605,8 +9619,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.1';
+const APP_VER='1.17.2';
 const PATCH=[
+ {v:'1.17.2',d:'2026-12-18',items:[['테스트 모드에서도 교실 TV에 우리 반 측정 결과가 계속 나와요. 연결이 끊기면 TV에서 다시 연결할 수 있어요.',true]]},
  {v:'1.17.1',d:'2026-12-17',items:[['선생님과 관리자도 대장간 위쪽의 시즌 깃발을 눌러 기간과 보상, 초기화 안내를 볼 수 있어요.',true]]},
  {v:'1.17.0',d:'2026-12-17',items:[['대장간의 시즌 깃발을 누르면 기간, 우리 학교 순위 보상, 새 시즌에도 남는 기록을 볼 수 있어요.'],['12월 21일 시즌 2에는 탑을 이어서 올라가요. 1월 4일 시즌 3부터는 두 시즌마다 새 탑이 열려요. 역대 최고 층과 해금한 능력은 남고, 10층마다 돌파 보상을 다시 받을 수 있어요.']]},
  {v:'1.16.1',d:'2026-12-17',items:[['학생용 설명서에서 A4 한 장짜리 흑백 인쇄용 PDF를 열 수 있어요.']]},
