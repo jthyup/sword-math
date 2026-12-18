@@ -3029,15 +3029,19 @@ function fxSVG(L,uid,anim){
   if(!anim){back=`<g transform="translate(64 62) scale(.56) translate(-64 -62)">${back}</g>`;front=`<g transform="translate(64 64) scale(.7) translate(-64 -64)">${front}</g>`}
   return {back,front};
 }
-function swordSVG(gr,lv,uid,L=0,anim=false){
+function swordSVG(gr,lv,uid,L=0,anim=false,onAnvil=false){
   const fx=fxSVG(L,uid,anim);
+  if(onAnvil&&fx.back){
+    fx.back='<g opacity=".24">'+fx.back+'</g>';
+    fx.front=''
+  }
   const T=gv(gr),k=Math.min(lv,STEP-1),h=`h${uid}`,gc=T.glow||'#ffcf8a';
   const glowR=T.glow?(0.35+k/(STEP-1)*0.4):(k?0.1+k*0.05:0),stars=gr>LAST?Math.min(gr-LAST,5):0;
   return `${fx.back}<defs><radialGradient id="${h}"><stop offset="0" stop-color="${gc}" stop-opacity="${glowR}"/><stop offset="1" stop-color="${gc}" stop-opacity="0"/></radialGradient></defs>
   ${glowR?`<circle cx="64" cy="64" r="64" fill="url(#${h})"/>`:''}
   ${Math.min(gr,LAST)>=MYTH0?`<g transform="translate(64 ${(anim?SW_BIG:SW_SMALL).cy+4}) scale(${(anim?SW_BIG:SW_SMALL).s}) translate(-64 -64)">${(k2=>`<image href="img/sw/m${k2}.${k2>7?'webp':'png'}" x="11" y="-14" width="106" height="159" preserveAspectRatio="xMidYMid meet"${k2>7?'':' style="image-rendering:pixelated"'}/>`)(Math.min(gr,LAST)-MYTH0+1)}</g>`:`<g transform="translate(64 ${(anim?SW_BIG:SW_SMALL).cy}) rotate(-45) scale(${(anim?SW_BIG:SW_SMALL).s}) translate(-64 -64)"><image href="${SPR[Math.min(gr,LAST)]}" x="0" y="0" width="128" height="128" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/></g>`}
-  ${Array.from({length:k},(_,i)=>`<circle cx="${11+i*13}" cy="11" r="4.5" fill="#ffd27a" stroke="#6b3410" stroke-width="1.5"/>`).join('')}
-  ${Array.from({length:stars},(_,i)=>`<path transform="translate(${74+i*10} 108) scale(.42)" d="M12 0 l3.5 8 8.5 .6 -6.5 5.6 2 8.3 -7.5-4.5 -7.5 4.5 2-8.3 -6.5-5.6 8.5-.6Z" fill="#ffe066" stroke="#6b3410" stroke-width="2"/>`).join('')}${fx.front}`;
+  ${Array.from({length:onAnvil?0:k},(_,i)=>`<circle cx="${11+i*13}" cy="11" r="4.5" fill="#ffd27a" stroke="#6b3410" stroke-width="1.5"/>`).join('')}
+  ${Array.from({length:onAnvil?0:stars},(_,i)=>`<path transform="translate(${74+i*10} 108) scale(.42)" d="M12 0 l3.5 8 8.5 .6 -6.5 5.6 2 8.3 -7.5-4.5 -7.5 4.5 2-8.3 -6.5-5.6 8.5-.6Z" fill="#ffe066" stroke="#6b3410" stroke-width="2"/>`).join('')}${fx.front}`;
 }
 function fromRaw(raw){
   const o=fresh();raw=raw&&typeof raw==='object'?raw:{};
@@ -4086,22 +4090,43 @@ function drawBg(){
   r(c,bxx-1,bt+20,2,wallH-bt-20,'#4a2a12');
   r(c,bxx-4,bt-6,8,5,'#0b0807');r(c,bxx-3,bt-5,6,3,'#ffc95a');r(c,bxx-3,bt-6,1,1,'#ffc95a');r(c,bxx,bt-6,1,1,'#ffc95a');r(c,bxx+2,bt-6,1,1,'#ffc95a');
 }
-// 내 대표 검·망치 그림을 작게 줄여서(=도트처럼) 액자에 걸어요
+// 검과 날개 중심을 맞춘 정사각형. 액자와 모루는 같은 원본에 서로 다른 배율을 쓴다.
+function roomSwordSVG(L,anvil){
+  const body=swordSVG(gOf(L),L%STEP,anvil?'av':'rm',L,false,anvil);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -2 136 136" width="272" height="272">${body}</svg>`
+}
+const FRAME_SIZE=34;
 function loadDisp(){
   let key='';try{key=repLv()+'|'+curHam().id+'|'+S.w.L+'|'+(subHam()?S.ham2:'')}catch(e){return}
   if(key===dispKey)return;dispKey=key;const [L,hid,wl,sid]=key.split('|');
   if(sid){const bi=new Image();bi.onload=()=>{hmBack=shrink(bi,13*Q*(FG?HK:1))};imgRetry(bi,`img/hm-${sid}.webp`)}else hmBack=null;
-  try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(+wl),+wl%STEP,'av',+wl,false)}</svg>`;
-    svgImg(svg,im=>{anvImg=shrink(im,44*Q)})}catch(e){}
-  try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(+L),+L%STEP,'rm',+L,false)}</svg>`;
-    svgImg(svg,im=>{swImg=shrink(im,(FG?57:40)*Q)})}catch(e){}
+  svgImg(roomSwordSVG(+wl,true),im=>{if(dispKey===key)anvImg=shrink(im,44*Q)});
+  svgImg(roomSwordSVG(+L,false),im=>{if(dispKey===key)swImg=shrink(im,(FG?FRAME_SIZE:40)*Q)});
   const hi=new Image();hi.onload=()=>{hmImg=shrink(hi,(FG?26:18)*Q);hmHand=shrink(hi,15*Q*(FG?HK:1))};imgRetry(hi,`img/hm-${hid||'wood'}.webp`)}
 /* +100 이상 신화 검(img/sw/m*.png·webp)과 날개(img/wing*.webp)는 바깥 그림 파일이라, SVG를 data URL 그림으로 바꿔 캔버스에 그릴 때는 안 보여요.
    그래서 그 파일들을 먼저 data URL로 바꿔 SVG 안에 넣은 뒤 그림으로 만들어요(한 번 읽은 건 IMG_DU에 저장). */
 const IMG_DU={};
-function imgDU(u){return IMG_DU[u]||(IMG_DU[u]=fetch(u).then(r=>r.ok?r.blob():null).then(b=>b?new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ok(u);fr.readAsDataURL(b)}):u).catch(()=>u))}
+async function readRoomImage(u){
+  for(let n=0;n<=10;n++){
+    if(n)await wait(Math.min(20000,1500*2**(n-1)));
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+    try{
+      const res=await fetch(n?u+'?r='+n:u,{signal:ctrl.signal});
+      if(!res.ok)continue;
+      const blob=await res.blob();
+      const src=await new Promise((ok,fail)=>{
+        const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=fr.onabort=fail;fr.readAsDataURL(blob)
+      });
+      const im=new Image();im.src=src;await im.decode();
+      return src
+    }catch{}finally{clearTimeout(timer)}
+  }
+  // SVG 안에서 읽을 수 없는 외부 주소를 성공한 그림으로 기억하지 않는다.
+  delete IMG_DU[u];throw Error('검 그림을 불러오지 못했어요')
+}
+function imgDU(u){return IMG_DU[u]||(IMG_DU[u]=readRoomImage(u))}
 function svgImg(svg,cb){const us=[...new Set([...svg.matchAll(/href="((?:\.\.\/)?img\/[^"]+)"/g)].map(m=>m[1]))];
-  Promise.all(us.map(imgDU)).then(ds=>{us.forEach((u,i)=>{svg=svg.split(`href="${u}"`).join(`href="${ds[i]}"`)});const im=new Image();im.onload=()=>cb(im);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+  Promise.all(us.map(imgDU)).then(ds=>{us.forEach((u,i)=>{svg=svg.split(`href="${u}"`).join(`href="${ds[i]}"`)});const im=new Image();im.onload=()=>cb(im);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)},()=>{})}
 function shrink(im,n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,n,n);return c}
 /* 걸이대: 화로 왼쪽 = 보관함 검 10칸(5×2), 오른쪽 = 망치 전부(6+5). 비었거나 안 산 건 빈칸 */
 const swSlot=i=>FG?{x:[129,143,157,171,185][i%5]-5.5,top:i<5?75:99,w:11,h:21}:{x:F.x-108+(i%5)*12,top:i<5?wallH-50:wallH-27,w:11,h:21};
@@ -4128,7 +4153,7 @@ function loadRacks(){
   HAM.forEach((h,i)=>{if(!owned[i]||h.id===cur0||h.id===sub0)return;const im=new Image();im.onload=()=>{if(rackKey!==key)return;const q=hmSlot(i),z=13;x.drawImage(im,q.x+q.w/2-z/2,q.top+3,z,z)};im.src=`img/hm-${h.id}.webp`})}
 function disp(c,t){
   if(FG){const sx=L_.sw,hx=L_.hm,cy=81.5,tw=.5+.5*Math.sin(t*2.2);
-    if(swImg){c.save();c.beginPath();c.rect(sx-15,63,30,37);c.clip();c.drawImage(swImg,sx-28.5,cy-31.5,57,57);c.restore()}
+    if(swImg){c.save();c.beginPath();c.rect(sx-15,63,30,37);c.clip();c.drawImage(swImg,sx-FRAME_SIZE/2,cy-FRAME_SIZE/2,FRAME_SIZE,FRAME_SIZE);c.restore()}
     if(hmImg)c.drawImage(hmImg,hx-13,cy-13,26,26);
     c.fillStyle=`rgba(255,240,200,${.04+.05*tw})`;c.fillRect(sx-15,63,30,37);c.fillRect(hx-15,63,30,37);return}
   if(swImg){c.save();c.beginPath();c.rect(L_.sw-8,wallH-38,16,26);c.clip();c.drawImage(swImg,L_.sw-20,wallH-47,40,40);c.restore()}else{r(c,L_.sw,wallH-36,2,18,'#c3ccd6');r(c,L_.sw-2,wallH-18,6,2,'#ffc95a')}
@@ -4146,7 +4171,7 @@ function anvil(c,t){
     {const ty=by1-15,hh=8;c.save();c.font='5px "DNF Blade","Black Han Sans",sans-serif';const tw=Math.ceil(c.measureText('강화대').width)+6,lx=Math.round(x-tw/2);
      c.fillStyle='#2a1206';c.fillRect(lx-1,ty-1,tw+2,hh+2);const g=c.createLinearGradient(0,ty,0,ty+hh);g.addColorStop(0,'#8a5226');g.addColorStop(1,'#5a3418');c.fillStyle=g;c.fillRect(lx,ty,tw,hh);
      c.textAlign='center';c.textBaseline='middle';c.fillStyle='#2a1206';c.fillText('강화대',x,ty+hh/2+.8);c.fillStyle='#ffe2a0';c.fillText('강화대',x,ty+hh/2);c.restore()}
-    if(anvImg){c.save();c.translate((f0+f1)/2+4,fy);c.rotate(Math.PI/2);c.imageSmoothingEnabled=true;c.drawImage(anvImg,-20,-20,40,40);c.restore()}
+    if(anvImg){c.save();c.translate((f0+f1)/2,fy);c.rotate(Math.PI/2);c.imageSmoothingEnabled=true;c.drawImage(anvImg,-21,-21,42,42);c.restore()}
     return}
   if(anvilImg.complete&&anvilImg.naturalWidth){const {x,y}=A,gl=.5+.5*Math.sin(t*3),w=anvilImg.naturalWidth*AV.s,h=anvilImg.naturalHeight*AV.s,L=x-AV.cx*AV.s,T=y+3-h,fy=T+AV.face*AV.s,fx=L+(AV.fx0+AV.fx1)/2*AV.s;
     c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+3,16,3,0,0,Math.PI*2);c.fill();
@@ -9741,8 +9766,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.6';
+const APP_VER='1.17.7';
 const PATCH=[
+ {v:'1.17.7',d:'2026-12-18',items:[['대장간 액자에 검이 온전히 들어오고 모루에서는 검이 더 크게 보여요. 검과 날개 그림을 받지 못하면 자동으로 다시 받아요.']]},
  {v:'1.17.6',d:'2026-12-18',items:[['학생 관리에서 담임은 우리 반, 창조주는 선택한 반이나 모든 학교 학생에게 새로고침 요청을 보낼 수 있어요. 이 버전부터 요청을 받아요.',true]]},
  {v:'1.17.5',d:'2026-12-18',items:[['고강 부적은 +199에서 +200에 도전할 때까지만 검을 지켜요. 현재 +200 이상인 검은 파괴돼도 부적을 쓰지 않아요.']]},
  {v:'1.17.4',d:'2026-12-18',items:[['교실 TV 용 토벌전에 지난 세 번의 측정 기록과 다음 목표가 나와요. 종료하면 직전 도전과 이번 기록을 비교할 수 있어요.',true]]},
