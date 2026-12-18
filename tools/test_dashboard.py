@@ -18,6 +18,7 @@ with sync_playwright() as p:
           const d=Math.floor((Date.now()+32400000)/86400000);
           D['sm_teachers/g_kim@example.com']={status:'approved',school:'main',grade:3,cls:2,name:'담임',email:'kim@example.com'};
           D['sm_teachers/g_demo@example.com']={status:'pending',school:'main',grade:3,cls:4,name:'승인 대기'};
+          D['sm_schools/main']={name:'가상초등학교'};
           D['sm_schools/other']={name:'별빛초등학교'};
           for(let i=0;i<6;i++){
             const school=i===3?'other':'main',cls=i===4?4:2,k=school+'|3|'+cls;
@@ -27,6 +28,7 @@ with sync_playwright() as p:
               ...[1,2,3,4,5,6,7].map(j=>({d:d-j,k,b:JSON.stringify([[8,'a2',j*2,1,0,0]])}))]}
           }
           localStorage.__fbmock_store=JSON.stringify(s)
+          window.dispatchEvent(new StorageEvent('storage',{key:'__fbmock_store'}))
         }""",owner)
         t.click('#teacherLogin')
         t.wait_for_selector('#dhSummary .kpi')
@@ -39,6 +41,16 @@ with sync_playwright() as p:
     assert not t.is_visible('[data-asub=bug]')
     assert '30문제' in t.inner_text('#dhSummary'),t.inner_text('#dhSummary')
     assert '70%' in t.inner_text('#dhSummary')
+    def details(t,kind,scope='#dhSummary'):
+        t.click(scope+' [data-dash='+kind+']')
+        t.wait_for_selector('#dhDetail:visible')
+        assert t.eval_on_selector('#dhDetail','d=>d.scrollWidth<=d.clientWidth+1 && d.getBoundingClientRect().right<=innerWidth')
+        return t.inner_text('#dhDetailList')
+    assert '30문제' in details(t,'solved')
+    t.click('#dhDetailClose')
+    names=details(t,'online')
+    assert '1번 학생0' in names and '학생3' not in names and '학생5' not in names
+    t.keyboard.press('Escape')
     t.click('#dhPlot [data-dash=week]')
     assert '42문제' in t.inner_text('#dhPlot')
     t.click('[data-dash=low]')
@@ -67,8 +79,32 @@ with sync_playwright() as p:
     print('담임 통계, 지난주, 학생 필터, 학습 측정, 범위, 우리 반 문제, 모바일 메뉴 통과')
     t=staff(True)
     assert '50문제' in t.inner_text('#dhSummary'),t.inner_text('#dhSummary')
+    t.set_viewport_size({'width':390,'height':820})
+    rooms=details(t,'solved')
+    assert rooms.count('10문제')==2 and '30문제' in rooms and '3-4반' in rooms and '별빛초' in rooms,rooms
+    assert t.locator('#dhDetailList section').count()==3
+    t.click('#dhDetailClose')
+    names=details(t,'online')
+    assert '학생3' in names and '학생5' not in names and t.locator('#dhDetailList li').count()==5
+    t.evaluate("""()=>{
+      const s=JSON.parse(localStorage.__fbmock_store)
+      s.docs['sm_students/s3'].last=new Date(Date.now()-360000).toISOString()
+      localStorage.__fbmock_store=JSON.stringify(s)
+      window.dispatchEvent(new StorageEvent('storage',{key:'__fbmock_store'}))
+    }""")
+    t.wait_for_function("document.querySelectorAll('#dhDetailList li').length===4")
+    t.click('#dhDetailClose')
+    t.set_viewport_size({'width':1364,'height':850})
     assert t.inner_text('#dhPend')=='1'
     t.click('#dhQuick [data-dash=schools]')
+    assert '없어요' in details(t,'online','#dhSchools tr:has([data-dhschool=other])')
+    t.click('#dhDetailClose')
+    assert '학생3' not in details(t,'online','#dhSchools tr:has([data-dhschool=main])')
+    t.click('#dhDetailClose')
+    assert '10문제' in details(t,'solved','#dhSchools tr:has([data-dhschool=other])')
+    assert t.locator('#dhDetailList section').count()==1
+    t.click('#dhDetailClose')
+    print('반별 풀이 수, 접속 명단, 학교 선택, 모바일 팝업 통과')
     t.click('[data-dhschool=main]')
     t.select_option('#rosGC','3-4')
     assert '학생4' in t.inner_text('#roster') and '학생3' not in t.inner_text('#roster')

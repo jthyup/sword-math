@@ -1871,6 +1871,19 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
 #teacher .dh .stats{background:#291c16;gap:0;border:1px solid #795031;border-top:none;padding:16px 0;box-shadow:inset 0 2px #140d09}
 #teacher .dh .kpi{justify-content:center;gap:16px;padding:0 8px}
 #teacher .dh .kpi+.kpi{border-left:1px solid #67462c}
+#teacher .dh button.kpi{border:0;background:transparent;text-align:left;min-width:0}
+#teacher .dh button.kpi:hover{background:#432e20}
+#teacher .dh button.kpi span:after,#teacher #dhSchools button[data-dash]:after{content:' ›';color:var(--gold)}
+#teacher #dhSchools button[data-dash]{border:0;background:none;color:var(--gold);font:inherit;cursor:pointer;padding:6px}
+#dhDetail{width:min(540px,94vw);max-height:85dvh;padding:16px;color:#ffefd8;background:#291c16;border:2px solid #b3824d;border-radius:8px;overflow:hidden}
+#dhDetail::backdrop{background:#100906bc}
+#dhDetail[open]{display:flex;flex-direction:column;gap:10px}
+#dhDetail h2{margin:0;font-size:20px}
+#dhDetailList{overflow:auto;overscroll-behavior:contain}
+#dhDetailList section{background:#211610;border:1px solid #65452d;border-radius:5px;margin:6px 0;padding:12px}
+#dhDetailList strong{color:var(--gold);white-space:nowrap}
+#dhDetailList ul{display:flex;flex-wrap:wrap;gap:7px;list-style:none;margin:10px 0 0;padding:0}
+#dhDetailList li{background:#18352c;color:#aff1d0;padding:5px 9px;border-radius:4px;overflow-wrap:anywhere}
 #teacher .dh .kpi img{width:40px;height:40px;filter:drop-shadow(0 3px 0 #120902)}
 #teacher .dh .kpi span{color:#e8d1b7;font:bold 16px/1.4 var(--title)}
 #teacher .dh .kpi b{display:block;font:bold 33px/1.18 var(--title);font-variant-numeric:tabular-nums;color:#fff4dc;text-shadow:0 3px #120906;margin-top:3px}
@@ -2021,6 +2034,11 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
 </div>
 <div class="home" id="dhContent">
   <h2 id="tTitle">선생님 관리</h2>
+  <dialog id="dhDetail" class="dh" aria-labelledby="dhDetailTitle">
+    <div class="title"><h2 id="dhDetailTitle"></h2><button type="button" id="dhDetailClose">닫기</button></div>
+    <small id="dhDetailHint"></small>
+    <div id="dhDetailList" tabindex="0"></div>
+  </dialog>
   <details id="dhLinks"><summary>학생용 링크 확인 · 복사</summary><div id="linkBox" class="linkbox" hidden></div></details>
   <div class="apane dh" data-ap="home" id="dhHome">
     <div id="dhSummary"></div>
@@ -2640,6 +2658,7 @@ const dash={
   },
   reset(){
     this.cache=null;this.bugs=null;this.result=null;this.offset=0;this.point=6;this.ready=false;
+    $('dhDetail').close();this.put('dhDetailList','');
     for(const id of ['dhSummary','dhQuick','dhPlot','dhNotices','dhSchools','dhDigest'])this.put(id,'');
     $('dhLinks').open=false;$('dhPend').textContent=$('dhSos').textContent='';
     $('tMsg').classList.remove('dhError')
@@ -2648,7 +2667,7 @@ const dash={
     const today=activityDay(Date.now()),bucket=Math.floor(Date.now()/15000),key=isAdmin?'*':onlKey(tClass);
     const old=this.cache;
     if(old&&old.rows===students&&old.today===today&&old.bucket===bucket&&old.key===key)return old;
-    const days=Array.from({length:14},()=>({n:0,ok:0})),bySchool=new Map(),classes=new Set();
+    const days=Array.from({length:14},()=>({n:0,ok:0})),bySchool=new Map(),classes=new Set(),rooms=new Map();
     let total=0,online=0,low=0;
     for(const s of students){
       const k=onlKey(s);if(s.blk||(!isAdmin&&k!==key))continue;
@@ -2657,7 +2676,9 @@ const dash={
       const stat=bySchool.get(school);
       total++;stat.total++;
       if(+s.grade&&+s.cls)classes.add(k);
-      if(onlState(s)[0]==='now'){online++;stat.online++}
+      if(!rooms.has(k))rooms.set(k,{k,school,n:0,active:[]});
+      const room=rooms.get(k);
+      if(onlState(s)[0]==='now'){online++;stat.online++;room.active.push(s)}
       let n=0,ok=0;
       if(Array.isArray(s.daily))for(const row of s.daily){
         if(!row||row.k!==k||!Number.isInteger(row.d)||row.d>today||row.d<today-13)continue;
@@ -2667,10 +2688,24 @@ const dash={
           if(!i){n+=v[2];ok+=v[3]}
         }
       }
-      stat.n+=n;stat.ok+=ok;
+      stat.n+=n;stat.ok+=ok;room.n+=n;
       if(n>=10&&ok*100<n*60)low++
     }
-    return this.cache={today,bucket,key,rows:students,days,bySchool,classes,total,online,low}
+    return this.cache={today,bucket,key,rows:students,days,bySchool,classes,rooms,total,online,low}
+  },
+  detail(data,kind,school){
+    if(this.detailData===data&&this.detailSchools===schools&&$('dhDetail').open)return;
+    this.detailData=data;this.detailSchools=schools;
+    const online=kind==='online',count=r=>online?r.active.length:r.n;
+    const rooms=[...data.rooms.values()].filter(r=>(!school||r.school===school)&&count(r))
+      .sort((a,b)=>studyName(a.k).localeCompare(studyName(b.k),'ko',{numeric:true}));
+    const total=rooms.reduce((sum,r)=>sum+count(r),0);
+    $('dhDetailTitle').textContent=(online?'현재 접속 · ':'오늘 푼 문제 · ')+this.num(total)+(online?'명':'문제');
+    $('dhDetailHint').textContent=(school?schName(school)+' · ':'')+(online?'최근 5분 안에 활동한 학생이에요.':this.day(data.today)+'에 한 문제 이상 푼 반만 보여요.');
+    this.put('dhDetailList',rooms.map(r=>{
+      const names=online?[...r.active].sort((a,b)=>+a.no- +b.no).map(s=>'<li>'+(+s.no?+s.no+'번 ':'')+esc(s.name||'이름 없음')+'</li>').join(''):'';
+      return '<section><div class="flex spread"><b>'+esc(studyName(r.k))+'</b><strong>'+this.num(count(r))+(online?'명':'문제')+'</strong></div>'+(online?'<ul>'+names+'</ul>':'')+'</section>'
+    }).join('')||(online?'지금 접속한 학생이 없어요.':'오늘 푼 문제가 없어요.'))
   },
   chart({days,today}){
     const data=days.slice(this.offset,this.offset+7).reverse(),max=Math.max(1,...data.map(x=>x.n));
@@ -2693,12 +2728,15 @@ const dash={
     if(aSub!=='home'&&aSub!=='schools')return;
     if(!this.ready){this.put('dhSummary','<p>학생 기록을 불러오는 중이에요.</p>');return}
     const data=this.totals(),{today,days,bySchool,classes,total,online,low}=data;
+    const dlg=$('dhDetail');
+    if(dlg.open)this.detail(data,dlg.dataset.kind,dlg.dataset.school);
     const ids=isAdmin?[...new Set([...schools.map(x=>x.id),...bySchool.keys()])]:[];
     if(aSub==='schools'){
       if(!isAdmin)return;
       this.put('dhSchools',ids.map(id=>{
         const v=bySchool.get(id)||{total:0,online:0,n:0,ok:0};
-        return '<tr><td><button class="ghost" data-dhschool="'+esc(id)+'">'+esc(schName(id))+' ›</button></td><td>'+v.total+'</td><td>'+v.online+'</td><td>'+this.num(v.n)+'</td><td>'+this.pct(v)+'</td></tr>'
+        const cell=(kind,n)=>'<td><button data-dash="'+kind+'" data-school="'+esc(id)+'" aria-haspopup="dialog">'+this.num(n)+'</button></td>';
+        return '<tr><td><button class="ghost" data-dhschool="'+esc(id)+'">'+esc(schName(id))+' ›</button></td><td>'+v.total+'</td>'+cell('online',v.online)+cell('solved',v.n)+'<td>'+this.pct(v)+'</td></tr>'
       }).join('')||'<tr><td colspan="5">등록된 학교가 없어요.</td></tr>');
       return
     }
@@ -2706,7 +2744,11 @@ const dash={
       '<span>'+esc(schName(tClass.school))+'　'+(+tClass.grade)+'학년 '+(+tClass.cls)+'반</span><button data-copylink="'+esc(schLink(tClass.school))+'">학생 링크 복사</button>';
     const metrics=[['prof','전체 학생',this.num(total),'명',''],['spark','현재 접속',this.num(online),'명','mint'],['scroll','오늘 푼 문제',this.num(days[0].n),'문제','gold'],['target','오늘 정답률',this.pct(days[0]),'','']];
     this.put('dhSummary','<div class="hero"><div class="flex"><h1>'+(isAdmin?'전체 학교 현황':'우리 반 현황')+'</h1><span class="date">'+this.day(today)+'</span></div><div class="wrap">'+info+'</div></div>'+
-      '<div class="stats">'+metrics.map(([icon,label,value,unit,c])=>'<div class="kpi">'+this.pic(icon)+'<div><span>'+label+'</span><b class="'+c+'">'+value+'<small>'+unit+'</small></b></div></div>').join('')+'</div>');
+      '<div class="stats">'+metrics.map(([icon,label,value,unit,c])=>{
+        const kind=icon==='spark'?'online':icon==='scroll'?'solved':'';
+        const body=this.pic(icon)+'<div><span>'+label+'</span><b class="'+c+'">'+value+'<small>'+unit+'</small></b></div>';
+        return kind?'<button class="kpi" data-dash="'+kind+'" aria-haspopup="dialog">'+body+'</button>':'<div class="kpi">'+body+'</div>'
+      }).join('')+'</div>');
     const quick=isAdmin?[['schools','teach','학교 관리','학교별 활동 보기'],['approval','shield','교사 승인','가입 신청 검토'],['bug','warn','오류 신고','접수 내역 확인'],['acct','hammer','전체 설정','게임 기능 관리']]:
       [['study','clock','학습 측정','시간과 단원 정하기'],['report','flag','학습 리포트','기간별 기록 보기'],['range','book','출제 범위','학습 단원 선택'],['ls','scroll','우리 반 문제','문제 직접 만들기']];
     this.put('dhQuick',quick.map(([k,ic,h,d])=>'<button class="quick" data-dash="'+k+'">'+this.pic(ic)+'<div><strong>'+h+'</strong><small>'+d+'</small></div><span class="arr">›</span></button>').join(''));
@@ -2727,11 +2769,19 @@ function dashMenu(open){
   $('dhToggle').setAttribute('aria-expanded',String(open))
 }
 $('dhToggle').onclick=()=>dashMenu(!$('dhNav').classList.contains('open'));
+$('dhDetailClose').onclick=()=>$('dhDetail').close();
+$('dhDetail').onclose=()=>{dash.detailData=null;dash.put('dhDetailList','')};
 $('teacher').addEventListener('click',e=>{
   if(!canManage||!isTeacher||stuView)return;
   const b=e.target.closest('[data-dash],[data-dhschool],[data-asub]');if(!b)return;
   const k=b.dataset.dash;
   dashMenu(false);
+  if(k==='online'||k==='solved'){
+    const dlg=$('dhDetail');
+    dlg.dataset.kind=k;dlg.dataset.school=b.dataset.school||'';
+    dash.detail(dash.totals(),k,dlg.dataset.school);
+    dlg.showModal();$('dhDetailList').scrollTop=0;return
+  }
   if(k==='week'||/^day[0-6]$/.test(k)){
     if(k==='week'){dash.offset=dash.offset?0:7;dash.point=6}else dash.point=+k.slice(-1);
     dash.chart(dash.totals());return
@@ -9619,8 +9669,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.2';
+const APP_VER='1.17.3';
 const PATCH=[
+ {v:'1.17.3',d:'2026-12-18',items:[['관리 홈과 학교별 현황에서 현재 접속을 누르면 학생 명단이, 오늘 푼 문제를 누르면 반별 풀이 수가 열려요.',true]]},
  {v:'1.17.2',d:'2026-12-18',items:[['테스트 모드에서도 교실 TV에 우리 반 측정 결과가 계속 나와요. 연결이 끊기면 TV에서 다시 연결할 수 있어요.',true]]},
  {v:'1.17.1',d:'2026-12-17',items:[['선생님과 관리자도 대장간 위쪽의 시즌 깃발을 눌러 기간과 보상, 초기화 안내를 볼 수 있어요.',true]]},
  {v:'1.17.0',d:'2026-12-17',items:[['대장간의 시즌 깃발을 누르면 기간, 우리 학교 순위 보상, 새 시즌에도 남는 기록을 볼 수 있어요.'],['12월 21일 시즌 2에는 탑을 이어서 올라가요. 1월 4일 시즌 3부터는 두 시즌마다 새 탑이 열려요. 역대 최고 층과 해금한 능력은 남고, 10층마다 돌파 보상을 다시 받을 수 있어요.']]},
