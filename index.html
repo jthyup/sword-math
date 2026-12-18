@@ -7830,6 +7830,23 @@ const studyPanel=(()=>{
   // 같은 교사 탭을 새로고침해도 계정과 반이 같을 때만 기존 TV와 연결한다.
   const tvKey=()=> 'sm-tv:'+auth.currentUser?.uid+':'+study.key;
   function savedTV(){try{return sessionStorage.getItem(tvKey())}catch{return null}}
+  // TV에는 지난 측정도 반 합계만 전달한다. 준비 중에는 가장 최근 측정부터 센다.
+  function raidHistory(before){
+    const key=studyDoc(study.key),people=students.filter(s=>!s.blk&&onlKey(s)===study.key);
+    const history=[];
+    for(const x of study.list){
+      if(x.a>=before||x.b>before)continue;
+      let count=0,correct=0;
+      for(const s of people){
+        const answers=studyAnswers(s,x,key);
+        count+=answers.length;
+        for(const a of answers)if(a.ok)correct++
+      }
+      if(count)history.push({count,correct,seconds:Math.round((x.b-x.a)/1000)});
+      if(history.length===3)break
+    }
+    return history
+  }
   function tv(r){
     if(roomKey!==study.key)clear();
     roomKey=study.key;
@@ -7855,6 +7872,7 @@ const studyPanel=(()=>{
       joined:p?0:rows.filter(a=>a[2]).length,goal:Math.max(1,Math.round(total*(p?p.min:x.min||(x.b-x.a)/60000)))};
     const rev=artNo;
     packet.dragon=dragonMode();
+    if(packet.dragon)packet.history=raidHistory(p?Date.now():x.a);
     const hits=packet.dragon?partyUpdate(r):[];
     packet.correct=packet.dragon&&!p?rows.reduce((n,a)=>n+a[3],0):0;
     packet.rev=artNo;
@@ -9669,8 +9687,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.3';
+const APP_VER='1.17.4';
 const PATCH=[
+ {v:'1.17.4',d:'2026-12-18',items:[['교실 TV 용 토벌전에 지난 세 번의 측정 기록과 다음 목표가 나와요. 종료하면 직전 도전과 이번 기록을 비교할 수 있어요.',true]]},
  {v:'1.17.3',d:'2026-12-18',items:[['관리 홈과 학교별 현황에서 현재 접속을 누르면 학생 명단이, 오늘 푼 문제를 누르면 반별 풀이 수가 열려요.',true]]},
  {v:'1.17.2',d:'2026-12-18',items:[['테스트 모드에서도 교실 TV에 우리 반 측정 결과가 계속 나와요. 연결이 끊기면 TV에서 다시 연결할 수 있어요.',true]]},
  {v:'1.17.1',d:'2026-12-17',items:[['선생님과 관리자도 대장간 위쪽의 시즌 깃발을 눌러 기간과 보상, 초기화 안내를 볼 수 있어요.',true]]},

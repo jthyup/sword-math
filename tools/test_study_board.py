@@ -51,6 +51,9 @@ with sync_playwright() as p:
     pg.select_option('#studyModeTV','dragon')
     tv.wait_for_function("data.dragon && data.image && document.querySelector('#hp').innerText==='33 / 40'",timeout=7000)
     assert tv.evaluate("data.correct===67 && !JSON.stringify(data).includes('학생1')")
+    assert tv.evaluate("data.history[0].correct===23 && data.history.length===1")
+    assert 'Lv. 1' in tv.inner_text('#past')
+    assert tv.evaluate("[0,9,10,29,30,59,60,99,100].map(cleared)")==[0,0,1,1,2,2,3,3,4]
     tv.wait_for_timeout(1200)
     tv.screenshot(path=os.path.join(os.environ.get('TEMP',HERE),'raid.png'))
     pg.click('#studyClose')
@@ -85,8 +88,44 @@ with sync_playwright() as p:
     }""")
     tv.wait_for_function("document.querySelector('#hp').innerText==='49 / 50'",timeout=16000)
     assert tv.inner_text('#won')=='4마리'
+    pg.evaluate("""()=>{
+      const st=JSON.parse(localStorage.__fbmock_store),docs=st.docs,list=docs['sm_settings/c3_2'].study
+      for(const n of [2,3,4]){
+        const a=list[0].a-n*86400000
+        list.push({a,b:a+600000,units:['a3']})
+        docs['sm_students/s1'].lessons.push({k:'c3_2',a,v:Array.from({length:n*50},(_,i)=>'+'+(i+1).toString(36)).join('')})
+      }
+      localStorage.__fbmock_store=JSON.stringify(st)
+      window.dispatchEvent(new StorageEvent('storage',{key:'__fbmock_store'}))
+    }""")
+    tv.wait_for_function("data.history.length===3",timeout=5000)
+    assert tv.evaluate("data.history.map(x=>x.correct)")==[23,100,150]
+    assert 'Lv. 6' in tv.inner_text('#target') and '109개' in tv.inner_text('#target')
+    tv.set_viewport_size({'width':1280,'height':720})
+    assert tv.evaluate("document.documentElement.scrollHeight<=innerHeight+1")
+    tv.screenshot(path=os.path.join(os.environ.get('TEMP',HERE),'raid-history.png'))
+    tv.evaluate("data.until=Date.now()-1;tick()")
+    assert tv.is_visible('#result')
+    pg.evaluate("""()=>{
+      const st=JSON.parse(localStorage.__fbmock_store)
+      st.docs['sm_settings/c3_2'].study[0].b=Date.now()
+      localStorage.__fbmock_store=JSON.stringify(st)
+      window.dispatchEvent(new StorageEvent('storage',{key:'__fbmock_store'}))
+    }""")
+    tv.wait_for_function("data.ended && !document.querySelector('#result').hidden",timeout=5000)
+    assert '+3단계' in tv.inner_text('#comparison') and '+78개' in tv.inner_text('#comparison')
+    tv.screenshot(path=os.path.join(os.environ.get('TEMP',HERE),'raid-comparison.png'))
+    tv.reload()
+    tv.wait_for_selector('#result:visible',timeout=5000)
+    assert '+30%p' in tv.inner_text('#comparison')
+    tv.evaluate("raidRecords({...data,correct:17,count:46,accuracy:37},true)")
+    assert '같음' in tv.inner_text('#comparison') and '−6개' in tv.inner_text('#comparison')
+    tv.evaluate("raidRecords({...data,history:[],correct:0,count:0,accuracy:0},true)")
+    assert '첫 도전' in tv.inner_text('#resultTitle') and 'NaN' not in tv.inner_text('#result')
+    print('최근 3회, 목표, 종료 비교, 재연결, 첫 도전 통과')
     pg.select_option('#studyModeTV','stats')
     tv.wait_for_selector('#battle',state='hidden',timeout=4000)
+    assert tv.is_hidden('#records')
     pg.reload()
     tv.evaluate("last=0;attempt=Date.now();tick()")
     pg.evaluate("window.__googleEmail='kim@example.com'")

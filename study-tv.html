@@ -12,24 +12,62 @@ article .row{font-size:1.23em}article .row span{color:#ffe6b0}#hp{font:1em w}art
 #msg{position:absolute;inset:33% 0 auto;text-align:center;color:#ffdf83;font:6.5vmin w;text-shadow:0 3px #92360d,0 0 15px black;pointer-events:none}
 #msg:not(:empty){padding:1.4vmin;background:linear-gradient(90deg,transparent,#251004e6,transparent)}
 [hidden]{display:none!important}
-.raid main{width:min(96vw,168vh)}
+.raid main{width:min(96vw,157vh)}
 .raid #time{font-size:6vmin}.raid #status{margin:0;font-size:.8em}
 .raid .timer{display:flex;gap:1em;align-items:center;justify-content:center}
 .raid section{margin:1vmin 0;padding:1vmin 0;font-size:.78em}
 .raid section b{font-size:4.7vmin}.raid main>.track,.raid main>.row{display:none}
 .raid header{font-size:2.75vmin}
+#battle:has(#result:not([hidden])) :is(.hud,#msg){visibility:hidden}
+#records{display:flex;align-items:center;justify-content:center;gap:2.5vmin;background:#23160f;border-block:1px solid #97683c;color:#ebc8a0;font-size:min(2.8vmin,2.45vw);padding:1vmin 0}
+#records strong{color:#ffe194;margin-left:.55em}
+#target{color:#90f2c2}
+#result{position:absolute;inset:0;display:grid;place-content:center;background:#150b08c9;font-size:min(3.5vmin,2.85vw);text-shadow:0 2px #180b03}
+#result h2{margin:0 0 .4em;color:#ffe196;font-size:1.3em}
+#result table{border-collapse:collapse;background:#241409ed;border:2px solid #ad7943}
+#result td,#result th{padding:.22em 1em;border-bottom:1px solid #754b2b;font-weight:normal}
+#result th{color:#edc699;font-size:.84em}
+#result td:nth-child(3){color:#ffe290}
+#result td:last-child{color:#9ff0cd}
+#result td.down{color:#ffc6a2}
 @media(max-width:700px){.hud{width:86%;left:7%;font-size:12px}article .track{height:6px;margin-top:2px}.raid section b{font-size:4vmin}.raid section{font-size:3vmin}}
 </style>
 <main><header><span><img src="img/logo-mark-256.png" alt="">소드매스　·　우리 반 도전</span><span><button id="retry">↻ 다시 연결하기</button> <button id="full">⛶ 전체 화면</button></span></header>
 <div class="timer"><div id="status">연결 중</div><div id="time">–:––</div>
 </div>
+<div id="records" hidden><span id="past"></span><span id="target"></span></div>
 <article id="battle" hidden><div id="place"></div><canvas id="arena" width="1280" height="412"></canvas>
-<div class="hud"><div class="row"><span id="name"></span><b id="hp"></b></div><div class="track"><div id="fill"></div></div></div><div id="msg" role="status"></div></article>
+<div class="hud"><div class="row"><span id="name"></span><b id="hp"></b></div><div class="track"><div id="fill"></div></div></div><div id="msg" role="status"></div>
+<div id="result" hidden><h2 id="resultTitle"></h2><table><thead><tr><th>우리 반</th><th id="prevTime">직전</th><th id="nowTime">이번</th><th>차이</th></tr></thead><tbody id="comparison"></tbody></table></div></article>
 <section><div id="raidStats" hidden><small>토벌 / 정답</small><b><span id="won"></span> · <span id="right"></span></b></div><div><small>함께한 친구</small><b id="joined">–</b></div><div><small>함께 푼 문제</small><b id="count">–</b></div><div><small>우리 반 정답률</small><b id="accuracy">–</b></div></section>
 <div class="row"><span id="goal">우리 반 공동 목표</span><span id="pct"></span></div><div class="track"><div id="bar" style="width:0"></div></div></main>
 <script>
 const $=id=>document.getElementById(id);
 let channel,retryTimer,attempt=0;
+// 1~L단계 토벌에 필요한 정답은 10+20+…+10L개다.
+const cleared=n=>Math.floor((Math.sqrt(1+.8*n)-1)/2);
+const levelText=n=>n?'Lv. '+n:'미토벌';
+function raidRecords(d,finished=false){
+  $('records').hidden=!d?.dragon;
+  $('result').hidden=!d?.dragon||!finished;
+  if(!d?.dragon)return;
+  const history=d.history||[],prev=history[0],levels=history.map(h=>cleared(h.correct));
+  const current=cleared(d.correct),goal=Math.max(0,...levels)+1,need=5*goal*(goal+1)-d.correct;
+  $('past').innerHTML=levels.length?levels.map((l,i)=>'<strong>'+(i?i+1+'회 전':'직전')+'</strong> '+levelText(l)).reverse().join('　'):'우리 반 첫 도전';
+  $('target').textContent=need<=0?'Lv. '+goal+' 목표 달성!':finished?'이번 토벌 · '+levelText(current):'목표 Lv. '+goal+' · 정답 '+need+'개 더';
+  if(!finished)return;
+  const duration=s=>Math.floor(s/60)+'분'+(s%60?' '+s%60+'초':'');
+  $('resultTitle').textContent=(prev?'':'첫 도전 · ')+(current?'Lv. '+current+'까지 토벌 성공!':'첫 번째 용에게 '+d.correct+'만큼 피해를 줬어요!');
+  $('prevTime').textContent=prev?'직전 · '+duration(prev.seconds):'직전 기록 없음';
+  $('nowTime').textContent='이번 · '+duration(Math.round((d.until-d.start)/1000));
+  const row=(label,old,now,unit,deltaUnit=unit)=>{
+    const diff=now-old,show=n=>unit==='단계'?levelText(n):n+unit;
+    return '<tr><th>'+label+'</th><td>'+(prev?show(old):'–')+'</td><td>'+show(now)+'</td><td class="'+(diff<0?'down':'')+'">'+
+      (!prev?'–':diff===0?'같음':(diff>0?'+':'−')+Math.abs(diff)+deltaUnit)+'</td></tr>'
+  };
+  $('comparison').innerHTML=row('마지막 토벌',levels[0],current,'단계')+row('정답',prev?.correct,d.correct,'개')+
+    row('푼 문제',prev?.count,d.count,'개')+(d.count?row('정답률',prev?Math.round(prev.correct*100/prev.count):0,d.accuracy,'%','%p'):'')
+}
 const raid=(()=>{
 const c=$('arena').getContext('2d');
 const beasts=[
@@ -54,6 +92,7 @@ function restore(correct){
  score=correct;pending=[];shots=[];dust=[];jump=[];spawn=0;enter();hp-=left;hud()
 }
 function sync(d){
+ raidRecords(d,!!d?.dragon&&!d.prep&&(d.ended||Date.now()>=d.until));
  if(!d?.dragon){
   document.body.classList.remove('raid');$('battle').hidden=true;$('raidStats').hidden=true;
   cancelAnimationFrame(raf);raf=0;session=-1;active=false;rev=-1;party.removeAttribute('src');return
@@ -178,6 +217,7 @@ function tick(){
   if(data.prep){$('status').textContent='선생님이 측정을 준비하고 있어요';$('time').textContent='준비 중';return}
   if(data.start>Date.now()){$('status').textContent='측정을 시작합니다';$('time').textContent=Math.min(3,Math.ceil((data.start-Date.now())/1000));return}
   const s=Math.max(0,Math.ceil((data.until-Date.now())/1000));
+  if(data.dragon&&$('result').hidden&&!s)raidRecords(data,true);
   $('status').textContent=data.ended||!s?'우리 반 모두 수고했어요!':'남은 시간';
   $('time').textContent=data.ended||!s?'측정 종료':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 }
