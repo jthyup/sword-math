@@ -2059,6 +2059,11 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
   <div class="apane" data-ap="ros">
   <h3>학생 관리 <span class="note" id="rosterCount" style="font-family:'Gowun Dodum';font-size:15px"></span> <select id="rosSch" class="tin adminonly" style="width:auto;height:34px;font-size:14px;vertical-align:middle" aria-label="학교로 거르기"></select></h3>
     <select id="rosGC" class="tin" aria-label="학년·반 고르기" hidden></select>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      <button type="button" class="ghost" id="reloadClass">🔄 우리 반 새로고침</button>
+      <button type="button" class="ghost" id="reloadAll" hidden>🔄 모든 학교 학생 새로고침</button>
+      <small id="reloadReport" role="status"></small>
+    </div>
   <div class="tbl" style="margin-top:14px">
     <div class="chips rostabs" role="tablist" aria-label="학생 목록 보기"><button class="chip" data-rost="acct">계정</button><button class="chip" data-rost="learn">학습</button><button class="chip" data-rost="game">게임</button><button class="chip" id="studyTab" type="button" hidden>⏱ 학습 측정</button><button class="chip" id="reportTab" type="button" hidden>📊 학습 리포트</button><button class="chip rosedit" data-rost="edit">✏️ 수정</button><span class="note" id="rosHint" style="margin:0 0 0 6px"></span></div>
     <div id="dupBox" class="dupbox" hidden></div>
@@ -2218,6 +2223,7 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
   <p class="onlnote"><i class="onlk now"></i>지금 접속 중 = 5분 안에 문제를 풀거나 강화한 학생 · <i class="onlk today"></i>오늘 들어옴 · <i class="onlk off"></i>오늘 안 들어옴. 학생 기록이 저장된 시각으로 보여요(5초마다 새로 고침).</p></div></div>
 <div class="gate" id="curModal" hidden><div class="gbox curbox"><div class="curchips" id="curChips"></div><div id="curBody"></div><div class="actions" style="justify-content:center;gap:8px"><button class="btn ghost" id="curGo" type="button" hidden></button><button class="btn" id="curOk" type="button">알겠어요</button></div></div></div>
 <div id="seasonToast" role="status" hidden></div>
+<div id="reloadNotice" hidden role="status" style="position:fixed;z-index:99999;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;pointer-events:none;text-align:center;padding:10px 16px;background:#382114;color:#ffe6a8;border:2px solid #d99b51;border-radius:6px">선생님이 새로고침을 요청했어요. 기록을 저장한 뒤 자동으로 새로고침해요.</div>
 <div class="gate" id="seasonInfo" hidden>
   <article role="dialog" aria-modal="true" aria-labelledby="seasonTitle">
     <header><h2 id="seasonTitle"></h2><button type="button" id="seasonClose" class="ghost">닫기</button></header>
@@ -2833,6 +2839,21 @@ addEventListener('pagehide',flushNow);
 
 // 화면을 떠난 시간만 센다. 같은 화면에서 문제를 오래 읽는 시간은 제외한다.
 const RETURN_MS=600000;
+// 첫 수신은 기준값으로만 사용한다. 새로고침 직후 이전 요청을 다시 실행하지 않는다.
+const reloadSignals=new Map();
+let studentReload=false;
+function watchReload(key,snap){
+  const token=snap.data()?.reloadId;
+  const changed=reloadSignals.has(key)&&reloadSignals.get(key)!==token;
+  reloadSignals.set(key,token);
+  if(!changed||typeof token!=='string'||!token||!me||isTeacher||test||stuView||mode!=='fb')return;
+  studentReload=resumePending=true;
+  if(multiRun)multiRun.stop=true;
+  twAutoClr();
+  $('reloadNotice').hidden=false;
+  setTimeout(()=>{$('reloadNotice').hidden=true},5000);
+  resumeLater(3000)
+}
 let awayAt=0,heartbeat=Date.now(),resumePending=false,resumeLong=false,resumeBusy=false,resumeTimer=0;
 function resumeSafe(){
   const now=Date.now(),x=me?studyWindows[0]:study.list[0],p=me?studyPrep:study.prep;
@@ -2840,7 +2861,7 @@ function resumeSafe(){
   if(study.busy||$('studyWait').open||x?.b>now||p&&p.at+STUDY_PREP_MS>now)return false;
   if(busy||collecting||multiRun||adoptPend||bossBusy||bossGoing||tab==='boss'&&bossView==='battle'||twRun||twGoing||twAutoIv)return false;
   if(me&&playClosed()||!$('exModal').hidden||tutOn||!$('bugModal').hidden||!$('chatModal').hidden)return false;
-  if(document.activeElement?.matches('textarea,input:not([type=button]),[contenteditable=true]')&&document.activeElement.value)return false;
+  if(document.activeElement?.matches('textarea,input:not([type=button]),[contenteditable=true]')&&document.activeElement.value&&!(studentReload&&document.activeElement.id==='ans'))return false;
   return true
 }
 function resumeLater(ms){
@@ -2849,7 +2870,11 @@ function resumeLater(ms){
 }
 async function checkReturn(){
   if(!resumePending||resumeBusy||document.hidden||!navigator.onLine)return;
-  if(mode!=='fb'||!(me||isTeacher)||test||stuView){resumePending=resumeLong=false;return}
+  if(mode!=='fb'||!(me||isTeacher)||test||stuView||studentReload&&(!me||isTeacher)){studentReload=resumePending=resumeLong=false;$('reloadNotice').hidden=true;return}
+  if(studentReload){
+    if(multiRun)multiRun.stop=true;
+    twAutoClr()
+  }
   if(!resumeSafe()||writing){resumeLater(2000);return}
   resumeBusy=true;
   const user=auth.currentUser?.uid,ctrl=new AbortController(),limit=setTimeout(()=>ctrl.abort(),10000);
@@ -2861,7 +2886,7 @@ async function checkReturn(){
     // 버전 선언만 읽어 검사식 자체가 버전 번호로 잡히지 않도록 한다.
     const version=(await res.text()).match(/^const\s+APP_VER='([^']+)'/m)?.[1];
     if(!version)throw Error('offline');
-    if(!resumeLong&&version===APP_VER){resumePending=false;return}
+    if(!studentReload&&!resumeLong&&version===APP_VER){resumePending=false;return}
     if(!resumePending||!user||auth.currentUser?.uid!==user||!resumeSafe()||writing)return;
     if(rankPend){dirty=true;rankForce=true}
     if(dirty){clearTimeout(wTimer);await flush()}
@@ -5946,6 +5971,7 @@ function subClassDoc(){
   unsubLs=FF.onSnapshot(FF.doc(fs,COL_LS,clsDoc(mySchool,myGrade,me.cls)),d=>{lessonCfg=d.exists()?d.data():null},()=>{});
   unsubCls=FF.onSnapshot(FF.doc(fs,COL_SET,clsDoc(mySchool,myGrade,me.cls)),d=>{if(!me)return;
     studyClass=clsDoc(mySchool,myGrade,me.cls);studyWindows=studyTimes(d.data());studyPrep=readStudyPrep(d.data());studyRecord(true);
+    watchReload(studyClass,d);
     const u=d.exists()&&Array.isArray(d.data().units)?d.data().units.filter(x=>U[x]):[];myClassUnits=u.length?u:null;applyRange();studySync();studyStudentTick();topNewsOn=!(d.exists()&&d.data().topNews===false);if(d.exists())clsNotice(d.data().ntc);
     {const dd=d.exists()?d.data():{},on=dd.boss!==false,n=+dd.n||0;{const tw=dd.tower!==false;if(tw!==clsTowerOn){clsTowerOn=tw;twTab()}}if(on!==clsBossOn||n!==clsN||!bossKey){clsBossOn=on;clsN=n;subBoss()}}},()=>{});
 }
@@ -6000,7 +6026,7 @@ async function logout(){
 function TEST_ONLY_OWNER(){return /\/test\/(index\.html)?$/.test(location.pathname)}/* 시험판 주소(…/test/)일 때만 */
 async function onAuth(u){
   if(signingUp||mode!=='fb')return;
-  if(!u){resumePending=resumeLong=resumeSaveFailed=false;clearTimeout(resumeTimer)}
+  if(!u){studentReload=resumePending=resumeLong=resumeSaveFailed=false;$('reloadNotice').hidden=true;$('reloadReport').textContent='';clearTimeout(resumeTimer)}
   if(!u){
     stuView=false;svCls=null;svUnits=null;document.body.classList.remove('stuView');me=null;isTeacher=false;isAdmin=false;tClass=null;tInfo=null;canManage=false;stopRoster();stopReq();stopFb();rgTarget='class';rscope='all';$('tabAdmin').hidden=true;$('tabAdmin').querySelector('.reqdot')?.remove();$('tabTAcct').hidden=true;$('tacct').hidden=true;$('tabTAcct').querySelector('.reqdot')?.remove();if(tab==='admin'||tab==='tacct')setTab('forge');$('teacher').hidden=true;subRank();
     if(unsubCls){unsubCls();unsubCls=null}myClassUnits=null;stopTop();stopBoss();stopMyMsg();$('tabBoss').hidden=true;$('tabTower').hidden=true;bossKey='';tpId=null;if(unsubLs){unsubLs();unsubLs=null}lessonCfg=null;lsKey='';
@@ -6084,7 +6110,7 @@ function renderRange(){
   if(!canManage)return;const sel=new Set(rangeDraft||rgUnits||enabled);
   $('range').innerHTML=rangePicker(sel,'r');
 }
-async function saveSettings(over){return FF.setDoc(FF.doc(fs,COL_SET,'class'),{units:enabled,signup:cfg.signup!==false,ranking:cfg.ranking!==false,tower:cfg.tower===true,towerOff:cfg.tower!==true,...over})}
+async function saveSettings(over){return FF.setDoc(FF.doc(fs,COL_SET,'class'),{units:enabled,signup:cfg.signup!==false,ranking:cfg.ranking!==false,tower:cfg.tower===true,towerOff:cfg.tower!==true,...over},{merge:true})}
 async function saveRange(){
   const units=rangeDraft||rgUnits||enabled;
   if(!units.length){$('rMsg').textContent='단원을 하나 이상 골라 주세요.';return}
@@ -8678,6 +8704,31 @@ async function tBossInfo(){const el=$('clsBossInfo');if(!el||!cfgCls||!clsCfgId)
   try{const d=await FF.getDoc(FF.doc(fs,COL_BOSS,clsCfgId+'_'+bossWeek()));const f=bossInfo(),v=d.exists()?d.data():null;el.hidden=false;
     el.textContent=v?(v.killedAt?`${f.b.ic} 이번 주 보스 처치 완료! (${Object.keys(v.by||{}).length}명 참여)`:`${f.b.ic} 이번 주 보스 남은 체력 ${Math.ceil(Math.max(0,v.hp-v.dmg)/v.hp*100)}% · ${Object.keys(v.by||{}).length}명 참여`):`${f.b.ic} 이번 주 보스: ${f.b.sh} (아직 공격 전)`}catch(e){el.hidden=true}}
 function tBossN(){const c=cfgCls;if(!c||!clsCfgId)return;const n=students.filter(x=>!x.mergedInto&&(x.school||'main')===(c.school||'main')&&+x.grade===+c.grade&&+x.cls===+c.cls).length;if(n&&n!==+clsCfg.n)saveClsCfg({n})}
+function reloadRoom(){
+  if(!isAdmin)return tClass?onlKey(tClass):'';
+  if(!rosGC||rosGC==='*'||rosGC==='?')return '';
+  const [school,gc]=rosGC.includes('|')?rosGC.split('|'):[$('rosSch').value,rosGC];
+  return school&&school!=='*'?school+'|'+gc.replace('-','|'):''
+}
+async function requestStudentReload(all){
+  if(!studyAllowed()||all&&!isAdmin)return;
+  const room=reloadRoom();
+  if(!all&&!room)return;
+  const target=all?'모든 학교 학생':studyName(room)+' 학생';
+  if(!confirm(target+' 화면을 새로고침할까요?\n기록을 저장한 뒤 갱신해요. 학습 측정이나 전투 중이면 끝날 때까지 기다려요.\n이 기능이 없는 구버전에는 전달되지 않아요.'))return;
+  const report=$('reloadReport');
+  if(!navigator.onLine){report.textContent='인터넷 연결을 확인해 주세요.';return}
+  $('reloadAll').disabled=$('reloadClass').disabled=true;report.textContent='보내는 중…';
+  try{
+    const key=all?'class':studyDoc(room);
+    const reloadId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+    await FF.setDoc(FF.doc(fs,COL_SET,key),{reloadId},{merge:true});
+    report.textContent=target+'에게 새로고침 요청을 보냈어요.'
+  }catch{report.textContent='요청을 보내지 못했어요. 연결과 권한을 확인해 주세요.'}
+  finally{$('reloadAll').disabled=$('reloadClass').disabled=false}
+}
+$('reloadClass').onclick=()=>requestStudentReload(false);
+$('reloadAll').onclick=()=>requestStudentReload(true);
 function renderRoster(){
   if(!canManage)return;
   try{tBossN()}catch(e){}
@@ -8707,6 +8758,9 @@ function renderRoster(){
     {let want=adminHome&&adminHome.grade&&adminHome.cls?{school:adminHome.school||'main',grade:+adminHome.grade,cls:+adminHome.cls}:null;if(rosGC!=='*'&&rosGC!=='?'){const [sc,gc]=rosGC.includes('|')?rosGC.split('|'):[fs_,rosGC],[g,c]=gc.split('-');want={school:sc||'main',grade:+g,cls:+c}}
      const wk=want?`${want.school}|${want.grade}-${want.cls}`:'';if(wk!==cfgKey)loadClsCfg(want)}
   }else $('rosGC').hidden=true;
+  $('reloadAll').hidden=!isAdmin;
+  $('reloadClass').hidden=!reloadRoom();
+  $('reloadClass').textContent=isAdmin?'🔄 선택한 반 새로고침':'🔄 우리 반 새로고침';
   list=list.sort((a,b)=>((+a.grade||9)-(+b.grade||9))||((+a.cls||99)-(+b.cls||99))||((+a.no||99)-(+b.no||99))||String(a.name).localeCompare(String(b.name),'ko'));
   if(rosSort){const f={solved:s=>+s.solved||0,acc,last:s=>Date.parse(s.last)||0}[rosSort.k];if(f)list=list.slice().sort((a,b)=>(f(a)-f(b))*rosSort.d)}
   if(isAdmin){mvUI();const ids=new Set(students.map(s=>s.id));[...mvSel].forEach(i=>{if(!ids.has(i))mvSel.delete(i)})}
@@ -9687,8 +9741,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.5';
+const APP_VER='1.17.6';
 const PATCH=[
+ {v:'1.17.6',d:'2026-12-18',items:[['학생 관리에서 담임은 우리 반, 창조주는 선택한 반이나 모든 학교 학생에게 새로고침 요청을 보낼 수 있어요. 이 버전부터 요청을 받아요.',true]]},
  {v:'1.17.5',d:'2026-12-18',items:[['고강 부적은 +199에서 +200에 도전할 때까지만 검을 지켜요. 현재 +200 이상인 검은 파괴돼도 부적을 쓰지 않아요.']]},
  {v:'1.17.4',d:'2026-12-18',items:[['교실 TV 용 토벌전에 지난 세 번의 측정 기록과 다음 목표가 나와요. 종료하면 직전 도전과 이번 기록을 비교할 수 있어요.',true]]},
  {v:'1.17.3',d:'2026-12-18',items:[['관리 홈과 학교별 현황에서 현재 접속을 누르면 학생 명단이, 오늘 푼 문제를 누르면 반별 풀이 수가 열려요.',true]]},
@@ -11426,6 +11481,7 @@ async function startFirebase(){
   catch(e){$('gate').hidden=true;startLocal();return}
   fbReady=true;mode='fb';
   FF.onSnapshot(FF.doc(fs,COL_SET,'class'),d=>{
+    watchReload('class',d);
     const dd=d.exists()?d.data():{},v=dd.units,u=Array.isArray(v)?v.filter(x=>U[x]):[];
     const wasSignup=cfg.signup,wasRank=cfg.ranking,wasTw=cfg.tower;cfg={signup:dd.signup!==false,ranking:dd.ranking!==false,tower:dd.towerOff!==true};/* v1.9.0부터 탑은 기본 공개(창조주가 끄면 towerOff) */$('allowSignup').checked=cfg.signup;$('allowRank').checked=cfg.ranking;$('allowTower').checked=cfg.tower;
     if(wasTw!==cfg.tower){twTab();renderRank();if(!$('clsBossW').hidden)$('clsTowerW').hidden=!cfg.tower}
