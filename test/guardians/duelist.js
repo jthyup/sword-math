@@ -96,6 +96,8 @@ window.duelist=(()=>{
   cut(.35,.27,-1,148);cut(.64,.27,1,146);cut(2.42,.36,1,122);
   const recoil=pulse(.39,.48,.62)+pulse(.67,.75,.88)+pulse(2.49,2.56,2.73);
   actor.style.transform='translateX('+round(recoil*9)+'%) rotate('+round(recoil*7)+'deg)';
+  const floorId=Number(actor.dataset.stage);
+  if(floorId&&window.guardianMotion)guardianMotion.animate(actor,floorId,age,low,recoil);
   if(!low)actor.style.filter='drop-shadow(0 4px 5px #090518) brightness('+(1+recoil*.85)+')';
   if(block>0){
    c.save();c.globalAlpha=block;

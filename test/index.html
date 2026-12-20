@@ -2370,8 +2370,9 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
   </div>
 </div>
 
-<script src="guardians/attacks.js?v=87"></script>
-<script src="guardians/duelist.js?v=88"></script>
+<script src="guardians/attacks.js?v=89"></script>
+<script src="guardians/motion.js?v=89"></script>
+<script src="guardians/duelist.js?v=89"></script>
 <script>
 {
 const STEP=5,INV_MAX=10;
@@ -10767,8 +10768,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.7-test88';
+const APP_VER='1.17.7-test89';
 const PATCH=[
+ {v:'1.17.7-test89',d:'2026-12-20',items:[['각성 시련 수호자 여섯이 공격에 맞춰 다리를 구르고 날개와 꼬리를 움직여요.','a']]},
  {v:'1.17.7-test88',d:'2026-12-20',items:[['각성 시련에서 내 캐릭터가 검을 들고 돌진하고 막고 반격해요.','a']]},
  {v:'1.17.7-test87',d:'2026-12-20',items:[['각성 시련에서 처음부터 수호자와 싸워요. 방어막 4겹을 깨고 여섯 수호자의 전용 공격을 만나 보세요.','a']]},
  {v:'1.17.7-test86',d:'2026-12-20',items:[['각성 시련에 층마다 다른 수호자 여섯이 등장해요.','a']]},

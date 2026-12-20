@@ -7,6 +7,7 @@ window.guardianFX=(()=>{
  function draw(cv,stage,seconds,lite=false){
   const c=cv.getContext('2d'),i=(stage-50)/10,t=seconds%3/3,col=colors[i];
   const root=cv.parentElement,actor=root.querySelector('.guardian'),hero=root.querySelector('.duelBlade');
+  if(actor.dataset.stage!==String(stage))actor.dataset.stage=stage;
   const fade=(a,b,x=t)=>ease((x-a)/(b-a)),arc=(x,y,r,a=0,b=T)=>c.arc(x,y,r,a,b);
   const power=fade(.22,.34)*(1-fade(.68,.81));
   let X=502,Y=135+4*sin(T*t),hit=.61;
