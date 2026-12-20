@@ -300,6 +300,17 @@ body.testing .codexnote{display:inline}
 .supanel{position:fixed;left:12px;bottom:60px;z-index:46;width:min(400px,calc(100vw - 24px));max-height:min(78vh,720px);overflow:auto;background:linear-gradient(180deg,#3a2618,#1d130d);border:2px solid #ffb347;border-radius:14px;color:#f6e8d6;font:14px/1.45 "Gowun Dodum",sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.65)}
 .supanel .suhd{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;padding:8px 10px;background:#2a1a10;border-bottom:1px solid rgba(255,179,71,.35)}
 .supanel .suhd b{flex:1;color:#ffd27a;font-size:15px}.supanel .suhd button{font:inherit;padding:2px 10px;border-radius:8px;border:1px solid #8a6a4a;background:#3a2618;color:#f6e8d6;cursor:pointer}
+.supanel .suGuides{margin:8px;border:1px solid #996338;border-radius:10px;background:#22150e}
+.supanel .suGuides summary{font-size:15px;color:#ffdb88}
+.supanel .suGuides h4{margin:6px 0 0;color:#ecc391;font-size:13px}
+.supanel .suGuides .guideList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.supanel .suGuides button.sb:last-child:nth-child(odd){grid-column:1/-1}
+.supanel .suGuides button.sb::after{content:'›';font-size:19px;line-height:1;color:#ffc16f}
+.supanel .suGuides button.sb{display:flex;align-items:center;justify-content:space-between;gap:4px;background:linear-gradient(#59341f,#432515);color:#fff0d2;border:1px solid #936239;font-size:14px;font-weight:bold;white-space:normal;word-break:keep-all;min-height:39px;text-align:left;line-height:1.3;padding:7px 9px}
+.supanel .suGuides button.sb:hover,.supanel .suGuides button.sb:focus-visible{color:white;background:#7c4524;outline:1px solid #ffcf73}
+dialog.suTip{width:min(94vw,600px);border:0;background:none;padding:0;max-height:92dvh}
+dialog.suTip::backdrop{background:#120a04c9}
+dialog.suTip .gbox{margin:auto;max-height:90dvh;overflow:auto}
 .supanel .sunote{margin:0;padding:6px 10px;font-size:12px;color:#d9c3b4;background:rgba(255,212,59,.08)}
 .supanel details{border-bottom:1px solid rgba(255,179,71,.18)}.supanel summary{cursor:pointer;padding:8px 10px;font-weight:700;color:#ffd98a}
 .supanel .subd{padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px}
@@ -5846,6 +5857,7 @@ window.addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 /* 강화 탭 = 게임 화면. 「☰ 메뉴」를 누르면 원래 화면, 강화 탭을 직접 누르거나 「🎮 게임 화면」을 누르면 다시 게임 화면 */
 let roomOff=false;try{roomOff=localStorage.getItem('sm-room')==='off'}catch(e){}
 window.smRoom=on=>{roomOff=!on;setTab('forge')};
+window.smRoom.enabled=()=>!roomOff;
 /* 튜토리얼용: 대장장이를 그 자리로 옮겨요. 'in'=강화대 안, 'start'=처음 자리, ''=그대로 */
 window.smRoomAt=id=>{if(scene!=='forge'){scene='forge';spots=forgeSpots;fadeA=null;exA=null;shopA=null}
   if(id==='in'){room.hidden=true;backB.hidden=false;return}
@@ -6104,13 +6116,13 @@ const NEWS=[
   {go:'room',el:'#roomMenu',t:'메뉴',x:'보관함·상점·랭킹·도감·설명은 모두 ☰ 메뉴 안에 있어요.'},
   {go:'shelf',el:'#wbench',t:'현재 작업대',x:'보관함 밑에서 지금 강화 중인 검을 보관하거나 팔 수 있어요.'}]}];
 const NEWS_N=NEWS.length?NEWS[NEWS.length-1].n:0;
-let tutKind='';
+let tutKind='',suTutReturn=null;
 let tutI=-1,tutOn=false,tutSteps=[];
 let tutRoomOff=false;/* 「원래 화면」을 고른 학생은 튜토리얼이 끝나면 원래 화면으로 */
 function startTut(){if(tutOn)return;try{tutRoomOff=localStorage.getItem('sm-room')==='off'}catch(e){}tutKind='';tutSteps=TUT.filter(s=>!s.need||s.need());tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.remove('news');showTut()}
-function startNews(){if(tutOn)return;const st=NEWS.filter(g=>g.n>(S.newSeen||0)).flatMap(g=>g.steps).filter(s=>!s.need||s.need());if(!st.length)return;
+function startNews(replay=null){if(tutOn)return;const st=NEWS.filter(g=>replay?g===replay:g.n>(S.newSeen||0)).flatMap(g=>g.steps).filter(s=>!s.need||s.need());if(!st.length)return;
   tutKind='news';tutSteps=st;tutOn=true;tutI=0;$('tut').hidden=false;$('tut').classList.add('news');showTut()}
-function endTut(){const k=tutKind;tutOn=false;tutKind='';$('tut').hidden=true;if(!test&&(!S.tutDone||(S.newSeen||0)<NEWS_N)){S.tutDone=true;S.newSeen=NEWS_N;save()}if(k==='news'&&window.smRoom)smRoom(true);else if(tutRoomOff&&window.smRoom)smRoom(false);else setTab('forge');if(window.smRoomAt&&document.body.classList.contains('roomMode'))smRoomAt('start');focusAns()}
+function endTut(){const k=tutKind;tutOn=false;tutKind='';$('tut').hidden=true;if(suTutReturn){const back=suTutReturn;suTutReturn=null;back();return}if(!test&&(!S.tutDone||(S.newSeen||0)<NEWS_N)){S.tutDone=true;S.newSeen=NEWS_N;save()}if(k==='news'&&window.smRoom)smRoom(true);else if(tutRoomOff&&window.smRoom)smRoom(false);else setTab('forge');if(window.smRoomAt&&document.body.classList.contains('roomMode'))smRoomAt('start');focusAns()}
 function placeTut(){
   if(!tutOn)return;const s=tutSteps[tutI],hole=$('tutHole'),box=$('tutBox'),els=s.el?[...document.querySelectorAll(s.el)].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().width):[],el=els[0];
   const bw=box.offsetWidth,bh=box.offsetHeight,W=innerWidth,H=innerHeight;
@@ -6124,7 +6136,7 @@ function placeTut(){
 function showTut(){
   const s=tutSteps[tutI];if(s.go&&window.smRoom){smRoom(true);if(window.smRoomAt)smRoomAt(s.at||'');if(s.go==='shelf')openPE('shelf')}else if(s.tab)setTab(s.tab);
   $('tutStep').textContent=(tutKind==='news'?'✨ 새로 바뀐 곳 · ':'')+`${tutI+1} / ${tutSteps.length}`;$('tutTitle').textContent=s.t;$('tutText').textContent=s.x;
-  $('tutPrev').hidden=tutI===0;$('tutNext').textContent=tutI===tutSteps.length-1?(tutKind==='news'?'알겠어요!':'시작하기!'):'다음';$('tutSkip').hidden=tutI===tutSteps.length-1;
+  $('tutPrev').hidden=tutI===0;$('tutNext').textContent=tutI===tutSteps.length-1?(suTutReturn?'목록으로':tutKind==='news'?'알겠어요!':'시작하기!'):'다음';$('tutSkip').hidden=tutI===tutSteps.length-1;
   const el=s.el&&document.querySelector(s.el);
   if(el&&el.getClientRects().length){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-180)el.scrollIntoView({block:r.height>innerHeight*.6?'start':'center'})}
   requestAnimationFrame(()=>requestAnimationFrame(placeTut));setTimeout(placeTut,350);
@@ -7001,7 +7013,7 @@ function studyLaunch(){
   gInterruptStudy();
   if(multiRun)multiRun.stop=true;
   twAutoClr();$('gMenu').hidden=true;closeEq();
-  if(tutOn){tutOn=false;$('tut').hidden=true}
+  if(tutOn){tutOn=false;suTutReturn=null;$('tut').hidden=true}
   for(const id of ['pcModal','pnModal','urModal','curModal','bhModal','bpModal','bugModal','chatModal','mnModal','instModal','ntModal','btReceipt','twUnlock','btModal','bkModal']){
     const node=$(id);if(node)node.hidden=true
   }
@@ -8678,7 +8690,7 @@ for(const id of ['teacher','tacct','gate','studyModal','mnModal','teachGuide']){
 }
 helperObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
 
-function teacherWalkthrough(key,openTab,guide=teacherGuide){
+function teacherWalkthrough(key,openTab,guide=teacherGuide,preview=false){
   const dlg=$('teachGuide'),pages=guide.pages;
   let i=0;
   function paint(){
@@ -8686,7 +8698,7 @@ function teacherWalkthrough(key,openTab,guide=teacherGuide){
     $('guideTitle').textContent=pages[i][0];$('guideCopy').innerHTML=pages[i][1];$('guideDemo').innerHTML=pages[i][2];
     $('guideBack').style.visibility=i?'visible':'hidden';
     $('guideDots').innerHTML=pages.map((_,n)=>'<i class="'+(n===i?'on':'')+'"></i>').join('');
-    $('guideNext').textContent=i===pages.length-1?guide.id==='admin-1'?'길잡이 열기':guide.name+(openTab?' 열기':guide===reportGuide?'로 돌아가기':'으로 돌아가기'):'다음 →';
+    $('guideNext').textContent=i===pages.length-1?preview?'목록으로':guide.id==='admin-1'?'길잡이 열기':guide.name+(openTab?' 열기':guide===reportGuide?'로 돌아가기':'으로 돌아가기'):'다음 →';
     $('guideSkip').textContent=i===pages.length-1?'닫기 ✕':'건너뛰기 ✕';
     dlg.scrollTop=0
   }
@@ -10885,8 +10897,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.18.0';
+const APP_VER='1.18.1';
 const PATCH=[
+ {v:'1.18.1',d:'2026-12-20',items:[['슈퍼 패널에서 「튜토리얼 다시 보기」를 열면 학생용 안내와 지난 업데이트, 교사용 안내를 골라 다시 볼 수 있어요.',true]]},
  {v:'1.18.0',d:'2026-12-20',items:[
   ['대장간 메뉴 → 검의 모험단에서 각성 시련, 쌍검, 원정대, 연속 레이드와 대장간 방문을 만나 보세요. 각 메뉴에서 안내를 다시 볼 수 있어요.'],
   ['+300까지 새 검 그림이 생겼어요. 기존 검은 그대로예요. +210부터 각 봉인을 한 번 풀면 다른 검도 같은 시련을 건너뛰어요.'],
@@ -11682,7 +11695,7 @@ function gGuide(i){
  const picture=gPage?'<div class="guideArt" aria-hidden="true">'+art+'</div>':'<img src="'+guardianSrc(f)+'" alt="'+GUARDIANS[f]+'">';
  d.innerHTML='<header><h2>'+GN[gPage]+' 안내 · '+(i+1)+' / '+steps.length+'</h2>'+gBtn('guideEnd','건너뛰기')+'</header>'+
  '<main class="trialGuide">'+picture+'<h3 tabindex="-1">'+title+'</h3>'+gBox(body)+
- '<div class="gr">'+gBtn('guide'+Math.max(0,i-1),'이전',i>0)+gBtn(last?'guideEnd':'guide'+(i+1),last?(gPage?GN[gPage]:'시련')+' 화면 보기':'다음 →',true,true)+'</div></main>';
+ '<div class="gr">'+gBtn('guide'+Math.max(0,i-1),'이전',i>0)+gBtn(last?'guideEnd':'guide'+(i+1),last?(d.dataset.suPreview?'목록으로':(gPage?GN[gPage]:'시련')+' 화면 보기'):'다음 →',true,true)+'</div></main>';
  d.querySelector('h3').focus({preventScroll:true});d.scrollTop=0
 }
 function gOpen(page=0){
@@ -11969,6 +11982,7 @@ function gDo(a){
   return gGuide(num)
  }
  if(key==='guideEnd'){
+  if($('guild').dataset.suPreview){$('guild').close();return}
   const id=gGuideKey();gGuideSeen.add(id);
   try{localStorage.setItem(id,'1')}catch{}
   gDraw();
@@ -12034,7 +12048,7 @@ function gDo(a){
 function gInit(){
  const d=document.createElement('dialog');d.id='guild';d.setAttribute('aria-label','검의 모험단');document.body.append(d);
  d.addEventListener('close',()=>{delete d.dataset.visitDraft});
- d.addEventListener('cancel',e=>{e.preventDefault();if(!gBattle)gDo('close')});
+ d.addEventListener('cancel',e=>{e.preventDefault();if(d.dataset.suPreview)d.close();else if(!gBattle)gDo('close')});
  d.addEventListener('click',e=>{const b=e.target.closest('[data-gact]');if(b&&!b.disabled)gDo(b.dataset.gact)});
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-guild]');if(!b||!(canTest()||gStudent()))return;
@@ -13061,6 +13075,68 @@ function suExport(){const d=new Date(),p=n=>String(n).padStart(2,'0'),nm=`swordm
 function suImport(file){if(!file)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result),raw=j&&j.S?j.S:j;if(!raw||typeof raw!=='object'||!raw.w)throw 0;
   S=fromRaw(raw);SU.wear0=null;sel=[];suAfter();suMsg('파일 기록을 불러왔어요(테스트 모드 안에서만).')}catch(e){suMsg('이 파일은 소드매스 기록이 아니에요.')}};rd.readAsText(file)}
 function suFresh(){S=fromRaw(fresh());SU.wear0=null;sel=[];bossLocal=null;subBoss();suAfter();suMsg('처음 온 학생 상태로 바꿨어요. (테스트 끝내기 → 원래 기록)')}
+/* 슈퍼 패널에서 기존 안내를 다시 본다. 자동 안내의 완료 기록은 건드리지 않는다. */
+function suGuideMenu(){
+  const group=(label,items)=>'<h4>'+label+'</h4><div class="guideList">'+items.map(([id,title])=>
+    '<button type="button" class="sb" data-su-guide="'+id+'">'+esc(title)+'</button>').join('')+'</div>';
+  return '<details class="suGuides" id="suGuides"><summary>📖 튜토리얼 다시 보기</summary><div class="subd">'+
+    group('학생 · 처음 시작하기',[['intro','대장간 첫걸음'],['btModal','검 파괴와 조각'],['twUnlock','시험의 탑 입장'],['bhModal','주간 보스전']])+
+    group('학생 · 검의 모험단',GN.map((title,i)=>['guild'+i,title]))+
+    group('지난 업데이트',NEWS.map(g=>['news'+g.n,g.n===1?'대장간 방과 보관함':g.steps[0].t]))+
+    group('선생님용',[['staff','교사 새 기능'],['report',reportGuide.name],['study',teacherGuide.name]])+
+    '</div></details>'
+}
+function suReplay(button){
+  if(!test||!canTest()||stuView)return;
+  if(busy||multiRun||bossBusy||twGoing||twRun||gBattle||tutOn||document.querySelector('dialog[open]')){
+    suMsg('진행 중인 동작이 끝나면 다시 눌러 주세요.');return
+  }
+  const key=button.dataset.suGuide;
+  const back=()=>{
+    if(!button.isConnected||!test||!canTest()||stuView)return;
+    suOpen(true);button.focus({preventScroll:true})
+  };
+  suOpen(false);
+  const update=NEWS.find(g=>'news'+g.n===key);
+  if(key==='intro'||update){
+    const prev=tab,roomOn=smRoom.enabled(),inForge=$('room').hidden;
+    suTutReturn=()=>{
+      closeEq();
+      if(test&&canTest()&&!stuView){
+        smRoom(roomOn);
+        if(prev!=='forge')setTab(prev);
+        else if(roomOn)smRoomAt(inForge?'in':'start');
+      }
+      back()
+    };
+    if(update)startNews(update);else startTut();
+    if(!tutOn){const done=suTutReturn;suTutReturn=null;done()}
+    return
+  }
+  const page=GN.findIndex((_,i)=>'guild'+i===key);
+  if(page!==-1){
+    const dlg=$('guild'),prev=gPage;
+    gPage=page;dlg.dataset.suPreview='1';
+    dlg.addEventListener('close',()=>{delete dlg.dataset.suPreview;gPage=prev;back()},{once:true});
+    dlg.showModal();gGuide(0);return
+  }
+  const guide=key==='staff'?newStaffTour():key==='study'?teacherGuide:key==='report'?reportGuide:null;
+  if(guide){
+    $('teachGuide').addEventListener('close',back,{once:true});
+    teacherWalkthrough(null,null,guide,true);return
+  }
+  if(!['btModal','twUnlock','bhModal'].includes(key))return back();
+  // 설명 부분만 복사해 실제 상점 이동이나 탑 입장을 막는다.
+  const dlg=document.createElement('dialog'),box=$(key).querySelector('.gbox').cloneNode(true);
+  dlg.className='suTip';dlg.setAttribute('aria-label',button.textContent);
+  box.removeAttribute('role');box.removeAttribute('aria-modal');box.removeAttribute('aria-labelledby');
+  box.querySelectorAll('.btbtns,.actions,#bhT2').forEach(el=>el.remove());
+  box.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='목록으로';
+  close.onclick=()=>dlg.close();box.append(close);dlg.append(box);document.body.append(dlg);
+  dlg.addEventListener('close',()=>{dlg.remove();back()},{once:true});
+  dlg.showModal();box.scrollTop=0
+}
 /* 패널 그리기 */
 function suBuild(){let p=$('suPanel');if(p)return p;
   const fab=document.createElement('button');fab.id='suFab';fab.className='sufab';fab.type='button';fab.hidden=true;fab.textContent='🛠 슈퍼 패널';fab.setAttribute('aria-label','슈퍼 패널 열기·접기');document.body.appendChild(fab);
@@ -13069,6 +13145,7 @@ function suBuild(){let p=$('suPanel');if(p)return p;
   const unitOpts=grades.map(g=>`<optgroup label="${g}학년">${UNITS.filter(u=>u.sem[0]===g&&GEN[u.id]).map(u=>`<option value="${u.id}">${u.sem} ${esc(u.name)}${WP[u.id]?' 📝':''}</option>`).join('')}</optgroup>`).join('');
   const cosOpts=k=>`<option value="">(안 입음)</option>`+COS.filter(c=>c.slot===k).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
   p.innerHTML=`<div class="suhd"><b>🛠 슈퍼 패널</b><button type="button" id="suMin" title="접기">— 접기</button><button type="button" id="suClose" title="닫기">✕</button></div>
+  ${suGuideMenu()}
   <button id="guildLaunch" type="button" class="guildBtn" data-guild="0">⚔ 검의 모험단 · 시련 / 쌍검 / 원정 / 레이드 / 방문</button><p class="sunote">테스트 모드 안에서만 바뀌어요. 저장·랭킹·학생 통계에 안 들어가고, 「테스트 끝내기」를 누르면 원래 기록으로 돌아가요. <button class="sb" type="button" id="suEnd">테스트 끝내기</button></p>
   <details open><summary>💰 재화</summary><div class="subd">${SU_CUR.map(([k,n,mx])=>`<div class="surow"><span>${n}</span><input type="number" min="0" max="${mx}" data-sucur="${k}"><button class="sb g" type="button" data-suset="${k}">적용</button><button class="sb" type="button" data-sumax="${k}">최대</button></div>`).join('')}
    <div class="surow"><button class="sb" type="button" id="suAllMax">모두 최대로</button></div></div></details>
@@ -13096,6 +13173,7 @@ function suBuild(){let p=$('suPanel');if(p)return p;
   <p class="sumsg" id="suMsg" role="status"></p>`;
   document.body.appendChild(p);
   p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!test||!canTest())return;const id=b.id,d=b.dataset;
+    if(d.suGuide)return suReplay(b);
     if(id==='suMin'||id==='suClose'){suOpen(false);return}
     if(id==='suEnd')return endTest();
     if(d.suset){suSet(d.suset,p.querySelector(`[data-sucur="${d.suset}"]`).value);suAfter();suMsg('바꿨어요.');return}
@@ -13126,9 +13204,12 @@ function suBuild(){let p=$('suPanel');if(p)return p;
     if(t.id==='suImp'){suImport(t.files&&t.files[0]);t.value=''}});
   p.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')suOpen(false)});/* 패널 안 입력이 게임 키(숫자 키패드·Enter)로 새지 않게 */
   return p}
-function suOpen(on){if(on&&!(test&&canTest()))return;const p=suBuild();SU.open=!!on;p.hidden=!on;if(on)suPaint()}
+function suOpen(on){if(on&&!(test&&canTest()))return;const p=on?suBuild():$('suPanel');if(!p)return;SU.open=!!on;p.hidden=!on;if(on)suPaint()}
 /* 버튼은 권한 있는 계정에서만 만들고, 권한이 사라지면(로그아웃 등) 버튼·패널을 아예 지워요 */
-function suSync(){const ok=canTest();if(!ok){$('suFab')?.remove();$('suPanel')?.remove();SU.open=false;return}
+function suSync(){const ok=canTest();if(!ok){
+  if(suTutReturn){suTutReturn=null;tutOn=false;$('tut').hidden=true}
+  document.querySelector('dialog.suTip[open]')?.close();
+  $('suFab')?.remove();$('suPanel')?.remove();SU.open=false;return}
   suBuild();$('suFab').hidden=stuView;$('suFab').textContent=test?'🛠 슈퍼 패널 · 테스트 중':'🛠 슈퍼 패널';if(stuView||!test)suOpen(false)}
 function suPaint(){
   // 정답 보기: 패널 숫자 + 보기 문제면 정답 단추에 초록 테두리

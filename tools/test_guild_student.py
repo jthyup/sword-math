@@ -5,7 +5,7 @@ from testlib import *
 url=serve(18956)
 html=Path('index.html').read_text(encoding='utf8')
 assert html.count('gInit();')==1
-assert "const APP_VER='1.18.0'" in html
+assert "const APP_VER='" in html and '-test' not in html.split("const APP_VER='",1)[1].split("'",1)[0]
 html=html.replace('const twFree=()=>','const twFree=()=>false&&').replace('gInit();','gInit();window.qa95=code=>eval(code);',1)
 with sync_playwright() as p:
  b=browser(p);ctx,pg=page(b)
@@ -26,7 +26,7 @@ with sync_playwright() as p:
   st('학생 로그인·test=false');assert ev('test')==False and ev('!!me'),ev('[test,!!me]')
   assert ev('twFree()')==False
   st('도전 조건 세팅');ev('S.w={L:209};S.tk=50;S.best=209;S.inv=[{L:150},{L:175},{L:200}];TW().best=50;TW().tk=20;TW().med=335;render();gOpen(0)')
-  assert ev('$("guild").open');skip()
+  assert ev('$("guild").open');assert not t.locator('#suPanel,#suFab').count();skip()
   st('선생님용 체험 설정·데모 없음');assert t.locator("#guild details:has-text('선생님용')").count()==0 and t.locator('[data-gact^="demo"]').count()==0
   a=snap();ev('gDo("demo0")');assert a==snap(),'demo0가 상태를 바꿈'
   st('시련 미통과 강화 잠금');ev('gDo("close")')
