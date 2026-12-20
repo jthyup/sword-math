@@ -1704,6 +1704,22 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 @media(max-width:570px){#guild nav button{flex:1 0 27%;padding:5px 3px;font-size:14px}#guild main{padding:8px}#guild .gstats{grid-template-columns:1fr 1fr}#guild header{padding:8px}#guild h2{font-size:21px}#guild .gtiles{grid-template-columns:repeat(3,1fr)}#guild .gtiles img{width:68px;height:74px}}
 @media(prefers-reduced-motion:reduce){#guild .gscene .hit,#guild .gwin{animation:none}}
 #guildLaunch{margin:6px 0;width:100%;background:#613414}
+#guild .tripMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:6px;margin:10px 0}
+#guild .tripMap button{padding:8px 4px;line-height:1.45}
+#guild .tripPath{position:relative;height:134px;background:center/cover;border:2px solid #996535;border-radius:9px;overflow:hidden}
+#guild .tripPath b{display:inline-block;margin:6px;padding:3px 10px;background:#1e100dea;color:#ffdf93;border-radius:4px}
+#guild .tripLine{position:absolute;left:6%;right:7%;bottom:16px;border-bottom:3px dashed #f7d288ad}
+#guild .tripParty{position:absolute;bottom:15px;width:60px;height:80px;animation:tripWalk 1s ease-out both}
+#guild .tripParty canvas{width:100%;image-rendering:pixelated}
+#guild .tripBlade{position:absolute;left:42%;bottom:15%;width:48px;height:52px;object-fit:contain;filter:drop-shadow(1px 1px 2px #100)}
+#guild .tripChest{position:absolute;bottom:14px;right:5%;width:34px;height:24px;background:linear-gradient(#fdb534 0 13%,#b25020 13% 37%,#502812 37% 48%,#ffcc52 48% 60%,#9e4016 60%);border:3px solid #432108;border-radius:6px 6px 1px 1px;box-shadow:inset 4px 0 #ffbc40,inset -4px 0 #ffbc40}
+#guild .tripChest:after{content:'';position:absolute;top:35%;left:36%;width:8px;height:8px;background:#ffe371;border:2px solid #693405}
+#guild .arrived .tripChest{filter:drop-shadow(0 0 8px #ffd74b);animation:tripPop .8s ease-out}
+#guild .arrived .tripParty{left:54%!important;animation:tripBack 1s ease-out}
+#guild .tripPath.still *{animation:none}
+@keyframes tripWalk{from{transform:translateX(-90px)}40%,80%{transform:translateY(-5px)}}
+@keyframes tripBack{from{transform:translateX(120px)}}
+@keyframes tripPop{50%{transform:translateY(-10px) scale(1.2)}}
 #guild .trialGuide{max-width:560px;margin:auto;padding:16px;word-break:keep-all}
 #guild .trialGuide img{display:block;margin:auto;height:clamp(72px,21dvh,155px);filter:drop-shadow(0 6px 8px #0009)}
 #guild .trialGuide h3{text-align:center;color:#ffda86;margin:8px 0}
@@ -1891,7 +1907,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
       <li>정답 1개 → 강화권 1장 (★ 어려운 문제는 2장)</li>
       <li>5연속 정답마다 → 보너스 강화권 1장</li>
       <li>검이 부서지면 강화 단계만큼 검 조각을 받아요 (+23 → 조각 23개). 조각은 상점에서 강화권·골드·강화 주문서로 바꿀 수 있고, 많이 모으면 업적 보상을 받아요</li>
-      <li>🧿 파괴 방지 부적(조각 60개): 파괴될 때 한 번 막아주고 1단계만 내려가요. 일반 부적은 3개까지 보관해요. <b>현재 +150~+199인 검은 고강 부적(최대 1개)만 쓸 수 있어요. +200부터는 보호되지 않아요.</b> 파멸의 망치에는 두 부적 모두 작동하지 않아요. 🛡️ 콤보 방패(조각 20개): 3콤보 이상에서 한 번 틀려도 콤보가 이어져요</li>
+      <li>🧿 파괴 방지 부적(조각 60개): 파괴될 때 한 번 막아주고 1단계만 내려가요. 일반 부적은 3개까지 보관해요. <b>현재 +150~+199인 검은 고강 부적(최대 1개)만 쓸 수 있어요. +200~+209는 원정대의 초월 부적만 쓸 수 있어요. +210부터는 보호되지 않아요.</b> 파멸의 망치에는 모든 부적이 작동하지 않아요. 🛡️ 콤보 방패(조각 20개): 3콤보 이상에서 한 번 틀려도 콤보가 이어져요</li>
       <li>프로필 탭에서 대표 검·칭호·배경·한마디를 고르면, 랭킹에서 친구가 내 별명을 눌렀을 때 보여요 (실명·학년·반·정답률은 안 보여요)</li>
       <li>망치마다 내려칠 때 효과와 소리가 달라요 (효과 그림: PVFX Foundry Thirteen, Sinestesia · 모두 CC0)</li>
       <li>상점 강화대 배경 탭에서 날씨 효과(불티·눈·비·반딧불·벚꽃잎·마법 입자)를 사면 아무 배경에나 켤 수 있어요. 겨울·봄 한정 배경도 있어요</li>
@@ -3398,7 +3414,7 @@ for(const {i,name,p,a,b} of forgeArt.list){
   if(i<GRADES.length)GRADES[i].name=name;
   else GRADES.push({name,shape:'myth'+(i-19),blade:[a[2],a[4]],edge:a[6],guard:b[4],grip:b[1],glow:p[4]})
 }
-const LAST=GRADES.length-1,MYTH0=20,WARD_MAX=150,HIGH_WARD_MAX=200; // 강화 전 단계 기준, 각 상한 미만까지 보호 // 20번째 등급(+100)부터 신화
+const LAST=GRADES.length-1,MYTH0=20,WARD_MAX=150,HIGH_WARD_MAX=200,ASC_MAX=210; // 강화 전 단계 기준, 각 상한 미만까지 보호 // 20번째 등급(+100)부터 신화
 const gv=g=>GRADES[Math.min(g,LAST)];
 const gname=g=>g<=LAST?GRADES[g].name:`${GRADES[LAST].name} ★${g-LAST}`;
 function baseRate(L){
@@ -6175,6 +6191,7 @@ function renderEquip(){const el=$('eqBody');if(!el)return;
   if(hEff('double'))rows.push(['성공 시 +2강 확률',`${pct(hEff('double'))}%`]);
   if(hEff('sellBonus'))rows.push(['무기 판매 골드',`+${pct(hEff('sellBonus'))}%`]);
   if(step!==PITY_STEP)rows.push(['실패할 때 쌓이는 보정',`+${step}%p`]);
+  rows.push(['🧿 초월 부적 (+200~+209)',(S.guild?.asc?'1개':'0개')+' · 조각 '+(S.guild?.bits||0)+'개'+(m.ruin?' · 파멸 중 사용 불가':''),'ward']);
   rows.push(['🧿 고강 부적 (+150~+199)',S.highWard?(m.ruin?'1개 · 파멸 중 사용 불가':'1개'):'0개','ward']);
   rows.push(['🧿 일반 파괴 방지 부적',`${S.ward}/${WARD_CAP}개${m.ruin&&S.ward?' (파멸 중엔 쉬어요)':S.ward&&S.w.L>=WARD_MAX?` (+${WARD_MAX} 이상은 못 막아요)`:''}`,'ward'],['🛡️ 콤보 방패',`${S.shield}개`,'shield']);
   const sel=eqSel&&own.find(h=>h.id===eqSel);
@@ -6667,7 +6684,7 @@ function render(){gShowLock();if($("guildHand"))$("guildHand").hidden=!test;wear
   const bars=$('oddbar').children,o=suOdds(L,S.fails);
   [[0,o.up,'강화'],[1,o.keep,'유지'],[2,o.boom,'파괴']].forEach(([i,v,n])=>{bars[i].style.width=v+'%';bars[i].textContent=v>=14?`${n} ${v}%`:''});
   $('pUp').textContent=o.up+'%';$('pKeep').textContent=o.keep+'%';$('pBoom').textContent=o.boom+'%';
-  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치${curHam().lv?' +'+curHam().lv:''}: 파괴 ${o.boom}% · 부서지면 조각 ${curHam().fragMul||1.5}배 · 부적 작동 안 함`:S.w.L>=HIGH_WARD_MAX?`⚠️ +${HIGH_WARD_MAX}부터는 부적이 작동하지 않아요${o.bonus?' · 강화 확률 +'+o.bonus+'%p 보정 중':''}`:o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?(S.highWard?'🧿 고강 부적 1개 · 파괴 시 1단계만 내려가요':`⚠️ +${WARD_MAX}~+${HIGH_WARD_MAX-1}은 고강 부적만 쓸 수 있어요`):S.ward>0?`🧿 일반 부적 ${S.ward}개 · 파괴 시 1단계만 내려가요`:'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
+  $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치${curHam().lv?' +'+curHam().lv:''}: 파괴 ${o.boom}% · 부서지면 조각 ${curHam().fragMul||1.5}배 · 부적 작동 안 함`:S.w.L>=ASC_MAX?`⚠️ +${ASC_MAX}부터는 부적이 작동하지 않아요${o.bonus?' · 강화 확률 +'+o.bonus+'%p 보정 중':''}`:S.w.L>=HIGH_WARD_MAX?(S.guild?.asc?'🧿 초월 부적 1개 · 파괴 시 1강만 하락':'초월 부적 조각 '+(S.guild?.bits||0)+'개 · 원정대에서 조각 3개를 모아요')+(o.bonus?' · 강화 확률 +'+o.bonus+'%p 보정 중':''):o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?(S.highWard?'🧿 고강 부적 1개 · 파괴 시 1단계만 내려가요':`⚠️ +${WARD_MAX}~+${HIGH_WARD_MAX-1}은 고강 부적만 쓸 수 있어요`):S.ward>0?`🧿 일반 부적 ${S.ward}개 · 파괴 시 1단계만 내려가요`:'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
   $('next').textContent=`다음 변신까지 ${STEP-k}강 · '${gname(g+1)}'`;
   $('nextBar').style.width=(k/STEP*100)+'%';
   $('tk').textContent=test?'∞':S.tk;
@@ -6895,16 +6912,16 @@ document.addEventListener('submit',async e=>{
 // 재화 안내(v1.10.0): 강화권·골드·조각·정수·메달·입장권을 누르면 어디서 얻고 어디서 쓰는지 보여 줘요(서버 안 씀)
 const CUR={
  tk:{ic:'🎫',nm:'강화권',n:()=>test?'∞':S.tk,
-  get:['문제 맞히기: 1장 (📝 문장제·어려운 문제는 2장)','특훈의 방 탈출: +2장','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','시즌 순위 보상 (1~10등)','상점 「검 조각」: 조각 10개 → 1장','보스 정수 상점: 정수 4개 → 5장'],
+  get:['천공의 성 원정 20장','문제 맞히기: 1장 (📝 문장제·어려운 문제는 2장)','특훈의 방 탈출: +2장','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','시즌 순위 보상 (1~10등)','상점 「검 조각」: 조각 10개 → 1장','보스 정수 상점: 정수 4개 → 5장'],
   use:['강화 1번에 1장 (5장·10장·연속 강화도 1번에 1장씩)','메뉴 → 상점 → 강화권 상점 또는 상점 주인에게서 고강 파괴 방지 부적과 신화 꾸미기 구입']},
  gold:{ic:'🪙',nm:'골드',n:()=>S.gold,
-  get:['검 팔기 (단계가 높을수록 많이)','반 협동 보스 처치 보상','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','남은 보스 공격권: 주가 바뀌면 1장에 100골드','상점 「검 조각」: 조각 10개 → 300골드','보스 정수 상점: 정수 6개 → 2만 골드'],
+  get:['고블린 숲 원정 10,000골드 · 원정 대성공 추가 1,000골드','검 팔기 (단계가 높을수록 많이)','반 협동 보스 처치 보상','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','남은 보스 공격권: 주가 바뀌면 1장에 100골드','상점 「검 조각」: 조각 10개 → 300골드','보스 정수 상점: 정수 6개 → 2만 골드'],
   use:['상점: 강화대 배경·망치·검·꾸미기·기타','망치 강화 (장비 탭 망치 가방)','부서진 검 되살리기 (상점 「검 조각·복구」)'],go:['상점 가기',()=>setTab('shop')]},
  frag:{ic:'💎',nm:'검 조각',n:()=>Math.max(0,S.frag-fragHold),
-  get:['검이 부서질 때: 검 단계만큼 (+20 검 → 20개, 파멸의 망치는 더 많이)','반 협동 보스 처치 보상','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','보스 정수 상점: 정수 5개 → 40개'],
+  get:['얼음 동굴 원정 60개','검이 부서질 때: 검 단계만큼 (+20 검 → 20개, 파멸의 망치는 더 많이)','반 협동 보스 처치 보상','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','보스 정수 상점: 정수 5개 → 40개'],
   use:['상점 「검 조각」: 강화권·골드·강화 주문서·파괴 방지 부적·콤보 방패로 바꾸기','부서진 검 되살리기','상점에서 조각으로 검 사기','망치 강화 +4부터'],go:['검 조각 상점 가기',()=>shopOpen('frag')]},
  ess:{ic:'💠',nm:'보스 정수',n:()=>S.ess||0,
-  get:['반 협동 보스를 잡으면: 2번 이상 공격한 사람 3개','딜 1등 +3개, 2~3등 +2개','마지막 한 방(보스 슬레이어) +2개'],
+  get:['용의 둥지 원정 5개','반 협동 보스를 잡으면: 2번 이상 공격한 사람 3개','딜 1등 +3개, 2~3등 +2개','마지막 한 방(보스 슬레이어) +2개'],
   use:['보스전 탭의 정수 상점: 강화권 5장·검 조각 40개·파괴 방지 부적·골드 2만','보스 전용 염색 4가지'],go:['보스전 가기',()=>setTab('boss'),'tabBoss']},
  med:{ic:'🏅',nm:'탑 메달',n:()=>{try{return fmtN(TW().med)}catch(e){return 0}},
   get:['시험의 탑 한 판 깨면: 2 + 층÷5 개','못 깨도 1개'],
@@ -10366,7 +10383,7 @@ function bugAdvice(b,s){
   const picks=[];
   const add=(topic,answer)=>picks.push({topic,answer});
   if(/부적|부젹/.test(text)&&/파괴|터[짐지졌졋져]|깨[짐지졌져]|부서|안[돼되먹]|몇|어디|사용/.test(text)){
-    add('ward','일반 부적은 +'+WARD_MAX+' 미만, 고강 부적은 현재 +'+WARD_MAX+'~+'+(HIGH_WARD_MAX-1)+'인 검의 파괴를 한 번 막아요. +'+HIGH_WARD_MAX+'부터는 보호되지 않아요. 파멸의 망치에는 두 부적 모두 작동하지 않아요. 지금 가진 부적은 일반 '+(+s.ward||0)+'개, 고강 '+(+s.highWard||0)+'개예요. 파괴 당시 기록은 선생님 확인이 필요해요.')
+    add('ward','일반 부적은 +'+WARD_MAX+' 미만, 고강 부적은 현재 +'+WARD_MAX+'~+'+(HIGH_WARD_MAX-1)+'인 검의 파괴를 한 번 막아요. +'+HIGH_WARD_MAX+'~+209는 초월 부적만 쓸 수 있어요. +210부터는 보호되지 않아요. 파멸의 망치에는 모든 부적이 작동하지 않아요. 지금 가진 부적은 초월 '+(s.guild?.asc?1:0)+'개, 일반 '+(+s.ward||0)+'개, 고강 '+(+s.highWard||0)+'개예요. 파괴 당시 기록은 선생님 확인이 필요해요.')
   }
   if(/공격권|보스권|보스티켓/.test(text)&&/없|사라|초기화|환급|어디|골드|날아/.test(text)){
     const r=s.btReceipt;
@@ -10831,8 +10848,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.7-test93';
+const APP_VER='1.17.7-test95';
 const PATCH=[
+ {v:'1.17.7-test95',d:'2026-12-20',items:[['검의 모험단 → 원정대에서 하루 한 팀을 보내요. 정답을 모으고 다음 날 아침 7시부터 보물 상자를 열어 보세요.'],['신들의 전쟁터는 주검 +200 이상과 보관 검 +150 이상 2자루로 도전해요. 정답 60개를 채워 초월 부적 조각을 모으세요. 조각 3개면 +200~+209 검을 한 번 지켜요.']]},
  {v:'1.17.7-test93',d:'2026-12-20',items:[['각성 시련 6종과 연속 레이드가 큰 화면으로 바뀌었어요. 수호자마다 전용 배경, 시작 전 이름 등장, 방어막 4칸, 승리 금빛 연출이 나와요.','a']]},
  {v:'1.17.7-test92',d:'2026-12-20',items:[['연속 레이드에서 대장장이가 고른 검을 들고 달려들어 올려베기·내려치기·점프 공격을 하고, 8번 공격하면 물러나 다음 검으로 바꿔요. 아래 칸에서 지금 검과 남은 공격 횟수를 볼 수 있어요.','a']]},
  {v:'1.17.7-test91',d:'2026-12-20',items:[['쌍검, 원정대, 연속 레이드, 대장간 방문에 처음 들어갈 때 사용법을 알려 줘요. 각 메뉴에서 다시 볼 수도 있어요.','a']]},
@@ -11179,7 +11197,7 @@ const manualPages={
  student:[
  ['key','처음 들어갈 때','선생님이 알려 준 학교를 골라요. 계정이 있으면 이름과 숫자 4자리 비밀번호를 입력해요. 처음이라면 「처음 왔어요」를 누르고 학년·반·번호를 확인해요.','로그인 · 매일 오전 7시부터 오후 8시까지'],
  ['book','수학 문제를 풀어요','대장간 오른쪽 아래에서 문제를 열어요. 보기를 누르거나 직접 답을 써요. 틀렸을 때는 해설을 읽고 다음 문제에 도전해요.','정답 1개에 강화권 1장 · ★ 어려운 문제는 2장'],
- ['hammer','검을 강화해요','강화대에 다가가 강화 버튼을 누르세요. 검이 부서지면 검 조각을 받아요. 연속 강화는 중간에 멈출 수 있어요.','일반 부적은 +150 미만 · 고강 부적은 +150~+199 · +200부터는 보호되지 않아요. 파멸의 망치에는 부적이 작동하지 않아요.'],
+ ['hammer','검을 강화해요','강화대에 다가가 강화 버튼을 누르세요. 검이 부서지면 검 조각을 받아요. 연속 강화는 중간에 멈출 수 있어요.','일반 부적은 +150 미만 · 고강 부적은 +150~+199 · 초월 부적은 +200~+209 · +210부터는 보호되지 않아요. 파멸의 망치에는 부적이 작동하지 않아요.'],
  ['chest','검을 보관하고 합쳐요','강화 단계가 같은 검 두 자루를 합치면 한 단계 올라가요. 소중한 검은 자물쇠로 잠가서 실수로 팔거나 합치지 않게 해요.','메뉴 → 보관함 · 예를 들어 +12 두 자루를 합치면 +13'],
  ['ticket','상점에서 꾸며요','골드 꾸미기에서 옷과 펫, 강화 불꽃을 고를 수 있어요. 강화권 상점에서는 고강 파괴 방지 부적과 특별한 꾸미기를 살 수 있어요.','메뉴 → 상점 → 골드 꾸미기 또는 강화권 상점'],
  ['swords','친구들과 보스에 도전해요','보스 문제를 맞혀 공격권을 얻고 우리 반 친구들과 함께 공격해요. 월요일 오전 8시에 남은 공격권은 한 장당 100골드로 바뀌어요.','메뉴 → 보스전 · 매주 새로운 도전'],
@@ -11464,10 +11482,46 @@ const GS=[
  [290,90,200,2,2400,[12,12,6,7,8,2]],
  [300,100,200,3,2994,[13,13,6,8,9,2]]
 ];
+// 목적지, 보관 검 최소 단계와 수, 정답 목표, 기본 보상, 수량, 배경
 const GTRIPS=[
- ['고블린 숲',50,2,5,'골드 2,000'],['얼음 동굴',80,2,8,'검 조각 15개'],['용의 둥지',100,3,12,'보스 정수 2개'],
- ['천공의 성',150,3,16,'별의 궤도 장식'],['신들의 전쟁터',200,3,20,'황금 일식 오라']
+ ['고블린 숲',50,2,15,'골드',10000,6],['얼음 동굴',80,2,25,'검 조각',60,2],
+ ['용의 둥지',100,3,35,'보스 정수',5,7],['천공의 성',150,3,45,'강화권',20,4],
+ ['신들의 전쟁터',150,2,60,'초월 부적 조각',1,5]
 ];
+const GHALO={3:'별의 궤도 장식',4:'황금 일식 오라'};
+const gDay=()=>Math.floor((Date.now()+2*3600000)/86400000); // 한국 시각 07시
+const gHome=q=>gDay()>q.day;
+const gGreat=i=>Math.ceil(GTRIPS[i][3]*1.2);
+const gTripDev=()=>test&&canTest();
+function gCraft(s){
+ if(!s.asc&&s.bits>=3){s.bits-=3;s.asc=true;return true}
+ return false
+}
+function gTeamFor(i){
+ const [,min,n]=GTRIPS[i],team=gTeam.map(j=>S.inv[j]?.L);
+ if(team.length!==n||new Set(gTeam).size!==n||!team.every(l=>l>=min))return null;
+ return i===4?(S.w.L>=200?[S.w.L,...team]:null):team
+}
+function gReward(q){
+ const i=q.i,[,,,target,label,count]=GTRIPS[i],ok=q.done>=target,great=q.done>=gGreat(i);
+ const value=Math.floor(count*Math.min(q.done,target)/target);
+ const bonus=great?1000:!value&&q.done?100*q.done:0;
+ const text=[value?label+' '+fmtN(value):'',bonus?(great?'대성공! ':'노력 보상 ')+'골드 '+fmtN(bonus):'',ok&&GHALO[i]&&!gData().prizes.includes(i)?GHALO[i]:''].filter(Boolean).join(' · ')||'정답이 없어 이번 보상은 없어요';
+ return {value,bonus,ok,text}
+}
+function gClaim(s){
+ const q=s.trip;if(!q||!gHome(q))return;
+ const {value,bonus,ok,text}=gReward(q),i=q.i;
+ s.trip=null;S.gold+=bonus;
+ if(i===0)S.gold+=value;
+ if(i===1&&value){S.frag+=value;S.fragTotal+=value;fragLog(value,'trip','검 원정대')}
+ if(i===2)S.ess+=value;
+ if(i===3)S.tk+=value;
+ if(i===4)s.bits=(s.bits||0)+value;
+ if(ok&&GHALO[i]&&!s.prizes.includes(i)){s.prizes.push(i);s.halo=i-2}
+ gNote='귀환 보상 · '+text+(gCraft(s)?' · 초월 부적 완성!':'');
+ render()
+}
 const GN=['각성 시련','쌍검','원정대','연속 레이드','대장간 방문'];
 let gPage=0,gChoice=0,gTeam=[],gVisit=[],gShare=[],gBattle=null,gFrame=0,gNote='',gSample=false;
 function gData(){return S.guild||(S.guild={passed:[],trip:null,prizes:[],halo:0,raid:false})}
@@ -11514,14 +11568,17 @@ function gReset(target){
 function gProg(){
  if(!test)return;
  const q=gData().trip;
- if(q&&q.done<GTRIPS[q.i][3]){q.done++;if(q.done===GTRIPS[q.i][3])flash('원정대가 돌아왔어요! 모험단에서 보상을 받으세요.','#ffdc80')}
+ if(!q||gDay()!==q.day||q.done>=gGreat(q.i))return;
+ q.done++;
+ if(q.done===GTRIPS[q.i][3])flash('원정 목표 달성! 다음 날 아침 7시에 돌아와요.','#ffdc80');
+ if(q.done===gGreat(q.i))flash('원정 대성공! 귀환 보상에 1,000골드 추가!','#ffdc80')
 }
 function gImg(L,cl='gblade'){L=Math.max(0,Math.floor(+L||0));return '<img class="'+cl+'" src="'+bladeImage(Math.min(60,gOf(L)))+'" alt="+'+L+'강">'}
 function gBtn(k,text,on=true,hot=false){return '<button type="button" data-gact="'+k+'" '+(on?'':'disabled')+(hot?' class="hot"':'')+'>'+text+'</button>'}
 function gBox(x){return '<div class="guildBox">'+x+'</div>'}
 function gBar(v,max){return '<progress value="'+Math.min(v,max)+'" max="'+max+'"></progress>'}
 const gGuideSeen=new Set();
-function gGuideKey(){return 'sm-'+['trial','dual','trip','raid','wall'][gPage]+'-guide-v1-'+(auth.currentUser?.uid||'guest')}
+function gGuideKey(){return 'sm-'+['trial','dual','trip','raid','wall'][gPage]+(gPage===2?'-guide-daily-v2-':'-guide-v1-')+(auth.currentUser?.uid||'guest')}
 function gGuideFirst(){
  if(gBattle||!$('guild').open||(gPage===0&&!gNext(0)))return;
  const key=gGuideKey();
@@ -11540,9 +11597,16 @@ function gMenuGuide(){
   ['특별한 짝을 찾아보세요','<p><strong>조합 도감</strong>에서 짝을 찾아보세요. 화염검과 얼음검을 함께 들면 일반 탑에서 열충격이 터질 수 있어요.</p><p>보조 검을 꺼내거나 팔거나 합치면 장착이 풀려요.</p>',blades([150,200])]
  ];
  case 2:return [
-  ['어디로 떠날까요?','<p>목적지마다 필요한 검과 보상이 달라요. <strong>고블린 숲</strong>은 +50강 이상 보관 검 2자루가 필요해요.</p><p>지금 보관함에 +50강 이상인 검은 '+bag.filter(w=>w.L>=50).length+'자루예요.</p>',blades([50,50])],
-  ['검을 골라 원정을 보내요','<p>목적지를 누르고 조건에 맞는 검을 골라 <strong>원정 출발</strong>을 눌러요. 한 번에 한 팀만 떠나요.</p><p>원정을 보낸 검은 대장간에서 계속 쓸 수 있어요.</p>',blades([80,100])],
-  ['문제를 맞히면 원정이 진행돼요','<p>출발한 뒤 문제를 맞힐 때마다 정답 수가 올라가요. 고블린 숲은 <strong>5문제</strong>를 맞히면 골드 2,000을 얻어요.</p><p>목표를 채우면 원정대로 돌아와 <strong>보상 받기</strong>를 눌러요.</p>',blades([50,50])]
+  ['하루에 한 팀을 보내요','<p>먼저 목적지를 골라요. 처음이라면 <strong>고블린 숲</strong>에 +50 이상인 보관 검 2자루를 보내 보세요.</p><p>다음 버튼은 천천히 눌러도 돼요.</p>',blades([50,50])],
+  ['검을 골라 출발해요','<p>보관함의 검을 고르고 <strong>원정 출발</strong>을 눌러요. 원정에 보낸 검은 계속 강화하거나 쓸 수 있어요.</p><p>출발 뒤에는 목적지를 바꿀 수 없어요.</p>',blades([80,100])],
+  ['맞힌 만큼 전진해요','<p>출발한 뒤 맞힌 문제만 세요. 틀려도 줄어들지 않아요.</p><p>숲은 <strong>15개</strong>에 10,000골드, 얼음 동굴은 <strong>25개</strong>에 검 조각 60개를 받아요.</p>',blades([50,80])],
+  ['다른 곳은 무엇을 줄까요?','<p>용의 둥지는 <strong>35개</strong>에 보스 정수 5개, 천공의 성은 <strong>45개</strong>에 강화권 20장이에요.</p><p>천공의 성과 신들의 전쟁터는 첫 성공 때 특별한 장식도 줘요.</p>',blades([100,150])],
+  ['목표를 넘으면 대성공!','<p>목표보다 <strong>20% 더</strong> 맞히면 1,000골드를 더 받아요. 숲이라면 18개예요.</p><p>조금 모자라도 맞힌 만큼 일부 보상을 받아요. 한 개도 못 맞히면 보상은 없어요.</p>',blades([120,130])],
+  ['다음 날 아침 7시에 만나요','<p>일찍 다 풀어도 다음 날 아침 <strong>7시</strong>에 돌아와요. 그때부터 원정대에서 <strong>보물 상자 열기</strong>를 눌러요.</p><p>늦게 와도 보상은 기다려요. 상자를 열면 새 팀을 보낼 수 있어요.</p>',blades([150,150])],
+  ['신들의 전쟁터에 도전해요','<p>손에 든 <strong>주검 +200 이상</strong>은 자동으로 참가해요. 보관함에서 <strong>+150 이상 두 자루</strong>를 더 골라요.</p>',blades([200,150,150])],
+  ['조각 3개가 초월 부적 하나로!','<p>전쟁터에서 <strong>정답 60개</strong>를 채우면 초월 부적 조각 1개를 받아요. 덜 풀면 골드만 받아요.</p><p>조각 3개가 모이면 자동으로 만들어요. 부적은 1개만 들 수 있고 남은 조각은 보관돼요.</p>',blades([200,205])],
+  ['어떤 검을 지켜 줄까요?','<p>일반 부적은 +149까지, 고강 부적은 +150~+199, <strong>초월 부적은 +200~+209</strong>에서 써요.</p><p>검이 부서질 때 자동으로 하나를 쓰고 1강만 내려가요. 파멸의 망치는 보호할 수 없어요.</p>',blades([150,200,209])],
+  ['+210에 도전하기 전에','<p>먼저 <strong>각성 시련</strong>을 깨야 해요. +209에서 +210 도전까지 초월 부적이 지켜 줘요.</p><p>이미 +210인 검부터는 어떤 부적도 쓸 수 없어요. 궁금하면 <strong>안내 다시 보기</strong>를 눌러요.</p>',blades([209,210])]
  ];
  case 3:return [
   ['수호자 셋을 차례로 이겨요','<p>주검과 보관 검 중에서 <strong>3자루</strong>를 싸울 순서대로 골라요. 다시 누르면 선택이 풀려요.</p><p>지금 고를 수 있는 검은 '+all.length+'자루예요. +100강 이상인 검 3자루를 추천해요.</p>',bosses],
@@ -11593,10 +11657,11 @@ function gOpen(page=0){
 function gDraw(){
  const d=$('guild'),t=TW();
  if(!test||!d.open||gBattle)return;
- d.innerHTML='<header><h2>검의 모험단</h2><small>시험판 · 테스트 종료 시 원상 복귀</small>'+gBtn('close','닫기 ✕')+'</header><nav>'+GN.map((n,i)=>'<button data-gact="page'+i+'" aria-pressed="'+(i===gPage)+'">'+n+'</button>').join('')+'</nav><main>'+(gNote?'<div class="gnotice" role="status">'+esc(gNote)+'</div>':'')+
+ d.innerHTML='<header><h2>검의 모험단</h2><small>시험판 · 테스트 종료 시 원상 복귀</small>'+gBtn('close','닫기 ✕')+'</header><nav>'+GN.map((n,i)=>'<button data-gact="page'+i+'" aria-pressed="'+(i===gPage)+'">'+n+(i===2&&gData().trip&&gHome(gData().trip)?' 🎁':'')+'</button>').join('')+'</nav><main>'+(gNote?'<div class="gnotice" role="status">'+esc(gNote)+'</div>':'')+
  (gPage?'<div class="guideReplay">'+gBtn('guide0',GN[gPage]+' 안내 다시 보기')+'</div>':'')+
  [gGate,gDual,gTrip,gRaid,gWall][gPage]()+
  '<details class="guildBox"><summary>선생님용 체험 설정</summary><p>'+gBtn('tickets',gSample?'일반 탑 무제한 연습으로 전환':'일반 탑 입장권 사용으로 전환')+'</p><p>선택한 시련 직전 검, 보관 검 4자루, 해당 층까지의 메달과 입장권 20장으로 바꿔요. 테스트 중인 원정과 시련 기록은 초기화돼요.</p><div class="gr">'+GS.map(([l],i)=>gBtn('demo'+i,'+'+l+' 준비')).join('')+'</div></details></main>'
+ if(gPage===2)gTripPaint();
 }
 function gCan(r){
  const [l,f,min,n]=r;
@@ -11623,13 +11688,35 @@ function gDual(){
  '<details class="guildBox"><summary>조합 도감</summary>화염검 + 얼음검 · 열충격<br>번개검 + 폭풍의 검 · 뇌전폭풍<br>천공의 성검 + 심연의 검 · 개기일식<br>시간의 검 + 균열의 송곳니 · 차원절단<br>태양 검 + 달빛 검 · 천체폭발</details>'
 }
 function gTrip(){
- const s=gData(),q=s.trip;
- const halos=[3,4].filter(i=>s.prizes.includes(i)).map(i=>gBtn('halo'+i,(s.halo===i-2?'해제 · ':'장착 · ')+GTRIPS[i][4])).join(' ');
- if(q){const [name,m,n,limit,prize]=GTRIPS[q.i];
- return '<h3>'+name+' · '+prize+'</h3><div class="gscene">'+q.team.map(l=>gImg(l)).join('')+'</div>'+gBar(q.done,limit)+'정답 '+q.done+' / '+limit+'개<div class="gr">'+gBtn('answer','문제 풀러 가기')+gBtn('claim','보상 받기',q.done>=limit,true)+'</div><p>출발할 때의 검으로 원정을 진행해요. 그동안 검은 자유롭게 사용할 수 있어요.</p>'+halos}
- const [,min,need]=GTRIPS[gChoice];
- return '<h3>검 원정대</h3><p>목적지를 정하고 보관 검을 골라 주세요. 한 번에 한 팀만 출발해요.</p>'+GTRIPS.map(([name,m,n,count,p],i)=>'<div class="gr guildBox">'+gBtn('trip'+i,name,true,i===gChoice)+'<span>+'+m+' 이상 '+n+'자루 · 정답 '+count+'개</span><b>'+p+(s.prizes.includes(i)?' ✓':'')+'</b></div>').join('')+
- gTiles('pick',gTeam)+'<p>'+gBtn('send','원정 출발 · '+gTeam.length+'/'+need,!s.prizes.includes(gChoice)&&gTeam.length===need&&gTeam.every(i=>S.inv[i]?.L>=min),true)+'</p>'+halos
+ const s=gData(),q=s.trip,i=q?q.i:gChoice;
+ const [name,min,need,goal,label,count,field]=GTRIPS[i],home=q&&gHome(q);
+ const halos=[3,4].filter(j=>s.prizes.includes(j)).map(j=>gBtn('halo'+j,(s.halo===j-2?'해제 · ':'장착 · ')+GHALO[j])).join(' ');
+ const bag=gBox('<b>초월 부적 '+(s.asc?1:0)+' / 1</b>　조각 '+(s.bits||0)+'개 · 3개 자동 조합'+(s.asc?' (남은 조각은 보관)':'')+'<br><small>+200~+209 파괴 시 1강만 하락 · 파멸의 망치 제외</small>')+halos;
+ const preview=gTripDev()?'<div class="gr guildBox"><small>선생님 체험 전용</small>'+(q?(home?'':gBtn('fast','목표 달성 후 귀환')+gBtn('early','지금 기록으로 귀환')):gBtn('kit','전쟁터 준비 · 조각 2개')+'<small>체험용 검과 조각으로 바뀌어요.</small>')+'</div>':'';
+ const scene='<div class="tripPath '+(home?'arrived':'')+((LITE||RM)?' still':'')+'" style="background-image:linear-gradient(#160d0a33,#0f0807a8),url(guardians/field'+field+'.webp)"><b>'+name+' · '+(home?'귀환 완료':q?'원정 중':'출발 준비')+'</b><div class="tripLine"></div><div class="tripParty" style="left:'+(q?5+65*Math.min(1,q.done/goal):5)+'%"><canvas id="tripHero" width="48" height="64"></canvas>'+gImg(q?q.team[0]:i===4?S.w.L:S.inv[gTeam[0]]?.L||min,'tripBlade')+'</div><div class="tripChest"></div></div>';
+ if(q){
+  const reward=gReward(q),when=new Date((q.day+1)*864e5);
+  return scene+'<p>'+q.team.map(l=>'+'+l).join('　')+' · '+(home?'정답 집계가 끝났어요.':(when.getUTCMonth()+1)+'월 '+when.getUTCDate()+'일 아침 7시 귀환')+'</p>'+
+  gBar(q.done,goal)+'<div class="gr"><b>정답 '+q.done+' / '+goal+'개</b><span>대성공 '+gGreat(i)+'개</span></div>'+
+  gBox(home?'귀환 보상 · '+reward.text:!q.done?'첫 문제를 맞혀 보세요! 목표 보상 · '+label+' '+fmtN(count):'지금까지 모은 보상 · '+reward.text)+
+  '<div class="gr">'+(home?gBtn('claim','보물 상자 열기',true,true):gBtn('answer','문제 풀러 가기',true,true)+'<small>목표를 채워도 귀환 후에 받아요.</small>')+'</div>'+bag+preview
+ }
+ return '<div class="gr"><b>하루 한 팀 · 다음 날 아침 7시 귀환</b><small>보낸 검도 계속 쓸 수 있어요.</small></div>'+
+ '<div class="tripMap">'+GTRIPS.map(([dest,m,n,target,p,amount],j)=>'<button type="button" data-gact="trip'+j+'" aria-pressed="'+(j===i)+'"><b>'+dest+'</b><br>정답 '+target+'개<br><small>'+p+' '+fmtN(amount)+'</small></button>').join('')+'</div>'+
+ scene+gBox((i===4?'주검 +200 이상 (현재 +'+S.w.L+' · 자동 참가)<br>':'')+'보관함에서 <b>+'+min+' 이상 '+need+'자루</b>를 골라요.'+(GHALO[i]&&!s.prizes.includes(i)?'<br>첫 성공 선물 · '+GHALO[i]:'')+'<br>정답 '+goal+'개 → '+label+' '+fmtN(count)+' · '+gGreat(i)+'개 → 추가 1,000골드')+
+ (S.inv.length?gTiles('pick',gTeam):'<p>검을 먼저 보관해 주세요.</p>')+
+ '<p>'+gBtn('send','원정 출발 · '+gTeam.length+'/'+need,!!gTeamFor(i),true)+'</p>'+bag+preview
+}
+let gTripTimer;
+function gTripPaint(){
+ clearTimeout(gTripTimer);
+ const hero=$('tripHero');if(!hero)return;
+ const atlas=window.duelist?.frames(S.wear);
+ if(atlas)hero.getContext('2d').drawImage(atlas,0,0,48,64,0,0,48,64);
+ const q=gData().trip;
+ if(q&&!gHome(q))gTripTimer=setTimeout(()=>{
+  if(hero.isConnected&&$('guild').open&&gPage===2&&gData().trip===q)gDraw()
+ },Math.max(50,Math.min(86400000,(q.day+1)*86400000-7200000-Date.now()+50)))
 }
 function gRaid(){
  const levels=[S.w,...S.inv];
@@ -11805,6 +11892,7 @@ function gStep(b){
  if(b.steps>=s.time*60)gFinish(false)
 }
 function gClear(){
+ clearTimeout(gTripTimer);gChoice=0;
  cancelAnimationFrame(gFrame);gBattle=null;gTeam=[];gShare=[];gVisit=[];gSample=false;
  if($('guild')?.open)$('guild').close()
 }
@@ -11863,17 +11951,20 @@ function gDo(a){
   else if(gPage===2&&S.inv[num]?.L<GTRIPS[gChoice][1])gNote='더 강한 검이 필요해요.';
   else gTeam=[...gTeam,num].slice(-limit);
   break}
+ case 'kit':
+  if(!gTripDev()||s.trip||gPage!==2)return;
+  S.w={L:200};S.best=Math.max(200,S.best);S.inv=[{L:150},{L:150}];s.bits=2;s.asc=false;S.ham='';S.ham2='';S.fails=0;
+  sel=[];gChoice=4;gTeam=[0,1];$('guild').scrollTop=0;gNote='주검과 보관 검이 준비됐어요. 원정 출발을 눌러 보세요.';render();break;
+ case 'early':case 'fast':
+  if(!gTripDev()||gPage!==2||!s.trip||gHome(s.trip))return;
+  if(key==='fast')s.trip.done=Math.max(s.trip.done,GTRIPS[s.trip.i][3]);
+  s.trip.day=gDay()-1;$('guild').scrollTop=0;break;
  case 'send':{
-  const [,m,n]=GTRIPS[gChoice],team=gTeam.map(i=>S.inv[i]?.L);
-  if(!s.trip&&team.length===n&&new Set(gTeam).size===n&&team.every(x=>x>=m)&&!s.prizes.includes(gChoice)){s.trip={i:gChoice,team,done:0};gTeam=[]}break}
- case 'claim':{
-  const q=s.trip;if(!q||q.done<GTRIPS[q.i][3])break;
-  s.trip=null;
-  if(q.i===0)S.gold+=2000;
-  if(q.i===1){S.frag+=15;S.fragTotal+=15;fragLog(15,'trip','검 원정대')}
-  if(q.i===2)S.ess+=2;
-  if(q.i>=3){s.prizes.push(q.i);s.halo=q.i-2}
-  gNote=GTRIPS[q.i][4]+' 획득!';render();break}
+  const team=gTeamFor(gChoice);
+  if(gPage!==2||s.trip||!team)return;
+  s.trip={i:gChoice,team,day:gDay(),done:0};gTeam=[];gNote='원정대가 출발했어요! 지금부터 맞힌 문제를 세요.';
+  $('guild').scrollTop=0;break}
+ case 'claim':gClaim(s);$('guild').scrollTop=0;break;
  case 'halo':if(s.prizes.includes(num))s.halo=s.halo===num-2?0:num-2;break;
  case 'share':gShare=gShare.includes(num)?gShare.filter(i=>i!==num):[...gShare,num];break;
  case 'example':gVisit=[175,180,185,295,300];break;
@@ -12676,12 +12767,13 @@ async function hitOnce(){
     w.L=nl;S.best=Math.max(S.best,nl);sparks(26);flash(`강화 성공! +${nl}`,'#ffd27a');res='up';
   }
   else if(roll<o.up+o.keep){S.fails++;sparks(6);flash('실패… 단계 유지','#c9cfd6');res='keep'}
-  else if(!hm.ruin&&w.L>0&&w.L<HIGH_WARD_MAX&&(w.L>=WARD_MAX?S.highWard:S.ward)>0){
-    const high=w.L>=WARD_MAX;
-    if(high)S.highWard=0;else S.ward--;
+  else if(!hm.ruin&&w.L>0&&w.L<ASC_MAX&&(w.L>=HIGH_WARD_MAX?S.guild?.asc:w.L>=WARD_MAX?S.highWard:S.ward)){
+    const wardName=w.L>=HIGH_WARD_MAX?'초월 ':w.L>=WARD_MAX?'고강 ':'';
+    if(w.L>=HIGH_WARD_MAX){S.guild.asc=false;gCraft(S.guild)}
+    else if(w.L>=WARD_MAX)S.highWard=0;else S.ward--;
     S.fails=0;res='ward';const was=w.L,nl=was-1;sparks(18);
     if(gOf(nl)<gOf(was))await morph(()=>{S.w.L=nl},false,`부적이 지켜줬어요! +${nl}`);else w.L=nl;
-    flash(`🧿 ${high?'고강 ':''}부적이 막았어요! +${was} → +${nl}`,'#b197fc');$('fb').className='feedback ok';$('fb').textContent=`파괴될 뻔했지만 ${high?'고강 ':''}파괴 방지 부적이 검을 지켜줬어요. 1단계만 내려가서 +${nl}(으)로 버텼어요.`}
+    flash(`🧿 ${wardName}부적이 막았어요! +${was} → +${nl}`,'#b197fc');$('fb').className='feedback ok';$('fb').textContent=`파괴될 뻔했지만 ${wardName}파괴 방지 부적이 검을 지켜줬어요. 1단계만 내려가서 +${nl}(으)로 버텼어요.`}
   else{S.booms++;S.fails=0;res='boom';const was=w.L;if(S.wear?.fx)sparks(12);sfxBoom();
     if(RM){sw.classList.add('broken');setTimeout(()=>sw.classList.remove('broken'),1200)}else{await boomCrack();boomFx=true;fragHold=was}
     w.L=0;flash(`파괴! +${was} → 나무 검 +0`,'#ff8787');
@@ -13084,7 +13176,7 @@ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')giNode(
     <li>조각 60개를 모아 <b><img class="gi" src="../img/ui/gi_ward.png" alt="">파괴 방지 부적</b>을 사요.</li>
     <li><b>부적이 있을 때만</b> 아껴 둔 검을 꺼내서 강화해요. 부서질 뻔해도 부적이 막아 줘서 <b>1단계만</b> 내려가요.</li>
   </ol>
-  <p class="btwarn"><img class="gi" src="../img/ui/gi_warn.png" alt="">현재 +150~+199인 검은 강화권 상점의 고강 부적만 쓸 수 있어요. +200부터는 보호되지 않아요. 파멸의 망치에는 부적이 작동하지 않아요.</p>
+  <p class="btwarn"><img class="gi" src="../img/ui/gi_warn.png" alt="">현재 +150~+199인 검은 강화권 상점의 고강 부적만 쓸 수 있어요. 초월 부적은 +200~+209에서만 써요. +210부터는 보호되지 않아요. 파멸의 망치에는 부적이 작동하지 않아요.</p>
   <div class="btbtns"><button class="ghost" id="btShop" type="button"><img class="gi" src="../img/ui/gi_frag.png" alt="">검 조각 상점 보기</button><button class="btn" id="btOk" type="button">알겠어요!</button></div>
 </div></div>
 <div class="gate" id="twUnlock" hidden><div class="gbox twunbox" role="dialog" aria-modal="true" aria-labelledby="twUnT"><img src="../img/tower/gate.webp" alt=""><h2 id="twUnT">🗼 시험의 탑이 열렸어요!</h2><p>검을 +30까지 강화했어요. 이제 장착한 검으로 탑을 오를 수 있어요.<br>10층마다 강화권·검 조각·골드 보상이 기다려요!</p><div class="btbtns"><button class="ghost" id="twUnLater" type="button">나중에</button><button class="btn" id="twUnGo" type="button">탑으로 가기</button></div></div></div>
