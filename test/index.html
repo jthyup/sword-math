@@ -1610,6 +1610,48 @@ body.lite .lg-glow{animation:none;mix-blend-mode:normal}
 body.lite .lg-sw img,body.lite .topnews::after,body.lite .fx-rays,body.lite .fx-rainbow,body.lite .wingfx,body.lite .fx-wr,body.lite .fx-wl,body.lite .fx-halo,body.lite .fx-tw,body.lite .bboss .body,body.lite .bhero img,body.lite .bme .rig>svg.bsw,body.lite .twchest{animation:none!important}
 body.lite #sword:not(.broken),body.lite .hammerfx,body.lite #smithCv,body.lite .smh,body.lite .bhero img,body.lite .bboss img{filter:none}
 body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{animation:none!important}
+#guild{width:min(860px,96vw);max-height:93dvh;padding:0;background:#1e1510;color:#ffeacf;border:3px solid #aa7444;border-radius:12px;box-shadow:0 14px 65px #000c;font:16px/1.5 "Gowun Dodum",sans-serif;overscroll-behavior:contain}
+#guild::backdrop{background:#0d0806c9}
+#guild *{box-sizing:border-box}
+#guild header,#guild nav,#guild .gr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#guild header{padding:12px 16px;background:linear-gradient(115deg,#53301c,#24150d);justify-content:space-between}
+#guild h2,#guild h3{color:#ffda87;margin:0;font-family:"DNF Blade",sans-serif}
+#guild nav{padding:8px 12px;border-bottom:1px solid #654027;background:#170f0b;gap:4px}
+#guild button,.guildBtn,#guild select,#guild input{border:1px solid #86522d;border-radius:6px;background:#392519;color:#ffe3b0;padding:8px 12px;font:inherit;cursor:pointer;max-width:100%}
+#guild button,.guildBtn{font-weight:bold;font-size:15px;min-height:38px}
+#guild button:hover:not(:disabled),#guild button[aria-pressed=true],#guild button.hot,.guildBtn:hover{background:linear-gradient(#ba6123,#863711);color:#fff6d2;border-color:#ffbc61}
+#guild button:disabled{cursor:default;opacity:.48}
+#guild button:focus-visible{outline:3px solid #ffe691}
+#guild main{padding:14px}
+#guild p{margin:6px 0 10px}
+#guild small,#guild .soft{color:#dcbf9e}
+#guild strong,#guild b{color:#ffdf96}
+#guild .guildBox{border:1px solid #69472d;padding:12px;border-radius:8px;margin:8px 0;background:#2a1b12}
+#guild .gr{justify-content:space-between}
+#guild .gtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+#guild .gtiles button{display:grid;place-items:center;align-content:start;padding:6px}
+#guild .gtiles img,#guild .gblade{width:86px;height:90px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 9px #ffc15e42)}
+#guild .gscene{display:flex;align-items:center;justify-content:center;gap:3%;padding:18px 10px;background:linear-gradient(#170d0755,#140905ad),url(../img/tower/hall.webp) center/cover;border:2px solid #84532d;border-radius:8px;min-height:150px;overflow:hidden}
+#guild .gscene img{width:clamp(70px,20vw,140px);height:132px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 7px #000)}
+#guild .gscene .pairA{transform:rotate(32deg);margin-right:-48px}
+#guild .gscene .pairB{transform:rotate(-32deg)}
+#guild .gscene .hit{animation:gstrike .23s ease}
+@keyframes gstrike{50%{transform:translateX(22px) rotate(34deg);filter:brightness(2)}}
+#guild progress{display:block;width:100%;height:14px;accent-color:#f8ad45;margin:6px 0}
+#guild .gwall{display:flex;flex-wrap:wrap;background:linear-gradient(#210e0699,#210e06b3),url(../img/tower/hall.webp) center/cover;justify-content:center;padding:18px 8px;border-radius:8px;gap:12px}
+#guild .gwall div{text-align:center;padding:4px 8px;border:5px ridge #b67841;box-shadow:0 4px 10px #0009;background:radial-gradient(#98582788,#150e09)}
+#guild .gwall img{display:block}
+#guild .gnotice{padding:10px;color:#baffcf;background:#183628;border-radius:6px;margin-bottom:10px}
+#guild .gstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+#guild .gstats button{font-size:14px;padding:6px}
+#guild .gwin{animation:gglow 1.5s ease-out}
+@keyframes gglow{from{box-shadow:inset 0 0 130px #ffd257;filter:brightness(2)}}
+@media(max-width:570px){#guild nav button{flex:1 0 27%;padding:5px 3px;font-size:14px}#guild main{padding:8px}#guild .gstats{grid-template-columns:1fr 1fr}#guild header{padding:8px}#guild h2{font-size:21px}#guild .gtiles{grid-template-columns:repeat(3,1fr)}#guild .gtiles img{width:68px;height:74px}}
+@media(prefers-reduced-motion:reduce){#guild .gscene .hit,#guild .gwin{animation:none}}
+#guildLaunch{margin:6px 0;width:100%;background:#613414}
+#guildLock{background:#5a2713;color:#ffdc93}
+#guildLock:empty{display:none}
+
 </style>
 </head>
 <body>
@@ -1630,7 +1672,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
     <button class="qfab" id="qFab" type="button">✏️ 문제 풀기<small>맞히면 강화권!</small></button>
     <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관걸이</div><div class="rplate" id="plHm">망치 보관걸이</div><div class="rplate" id="plShop">상점</div><div class="rplate" id="plFrS">대표 검</div><div class="rplate" id="plFrH">주 망치</div><div class="rplate" id="plBoss">보스 던전</div><div class="rplate" id="plRank">랭킹</div><div class="rplate" id="plTower">시험의 탑</div><div class="rtitle" id="roomTtl" hidden></div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <div class="lvl" id="lvl">+0</div>
-    <div class="actrow"><button class="roombk" id="roomBack" type="button" hidden>◀ 대장간<small>대장간으로 돌아갑니다</small></button><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><div class="multibtns" id="multiHit"><button type="button" data-multi="5" title="강화권 5장으로 5번 연달아 강화">5장 강화</button><button type="button" data-multi="10" title="강화권 10장으로 10번 연달아 강화">10장 강화</button><button type="button" data-multi="0" title="중지하기를 누르거나 검이 부서질 때까지 계속 강화">연속 강화</button></div><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="sellbtn keepbtn" id="keepNow" type="button" title="작업대 검을 보관함에 넣고 새 나무 검으로 시작"><span>보관</span><small id="keepSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
+    <div class="actrow"><button class="guildBtn" id="guildLock" data-guild="0" type="button"></button><button class="roombk" id="roomBack" type="button" hidden>◀ 대장간<small>대장간으로 돌아갑니다</small></button><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><div class="multibtns" id="multiHit"><button type="button" data-multi="5" title="강화권 5장으로 5번 연달아 강화">5장 강화</button><button type="button" data-multi="10" title="강화권 10장으로 10번 연달아 강화">10장 강화</button><button type="button" data-multi="0" title="중지하기를 누르거나 검이 부서질 때까지 계속 강화">연속 강화</button></div><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="sellbtn keepbtn" id="keepNow" type="button" title="작업대 검을 보관함에 넣고 새 나무 검으로 시작"><span>보관</span><small id="keepSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
     <div class="tier"><span id="tierIdx">1단계 무기</span><b id="tierName">나무 검</b></div>
     <div class="swordbox">
       <div id="bladeFire" aria-hidden="true" hidden></div>
@@ -1704,7 +1746,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 <section class="card shelfcard towercard" id="towerCard" data-panel="tower"><div id="towerBody"></div></section>
 <section class="card shelfcard" data-panel="forge" id="shelfCard">
   <div class="shelfhead"><h2>보관함 <span class="note" id="invCount" style="font-family:'Gowun Dodum';font-size:15px"></span></h2><button class="btn sm" id="keepNew">작업대 무기 보관하고 새로 시작</button><button class="ghost eqx pex" type="button" aria-label="닫기">✕ 닫기</button></div>
-  <div class="shelf" id="shelf"></div>
+  <button hidden class="guildBtn" id="guildHand" data-guild="1">쌍검 장착 · 원정 보내기</button><div class="shelf" id="shelf"></div>
   <div class="wbench" id="wbench"><div class="wbtag">현재 작업대</div>
     <div class="wbst"><div class="wbsw" id="wbSw"></div><canvas id="wbAnv" width="36" height="24" aria-hidden="true"></canvas></div>
     <div class="wbinfo"><b id="wbName"></b><small id="wbSub"></small><div class="wbbtns"><button class="btn sm" id="wbKeep" type="button">📦 보관하기</button><button class="ghost" id="wbSell" type="button">팔기</button></div></div></div>
@@ -3478,7 +3520,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',btReceipt:null,ess:0,bdN:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',medals:[],hall:[],ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,highWard:0,shield:0,wrong:[],daily:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[],lessons:[]};
+const def={guild:null,w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',btReceipt:null,ess:0,bdN:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',medals:[],hall:[],ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,highWard:0,shield:0,wrong:[],daily:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[],lessons:[]};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -3852,7 +3894,7 @@ let test=false,beforeTest=null,forceWin=false;
 const SU={open:false,ans:false,noBoom:false,oneKill:false,boss:null,round:0,wear0:null};
 let stuView=false,svCls=null,svUnits=null,svBoss=true,svTower=true; // 교사·창조주의 「학생 화면 보기」
 /* 잃으면 안 되는 것들: 하나라도 바뀌면 기다리지 않고 저장해요(강화권·정답 수처럼 매번 바뀌는 값은 뺐어요) */
-const saveKey=()=>JSON.stringify([S.best,S.frag,S.booms,S.inv,S.ham,S.ham2,S.hams,S.hamLv,S.bgs,S.wx,S.cos,S.wear,S.medals,S.prof.medal,S.srw,S.ward,S.highWard,S.shield,S.scroll,S.nick,S.ess,S.bt,S.btw,S.btReceipt,S.tw&&[S.tw.tk,S.tw.med,S.tw.best,S.tw.cycle,S.tw.high,S.tw.got,S.tw.lv],S.w.lk,S.lessons?.[0]?.a,S.wrong.filter(w=>w.done).map(w=>w.t)]);
+const saveKey=()=>JSON.stringify([S.guild,S.best,S.frag,S.booms,S.inv,S.ham,S.ham2,S.hams,S.hamLv,S.bgs,S.wx,S.cos,S.wear,S.medals,S.prof.medal,S.srw,S.ward,S.highWard,S.shield,S.scroll,S.nick,S.ess,S.bt,S.btw,S.btReceipt,S.tw&&[S.tw.tk,S.tw.med,S.tw.best,S.tw.cycle,S.tw.high,S.tw.got,S.tw.lv],S.w.lk,S.lessons?.[0]?.a,S.wrong.filter(w=>w.done).map(w=>w.t)]);
 function save(){
   if(test)return;
   if(mode==='local'){saveLocal();return}
@@ -3977,7 +4019,9 @@ function swordSVG(gr,lv,uid,L=0,anim=false,onAnvil=false){
   const picture=main&&!LITE&&!RM?
     `<foreignObject x="${x}" y="${y}" width="${size}" height="${size}"><canvas xmlns="http://www.w3.org/1999/xhtml" data-blade="${i}" width="256" height="272" style="width:100%;height:100%;display:block"></canvas></foreignObject>`:
     `<image href="${bladeImage(i,onAnvil)}" x="${x}" y="${y}" width="${size}" height="${size}" preserveAspectRatio="none"/>`;
-  return picture+(room?'':Array.from({length:Math.min(lv,4)},(_,j)=>`<circle cx="${11+j*13}" cy="11" r="4.5" fill="#ffd27a" stroke="#6b3410"/>`).join('')+
+  const off=main&&test&&gOff();
+  const pair=off?`<image href="${bladeImage(Math.min(60,gOf(off.L)))}" x="-6" y="-30" width="140" height="140" transform="rotate(-34 64 40)" opacity=".88"/><g transform="rotate(32 64 40)">${picture}</g>`:picture;
+  return pair+(room?'':Array.from({length:Math.min(lv,4)},(_,j)=>`<circle cx="${11+j*13}" cy="11" r="4.5" fill="#ffd27a" stroke="#6b3410"/>`).join('')+
     Array.from({length:stars},(_,j)=>`<path transform="translate(${74+j*10} 108) scale(.42)" d="M12 0 l3.5 8 8.5 .6 -6.5 5.6 2 8.3 -7.5-4.5 -7.5 4.5 2-8.3 -6.5-5.6 8.5-.6Z" fill="#ffe066" stroke="#6b3410"/>`).join(''))
 }
 function paintBlade(){
@@ -3997,7 +4041,7 @@ function fromRaw(raw){
   if(raw.w===undefined&&raw.lvl!==undefined)o.w={L:Math.max(0,Math.floor(+raw.lvl||0))};
   o.w=toW(o.w)||{L:0};
   if(o.w.L<1)delete o.w.lk; // +0 검은 잠글 수 없어요 (예전 저장 문제로 잠긴 채 남은 +0 검 풀기)
-  o.inv=(Array.isArray(o.inv)?o.inv:[]).map(toW).filter(Boolean).slice(0,INV_MAX);
+  o.inv=(Array.isArray(o.inv)?o.inv:[]).map(x=>{const w=toW(x);if(w&&x.side===true)w.side=true;return w}).filter(Boolean).slice(0,INV_MAX);
   o.best=Math.max(Math.floor(+o.best||0),Math.floor(+raw.bestG||0)*STEP,o.w.L,...o.inv.map(x=>x.L));
   if(!o.byUnit||typeof o.byUnit!=='object'||Array.isArray(o.byUnit))o.byUnit={};
   o.units=Array.isArray(o.units)?o.units.filter(x=>typeof x==='string'):[];
@@ -5089,7 +5133,10 @@ function loadRacks(){
   HAM.forEach((h,i)=>{if(!FG)slot(x,hmSlot(i),owned[i],owned[i]&&h.id===cur0);else if(owned[i]&&h.id===cur0){const q=hmSlot(i),hx=q.x+q.w/2;r(x,hx-3,q.top+q.h+1,7,2,'#0b0807');r(x,hx-2,q.top+q.h+1,5,1,'#ffc95a')}});
   rackCv=c;
   inv.forEach((L,i)=>{try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="176" height="176">${swordSVG(gOf(L),L%STEP,'rk'+i,L,false)}</svg>`;
-    svgImg(svg,im=>{if(rackKey!==key)return;const q=swSlot(i);x.save();x.beginPath();x.rect(q.x-1,q.top+2,q.w+2,q.h);x.clip();x.translate(q.x+q.w/2,q.top+1);x.scale(1,-1);x.drawImage(im,-16,-30,32,32);x.restore()})}catch(e){}});
+    svgImg(svg,im=>{if(rackKey!==key)return;const q=swSlot(i);x.save();x.beginPath();x.rect(q.x-1,q.top+2,q.w+2,q.h);x.clip();x.translate(q.x+q.w/2,q.top+1);x.scale(1,-1);
+      if(L>=100){const glow=x.createRadialGradient(0,-11,0,0,-11,10);
+        glow.addColorStop(0,gv(gOf(L)).glow||'#ffce65');glow.addColorStop(1,'transparent');x.fillStyle=glow;x.globalAlpha=.56;x.fillRect(-7,-22,14,22);x.globalAlpha=1}
+      x.drawImage(im,-16,-30,32,32);x.restore()})}catch(e){}});
   /* 지금 손에 든 망치(주)와 등에 멘 망치(보조)는 걸이에서 빠져요(고리 + 금색/은색 표시만) */
   HAM.forEach((h,i)=>{if(h.id===sub0){const q=hmSlot(i),hx=q.x+Math.floor(q.w/2);r(x,hx-3,q.top+q.h+1,7,2,'#0b0807');r(x,hx-2,q.top+q.h+1,5,1,'#c3ccd6')}});
   HAM.forEach((h,i)=>{if(!owned[i]||h.id===cur0||h.id===sub0)return;const im=new Image();im.onload=()=>{if(rackKey!==key)return;const q=hmSlot(i),z=13;x.drawImage(im,q.x+q.w/2-z/2,q.top+3,z,z)};im.src=`../img/hm-${h.id}.webp`})}
@@ -5485,7 +5532,7 @@ function heroDraw(c){const fr=(north?5:0)+(walking?1+((walkT/7|0)%4):0);
     c.translate(pc.x,pc.y);c.rotate(face*stretch*.035);
     c.scale(1,1+settle+.013*Math.sin(idle*2.5)+stretch*.035);c.translate(-pc.x,-pc.y)
   }
-  if(hmBack&&!north){c.save();c.translate(pc.x-face*6,pc.y-30);c.scale(-face,1);c.rotate(.55);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-20,20,20);c.restore()}
+  gBack(c,pc.x,pc.y,face,st.t);if(hmBack&&!north){c.save();c.translate(pc.x-face*6,pc.y-30);c.scale(-face,1);c.rotate(.55);c.imageSmoothingEnabled=true;c.drawImage(hmBack,-10,-20,20,20);c.restore()}
   heroNew(c,fr,!north&&face<0);
   if(north){
     flameDraw(c,fr,false);
@@ -5698,7 +5745,7 @@ $('hHome').addEventListener('click',()=>{roomOff=false;setTab('forge')});
 const GM_IC={prof:'👤',rank:'🏆',boss:'👹',tower:'🗼',shop:'🪙',codex:'📖',help:'❓',admin:'🧑‍🏫',tacct:'🔑'};
 function gmOpen(){
   const inRoom=document.body.classList.contains('roomMode');
-  const it=[['room','🏠','대장간'],['shelf','📦','보관함']];
+  const it=[['room','🏠','대장간'],['shelf','📦','보관함']];if(canTest())it.push(['guild','⚔️','검의 모험단']);
   document.querySelectorAll('#tabs [data-tab]').forEach(b=>{const k=b.dataset.tab;if(k==='forge'||b.hidden)return;it.push([k,GM_IC[k]||'•',b.textContent.replace(/[🗼🧑‍🏫🔑]/gu,'').trim()]);if(k==='prof')it.push(['equip','🔨','망치 가방'])});
   $('gmGrid').innerHTML=it.map(([k,ic,t])=>`<button type="button" data-gm="${k}" class="${(k==='room'&&inRoom)||(k===tab&&!inRoom&&k!=='forge')?'cur':''}"><span aria-hidden="true">${ic}</span>${esc(t)}</button>`).join('');
   const snd=$('sndBtn').textContent.includes('꺼짐');
@@ -5708,7 +5755,7 @@ const gmClose=()=>{$('gMenu').hidden=true};
 document.addEventListener('click',e=>{if(e.target.id==='gmClose'||e.target.id==='gMenu'){gmClose();return}const b=e.target.closest('#gMenu [data-gm]');if(!b)return;const k=b.dataset.gm;
   if(k==='snd'){$('sndBtn').click();gmOpen();return}if(k==='lite'){liteSet(!LITE);gmOpen();return}if(k==='fs'){$('fsBtn').click();gmClose();return}
   gmClose();
-  if(k==='room'){roomOff=false;setTab('forge')}
+  if(k==='guild'){gOpen();return}if(k==='room'){roomOff=false;setTab('forge')}
   else if(k==='shelf')openPE('shelf')
   else if(k==='range')$('openRange').click();else if(k==='pn')$('pnOpen').click();else if(k==='re')$('hardRe').click();
   else setTab(k)});
@@ -6100,7 +6147,7 @@ function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,M
   return `<div class="pcard"><div class="pcl" style="${bg?`background-image:${bg}`:''}"><span class="pclv">+${L}</span>${(u=>u?`<img class="pcch" src="${u}" alt="">`:'')(heroURL(p.c))}<svg viewBox="-40 -52 208 226" aria-hidden="true">${swordSVG(gOf(L),L%STEP,'pc'+(d.uid||'x'),L,true)}</svg></div>
    <div class="pcr">${tl?`<span class="pctt">${tl.name}</span>`:''}<h2 class="pcnm">${esc(d.nick||'?')}</h2>${d.who?`<span class="pcwho">${d.who}</span>`:''}${d.rk?`<span class="pcrk">${esc(d.rk)}</span>`:''}
    ${say?`<div class="pcsay">"${esc(say)}"</div>`:''}
-   <div class="pcst">${st.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
+    ${test&&canTest()?`<button class="guildBtn" data-guild="4" data-visit="${n(L)}">대표 검 전시대 방문</button>`:''}<div class="pcst">${st.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
    ${hm?`<div class="pchm"><img src="../img/hm-${hm.id}.webp" alt=""><span>들고 있는 망치 <b>${esc(hm.name)}</b>${h2?` · 보조 <b>${esc(h2.name)}</b>`:''}</span></div>`:''}
    ${bd.length?`<div class="pcbd">${bd.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div></div>`}
 var rankExtra=[];
@@ -6534,7 +6581,7 @@ function smithUp(){const el=$('smith');if(!el||!window.smHero)return;const hid=c
   cancelAnimationFrame(smithFrame);el.querySelector('.smg').style.transform='';
   const sp=smHero(S.wear||{},1),cv=$('smithCv');cv.width=sp.width;cv.height=sp.height;const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.drawImage(sp,0,0);
   $('smithHam').src=`../img/hm-${hid}.webp`}
-function render(){wearFix();bladeFire();if(typeof twTab==='function'&&me)try{twTab()}catch(e){}
+function render(){gShowLock();if($("guildHand"))$("guildHand").hidden=!test;wearFix();bladeFire();if(typeof twTab==='function'&&me)try{twTab()}catch(e){}
   if(sndOn)hamLoad(curHam().id);
   const L=S.w.L,g=gOf(L),k=L%STEP;
   if(typeof hfxImg==='function')hfxImg(HFX[S.ham]?S.ham:'wood');
@@ -6661,6 +6708,7 @@ function startTest(){
   if(test||!canTest())return;
   clearTimeout(wTimer);if(dirty)flush();
   beforeTest=JSON.parse(JSON.stringify(S));test=true;sel=[];
+  gSample=true;TW().tk=20;gData().passed=GS.filter(r=>S.best>=r[0]).map(r=>r[0]);
   S.gold=9999999;S.frag=99999;S.fragTotal=Math.max(S.fragTotal,99999);S.soulFx=true;try{TW().med=999999}catch(e){}/* 탑 메달도 넉넉히 */
   // 테스트 모드: 상점 물건을 모두 가진 상태로 시작 (끝내면 원래대로 돌아가요)
   S.bgs=[...new Set([...S.bgs,...SHOP_BG.map(b=>b.id)])];S.hams=[...new Set([...S.hams,...HAM.filter(h=>h.price).map(h=>h.id)])];
@@ -6669,6 +6717,7 @@ function startTest(){
 }
 function endTest(){
   if(!test||busy)return;
+  gClear();if(twRun)twAbort();twAutoClr();
   suReset();test=false;forceWin=false;$('forceWin').checked=false;S=fromRaw(beforeTest);beforeTest=null;sel=[];bossLocal=null;
   render();renderWho();subBoss();
   if(mode==='fb'&&!me&&!isTeacher)showGate();
@@ -6787,8 +6836,8 @@ const CUR={
   get:['시험의 탑 한 판 깨면: 2 + 층÷5 개','못 깨도 1개'],
   use:['시험의 탑 상점: 공격력·공격 속도·이동 속도·치명타·시간·관통 올리기 (살 때마다 값이 올라요)'],go:['시험의 탑 가기',()=>setTab('tower'),'tabTower']},
  ttk:{ic:'🎟',nm:'탑 입장권',n:()=>{try{return twFree()?'∞':TW().tk}catch(e){return 0}},
-  get:['문제를 10개 맞힐 때마다 1장','하루 최대 10장, 20장까지 모아 둘 수 있어요'],
-  use:['시험의 탑 1판 도전에 1장'],note:'시험의 탑은 검 최고 기록 +30부터 들어갈 수 있어요.',go:['시험의 탑 가기',()=>setTab('tower'),'tabTower']}};
+  get:['문제를 3개 맞힐 때마다 1장','하루 최대 15장, 20장까지 모아 둘 수 있어요'],
+  use:['일반 탑과 각성 시련 도전마다 1장 (실패해도 소모)'],note:'시험의 탑은 검 최고 기록 +30부터 들어갈 수 있어요.',go:['시험의 탑 가기',()=>setTab('tower'),'tabTower']}};
 let curK='';
 function curOpen(k){if(!CUR[k])return;curK=k;const c=CUR[k],li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
   $('curChips').innerHTML=Object.keys(CUR).map(x=>`<button type="button" data-curk="${x}" aria-pressed="${x===k}">${CUR[x].ic} ${CUR[x].nm}</button>`).join('');
@@ -6944,7 +6993,7 @@ function subClassDoc(){
 }
 function enterStudent(id,data){
   studyApplied=0;studyOpened=0;studyClass='';studyWindows=[];studyPrep=null;studyDismiss();
-  test=false;beforeTest=null;
+  if(test)gClear();test=false;beforeTest=null;
   if(data&&data.blk){showBlocked(id,data);return}
   subMyMsg(id);
   qHist=[];qSel=-1;try{renderQNav()}catch(e){}
@@ -6986,7 +7035,7 @@ function playClosed(){const loc=/^(127\.0\.0\.1|localhost)$/.test(location.hostn
 setInterval(()=>{if(me&&!test&&playClosed()){gateMsg=WK_MSG;logout()}},30000);
 async function logout(){
   resumePending=resumeLong=false;clearTimeout(resumeTimer);
-  if(test){test=false;beforeTest=null}
+  if(test){gClear();test=false;beforeTest=null}
   clearTimeout(wTimer);if(dirty)await flush();
   try{await FA.signOut(auth)}catch(e){}
 }
@@ -10256,7 +10305,7 @@ function bugAdvice(b,s){
     else if(twLocked())add('tower','시험의 탑은 검 최고 기록이 +'+TW_REQ+' 이상일 때 열려요. 지금 최고 기록은 +'+(+s.best||0)+'이에요.');
     else if(/입장권|티켓/.test(text)||!t.tk){
       const used=t.tkd===kstDay()?+t.tkn||0:0;
-      add('tower','지금 입장권은 '+(+t.tk||0)+'장이고 오늘 '+used+'장을 얻었어요. 특훈 밖에서 정답 10개마다 1장씩, 하루 '+TW_DAY+'장까지 받고 '+TW_HOLD+'장까지 모을 수 있어요.')
+      add('tower','지금 입장권은 '+(+t.tk||0)+'장이고 오늘 '+used+'장을 얻었어요. 특훈 밖에서 정답 3개마다 1장씩, 하루 '+TW_DAY+'장까지 받고 '+TW_HOLD+'장까지 모을 수 있어요.')
     }
   }
   if(/검조각|조각/.test(text)&&/터|파괴|깨|부서|적게|몇개|안들어/.test(text)){
@@ -10708,8 +10757,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.7-test84';
+const APP_VER='1.17.7-test85';
 const PATCH=[
+ {v:'1.17.7-test85',d:'2026-12-20',items:[['시험의 탑이 쉬워지고 정답 3개당 입장권 1장, 하루 15장, 10층 자동 도전, 무료 재분배를 지원해요.'],['슈퍼 패널의 검의 모험단에서 쌍검, 각성 시련, 검 원정대, 연속 레이드, 친구 대장간을 체험하세요.','a']]},
  {v:'1.17.7-test84',d:'2026-12-20',items:[['본 서버 1.17.7 기준으로 맞췄어요. +0부터 +300까지 검 61자루를 대장간과 강화 화면에서 확인할 수 있어요.','a']]},
  {v:'1.17.7',d:'2026-12-18',items:[['대장간 액자에 검이 온전히 들어오고 모루에서는 검이 더 크게 보여요. 검과 날개 그림을 받지 못하면 자동으로 다시 받아요.']]},
  {v:'1.17.6',d:'2026-12-18',items:[['학생 관리에서 담임은 우리 반, 창조주는 선택한 반이나 모든 학교 학생에게 새로고침 요청을 보낼 수 있어요. 이 버전부터 요청을 받아요.',true]]},
@@ -11051,7 +11101,7 @@ const manualPages={
  ['chest','검을 보관하고 합쳐요','강화 단계가 같은 검 두 자루를 합치면 한 단계 올라가요. 소중한 검은 자물쇠로 잠가서 실수로 팔거나 합치지 않게 해요.','메뉴 → 보관함 · 예를 들어 +12 두 자루를 합치면 +13'],
  ['ticket','상점에서 꾸며요','골드 꾸미기에서 옷과 펫, 강화 불꽃을 고를 수 있어요. 강화권 상점에서는 고강 파괴 방지 부적과 특별한 꾸미기를 살 수 있어요.','메뉴 → 상점 → 골드 꾸미기 또는 강화권 상점'],
  ['swords','친구들과 보스에 도전해요','보스 문제를 맞혀 공격권을 얻고 우리 반 친구들과 함께 공격해요. 월요일 오전 8시에 남은 공격권은 한 장당 100골드로 바뀌어요.','메뉴 → 보스전 · 매주 새로운 도전'],
- ['trophy','시험의 탑과 시즌 랭킹','검 최고 기록이 +30 이상이면 열린 탑에 들어갈 수 있어요. 특훈 밖에서 정답 10개마다 입장권을 받아요. 지난 시즌 학교 순위는 명예의 전당에서 볼 수 있어요.','메뉴 → 시험의 탑 또는 랭킹'],
+ ['trophy','시험의 탑과 시즌 랭킹','검 최고 기록이 +30 이상이면 열린 탑에 들어갈 수 있어요. 특훈 밖에서 정답 3개마다 입장권을 받아요. 지난 시즌 학교 순위는 명예의 전당에서 볼 수 있어요.','메뉴 → 시험의 탑 또는 랭킹'],
  ['flag','학습 측정에 참여해요','선생님이 준비하면 화면에 시간과 문제 범위가 떠요. 시작 신호가 나오면 3, 2, 1 뒤에 문제를 풀어요. 준비 화면에서는 기다려 주세요.','속도보다 정확하게 읽고 풀기'],
  ['help','문제가 생기면 알려 주세요','문제 화면에서 오류 신고를 누르고 어떤 일이 있었는지 적어요. 자동 안내가 도움이 됐다면 「해결됐어요」를, 더 도움이 필요하면 「아직 안 돼요」를 눌러요.','비밀번호는 친구에게 알려 주거나 신고 글에 적지 마세요. 잊었다면 선생님께 물어보세요.']
  ],
@@ -11319,12 +11369,302 @@ function bossPreview(j){const f=bossInfo(),ci=f.i%4;if(j===ci){$('bpModal').hidd
 document.addEventListener('click',e=>{const w=e.target.closest('[data-bwk]');if(w){bossPreview(+w.dataset.bwk);return}if(e.target.id==='bpOk'||e.target.id==='bpModal')$('bpModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('bpModal')&&!$('bpModal').hidden)$('bpModal').hidden=true});
 /* ===================== 🗼 시험의 탑 =====================
-   문제 10개 맞히면 입장권 1장(하루 10장, 최대 20장). 탑에서는 문제 없이 장착한 검이 자동으로 달리며 30초 안에 몹 10마리를 베어요.
+   정답 3개당 입장권 1장(하루 15장, 최대 20장). 한 판 15초, 몹 5마리.
    메달로 탑 전용 능력을 사고(탑 안에서만 효과), 10층마다 처음 돌파하면 본게임 보상(강화권·조각·골드)을 받아요. */
-const TW_MAX=100,TW_DAY=10,TW_HOLD=20,TW_N=5,TW_T=15;
+/* 시험판 모험단 — 전투와 원정은 테스트 모드의 복사본에만 적용 */
+const GS=[
+ [210,50,100,2,825,[8,8,3,3,4,1]],
+ [230,60,130,2,1082,[9,9,4,4,5,1]],
+ [250,70,150,2,1396,[10,10,5,5,6,1]],
+ [270,80,180,2,1758,[11,11,6,6,7,1]],
+ [290,90,200,2,2400,[12,12,6,7,8,2]],
+ [300,100,200,3,2994,[13,13,6,8,9,2]]
+];
+const GTRIPS=[
+ ['고블린 숲',50,2,5,'골드 2,000'],['얼음 동굴',80,2,8,'검 조각 15개'],['용의 둥지',100,3,12,'보스 정수 2개'],
+ ['천공의 성',150,3,16,'별의 궤도 장식'],['신들의 전쟁터',200,3,20,'황금 일식 오라']
+];
+const GN=['각성 시련','쌍검','원정대','연속 레이드','대장간 방문'];
+let gPage=0,gChoice=0,gTeam=[],gVisit=[],gShare=[],gBattle=null,gFrame=0,gNote='',gSample=false;
+function gData(){return S.guild||(S.guild={passed:[],trip:null,prizes:[],halo:0,raid:false})}
+function gOff(){return S.inv.find(x=>x.side&&x.L>0)}
+function gSkill(){
+ const b=gOff();if(!b)return -1;
+ const levels=[S.w.L,b.L].map(x=>Math.floor(x/5)*5);
+ const has=(a,b)=>levels.some(x=>a.includes(x))&&levels.some(x=>b.includes(x));
+ if(has([45,120,125,255],[50,130]))return 0;
+ if(has([55,135],[65]))return 1;
+ if(has([90,95,175,180,190],[100,110,145,165]))return 2;
+ if(has([160],[205,210,215,220]))return 3;
+ if(has([75],[70]))return 4;
+ return 5
+}
+function gSkillText(){return ['열충격 · 10%로 세 배 피해','뇌전폭풍 · 뒤의 두 적에게 30% 연쇄 피해','개기일식 · 치명타 +15%p','차원절단 · 탑 시간 +3초','천체폭발 · 다섯 번째 공격마다 세 배 피해','쌍검술 · 보조 검 공격력 30%'][gSkill()]||'보관함에서 보조 검을 고르세요.'}
+function gPower(L){return (10+L/3)*(L>=100?1.2:1)}
+function gBoss(L){return bossDmgOf(L)+(gOff()?Math.round(.3*bossDmgOf(gOff().L)):0)}
+let gBackKey=-1,gBackCanvas=null;
+function gBack(c,x,y,flip,tm){
+ if(!test)return;
+ const h=gData().halo;
+ if(h){c.save();c.translate(x,y-16);c.strokeStyle=h===1?'#89deff':'#ffd164';c.fillStyle='#fff2be';c.lineWidth=1;
+ for(let k=0;k<2;k++){c.rotate(1.35);c.beginPath();c.ellipse(0,0,20,9,0,0,Math.PI*2);c.stroke();const a=RM||LITE?1:tm*2+k;c.fillRect(20*Math.cos(a)-1,9*Math.sin(a)-1,2,2)}c.restore()}
+ const w=gOff();if(!w)return;
+ if(gBackKey!==w.L){gBackKey=w.L;gBackCanvas=document.createElement('canvas');gBackCanvas.width=128;gBackCanvas.height=136;forgeArt.render(gBackCanvas,Math.min(60,gOf(w.L)),.68,false)}
+ c.save();c.translate(x-flip*10,y-20);c.rotate(-flip*.6);c.imageSmoothingEnabled=true;c.drawImage(gBackCanvas,-19,-20,38,40);c.restore()
+}
+function gNext(L){return GS.find(r=>L<=r[0]&&!gData().passed.includes(r[0]))}
+function gBlock(L){return gNext(L+1)?.[0]===L+1}
+function gShowLock(){
+ const el=$('guildLock');if(!el)return;
+ el.textContent=test&&gBlock(S.w.L)?'🔒 +'+(S.w.L+1)+' 각성 시련 열기':'';
+}
+function gStop(){if(multiRun)multiRun.stop=true;gShowLock();if(test)gOpen(0);return null}
+function gSpend(lv){return TW_UP.reduce((sum,u)=>{for(let j=0;j<lv[u.k];j++)sum+=Math.round(u.c0*Math.pow(1.25,j));return sum},0)}
+function gReset(target){
+ if(twRun||gBattle)return false;
+ const t=TW(),lv=Object.fromEntries(TW_UP.map((u,i)=>[u.k,target?.[i]||0]));
+ const total=t.med+gSpend(t.lv),cost=gSpend(lv);
+ if(cost>total)return false;
+ t.med=total-cost;t.lv=lv;save();return true
+}
+function gProg(){
+ if(!test)return;
+ const q=gData().trip;
+ if(q&&q.done<GTRIPS[q.i][3]){q.done++;if(q.done===GTRIPS[q.i][3])flash('원정대가 돌아왔어요! 모험단에서 보상을 받으세요.','#ffdc80')}
+}
+function gImg(L,cl='gblade'){L=Math.max(0,Math.floor(+L||0));return '<img class="'+cl+'" src="'+bladeImage(Math.min(60,gOf(L)))+'" alt="+'+L+'강">'}
+function gBtn(k,text,on=true,hot=false){return '<button type="button" data-gact="'+k+'" '+(on?'':'disabled')+(hot?' class="hot"':'')+'>'+text+'</button>'}
+function gBox(x){return '<div class="guildBox">'+x+'</div>'}
+function gBar(v,max){return '<progress value="'+Math.min(v,max)+'" max="'+max+'"></progress>'}
+function gOpen(page=0){
+ if(gBattle||busy||bossBusy||twRun||twGoing)return;
+ if(!test){if(!canTest())return;startTest()}
+ if(!test)return;
+ twAutoClr();suOpen(false);$('gMenu').hidden=true;
+ gPage=page;gTeam=[];gShare=[];gVisit=[];gNote=page===0&&S.w.L<209?'아래 선생님용 체험 설정에서 원하는 시련을 준비할 수 있어요.':'';
+ if(!$('guild').open)$('guild').showModal();
+ $('guild').scrollTop=0;
+ gDraw()
+}
+function gDraw(){
+ const d=$('guild'),t=TW();
+ if(!test||!d.open||gBattle)return;
+ d.innerHTML='<header><h2>검의 모험단</h2><small>시험판 · 테스트 종료 시 원상 복귀</small>'+gBtn('close','닫기 ✕')+'</header><nav>'+GN.map((n,i)=>'<button data-gact="page'+i+'" aria-pressed="'+(i===gPage)+'">'+n+'</button>').join('')+'</nav><main>'+(gNote?'<div class="gnotice" role="status">'+esc(gNote)+'</div>':'')+
+ [gGate,gDual,gTrip,gRaid,gWall][gPage]()+
+ '<details class="guildBox"><summary>선생님용 체험 설정</summary><p>'+gBtn('tickets',gSample?'일반 탑 무제한 연습으로 전환':'일반 탑 입장권 사용으로 전환')+'</p><p>선택한 시련 직전 검, 보관 검 4자루, 해당 층까지의 메달과 입장권 20장으로 바꿔요. 테스트 중인 원정과 시련 기록은 초기화돼요.</p><div class="gr">'+GS.map(([l],i)=>gBtn('demo'+i,'+'+l+' 준비')).join('')+'</div></details></main>'
+}
+function gCan(r){
+ const [l,f,min,n]=r;
+ return !gData().passed.includes(l)&&S.w.L===l-1&&TW().best>=f&&S.inv.filter(w=>w.L>=min).length>=n-1&&TW().tk>0&&towerOn()&&!twRun&&!busy
+}
+function gGate(){
+ const t=TW(),s=gData(),r=gNext(S.w.L+1)||gNext(0);
+ const plan=r?Object.fromEntries(TW_UP.map((u,j)=>[u.k,r[5][j]])):null;
+ const next=r?'<div class="gscene">'+gImg(S.w.L)+'<b>VS</b><img src="../img/boss/'+BOSSES[GS.indexOf(r)%4].k+'.webp" alt=""></div>':'';
+ return '<div class="gr"><h3>주검 +'+S.w.L+' · 역대 '+t.best+'층</h3>'+gBtn('tower','일반 탑으로')+'</div>'+next+
+ (r?gBox('<div class="gr"><b>+'+r[0]+' 봉인 · '+r[1]+'층 수호자</b>'+gBtn('fight','도전 · 입장권 1장',gCan(r),true)+'</div><p>주검 +'+(r[0]-1)+' · 탑 '+r[1]+'층 돌파 · 보관함에 +'+r[2]+' 이상 '+(r[3]-1)+'자루</p><small>검은 소모되지 않아요. 시련에서는 주검과 탑 능력치만 적용돼요. 실패 보정 없음 · 입장권 '+t.tk+'장 남음</small>'):'<h3>모든 봉인이 풀렸어요!</h3>')+
+ '<div class="gr"><b>메달 '+t.med+'개 · 투자 '+gSpend(t.lv)+'개</b>'+gBtn('reset','전액 돌려받기',!!gSpend(t.lv))+(r?gBtn('plan','추천 배분 · '+gSpend(plan)+'개',gSpend(t.lv)+t.med>=gSpend(plan)): '')+'</div>'+
+ '<div class="gstats">'+TW_UP.map((u,j)=>gBtn('up'+j,u.nm+' '+t.lv[u.k]+' / '+u.max+'<br>'+(t.lv[u.k]===u.max?'최대':'메달 '+twCost(u)),t.lv[u.k]<u.max&&t.med>=twCost(u))).join('')+'</div>'+
+ '<details class="guildBox"><summary>각성 여정 · '+s.passed.length+' / 6</summary>'+GS.map(([l,f,m,n])=>'<p>'+(s.passed.includes(l)?'✅':'🔒')+' +'+l+' · '+f+'층 · +'+m+' 이상 검 '+n+'자루 (주검 포함)</p>').join('')+'</details>'
+}
+function gTiles(kind,selected,main=false){
+ const list=main?[S.w,...S.inv]:S.inv;
+ return '<div class="gtiles">'+list.map((x,i)=>'<button type="button" data-gact="'+kind+i+'" aria-pressed="'+selected.includes(i)+'" '+(!x.L?'disabled':'')+'>'+gImg(x.L)+'<b>'+(main&&!i?'주검 ':x.side?'보조 ':'')+'+'+x.L+'</b><small>'+esc(gname(gOf(x.L)))+'</small></button>').join('')+'</div>'
+}
+function gDual(){
+ const hand=gOff();
+ return '<div class="gscene">'+gImg(S.w.L,hand?'pairA':'gblade')+(hand?gImg(hand.L,'pairB'):'')+'</div>'+gBox('<div class="gr"><h3>'+gSkillText()+'</h3>'+gBtn('unequip','장착 해제',!!hand)+'</div>일반 탑과 주간 보스에 보조 검 공격력의 30%가 더해져요. 조합 기술은 일반 탑에서 발동해요.')+
+ '<p>보관함의 검을 눌러 장착하세요. 꺼내거나 팔거나 합치면 장착이 풀려요.</p>'+gTiles('hand',S.inv.flatMap((w,i)=>w.side?[i]:[]))+
+ '<details class="guildBox"><summary>조합 도감</summary>화염검 + 얼음검 · 열충격<br>번개검 + 폭풍의 검 · 뇌전폭풍<br>천공의 성검 + 심연의 검 · 개기일식<br>시간의 검 + 균열의 송곳니 · 차원절단<br>태양 검 + 달빛 검 · 천체폭발</details>'
+}
+function gTrip(){
+ const s=gData(),q=s.trip;
+ const halos=[3,4].filter(i=>s.prizes.includes(i)).map(i=>gBtn('halo'+i,(s.halo===i-2?'해제 · ':'장착 · ')+GTRIPS[i][4])).join(' ');
+ if(q){const [name,m,n,limit,prize]=GTRIPS[q.i];
+ return '<h3>'+name+' · '+prize+'</h3><div class="gscene">'+q.team.map(l=>gImg(l)).join('')+'</div>'+gBar(q.done,limit)+'정답 '+q.done+' / '+limit+'개<div class="gr">'+gBtn('answer','문제 풀러 가기')+gBtn('claim','보상 받기',q.done>=limit,true)+'</div><p>출발할 때의 검으로 원정을 진행해요. 그동안 검은 자유롭게 사용할 수 있어요.</p>'+halos}
+ const [,min,need]=GTRIPS[gChoice];
+ return '<h3>검 원정대</h3><p>목적지를 정하고 보관 검을 골라 주세요. 한 번에 한 팀만 출발해요.</p>'+GTRIPS.map(([name,m,n,count,p],i)=>'<div class="gr guildBox">'+gBtn('trip'+i,name,true,i===gChoice)+'<span>+'+m+' 이상 '+n+'자루 · 정답 '+count+'개</span><b>'+p+(s.prizes.includes(i)?' ✓':'')+'</b></div>').join('')+
+ gTiles('pick',gTeam)+'<p>'+gBtn('send','원정 출발 · '+gTeam.length+'/'+need,!s.prizes.includes(gChoice)&&gTeam.length===need&&gTeam.every(i=>S.inv[i]?.L>=min),true)+'</p>'+halos
+}
+function gRaid(){
+ const levels=[S.w,...S.inv];
+ return '<h3>세 자루의 검 · 수호자 연속 레이드</h3><p>출전할 검 3자루를 순서대로 고르세요. 한 검으로 8회 공격하고, 내구도가 다하면 다음 검으로 자동 교대해요.</p>'+
+ '<div class="gscene">'+BOSSES.slice(0,3).map(b=>'<img src="../img/boss/'+b.k+'.webp" alt="">').join('')+'</div>'+
+ gBox('실제 검은 손상되지 않아요. 권장 +100 이상 3자루 · '+(gData().raid?'최초 보상 수령 완료':'첫 승리 보상 정수 5개'))+
+ gTiles('pick',gTeam,true)+'<div class="gr"><span>'+(gTeam.map(i=>'+'+levels[i].L).join(' → ')||'검 3자루 선택')+'</span>'+gBtn('raid','레이드 시작',gTeam.length===3,true)+'</div>'
+}
+function gWall(){
+ const list=[S.w,...S.inv];
+ const code=gShare.length?'SM-'+gShare.map(i=>list[i].L).join('-'):'';
+ return '<h3>친구 대장간</h3><p>친구가 골라 준 검만 방문 코드로 볼 수 있어요. 이름이나 계정 정보는 들어가지 않아요.</p>'+
+ '<div class="gr"><input id="gCode" placeholder="SM-175-180-185" maxlength="70" aria-label="친구 방문 코드">'+gBtn('visit','방문하기',true,true)+gBtn('example','예시 방문')+'</div>'+
+ (gVisit.length?'<div class="gwall">'+gVisit.map(l=>'<div>'+gImg(l)+'<b>+'+l+'</b></div>').join('')+'</div>':'')+
+ gBox('<h3>내 전시대</h3>공유할 검을 골라 코드를 친구에게 알려 주세요. 전시용이며 검을 주고받을 수 없어요.'+gTiles('share',gShare,true)+'<div class="gr"><input readonly id="gCopy" aria-label="내 방문 코드" value="'+code+'">'+gBtn('copy','코드 복사',!!code)+'</div>')
+}
+function gDrawBattle(b){
+ const d=$('guild');d.innerHTML='<header><h2>'+b.name+'</h2>'+gBtn('quit','도전 그만두기')+'</header><main><div class="gscene"><img id="gFighter" alt="전투 중인 검"><b>VS</b><img id="gMonster" alt="수호자"></div><div class="gr"><b id="gPhase"></b><b id="gTime"></b></div><progress id="gHP"></progress><div class="gr"><span id="gLog"></span>'+gBtn('speed','속도 ×1')+'</div></main>'
+}
+function gFinish(win){
+ const b=gBattle;if(!b)return;
+ gBattle=null;cancelAnimationFrame(gFrame);
+ let message='';
+ if(b.r){
+  if(win&&!gData().passed.includes(b.r[0])){gData().passed.push(b.r[0]);message='+'+b.r[0]+' 봉인이 풀렸어요! 이제 강화에 도전하세요.'}
+  else message='메달을 무료로 다시 배분하고 도전해 보세요. 입장권 1장을 사용했어요.'
+ }else{
+  if(win&&!gData().raid){gData().raid=true;S.ess+=5;message='첫 승리! 보스 정수 5개를 받았어요.'}
+  else message=win?'세 수호자를 모두 물리쳤어요!':'검의 순서를 바꾸거나 더 강한 검으로 도전해 보세요.'
+ }
+ save();render();gShowLock();
+ $('guild').innerHTML='<header><h2>'+b.name+'</h2>'+gBtn('close','닫기')+'</header><main><div class="gscene '+(win?'gwin':'')+'">'+gImg(b.r?b.r[0]:b.weapons[0])+'</div><h2>'+(win?'승리!':'도전 종료')+'</h2><p>'+message+'</p><p>처치 '+b.k+' / '+b.enemies.length+' · '+(b.steps/60).toFixed(1)+'초</p>'+gBtn('again','돌아가기',true,true)+'</main>'
+}
+function gStart(r){
+ if(gBattle||!test||twRun)return;
+ let b={r,k:0,steps:0,hits:0,delay:0,speed:1,log:'전투 시작!',prev:-1};
+ if(r){
+  if(!gCan(r))return;
+  const t=TW();t.tk--;save();
+  b.name=r[1]+'층 수호자 · +'+r[0]+' 시련';
+  b.stats=twStat(true);b.weapons=[S.w.L];b.enemies=[1,1,1,1,4].map(n=>({hp:n*r[4],max:n*r[4]}));
+  b.z=.15;b.x=0;b.cd=0;b.next=null;
+ }else{
+  if(gTeam.length!==3||new Set(gTeam).size!==3)return;
+  b.weapons=gTeam.map(i=>[S.w,...S.inv][i]?.L);if(!b.weapons.every(l=>l>0))return;
+  b.enemies=[650,850,1050].map(hp=>({hp,max:hp}));b.name='세 자루의 검 · 연속 레이드'
+ }
+ gBattle=b;gDrawBattle(b);
+ let last=performance.now(),acc=0;
+ function loop(now){
+  if(!test||b!==gBattle)return;
+  acc+=Math.min(120,now-last)*b.speed;last=now;
+  while(acc>=1000/60){acc-=1000/60;gStep(b);if(b!==gBattle)return}
+  const enemy=b.enemies[b.k];if(!enemy){gFrame=requestAnimationFrame(loop);return}
+  if(b.prev!==b.k){
+   b.prev=b.k;
+   const pack=b.r&&b.k<4?TW_TH[GS.indexOf(b.r)%TW_TH.length][1]:null;
+   $('gMonster').src=pack?'../img/tower/mob/'+pack[b.k%pack.length]+'.webp':'../img/boss/'+BOSSES[b.r?GS.indexOf(b.r)%4:b.k].k+'.webp';
+   $('gPhase').textContent=(b.r&&b.k<4?'호위병 ':'수호자 ')+(b.k+1)+' / '+b.enemies.length
+  }
+  const wi=b.r?0:Math.min(2,Math.floor(b.hits/8));
+  if(b.wi!==wi){b.wi=wi;$('gFighter').src=bladeImage(Math.min(60,gOf(b.weapons[wi])))}
+  $('gHP').max=enemy.max;$('gHP').value=Math.max(0,enemy.hp);
+  $('gTime').textContent=b.r?Math.max(0,b.stats.time-b.steps/60).toFixed(1)+'초':'검 '+(wi+1)+' · 내구도 '+(8-b.hits%8);
+  $('gLog').textContent=b.log+' · 남은 체력 '+Math.max(0,Math.ceil(enemy.hp));gFrame=requestAnimationFrame(loop)
+ }
+ gFrame=requestAnimationFrame(loop)
+}
+function gBlow(b,d,crit){
+ b.enemies[b.k].hp-=d;b.log=(crit?'치명타! ':'피해 ')+Math.round(d);
+ if(!RM&&!LITE)replay($('gFighter'),'hit')
+}
+// 일반 탑과 같은 이동, 선딜, 관통. 시련의 시간 계산은 표시 속도와 관계없이 60Hz 고정.
+function gStep(b){
+ b.steps++;
+ while(b.enemies[b.k]?.hp<=0)b.k++;
+ if(b.k===b.enemies.length)return gFinish(true);
+ if(!b.r){
+  if(b.hits>=24)return gFinish(false);
+  if(b.steps%25===1){const L=b.weapons[Math.floor(b.hits/8)],crit=Math.random()<.15;b.hits++;gBlow(b,Math.round((24+L*.82)*(crit?2:1)),crit)}
+  return
+ }
+ const s=b.stats,dt=1/60,k=b.k,dx=(k===4?0:((50+2*k)%3-1)*.5)-b.x,dz=k+1-(k===4?.8:TW3_GAP)-b.z;
+ if(dz>.004||Math.abs(dx)>.004){b.z+=Math.max(0,Math.min(dz,dt/s.mvT));b.x+=Math.sign(dx)*Math.min(Math.abs(dx),dt/s.mvT);b.next=null;b.cd=Math.min(.05,b.cd)}
+ else{
+  b.cd-=dt;
+  if(b.next&&(b.next.at-=dt)<=0){
+   const q=b.next;b.next=null;gBlow(b,q.d,q.cr);
+   for(let j=1;j<=s.pierce;j++)if(b.enemies[k+j])b.enemies[k+j].hp-=q.d*.3
+  }
+  if(b.cd<=0&&!b.next){b.cd+=1/s.aps;const cr=Math.random()<s.crit;b.next={at:Math.max(.2,.9/s.aps)*.16,d:s.dmg*(cr?2:1),cr}}
+ }
+ if(b.steps>=s.time*60)gFinish(false)
+}
+function gClear(){
+ cancelAnimationFrame(gFrame);gBattle=null;gTeam=[];gShare=[];gVisit=[];gSample=false;
+ if($('guild')?.open)$('guild').close()
+}
+function gRefresh(){
+ if(tab==='tower'&&!twRun)renderTower();
+ gShowLock()
+}
+function gDemo(i){
+ const [l,f,min,n]=GS[i],t=TW();
+ gSample=true;S.guild=null;S.w={L:l-1};S.best=l-1;S.fails=0;sel=[];
+ S.inv=[{L:min},{L:200},{L:150},{L:200}];gData().passed=GS.slice(0,i).map(x=>x[0]);
+ t.high=t.best=f;t.f=f;t.tk=20;t.tkc=0;t.tkn=0;t.got={};t.cycle=towerCycle();
+ for(let j=10;j<=f;j+=10)t.got[j]=t.cycle;
+ t.lv=Object.fromEntries(TW_UP.map(u=>[u.k,0]));
+ t.med=Array.from({length:f-1},(_,k)=>twMed(k+1,true)).reduce((a,b)=>a+b,0);
+ gTeam=[];gShare=[];gPage=0;gNote='+'+l+' 시련 준비 완료! 추천 배분을 누른 뒤 도전해 보세요.';render()
+}
+function gDo(a){
+ if(!test)return gClear();
+ const num=Number(a.match(/\d+$/)?.[0]||0),key=a.replace(/\d+$/,'');
+ if(gBattle){if(key==='quit')gFinish(false);if(key==='speed'){gBattle.speed=3-gBattle.speed;$('guild').querySelector('[data-gact="speed"]').textContent='속도 ×'+gBattle.speed}return}
+ if(busy||twRun)return;
+ const s=gData(),t=TW();gNote='';
+ switch(key){
+ case 'close':$('guild').close();gRefresh();return;
+ case 'page':gPage=num;gTeam=[];$('guild').scrollTop=0;break;
+ case 'demo':gDemo(num);$('guild').scrollTop=0;break;
+ case 'tickets':gSample=!gSample;gNote=gSample?'일반 탑도 도전마다 입장권 1장을 사용해요.':'일반 탑만 입장권 없이 자유롭게 연습해요.';break;
+ case 'tower':$('guild').close();twView='gate';setTab('tower');return;
+ case 'answer':$('guild').close();setTab('forge');if(window.smRoomAt)smRoomAt('in');if($('qFab').offsetWidth)$('qFab').click();focusAns();return;
+ case 'fight':{const r=gNext(S.w.L+1)||gNext(0);if(r)gStart(r);return}
+ case 'raid':gStart(null);return;
+ case 'reset':gReset();break;
+ case 'plan':{const r=gNext(S.w.L+1)||gNext(0);if(r)gReset(r[5]);break}
+ case 'up':{const u=TW_UP[num];if(u&&t.lv[u.k]<u.max&&t.med>=twCost(u)){t.med-=twCost(u);t.lv[u.k]++}break}
+ case 'hand':case 'unequip':
+  for(const w of S.inv)delete w.side;
+  if(key==='hand'&&S.inv[num]?.L)S.inv[num].side=true;
+  render();break;
+ case 'trip':gChoice=num;gTeam=[];break;
+ case 'pick':{
+  const limit=gPage===2?GTRIPS[gChoice][2]:3;
+  if(gTeam.includes(num))gTeam=gTeam.filter(i=>i!==num);
+  else if(gPage===2&&S.inv[num]?.L<GTRIPS[gChoice][1])gNote='더 강한 검이 필요해요.';
+  else gTeam=[...gTeam,num].slice(-limit);
+  break}
+ case 'send':{
+  const [,m,n]=GTRIPS[gChoice],team=gTeam.map(i=>S.inv[i]?.L);
+  if(!s.trip&&team.length===n&&new Set(gTeam).size===n&&team.every(x=>x>=m)&&!s.prizes.includes(gChoice)){s.trip={i:gChoice,team,done:0};gTeam=[]}break}
+ case 'claim':{
+  const q=s.trip;if(!q||q.done<GTRIPS[q.i][3])break;
+  s.trip=null;
+  if(q.i===0)S.gold+=2000;
+  if(q.i===1){S.frag+=15;S.fragTotal+=15;fragLog(15,'trip','검 원정대')}
+  if(q.i===2)S.ess+=2;
+  if(q.i>=3){s.prizes.push(q.i);s.halo=q.i-2}
+  gNote=GTRIPS[q.i][4]+' 획득!';render();break}
+ case 'halo':if(s.prizes.includes(num))s.halo=s.halo===num-2?0:num-2;break;
+ case 'share':gShare=gShare.includes(num)?gShare.filter(i=>i!==num):[...gShare,num];break;
+ case 'example':gVisit=[175,180,185,295,300];break;
+ case 'visit':{
+  const v=$('gCode').value.trim();
+  if(/^SM(?:-[1-9]\d{0,3}){1,11}$/.test(v))gVisit=v.split('-').slice(1).map(Number);
+  else gNote='친구에게 받은 SM- 방문 코드를 확인해 주세요.';break}
+ case 'copy':{const x=$('gCopy');x.select();try{document.execCommand('copy')}catch{}return}
+ }
+ save();gDraw()
+}
+function gInit(){
+ const d=document.createElement('dialog');d.id='guild';d.setAttribute('aria-label','검의 모험단');document.body.append(d);
+ d.addEventListener('cancel',e=>{e.preventDefault();if(!gBattle)gDo('close')});
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-gact]');if(b&&!b.disabled)gDo(b.dataset.gact)});
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-guild]');if(!b||!canTest())return;
+  const page=+b.dataset.guild;gOpen(page);
+  if(page===4&&d.open&&b.dataset.visit&&!gBattle){gVisit=[+b.dataset.visit];gDraw()}
+ });
+}
+gInit();
+
+
+const TW_MAX=100,TW_DAY=15,TW_HOLD=20,TW_N=5,TW_T=15;
 /* 시험판(test)·내 컴퓨터에서는 입장권 무제한(남/여 탭과 같은 조건) */
 const twTop=()=>twFree()?TW_MAX:Math.min(TW_MAX,TW().high+1);/* 갈 수 있는 가장 높은 층(시험판은 100층까지) */
-const twFree=()=>/test/.test(APP_VER)||test||/^(127\.0\.0\.1|localhost)$/.test(location.hostname),/* 시험판·테스트 모드: 입장권 무제한·층 자유 이동 */twNoTk=t=>t.tk<1&&!twFree();
+const twFree=()=>!gSample&&(/test/.test(APP_VER)||test||/^(127\.0\.0\.1|localhost)$/.test(location.hostname)),/* 시험판·테스트 모드: 입장권 무제한·층 자유 이동 */twNoTk=t=>t.tk<1&&!twFree();
 const pi=(n,big)=>`<i class="pi${big===2?' huge':big?' big':''}" style="--i:url(../img/ui/${big===2?'ic4_':big?'ic_':'ic2_'}${n}.png)" aria-hidden="true"></i>`;
 const TW_UP=[
  {k:'atk',ic:'sword',nm:'공격력',d:'데미지 +10%',max:30,c0:5},
@@ -11353,14 +11693,18 @@ const TW_REQ=30;const twLocked=()=>(+S.best||0)<TW_REQ&&!(test&&!me&&isAdmin);
 function twTab(){const on=towerOn(),b=$('tabTower');if(!b)return;b.hidden=!on;if(!on&&tab==='tower')setTab('forge');if(!on)return;
   b.textContent=twLocked()?'🔒 시험의 탑':'🗼 시험의 탑';const t=twSync(TW());if(!twLocked()&&!t.uk&&me){t.uk=1;save();setTimeout(()=>{const m=$('twUnlock');if(m)m.hidden=false},600)}}
 function twToday(){const t=TW();if(t.tkd!==kstDay()){t.tkd=kstDay();t.tkn=0}return t.tkn}
-function twEarn(){if(!towerOn()||S.jail)return false;const t=TW();t.tkc++;if(t.tkc<10)return false;t.tkc=0;if(twToday()>=TW_DAY||t.tk>=TW_HOLD)return false;t.tk++;t.tkn++;return true}
+function twEarn(){if(!towerOn()||S.jail)return false;const t=TW();t.tkc++;if(t.tkc<3)return false;t.tkc-=3;if(twToday()>=TW_DAY||t.tk>=TW_HOLD)return false;t.tk++;t.tkn++;return true}
 const twCost=u=>Math.round(u.c0*Math.pow(1.25,TW().lv[u.k]));
-function twStat(){const lv=TW().lv,L=S.w.L||0;return {dmg:(10+L/3)*(L>=100?1.2:1)*(1+.1*lv.atk),aps:1+.1*lv.aps,mvT:.8*Math.pow(.92,lv.mv),crit:.03*lv.crit,time:TW_T+lv.time,pierce:lv.pierce}}
-const twHp=(f,i)=>Math.round(20*Math.pow(1.06,f-1)*(f%10===0&&i===TW_N-1?4:1));
+function twStat(trial=false){
+ const lv=TW().lv,L=S.w.L||0,off=trial?null:gOff(),skill=off?gSkill():-1;
+ return {dmg:(gPower(L)+(off?.L?gPower(off.L)*.3:0))*(1+.1*lv.atk),aps:1+.1*lv.aps,mvT:.8*Math.pow(.92,lv.mv),crit:.03*lv.crit+(skill===2?.15:0),time:TW_T+lv.time+(skill===3?3:0),pierce:skill===1?2:lv.pierce,skill}
+}
+let gStrikes=0;
+const twHp=(f,i)=>Math.round(20*Math.pow(1.031,f-1)*(f%10===0&&i===TW_N-1?4:1));
 const twMed=(f,win)=>win?2+Math.floor(f/5):1;
-function twRw(f){const n=f/10;return {tk:2+n,fr:10+10*n,g:1000+1000*n,sp:f===30?'🔁 자동 도전 열림':f===50?'탑의 기운 오라':f===100?'탑 정복자의 날개':''}}
-/* 30층 돌파 보상: 자동 도전 — 켜 두면 층을 깰 때마다 3초 뒤 다음 층에 저절로 도전(실패·입장권 없음·100층이면 멈춤). 켜짐은 기기에 저장 */
-const TW_AUTO=30,twAutoOk=()=>TW().best>=TW_AUTO||!!TW().got[TW_AUTO]||twFree();let twAuto=localStorage.getItem('sm-twauto')==='1',twAutoIv=0;
+function twRw(f){const n=f/10;return {tk:2+n,fr:10+10*n,g:1000+1000*n,sp:f===10?'🔁 자동 도전 열림':f===50?'탑의 기운 오라':f===100?'탑 정복자의 날개':''}}
+/* 10층 돌파 보상: 자동 도전 — 켜 두면 층을 깰 때마다 3초 뒤 다음 층에 저절로 도전(실패·입장권 없음·100층이면 멈춤). 켜짐은 기기에 저장 */
+const TW_AUTO=10,twAutoOk=()=>TW().best>=TW_AUTO||!!TW().got[TW_AUTO];let twAuto=localStorage.getItem('sm-twauto')==='1',twAutoIv=0;
 function twAutoClr(){clearInterval(twAutoIv);twAutoIv=0}
 function twAutoBtn(){return twAutoOk()?`<button class="twauto${twAuto?' on':''}" id="twAuto" type="button" aria-pressed="${twAuto}">🔁 자동 도전 <b>${twAuto?'켜짐':'꺼짐'}</b></button>`:`<button class="twauto lock" type="button" disabled title="${TW_AUTO}층을 처음 깨면 열려요">🔒 자동 도전 <small>${TW_AUTO}층 돌파 보상</small></button>`}
 function twRwTxt(r){return `강화권 ${r.tk} · 조각 ${r.fr} · 골드 ${fmtN(r.g)}${r.sp?' · '+r.sp:''}`}
@@ -11379,7 +11723,7 @@ function renderTower(){const box=$('towerBody');if(!box)return;const t=twSync(TW
     box.innerHTML=`<div class="twgate"><img src="../img/tower/gate.webp" alt="밤하늘로 솟은 시험의 탑"><div class="twgin">
       <h2>${pi('tower',2)} 시험의 탑</h2><button type="button" class="ghost" data-season>시즌 ${2*t.cycle-1}·${2*t.cycle} 공동 진행 · ${towerNext(t.cycle)}에 1층부터 다시 시작 ↗</button><p>내 캐릭터가 검을 들고 통로를 달리며 <b>${TW_T}초 안에 ${TW_N}마리</b>를 알아서 베어요. 못 깨면 능력을 올려 다시! 10층마다 강한 미니보스!</p>
       <div class="twpills">${twPills()}</div>
-      <p class="twget">✏️ 문제 <b>10개</b> 맞힐 때마다 입장권 1장 · 오늘 <b>${t.tkn}</b>/${TW_DAY}장 받음 · 다음 입장권까지 정답 <b>${10-t.tkc}</b>개</p>
+      <p class="twget">✏️ 문제 <b>3개</b> 맞힐 때마다 입장권 1장 · 오늘 <b>${t.tkn}</b>/${TW_DAY}장 받음 · 다음 입장권까지 정답 <b>${3-Math.min(t.tkc,2)}</b>개</p>
       ${t.high>=TW_MAX?'<p class="twnext">👑 100층 정복!</p>':`<p class="twnext">🎁 다음 돌파 보상 · <b>${nf}층</b> · ${twRwTxt(twRw(nf))}</p>`}
       ${twLocked()?`<div class="twlock"><b>${pi('lock2',1)} 검을 +${TW_REQ}까지 강화하면 들어갈 수 있어요!</b><div class="twlbar"><i style="width:${Math.min(100,(+S.best||0)/TW_REQ*100)}%"></i><span>최고 기록 +${+S.best||0} / +${TW_REQ}</span></div><small>입장권은 지금부터 미리 모아 둘 수 있어요.</small></div>`:`<button class="btn twenter" id="twEnter" type="button">${pi('door')} 탑에 들어가기</button>`}</div></div>`;return}
   const f=t.f,boss=f%10===0;
@@ -11393,6 +11737,7 @@ function renderTower(){const box=$('towerBody');if(!box)return;const t=twSync(TW
      <span class="twhint" id="twHint"></span></div>
    <div class="twshop" id="twShop"></div>
    <div class="twstats" id="twStats"></div>
+   <div class="gr"><button class="guildBtn" id="twRefund">능력치 무료 초기화 · 메달 ${gSpend(t.lv)}개 반환</button>${test?'<button class="guildBtn" data-guild="0">각성 시련</button>':''}<small>실패해도 입장권 소모 · 실패 보정 없음</small></div>
    <details class="twms"><summary>${pi('gift')} 10층마다 돌파 보상 (이번 탑에서 층별 한 번 · 두 시즌마다 갱신)</summary><div class="twmsl">${[10,20,30,40,50,60,70,80,90,100].map(x=>`<div class="${t.got[x]===t.cycle?'done':''}"><b>${x}층</b>${twRwTxt(twRw(x))}${t.got[x]===t.cycle?' ✅':''}</div>`).join('')}</div></details>
   </div>`;
   twSetup();twPaint()}
@@ -11400,7 +11745,7 @@ function twPaint(){const t=TW(),s=twStat(),f=t.f;
   const sh=$('twShop');if(sh)sh.innerHTML=TW_UP.map(u=>{const lv=t.lv[u.k],mx=lv>=u.max,c=twCost(u),off=mx||t.med<c||twRun;return `<button class="twcard${mx?' mx':''}" type="button" data-twup="${u.k}" ${off?'aria-disabled="true"':''}><span class="ic">${pi(u.ic,2)}</span><span class="nm">${u.nm}</span><span class="lv">Lv.${lv}/${u.max}</span><span class="d">${u.d}</span><span class="pr">${mx?'최대':`${pi('coin')} ${fmtN(c)}`}</span></button>`}).join('');
   const hp=[...Array(TW_N)].reduce((a,_,i)=>a+twHp(f,i),0),move=TW_N*s.mvT,est=s.dmg*(1+s.crit)*s.aps*Math.max(0,s.time-move);
   const st=$('twStats');if(st)st.innerHTML=`<span>${pi('sword')} 한 번 <b>${s.dmg.toFixed(1)}</b></span><span>${pi('bolt')} 초당 <b>${s.aps.toFixed(1)}</b>번</span><span>${pi('boot')} 한 칸 <b>${s.mvT.toFixed(2)}</b>초</span><span>${pi('crit')} 치명타 <b>${Math.round(s.crit*100)}%</b></span><span>${pi('clock')} <b>${s.time}</b>초</span><span>${pi('pierce')} 관통 <b>${s.pierce}</b>마리</span><span class="w">이 층 몹 체력 합계 <b>${fmtN(hp)}</b> · 내 예상 총 데미지 ≈ <b>${fmtN(est)}</b> ${est>=hp?'<em class="ok">해볼 만해요!</em>':'<em class="no">조금 부족해요. 능력을 올려 보세요</em>'}</span>`;
-  const g=$('twGo');if(g)g.disabled=twNoTk(t)||twRun;
+  const refund=$('twRefund');if(refund){refund.textContent='무료 재분배 · 메달 '+gSpend(t.lv)+'개 전액 반환';refund.disabled=twRun||!gSpend(t.lv)}const g=$('twGo');if(g)g.disabled=twNoTk(t)||twRun;
   const h=$('twHint');if(h){const nf=Math.min(TW_MAX,Math.ceil((t.high+1)/10)*10);h.innerHTML=twNoTk(t)?`${pi('ticket')} 입장권이 없어요. 문제를 풀면 받아요!`:t.high>=TW_MAX?'👑 100층 정복!':`${pi('gift')} <b>${nf}층</b> 돌파 보상: ${twRwTxt(twRw(nf))}`}
   const pills=document.querySelector('.twdg .twpills');if(pills)pills.innerHTML=twPills()}
 /* 전투 — 뒤에서 보는 통로(예시): 캐릭터가 앞으로 달리며 몹이 있는 자리(왼쪽·가운데·오른쪽)로 옮겨 가 알아서 베어요.
@@ -11521,7 +11866,7 @@ function tw3Slash(m,cr){const x=m.lane*tw3.lw;tw3.fx.push({k:'sl',x,z:m.z,y:m.bo
 function twRunUI(on){const d=document.querySelector('.twdg');if(d)d.classList.toggle('running',on)}
 function twStart(){const t=TW();if(t.cycle!==towerCycle()){twSync(t);renderTower();return}if(twRun||twNoTk(t))return;if(!twFree()){t.tk--;save()}twRun=true;twRunUI(true);twPaint();twExitLbl();let n=3;$('twCd').textContent=n;
   twCdIv=setInterval(()=>{n--;if(n>0)$('twCd').textContent=n;else{clearInterval(twCdIv);$('twCd').textContent='GO!';setTimeout(()=>{const c=$('twCd');if(c)c.textContent=''},500);twGo2()}},700)}
-function twGo2(){const s=twStat();twLeft=s.time;twCdA=0;twPend=null;twMvS=0;twAtS=0;twLast=performance.now();twRaf=requestAnimationFrame(twTick)}
+function twGo2(){gStrikes=0;const s=twStat();twLeft=s.time;twCdA=0;twPend=null;twMvS=0;twAtS=0;twLast=performance.now();twRaf=requestAnimationFrame(twTick)}
 function twHit(i,d,crit){const m=twMobs[i];if(!m||m.hp<=0)return;if(test&&SU.oneKill)d=Math.max(d,m.hp);m.hp-=d;m.hit=.18;
   tw3.fx.push({k:'n',x:m.lane*tw3.lw+(Math.random()-.5)*.1,z:m.z,y:m.boss?1:.6,t:0,d:.8,cr:crit,s:(crit?'치명타 ':'')+fmtN(Math.round(d))});
   if(m.hp<=0){m.dead=0;const mi=$('twMini');if(mi&&mi.children[i])mi.children[i].classList.add('d')}}
@@ -11531,7 +11876,7 @@ function twTick(now){if(!$('twCv')){twRun=false;return}const dt=Math.min(.05,(no
     if(dz>.004||Math.abs(dx)>.004){tw3.z+=Math.max(0,Math.min(dz,dt/s.mvT));tw3.x+=Math.sign(dx)*Math.min(Math.abs(dx),dt*2*tw3.lw/s.mvT);twMvS+=dt;tw3.run=1;twPend=null;twCdA=Math.min(twCdA,.05)}
     else{tw3.run=0;twCdA-=dt;twAtS+=dt;
       if(twPend){twPend.at-=dt;if(twPend.at<=0){const q=twPend;twPend=null;tw3Slash(m,q.cr);twHit(twTgt,q.d,q.cr);for(let k=1;k<=s.pierce;k++)if(twMobs[twTgt+k])twHit(twTgt+k,q.d*.3,false)}}
-      if(twCdA<=0&&!twPend){twCdA+=1/s.aps;const cr=Math.random()<s.crit,dur=Math.max(.2,.9/s.aps);tw3.atk=0;tw3.atkD=dur;twPend={at:dur*.16,d:s.dmg*(cr?2:1),cr}}}}
+      if(twCdA<=0&&!twPend){twCdA+=1/s.aps;const cr=Math.random()<s.crit,dur=Math.max(.2,.9/s.aps);tw3.atk=0;tw3.atkD=dur;gStrikes++;const proc=(s.skill===0&&Math.random()<.1)||(s.skill===4&&gStrikes%5===0);twPend={at:dur*.16,d:s.dmg*(cr?2:1)*(proc?3:1),cr}}}}
   tw3.acc=(tw3.acc||0)+dt;if(!LITE||tw3.acc>=.03*tw3.spd){tw3Draw(tw3.acc);tw3.acc=0}$('twTfill').style.width=Math.max(0,twLeft/s.time*100)+'%';$('twTtxt').textContent=Math.max(0,twLeft).toFixed(1)+'초';$('twTbar').classList.toggle('low',twLeft<8);
   if(twTgt>=TW_N||twLeft<=0){tw3.run=0;twEnd(twTgt>=TW_N);return}twRaf=requestAnimationFrame(twTick)}
 if(window.__smTest)window.__smTest.tw3=o=>{Object.assign(tw3,o||{});tw3Draw(0);return {z:tw3.z,x:tw3.x,n:twMobs.length}};
@@ -11556,8 +11901,8 @@ function twEnd(win){twRun=false;twRunUI(false);twExitLbl();twHero.classList.remo
         if(n<=0){twAutoClr();const tt=TW();if(twNoTk(tt))return;r.classList.remove('on');tt.f=Math.min(TW_MAX,tt.f+1);save();renderTower();twStart()}},1000)}
     $('twResIn').prepend(bx)}
   $('twRes').classList.add('on');twPaint()}
-function twExitLbl(){const b=$('twExit');if(!b)return;b.innerHTML=twRun?`${pi('close')} 도전 그만두기`:`${pi('door')} 탑에서 나가기`;b.classList.toggle('quit',twRun)}
-function twAbort(){cancelAnimationFrame(twRaf);clearInterval(twCdIv);twRun=false;twRunUI(false);twExitLbl();twSetup();twPaint();const h=$('twHint');if(h)h.innerHTML='🏳️ 도전을 그만뒀어요. 입장권 1장은 사용됐어요.'}
+function twExitLbl(){const b=$('twExit');if(!b)return;b.innerHTML=twRun?`✕ 도전 그만두기`:`${pi('door')} 탑에서 나가기`;b.classList.toggle('quit',twRun)}
+function twAbort(){cancelAnimationFrame(twRaf);clearInterval(twCdIv);twRun=false;twRunUI(false);twExitLbl();if(!$('twCv'))return;$('twCd').textContent='';twSetup();twPaint();const h=$('twHint');if(h)h.textContent='🏳️ 도전을 그만뒀어요.'+(twFree()?'':' 입장권 1장은 사용됐어요.')}
 /* 입장 연출: 어두워지고 → 탑 문이 열리며 → 복도가 밝아져요 */
 function twGoFx(cb,out){if(twGoing)return;twGoing=true;const o=document.createElement('div');o.className='bossgo twgo-fx'+(out?' out':'');
   o.innerHTML=out?'<div class="bgt"><small>탑을 나가는 중…</small></div>':`<div class="bgdoor"><i class="l"></i><i class="r"></i><div class="bgeye"><img src="../img/tower/hall.webp" alt=""></div></div><div class="bgt"><b>🗼 시험의 탑</b><small>${TW().f}층으로 올라가는 중…</small></div>`;
@@ -11571,6 +11916,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.id==='twAutoStop'){twAuto=false;localStorage.setItem('sm-twauto','0');twAutoClr();const x=document.querySelector('.twautobar');if(x)x.remove();const a=$('twAuto');if(a)a.outerHTML=twAutoBtn();return}
   if(/^twRes|^twExit$/.test(b.id))twAutoClr();
   if(twRun&&b.id!=='twSpd')return;
+  if(b.id==='twRefund'){twAutoClr();gReset();twSetup();twPaint();return}
   if(b.id==='twPrev'&&t.f>1){t.f--;renderTower()}
   if(b.id==='twNext'&&t.f<twTop()){t.f++;renderTower()}
   if(b.id==='twPrev10'&&t.f>1){t.f=Math.max(1,t.f-10);renderTower()}
@@ -11642,7 +11988,7 @@ function renderBoss0(){
     </div></div>${side}</div>${tw?'':essShopHTML()}`;
     return;
   }
-  const L=S.w.L,dm=bossDmgOf(L),p=st.left/st.hp*100;
+  const L=S.w.L,dm=gBoss(L),p=st.left/st.hp*100;
   box.innerHTML=bossAdmBar()+`<div class="bwrap"><div class="barena" id="bArena"><div class="bgl"></div>
     <div class="bname"><div class="nm">${b.ic} ${esc(b.nm)} <small>${f.i%4+1}주차 주간 보스</small></div><div class="bhp"><i class="trail" id="bTrail" style="width:${p}%"></i><i class="bar" id="bBar" style="width:${p}%"></i><span id="bHpT">${fmtN(st.left)} / ${fmtN(st.hp)}</span></div></div>
     <div class="bboss" id="bBoss"><div class="sh"></div><div class="body"><img src="../img/boss/${b.k}.webp" alt="${esc(b.nm)}"><div class="core"></div></div></div>
@@ -11696,7 +12042,7 @@ async function bossAttack(){
   const me1=$('bMe'),ar=$('bArena').getBoundingClientRect(),mr=me1.getBoundingClientRect();
   me1.style.setProperty('--dx',(mr.left+mr.width/2-(ar.left+ar.width/2))+'px');me1.style.setProperty('--dy',(mr.top-(ar.top+(ar.width<500?140:110)))+'px');
   me1.classList.remove('go');void me1.offsetWidth;me1.classList.add('go');bossPaintHp();
-  const L=S.w.L,crit=Math.random()<.15,d=test&&SU.oneKill?Math.max(1,bossState().left):Math.round(bossDmgOf(L)*(.9+Math.random()*.2)*(crit?2:1));
+  const L=S.w.L,crit=Math.random()<.15,d=test&&SU.oneKill?Math.max(1,bossState().left):Math.round(gBoss(L)*(.9+Math.random()*.2)*(crit?2:1));
   let ok=true,why='';const w=bossWrite(d).catch(e=>{ok=false;bossErr=e;why=(e&&e.code||'err').replace(/^firestore\//,'')});
   await wait(380);
   const arE=$('bArena');if(!arE){bossBusy=false;return}
@@ -12035,7 +12381,7 @@ function answer(ok,given){
     const tier=c>=21?2:c>=11?1:0,okUnit=comboUnitOK(u);
     if(tier&&okUnit){g+=tier;notes.push(`${c}콤보: 강화권 +${tier}장 더`);tags.push(`강화권 +${tier} 더`)}
     if(c%5===0){g++;notes.push(`${c}연속 보너스!`);tags.push('보너스 +1')}
-    S.tk+=g;showCombo(c,tier,tags);if(twEarn())notes.push('🗼 탑 입장권 +1');
+    gProg();S.tk+=g;showCombo(c,tier,tags);if(twEarn())notes.push('🗼 탑 입장권 +1');
     fb.className='feedback ok';fb.textContent=`정답! 강화권 +${g}${notes.length?' · '+notes.join(' · '):''}`;
   }else if(S.combo>=3&&S.shield>0){S.shield--;fb.className='feedback bad';fb.innerHTML=`아쉬워요. 정답은 ${cur.ans} · <span style="color:#74c0fc">🛡️ 콤보 방패가 ${S.combo}콤보를 지켜줬어요 (남은 방패 ${S.shield}개)</span>`}
   else{if(S.combo)$('combo').classList.remove('show');S.combo=0;fb.className='feedback bad';fb.innerHTML=`아쉬워요. 정답은 ${cur.ans}`}
@@ -12074,6 +12420,7 @@ $('f').addEventListener('submit',e=>{
 });
 // 강화 한 번: 결과 'up'·'keep'·'ward'·'boom' (못 하면 null). 5장·10장·연속 강화가 이걸 여러 번 불러요
 async function hitOnce(){
+  if(test&&!busy&&gBlock(S.w.L))return gStop();
   const w=S.w;if(busy||w.lk||(!test&&S.tk<1))return null;
   const hm=curHam(),pFree=hEff('free'),pDbl=hEff('double'),freeHit=!test&&pFree&&Math.random()<pFree;
   sellArm=false;busy=true;$('hammer').disabled=true;$('sellNow').disabled=true;if(!test&&!freeHit){S.tk--;$('tk').textContent=S.tk}
@@ -12085,8 +12432,8 @@ async function hitOnce(){
   playHFX(hm.id||'wood');hamLoad(hm.id||'wood');
   sw.classList.remove('broken');replay(sw,'hit');
   if(roll<o.up){
-    const dbl=pDbl&&Math.random()<pDbl,nl=w.L+(dbl?2:1);S.fails=0;
-    if(dbl)setTimeout(()=>flash(`용의 일격! +2강 → +${nl}`,'#7ee8ff'),900);
+    const dbl=pDbl&&Math.random()<pDbl,nl=w.L+(dbl&&!(test&&gBlock(w.L+1))?2:1);S.fails=0;
+    if(nl===w.L+2)setTimeout(()=>flash(`용의 일격! +2강 → +${nl}`,'#7ee8ff'),900);
     if(gOf(nl)>gOf(w.L)){sparks(26);await morph(()=>{S.w.L=nl;S.best=Math.max(S.best,nl)},true,`변신! ${gname(gOf(nl))}`);busy=false;render();return 'up'}
     w.L=nl;S.best=Math.max(S.best,nl);sparks(26);flash(`강화 성공! +${nl}`,'#ffd27a');res='up';
   }
@@ -12178,10 +12525,10 @@ document.addEventListener('click',e=>{
   const id=e.target.id;
   if(id==='clearSel'){sel=[];renderShelf()}
   if(id==='lockSel'&&sel.length===1){const x=S.inv[sel[0]];if(!x)return;if(x.lk)delete x.lk;else x.lk=true;renderShelf();save();$('invMsg').textContent=x.lk?`${wname(x.L)}을(를) 잠갔어요. 팔거나 합칠 수 없어요.`:`${wname(x.L)}의 잠금을 풀었어요.`;return}
-  if(mw){const i=+mw.dataset.mw,x=S.inv[i],L=S.w.L;if(!canMerge(x,S.w))return;
+  if(mw){const i=+mw.dataset.mw,x=S.inv[i],L=S.w.L;if(!canMerge(x,S.w))return;if(test&&gBlock(L))return gStop();
     const nl=L+1,up=gOf(nl)>gOf(L);
     morph(()=>{S.inv.splice(i,1);S.w={L:nl};S.fails=0;S.best=Math.max(S.best,nl);sel=[]},up,up?`변신! ${gname(gOf(nl))}`:`합성 성공! +${nl}`)}
-  if(id==='swapW'&&sel.length===1){const i=sel[0],t=S.inv[i];morph(()=>{S.inv[i]={...S.w};S.w=t;S.fails=0;sel=[]},false,wname(t.L))}
+  if(id==='swapW'&&sel.length===1){const i=sel[0],t=S.inv[i];morph(()=>{S.inv[i]={...S.w};delete t.side;S.w=t;S.fails=0;sel=[]},false,wname(t.L))}
   const pv=e.target.closest('[data-pvbg]');
   if(pv){previewBg=pv.dataset.pvbg;renderShop();return}
   if(e.target.closest('#sndBtn')){sndOn=!sndOn;try{localStorage.setItem('forge-snd',sndOn?'1':'0')}catch(x){}paintSnd();if(sndOn){sfxBoomTest();hamLoad(curHam().id)}return}
@@ -12251,7 +12598,7 @@ document.addEventListener('click',e=>{
     const g0=S.gold;sellFly(slot,got).then(()=>{S.inv.splice(i,1);S.gold+=got;sel=[];busy=false;render();save();goldCount(g0,S.gold);
       $('invMsg').textContent=`${wname(x.L)}을(를) 팔아서 ${got.toLocaleString('ko-KR')}골드를 받았어요.`})}
   if(id==='mergeW'&&sel.length===2){
-    const [i,j]=sel,a=S.inv[i],b=S.inv[j];if(!canMerge(a,b))return;
+    const [i,j]=sel,a=S.inv[i],b=S.inv[j];if(!canMerge(a,b))return;if(test&&gBlock(a.L))return gStop();
     const nw={L:a.L+1},old={...S.w},keepOld=old.L>0,up=gOf(nw.L)>gOf(a.L);
     morph(()=>{S.inv=S.inv.filter((_,k)=>k!==i&&k!==j);if(keepOld)S.inv.push(old);S.w=nw;S.fails=0;S.best=Math.max(S.best,nw.L);sel=[]},
       true,up?`변신! ${gname(gOf(nw.L))}`:`합성 성공! +${nw.L}`)
@@ -12324,7 +12671,7 @@ function suBuild(){let p=$('suPanel');if(p)return p;
   const unitOpts=grades.map(g=>`<optgroup label="${g}학년">${UNITS.filter(u=>u.sem[0]===g&&GEN[u.id]).map(u=>`<option value="${u.id}">${u.sem} ${esc(u.name)}${WP[u.id]?' 📝':''}</option>`).join('')}</optgroup>`).join('');
   const cosOpts=k=>`<option value="">(안 입음)</option>`+COS.filter(c=>c.slot===k).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
   p.innerHTML=`<div class="suhd"><b>🛠 슈퍼 패널</b><button type="button" id="suMin" title="접기">— 접기</button><button type="button" id="suClose" title="닫기">✕</button></div>
-  <p class="sunote">테스트 모드 안에서만 바뀌어요. 저장·랭킹·학생 통계에 안 들어가고, 「테스트 끝내기」를 누르면 원래 기록으로 돌아가요. <button class="sb" type="button" id="suEnd">테스트 끝내기</button></p>
+  <button id="guildLaunch" type="button" class="guildBtn" data-guild="0">⚔ 검의 모험단 · 시련 / 쌍검 / 원정 / 레이드 / 방문</button><p class="sunote">테스트 모드 안에서만 바뀌어요. 저장·랭킹·학생 통계에 안 들어가고, 「테스트 끝내기」를 누르면 원래 기록으로 돌아가요. <button class="sb" type="button" id="suEnd">테스트 끝내기</button></p>
   <details open><summary>💰 재화</summary><div class="subd">${SU_CUR.map(([k,n,mx])=>`<div class="surow"><span>${n}</span><input type="number" min="0" max="${mx}" data-sucur="${k}"><button class="sb g" type="button" data-suset="${k}">적용</button><button class="sb" type="button" data-sumax="${k}">최대</button></div>`).join('')}
    <div class="surow"><button class="sb" type="button" id="suAllMax">모두 최대로</button></div></div></details>
   <details open><summary>⚔️ 무기 강화 단계</summary><div class="subd"><div class="surow"><span>지금 무기</span><input type="number" min="0" max="${SU_MAXL}" id="suL"><button class="sb" type="button" id="suLGo">바꾸기</button></div>
