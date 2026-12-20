@@ -1640,6 +1640,17 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 #guild .gDuel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #guild .gDuel canvas.champ{z-index:1}
 #guild .gDuel.hasHero .duelBlade{visibility:hidden}
+#guild .raidSlots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:720px;margin:0 auto 8px}
+#guild .raidSlots div{display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center;padding:4px 6px;border:2px solid #69472d;border-radius:6px;background:#2a1b12;line-height:1.25;transition:opacity .3s}
+#guild .raidSlots div img.gblade{grid-row:1/4;width:40px;height:44px}
+#guild .raidSlots div.on{border-color:#ffbc61;background:#4a2a12;box-shadow:0 0 8px #ffb04a88}
+#guild .raidSlots div.done{opacity:.45}
+#guild .raidSlots b{font-size:13px}
+#guild .raidSlots i{font-style:normal;color:#ffcf6a;font-size:11px;letter-spacing:-1px;white-space:nowrap}
+#guild .raidSlots s{text-decoration:none;color:#6b5040}
+#guild .raidSlots small{font-size:11px}
+@media(max-width:480px){#guild .raidSlots div{grid-template-columns:1fr;text-align:center;padding:3px}#guild .raidSlots div img.gblade{grid-row:auto;margin:0 auto;width:30px;height:32px}#guild .raidSlots b{font-size:12px}#guild .raidSlots i{font-size:9px}}
+#guild .gscene canvas.gPose{width:min(240px,62vw);height:auto;aspect-ratio:320/260;image-rendering:pixelated}
 #guild .artName{position:absolute;top:5%;left:50%;translate:-50% 0;font:clamp(13px,2.3vw,21px) "DNF Blade",sans-serif;color:#ffe6a8;white-space:nowrap;text-shadow:0 2px 4px #000;z-index:3}
 #guild .gscene .pairA{transform:rotate(32deg);margin-right:-48px}
 #guild .gscene .pairB{transform:rotate(-32deg)}
@@ -2383,7 +2394,7 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
 
 <script src="guardians/attacks.js?v=89"></script>
 <script src="guardians/motion.js?v=89"></script>
-<script src="guardians/duelist.js?v=89"></script>
+<script src="guardians/duelist.js?v=92"></script>
 <script>
 {
 const STEP=5,INV_MAX=10;
@@ -10779,8 +10790,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.7-test91';
+const APP_VER='1.17.7-test92';
 const PATCH=[
+ {v:'1.17.7-test92',d:'2026-12-20',items:[['연속 레이드에서 대장장이가 고른 검을 들고 달려들어 올려베기·내려치기·점프 공격을 하고, 8번 공격하면 물러나 다음 검으로 바꿔요. 아래 칸에서 지금 검과 남은 공격 횟수를 볼 수 있어요.','a']]},
  {v:'1.17.7-test91',d:'2026-12-20',items:[['쌍검, 원정대, 연속 레이드, 대장간 방문에 처음 들어갈 때 사용법을 알려 줘요. 각 메뉴에서 다시 볼 수도 있어요.','a']]},
  {v:'1.17.7-test90',d:'2026-12-20',items:[['각성 시련에 처음 들어가면 내 검에 맞는 준비 방법과 전투 규칙을 알려 줘요.','a']]},
  {v:'1.17.7-test89',d:'2026-12-20',items:[['각성 시련 수호자 여섯이 공격에 맞춰 다리를 구르고 날개와 꼬리를 움직여요.','a']]},
@@ -11608,10 +11620,45 @@ function gDrawBattle(b){
   }
   return
  }
- const d=$('guild');d.innerHTML='<header><h2>'+b.name+'</h2>'+gBtn('quit','도전 그만두기')+'</header><main><div class="gscene"><img id="gFighter" alt="전투 중인 검"><b>VS</b><img id="gMonster" alt="수호자"></div><div class="gr"><b id="gPhase"></b><b id="gTime"></b></div><progress id="gHP"></progress><div class="gr"><span id="gLog"></span>'+gBtn('speed','속도 ×1')+'</div></main>'
+ // 연속 레이드: 캐릭터가 고른 검을 들고 싸움(duelist.raid)
+ const L0=b.weapons[0];
+ $('guild').innerHTML='<header><h2>'+b.name+'</h2>'+gBtn('quit','도전 그만두기')+'</header><main><div class="gscene gDuel gRaid">'+
+  '<img id="gFighter" class="duelBlade" src="'+bladeImage(Math.min(60,gOf(L0)),true)+'" alt="출전한 검">'+
+  '<img id="gMonster" class="guardian" src="../img/boss/'+BOSSES[0].k+'.webp" alt="'+BOSSES[0].nm+'">'+
+  '<span class="artName" id="gBossName">'+BOSSES[0].nm+'</span></div><div class="raidSlots" id="gSlots"></div>'+
+  '<div class="gr"><b id="gPhase"></b><b id="gTime"></b></div><progress id="gHP"></progress><div class="gr"><span id="gLog"></span>'+gBtn('speed','속도 ×1')+'</div></main>';
+ b.wi=0;b.fxAt=-100;
+ if(window.duelist){
+  const layer=document.createElement('canvas');
+  layer.className='champ';layer.width=1280;layer.height=520;$('guild').querySelector('.gDuel').append(layer);
+  b.actor={layer,atlas:duelist.frames(S.wear),sword:$('gFighter'),tint:gv(gOf(L0)).glow||'#8ffcff'};
+ }
+}
+// 레이드 타격 시각(60Hz 걸음): 달려드는 시간 50, 타격 간격 25, 8번째 뒤 물러나 교대 +60
+const gRaidAt=n=>50+n*25+Math.floor(n/8)*60,G_SWAP=34;
+function gRaidW(b){let w=0;while(w<2&&b.hits>=8*(w+1)&&b.steps>=gRaidAt(8*w+7)+G_SWAP&&!(b.end&&b.hits<=8*(w+1)))w++;return w}
+function gSlots(b,w){
+ return b.weapons.map((L,n)=>{
+  const left=8-Math.max(0,Math.min(8,b.hits-8*n)),st=n<w?'done':n===w?'on':'';
+  return '<div class="'+st+'">'+gImg(L)+'<b>'+(n+1)+'번 검 +'+L+'</b><i>'+'◆'.repeat(left)+'<s>'+'◇'.repeat(8-left)+'</s></i><small>'+
+   (n<w?'교대 완료':n===w?(left?'공격 중 · '+left+'회 남음':'물러나는 중'):'대기 · 8회')+'</small></div>'}).join('')
+}
+function gRaidPaint(b,now){
+ const wi=gRaidW(b),L=b.weapons[wi];
+ if(b.wi!==wi){b.wi=wi;$('gFighter').src=bladeImage(Math.min(60,gOf(L)),true);if(b.actor)b.actor.tint=gv(gOf(L)).glow||'#8ffcff';b.painted=false}
+ const key=wi+':'+b.hits;
+ if(b.slotKey!==key){b.slotKey=key;$('gSlots').innerHTML=gSlots(b,wi)}
+ const a=b.actor;
+ if(!a||now-b.fxAt<(LITE?33:0)||(RM&&b.painted))return;
+ b.fxAt=now;
+ if(!a.atlas)a.atlas=duelist.frames(S.wear);
+ if(!a.atlas||!a.sword.naturalWidth)return;
+ duelist.raid(a.layer,$('gMonster'),a,{t:b.steps/60,at:n=>gRaidAt(n)/60,n:b.hits,w:wi,sw:G_SWAP/60,end:!!b.end,win:b.k>=b.enemies.length,hit:b.lastHit},LITE,RM);
+ a.layer.parentElement.classList.add('hasHero');b.painted=true
 }
 function gFinish(win){
  const b=gBattle;if(!b)return;
+ if(!b.r&&b.enemies.every(e=>e.hp<=0))win=true;
  gBattle=null;cancelAnimationFrame(gFrame);
  let message='';
  if(b.r){
@@ -11622,8 +11669,15 @@ function gFinish(win){
   else message=win?'세 수호자를 모두 물리쳤어요!':'검의 순서를 바꾸거나 더 강한 검으로 도전해 보세요.'
  }
  save();render();gShowLock();
- const record=b.r?'방어막 '+Math.min(4,b.k)+' / 4 · '+(win?'수호자 격파':'수호자 생존'):'처치 '+b.k+' / '+b.enemies.length;
- $('guild').innerHTML='<header><h2>'+b.name+'</h2>'+gBtn('close','닫기')+'</header><main><div class="gscene '+(win?'gwin':'')+'">'+gImg(b.r?b.r[0]:b.weapons[0])+'</div><h2>'+(win?'승리!':'도전 종료')+'</h2><p>'+message+'</p><p>'+record+' · '+(b.steps/60).toFixed(1)+'초</p>'+gBtn('again','돌아가기',true,true)+'</main>'
+ const lw=Math.min(2,Math.floor(Math.max(0,b.hits-1)/8)),lastL=b.r?0:b.weapons[lw];
+ const record=b.r?'방어막 '+Math.min(4,b.k)+' / 4 · '+(win?'수호자 격파':'수호자 생존'):'처치 '+Math.min(b.k,b.enemies.length)+' / '+b.enemies.length+' · 마지막 검 '+(lw+1)+'번 +'+lastL;
+ const atlas=!b.r&&window.duelist?(b.actor?.atlas||duelist.frames(S.wear)):null;
+ $('guild').innerHTML='<header><h2>'+b.name+'</h2>'+gBtn('close','닫기')+'</header><main><div class="gscene '+(win?'gwin':'')+'">'+(atlas?'<canvas class="gPose" width="320" height="260" aria-label="마지막 검을 든 대장장이"></canvas>':gImg(b.r?b.r[0]:lastL))+'</div><h2>'+(win?'승리!':'도전 종료')+'</h2><p>'+message+'</p><p>'+record+' · '+(b.steps/60).toFixed(1)+'초</p>'+gBtn('again','돌아가기',true,true)+'</main>';
+ if(atlas){
+  const cv=$('guild').querySelector('.gPose'),im=new Image();
+  im.onload=()=>duelist.pose(cv,{atlas,sword:im,tint:gv(gOf(lastL)).glow||'#8ffcff'},win);
+  im.src=bladeImage(Math.min(60,gOf(lastL)),true)
+ }
 }
 function gStart(r){
  if(gBattle||!test||twRun)return;
@@ -11645,13 +11699,15 @@ function gStart(r){
   if(!test||b!==gBattle)return;
   acc+=Math.min(120,now-last)*b.speed;last=now;
   while(acc>=1000/60){acc-=1000/60;gStep(b);if(b!==gBattle)return}
+  if(!b.r)gRaidPaint(b,now);
   const enemy=b.enemies[b.k];if(!enemy){gFrame=requestAnimationFrame(loop);return}
   if(b.prev!==b.k){
    b.prev=b.k;
    if(b.r){
     $('gPhase').textContent=GUARDIANS[b.r[1]]+(b.k<4?' · 방어막 '+(b.k+1)+' / 4':' · 최종 결전');
    }else{
-    $('gMonster').src='../img/boss/'+BOSSES[b.k].k+'.webp';
+    const m=$('gMonster');m.src='../img/boss/'+BOSSES[b.k].k+'.webp';m.alt=BOSSES[b.k].nm;
+    $('gBossName').textContent=BOSSES[b.k].nm;
     $('gPhase').textContent='수호자 '+(b.k+1)+' / '+b.enemies.length
    }
   }
@@ -11667,29 +11723,35 @@ function gStart(r){
     }
    }
   }
-  const wi=b.r?0:Math.min(2,Math.floor(b.hits/8));
-  if(b.wi!==wi){b.wi=wi;$('gFighter').src=bladeImage(Math.min(60,gOf(b.weapons[wi])))}
+  const wi=b.r?0:b.wi;
   $('gHP').max=enemy.max;$('gHP').value=Math.max(0,enemy.hp);
-  $('gTime').textContent=b.r?Math.max(0,b.stats.time-b.steps/60).toFixed(1)+'초':'검 '+(wi+1)+' · 내구도 '+(8-b.hits%8);
+  $('gTime').textContent=b.r?Math.max(0,b.stats.time-b.steps/60).toFixed(1)+'초':(wi+1)+'번 검 · 남은 공격 '+(8-Math.max(0,Math.min(8,b.hits-8*wi)))+'회';
   $('gLog').textContent=b.log+(b.r&&b.k<4?' · 방어막 내구도 ':' · 남은 체력 ')+Math.max(0,Math.ceil(enemy.hp));gFrame=requestAnimationFrame(loop)
  }
  gFrame=requestAnimationFrame(loop)
 }
 function gBlow(b,d,crit){
- b.enemies[b.k].hp-=d;b.log=(crit?'치명타! ':'피해 ')+Math.round(d);
- if(b.r&&b.actor)b.lastHit={at:b.steps/60,damage:Math.round(d),crit,side:b.lastHit?.side===1?-1:1};
+ b.enemies[b.k].hp-=d;b.hitStep=b.steps;b.log=(crit?'치명타! ':'피해 ')+Math.round(d);
+ const n=b.hits-1;
+ if(b.actor)b.lastHit={at:b.steps/60,damage:Math.round(d),crit,side:b.lastHit?.side===1?-1:1,k:b.r?0:(n%8===7?2:n%3)};
  else if(!RM&&!LITE)replay($('gFighter'),'hit')
 }
 // 일반 탑과 같은 이동, 선딜, 관통. 시련의 시간 계산은 표시 속도와 관계없이 60Hz 고정.
 function gStep(b){
  b.steps++;
- while(b.enemies[b.k]?.hp<=0)b.k++;
- if(b.k===b.enemies.length)return gFinish(true);
+ if(b.r)while(b.enemies[b.k]?.hp<=0)b.k++;
  if(!b.r){
-  if(b.hits>=24)return gFinish(false);
-  if(b.steps%25===1){const L=b.weapons[Math.floor(b.hits/8)],crit=Math.random()<.15;b.hits++;gBlow(b,Math.round((24+L*.82)*(crit?2:1)),crit)}
+  // 피해 공식·8회×3자루·순서는 그대로, 타격 시각만 연출에 맞춤(gRaidAt). 끝나면 잠깐 보여 주고 결과로.
+  // 처치한 보스는 마지막 타격 뒤 18프레임 동안 그대로 보여 주고 다음 보스로(새 보스엔 이전 피격 없음).
+  const dead=b.enemies[b.k]?.hp<=0;
+  if(dead&&b.steps>=(b.hitStep||0)+18){b.k++;b.lastHit=null;b.log=b.k<b.enemies.length?'수호자 처치! 다음 수호자 등장':'수호자를 모두 물리쳤어요!'}
+  if(b.end){if(b.steps>=b.end)gFinish(b.k>=b.enemies.length);return}
+  if(dead&&b.k<b.enemies.length&&b.enemies[b.k].hp<=0)return;
+  if(b.k>=b.enemies.length||b.hits>=24){b.end=b.steps+(RM?12:50);return}
+  if(b.steps>=gRaidAt(b.hits)){const L=b.weapons[Math.floor(b.hits/8)],crit=Math.random()<.15;b.hits++;gBlow(b,Math.round((24+L*.82)*(crit?2:1)),crit)}
   return
  }
+ if(b.k===b.enemies.length)return gFinish(true);
  const s=b.stats,dt=1/60,k=b.k,dx=(k===4?0:((50+2*k)%3-1)*.5)-b.x,dz=k+1-(k===4?.8:TW3_GAP)-b.z;
  if(dz>.004||Math.abs(dx)>.004){b.z+=Math.max(0,Math.min(dz,dt/s.mvT));b.x+=Math.sign(dx)*Math.min(Math.abs(dx),dt/s.mvT);b.next=null;b.cd=Math.min(.05,b.cd)}
  else{

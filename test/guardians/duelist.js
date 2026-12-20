@@ -119,5 +119,126 @@ window.duelist=(()=>{
   }
   c.restore()
  }
- return {frames,paint}
+ // ── 연속 레이드용 ──
+ function glowAt(c,px,py,r,color){
+  const g=c.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');c.fillStyle=g;c.fillRect(px-r,py-r,r*2,r*2)
+ }
+ // paint와 같은 손 좌표·그리는 순서로 캐릭터와 검을 그린다.
+ function hero(c,s,x,y,tilt,fi,rad,accent){
+  const sc=2.94;
+  c.save();c.translate(round(x),round(y));c.rotate(tilt);c.scale(sc,sc);
+  c.imageSmoothingEnabled=false;
+  const [gx,gy]=hand[fi],hx=gx-24,hy=gy-50;
+  c.drawImage(s.atlas,fi*48,0,48,64,-24,-62,48,64);
+  c.translate(hx,hy);c.rotate(rad-tilt);
+  c.imageSmoothingEnabled=true;
+  glowAt(c,0,-28,24,accent+'4b');
+  if(s.sword&&(s.sword.naturalWidth||s.sword.width))c.drawImage(s.sword,-28,-46,56,59.5);
+  c.rotate(tilt-rad);c.imageSmoothingEnabled=false;
+  if(rad<.15)c.drawImage(s.atlas,fi*48+12,20,24,21,12-gx,8-gy,24,21);
+  c.drawImage(s.atlas,fi*48+floor(gx)-1,floor(gy)+11,3,3,-1.5,-1.5,3,3);
+  c.restore()
+ }
+ // 0 올려베기 · 1 내려치기 · 2 점프 공격. 타격 순간(p=0)에 검이 수평 근처를 지난다.
+ const POSE=[[.45,2.55,1.57,-.35,.45],[.45,-.75,1.57,2.35,.45],[.45,-.95,1.57,2.5,.45]],KEY=[-.2,-.055,0,.055,.2];
+ function keyed(v,p){
+  p=max(KEY[0],min(KEY[4],p));
+  for(let i=0;i<4;i++)if(p<KEY[i+1]||i===3)return v[i]+(v[i+1]-v[i])*sm((p-KEY[i])/(KEY[i+1]-KEY[i]))
+ }
+ const kindOf=n=>n%8===7?2:n%3;
+ // q: t(게임 초), at(n)=n번째 타격 시각, n=친 횟수, w=들고 있는 검, sw=교대 시각(8번째 뒤), end, win, hit
+ function raid(cv,boss,s,q,low,still){
+  const c=cv.getContext('2d'),t=q.t,accent=s.tint,w=q.w;
+  c.setTransform(cv.width/640,0,0,cv.height/260,0,0);c.clearRect(0,0,640,260);
+  const X0=104,X1=326,last=q.n-1;
+  let go=q.at(8*w)-.5,arrive=q.at(8*w)-.2,retreat=Infinity;
+  if(q.end&&q.n<=8*w)go=arrive=Infinity;
+  if(q.n>=8*w+8)retreat=q.at(8*w+7)+.24;else if(q.end&&last>=0)retreat=q.at(last)+.24;
+  let x=X0,a=.45+.075*sin(6*t),tilt=.05*sin(5*t),fi=0,air=0,moving=false,dir=1,swing=null;
+  if(still){a=.45;tilt=0}
+  else if(t>=retreat){
+   const u=clamp((t-retreat)/.32);x=X1-(X1-X0)*sm(u);air=.32*sin(PI*u);moving=u<1;dir=-1;a=1.1-.6*u;
+   if(u>=1&&q.end){a=q.win?-.3+.06*sin(5*t):1.75;tilt=q.win?-.04:.1}
+  }else if(t>=arrive){
+   x=X1;let m=-1,p=0;
+   if(!q.end&&q.n<8*w+8&&t>=q.at(q.n)-.2){m=q.n;p=t-q.at(q.n)}
+   else if(last>=8*w&&t-q.at(last)<.2){m=last;p=t-q.at(last)}
+   if(m>=0){
+    const k=kindOf(m),v=POSE[k],lunge=sin(PI*clamp((p+.2)/.4));
+    a=keyed(v,p);fi=abs(p)<.11?3:0;x+=16*lunge;tilt+=[.1,.2,-.12][k]*lunge;
+    if(k===2){air=sin(PI*clamp((p+.2)/.32));x+=12*air}
+    swing={k,p,v}
+   }
+  }else if(t>=go){const u=(t-go)/(arrive-go);x=X0+(X1-X0)*sm(u);moving=true;tilt+=.16;a=.95}
+  const y=219-62*air-(moving?5*abs(sin(t*14)):0);
+  if(moving)fi=1+(floor(abs(x-X0)/19)%4);
+  c.save();
+  c.fillStyle='#090612a8';c.beginPath();c.ellipse(x,220,44-14*air,8,0,0,tau);c.fill();
+  if(!low&&!still){
+   for(let i=0;i<12;i++){
+    const u=(t*.44+i*.618)%1;c.globalAlpha=.32*sin(u*PI);
+    c.fillStyle='#ffcf76';c.fillRect(20+(i*157)%602+sin(7*u)*12,227-166*u,i%3+1,2)
+   }c.globalAlpha=1;
+   if(moving)for(let j=0;j<7;j++){
+    const u=(t*3+j/7)%1,dx=x-dir*(18+90*u);c.globalAlpha=(1-u)*.7;
+    c.strokeStyle=j%3?accent:'#fff4c7';c.lineWidth=1+j%3;c.beginPath();c.moveTo(dx,y-20-10*j);c.lineTo(dx-dir*50,y-20-10*j);c.stroke()
+   }c.globalAlpha=1
+  }
+  hero(c,s,x,y,tilt,fi,a,accent);
+  if(still){c.restore();boss.style.transform='';return}
+  // 검 빛깔 궤적: 손을 중심으로 칼끝이 지나간 부채꼴
+  if(swing&&swing.p>-.07&&swing.p<.14){
+   const a0=keyed(swing.v,swing.p-.08),fade=swing.p<.055?1:1-(swing.p-.055)/.085;
+   const [gx,gy]=hand[fi],hx=(gx-24)*2.94,hy=(gy-50)*2.94;
+   const px=x+hx*cos(tilt)-hy*sin(tilt),py=y+hx*sin(tilt)+hy*cos(tilt);
+   const R=swing.k===2?140:128,r0=a0-PI/2,r1=a-PI/2,ccw=r1<r0;
+   const band=low?[[R+2,R*.5]]:[[R+8,R*.35],[R+2,R*.6],[R-3,R*.84]];
+   band.forEach(([ro,ri],j)=>{
+    c.globalAlpha=max(0,fade)*(low?.8:[.45,.85,1][j]);
+    c.fillStyle=low?accent:[accent+'70',accent,'#fffde2'][j];
+    c.beginPath();c.arc(px,py,ro,r0,r1,ccw);c.arc(px,py,ri,r1,r0,!ccw);c.closePath();c.fill()
+   });c.globalAlpha=1
+  }
+  // 보스 피격
+  const h=q.hit,since=h?t-h.at:9,rec=since>=0&&since<.28?1-since/.28:0,big=h&&h.k===2?1.5:1;
+  boss.style.transform=rec?'translateX('+round(rec*7*big)+'%) rotate('+round(rec*5*big)+'deg)':'';
+  if(!low)boss.style.filter='drop-shadow(0 4px 5px #090518) brightness('+(1+rec*.9)+')';
+  if(rec>0){
+   const fx=470,fy=[148,122,150][h.k||0];
+   glowAt(c,fx,fy,46*rec*big,accent+'c0');
+   c.save();c.translate(fx,fy);c.rotate(-.22);
+   for(let j=0;j<4;j++){c.rotate(PI/2);c.fillStyle='#fffee0';c.beginPath();c.moveTo(-3*rec,0);c.lineTo(0,34*rec*big*(j%2?.6:1));c.lineTo(3*rec,0);c.fill()}c.restore();
+   if(!low)for(let i=0;i<10;i++){
+    const g=i*2.399,r=60*(1-rec)*(.4+(i%5)/5);
+    c.strokeStyle=i%2?accent:'#ffecaf';c.lineWidth=2;c.beginPath();c.moveTo(fx+r*cos(g),fy+r*sin(g));c.lineTo(fx+(r+10)*cos(g),fy+(r+10)*sin(g));c.stroke()
+   }
+  }
+  if(h&&since>=0&&since<.5){
+   const u=since/.5;c.globalAlpha=1-u*u;
+   const py=88-33*sin(PI*u*.8),px=486+h.side*30;
+   c.textAlign='center';c.font=(h.crit?26:21)+'px "DNF Blade",sans-serif';
+   c.strokeStyle='#241222';c.lineWidth=5;c.fillStyle=h.crit?'#ffcf45':'#fff7dc';
+   const label=(h.crit?'✦ ':'')+h.damage;c.strokeText(label,px,py);c.fillText(label,px,py);c.globalAlpha=1
+  }
+  // 다음 검으로 교대
+  if(w>0){
+   const d=t-(q.at(8*w-1)+q.sw);
+   if(d>=0&&d<.55){
+    const u=d/.55;c.globalAlpha=1-u;
+    glowAt(c,x+20,y-90,70+30*u,accent+'a0');
+    if(!low)for(let i=0;i<8;i++){const g=i*PI/4+u*2;c.fillStyle=i%2?accent:'#fffbe0';c.fillRect(x+20+cos(g)*(30+50*u)-2,y-90+sin(g)*(30+50*u)-2,4,4)}
+    c.textAlign='center';c.font='20px "DNF Blade",sans-serif';c.strokeStyle='#241222';c.lineWidth=5;c.fillStyle='#ffe6a8';
+    c.strokeText('검 교대!',x+10,y-178-10*u);c.fillText('검 교대!',x+10,y-178-10*u);c.globalAlpha=1
+   }
+  }
+  c.restore()
+ }
+ // 결과 화면: 마지막에 쓴 검을 든 모습
+ function pose(cv,s,win){
+  const c=cv.getContext('2d');c.setTransform(cv.width/320,0,0,cv.height/260,0,0);c.clearRect(0,0,320,260);
+  glowAt(c,175,120,110,s.tint+'40');
+  c.fillStyle='#090612a8';c.beginPath();c.ellipse(140,220,44,8,0,0,tau);c.fill();
+  hero(c,s,140,219,win?-.04:.08,0,win?-.3:1.75,s.tint)
+ }
+ return {frames,paint,raid,pose}
 })();
