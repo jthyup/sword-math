@@ -1633,6 +1633,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 #guild .gtiles img,#guild .gblade{width:86px;height:90px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 9px #ffc15e42)}
 #guild .gscene{display:flex;align-items:center;justify-content:center;gap:3%;padding:18px 10px;background:linear-gradient(#170d0755,#140905ad),url(../img/tower/hall.webp) center/cover;border:2px solid #84532d;border-radius:8px;min-height:150px;overflow:hidden}
 #guild .gscene img{width:clamp(70px,20vw,140px);height:132px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 7px #000)}
+#guild .gscene img.guardian{width:clamp(104px,31vw,170px);height:clamp(104px,31vw,166px);image-rendering:auto;filter:drop-shadow(0 4px 5px #090518)}
 #guild .gscene .pairA{transform:rotate(32deg);margin-right:-48px}
 #guild .gscene .pairB{transform:rotate(-32deg)}
 #guild .gscene .hit{animation:gstrike .23s ease}
@@ -10757,8 +10758,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.17.7-test85';
+const APP_VER='1.17.7-test86';
 const PATCH=[
+ {v:'1.17.7-test86',d:'2026-12-20',items:[['각성 시련에 층마다 다른 수호자 여섯이 등장해요.','a']]},
  {v:'1.17.7-test85',d:'2026-12-20',items:[['시험의 탑이 쉬워지고 정답 3개당 입장권 1장, 하루 15장, 10층 자동 도전, 무료 재분배를 지원해요.'],['슈퍼 패널의 검의 모험단에서 쌍검, 각성 시련, 검 원정대, 연속 레이드, 친구 대장간을 체험하세요.','a']]},
  {v:'1.17.7-test84',d:'2026-12-20',items:[['본 서버 1.17.7 기준으로 맞췄어요. +0부터 +300까지 검 61자루를 대장간과 강화 화면에서 확인할 수 있어요.','a']]},
  {v:'1.17.7',d:'2026-12-18',items:[['대장간 액자에 검이 온전히 들어오고 모루에서는 검이 더 크게 보여요. 검과 날개 그림을 받지 못하면 자동으로 다시 받아요.']]},
@@ -11372,6 +11374,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('bpModal')&&!$('b
    정답 3개당 입장권 1장(하루 15장, 최대 20장). 한 판 15초, 몹 5마리.
    메달로 탑 전용 능력을 사고(탑 안에서만 효과), 10층마다 처음 돌파하면 본게임 보상(강화권·조각·골드)을 받아요. */
 /* 시험판 모험단 — 전투와 원정은 테스트 모드의 복사본에만 적용 */
+const GUARDIANS={50:'태엽갑충 브론',60:'불사조 이그니스',70:'설원의 구미호 설아',80:'시간의 파수꾼 크로노',90:'심연의 눈 모르가',100:'천공의 검왕 아스테르'};
+const guardianSrc=f=>'guardians/g'+f+'.webp';
 const GS=[
  [210,50,100,2,825,[8,8,3,3,4,1]],
  [230,60,130,2,1082,[9,9,4,4,5,1]],
@@ -11460,9 +11464,9 @@ function gCan(r){
 function gGate(){
  const t=TW(),s=gData(),r=gNext(S.w.L+1)||gNext(0);
  const plan=r?Object.fromEntries(TW_UP.map((u,j)=>[u.k,r[5][j]])):null;
- const next=r?'<div class="gscene">'+gImg(S.w.L)+'<b>VS</b><img src="../img/boss/'+BOSSES[GS.indexOf(r)%4].k+'.webp" alt=""></div>':'';
+ const next=r?'<div class="gscene">'+gImg(S.w.L)+'<b>VS</b><img class="guardian" src="'+guardianSrc(r[1])+'" alt="'+GUARDIANS[r[1]]+'"></div>':'';
  return '<div class="gr"><h3>주검 +'+S.w.L+' · 역대 '+t.best+'층</h3>'+gBtn('tower','일반 탑으로')+'</div>'+next+
- (r?gBox('<div class="gr"><b>+'+r[0]+' 봉인 · '+r[1]+'층 수호자</b>'+gBtn('fight','도전 · 입장권 1장',gCan(r),true)+'</div><p>주검 +'+(r[0]-1)+' · 탑 '+r[1]+'층 돌파 · 보관함에 +'+r[2]+' 이상 '+(r[3]-1)+'자루</p><small>검은 소모되지 않아요. 시련에서는 주검과 탑 능력치만 적용돼요. 실패 보정 없음 · 입장권 '+t.tk+'장 남음</small>'):'<h3>모든 봉인이 풀렸어요!</h3>')+
+ (r?gBox('<div class="gr"><b>+'+r[0]+' 봉인 · '+r[1]+'층 '+GUARDIANS[r[1]]+'</b>'+gBtn('fight','도전 · 입장권 1장',gCan(r),true)+'</div><p>주검 +'+(r[0]-1)+' · 탑 '+r[1]+'층 돌파 · 보관함에 +'+r[2]+' 이상 '+(r[3]-1)+'자루</p><small>검은 소모되지 않아요. 시련에서는 주검과 탑 능력치만 적용돼요. 실패 보정 없음 · 입장권 '+t.tk+'장 남음</small>'):'<h3>모든 봉인이 풀렸어요!</h3>')+
  '<div class="gr"><b>메달 '+t.med+'개 · 투자 '+gSpend(t.lv)+'개</b>'+gBtn('reset','전액 돌려받기',!!gSpend(t.lv))+(r?gBtn('plan','추천 배분 · '+gSpend(plan)+'개',gSpend(t.lv)+t.med>=gSpend(plan)): '')+'</div>'+
  '<div class="gstats">'+TW_UP.map((u,j)=>gBtn('up'+j,u.nm+' '+t.lv[u.k]+' / '+u.max+'<br>'+(t.lv[u.k]===u.max?'최대':'메달 '+twCost(u)),t.lv[u.k]<u.max&&t.med>=twCost(u))).join('')+'</div>'+
  '<details class="guildBox"><summary>각성 여정 · '+s.passed.length+' / 6</summary>'+GS.map(([l,f,m,n])=>'<p>'+(s.passed.includes(l)?'✅':'🔒')+' +'+l+' · '+f+'층 · +'+m+' 이상 검 '+n+'자루 (주검 포함)</p>').join('')+'</details>'
@@ -11524,7 +11528,7 @@ function gStart(r){
  if(r){
   if(!gCan(r))return;
   const t=TW();t.tk--;save();
-  b.name=r[1]+'층 수호자 · +'+r[0]+' 시련';
+  b.name=r[1]+'층 '+GUARDIANS[r[1]]+' · +'+r[0]+' 시련';
   b.stats=twStat(true);b.weapons=[S.w.L];b.enemies=[1,1,1,1,4].map(n=>({hp:n*r[4],max:n*r[4]}));
   b.z=.15;b.x=0;b.cd=0;b.next=null;
  }else{
@@ -11542,8 +11546,11 @@ function gStart(r){
   if(b.prev!==b.k){
    b.prev=b.k;
    const pack=b.r&&b.k<4?TW_TH[GS.indexOf(b.r)%TW_TH.length][1]:null;
-   $('gMonster').src=pack?'../img/tower/mob/'+pack[b.k%pack.length]+'.webp':'../img/boss/'+BOSSES[b.r?GS.indexOf(b.r)%4:b.k].k+'.webp';
-   $('gPhase').textContent=(b.r&&b.k<4?'호위병 ':'수호자 ')+(b.k+1)+' / '+b.enemies.length
+   const guardian=b.r&&!pack,monster=$('gMonster');
+   monster.classList.toggle('guardian',!!guardian);
+   monster.src=pack?'../img/tower/mob/'+pack[b.k%pack.length]+'.webp':guardian?guardianSrc(b.r[1]):'../img/boss/'+BOSSES[b.k].k+'.webp';
+   monster.alt=guardian?GUARDIANS[b.r[1]]:pack?'호위병':'수호자';
+   $('gPhase').textContent=monster.alt+' '+(b.k+1)+' / '+b.enemies.length
   }
   const wi=b.r?0:Math.min(2,Math.floor(b.hits/8));
   if(b.wi!==wi){b.wi=wi;$('gFighter').src=bladeImage(Math.min(60,gOf(b.weapons[wi])))}
