@@ -61,8 +61,8 @@
       const s=staff();if(s){return op==='read'&&id.startsWith(sid(s)+'_w')}
       if(!u)return false;const me=st.docs['sm_students/'+u.uid];if(!me||!id.startsWith(sid(me)+'_w'))return false;if(op==='read')return true;if(op==='delete')return false;
       const old=st.docs[path];const ks=Object.keys(data);if(!ks.every(k=>['k','hp','dmg','by','last','lastN','killedAt'].includes(k)))return false;
-      if(!old)return Number.isInteger(data.dmg)&&data.dmg<=100000;
-      if(old.killedAt)return false;if(data.hp!==old.hp||data.k!==old.k)return false;if(!(data.dmg>old.dmg&&data.dmg<=old.dmg+100000))return false;
+      if(!old)return Number.isInteger(data.dmg)&&data.dmg<=400000;
+      if(old.killedAt)return false;if(data.hp!==old.hp||data.k!==old.k)return false;if(!(data.dmg>old.dmg&&data.dmg<=old.dmg+400000))return false;
       const ch=Object.keys(data.by).filter(k=>JSON.stringify(data.by[k])!==JSON.stringify((old.by||{})[k]));return ch.every(k=>k===u.uid)}
     if(col==='sm_rank'){
       const set=st.docs['sm_settings/class'];

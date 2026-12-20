@@ -216,12 +216,12 @@ service cloud.firestore {
         || (isStaff() && id.matches(tClsStr() + '_w[0-9]{8}'))
         || (signedIn() && exists(/databases/$(database)/documents/sm_students/$(request.auth.uid)) && id.matches(stuClsStr() + '_w[0-9]{8}'));
       allow create: if signedIn() && id.matches(stuClsStr() + '_w[0-9]{8}') && bossKeysOK() && notBlk()
-        && request.resource.data.dmg <= 100000 && request.resource.data.hp >= 600000 && request.resource.data.hp <= 20000000
+        && request.resource.data.dmg <= 400000 && request.resource.data.hp >= 600000 && request.resource.data.hp <= 20000000
         && request.resource.data.by.keys().hasOnly([request.auth.uid]);
       allow update: if signedIn() && id.matches(stuClsStr() + '_w[0-9]{8}') && bossKeysOK() && notBlk()
         && resource.data.get('killedAt', '') == ''
         && request.resource.data.hp == resource.data.hp && request.resource.data.k == resource.data.k
-        && request.resource.data.dmg > resource.data.dmg && request.resource.data.dmg <= resource.data.dmg + 100000
+        && request.resource.data.dmg > resource.data.dmg && request.resource.data.dmg <= resource.data.dmg + 400000
         && request.resource.data.by.diff(resource.data.by).affectedKeys().hasOnly([request.auth.uid]);
       allow delete: if isTeacher();
     }

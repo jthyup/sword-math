@@ -12,7 +12,7 @@ cur_w, prev_w = wk(now - dt.timedelta(hours=8)), wk(now - dt.timedelta(hours=8, 
 pm = dt.datetime.strptime(prev_w[1:], '%Y%m%d').replace(tzinfo=KST) + dt.timedelta(hours=8)   # 지난주 월요일 아침 8시
 i = round((dt.datetime.strptime(cur_w[1:], '%Y%m%d') - dt.datetime(2026, 11, 30)).days / 7)
 mult = lambda j: 1.2 ** (j % 4) * (1 + .2 * (j // 4))
-base = round(10 * 60000 * mult(i) / 1000) * 1000
+base = round(10 * 72000 * mult(i) / 1000) * 1000
 def seed(pg, docs):
     pg.evaluate("d=>{const o=JSON.parse(localStorage.__fbmock_store||'{\"users\":{},\"docs\":{}}');Object.assign(o.docs,d);localStorage.__fbmock_store=JSON.stringify(o)}", docs)
 def saved(pg, cond, t=10000):
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     b = browser(p)
     # ① 지난주에 하루 만에 잡은 반 → 이번 주 체력이 늘어요(최대 3배 × 보스 배수 차이)
     ctx, pg = page(b); pg.goto(U); pg.wait_for_timeout(600)
-    seed(pg, {f'sm_boss/c3_2_{prev_w}': {'k': 'tree', 'hp': 600000, 'dmg': 600001, 'by': {}, 'last': '', 'lastN': '', 'killedAt': (pm + dt.timedelta(hours=24)).isoformat()}})
+    seed(pg, {'sm_settings/c3_2': {'n': 10}, f'sm_boss/c3_2_{prev_w}': {'k': 'tree', 'hp': 600000, 'dmg': 600001, 'by': {}, 'last': '', 'lastN': '', 'killedAt': (pm + dt.timedelta(hours=24)).isoformat()}})
     signup(pg, '김가람', '1', '1111'); pg.wait_for_timeout(1500)
     pg.evaluate("__smTest.bt(3)"); pg.evaluate("__smTest.setBest(30)"); enter_attack(pg)
     want = min(20000000, max(base, round(600000 * 3 * mult(i) / mult(i - 1) / 1000) * 1000))

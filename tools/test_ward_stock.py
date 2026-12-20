@@ -53,7 +53,7 @@ with sync_playwright() as p:
     for lv in (199,200):
         pg.evaluate('lv=>__smTest.hm({w:{L:lv},tk:5,ward:1,highWard:1,tipBoom:true})',lv)
         if lv==200:
-            assert '+200부터는 부적이 작동하지 않아요' in pg.inner_text('#pity')
+            assert '초월 부적 조각' in pg.inner_text('#pity')
         pg.evaluate("""()=>{const old=Math.random;Math.random=()=>.99999;
             document.getElementById('hammer').click();Math.random=old}""")
         pg.wait_for_timeout(2600)
