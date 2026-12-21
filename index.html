@@ -133,7 +133,8 @@ body.lite .sparks.forgeBurst span{box-shadow:none}
 .hallArt img{width:42%;max-width:73px;image-rendering:pixelated}
 .hallArt svg{width:62%;max-width:116px;margin-left:-10%}
 .hallRow{padding:9px;border-top:1px solid #ffdb9c40}
-.hallRow b{flex:1;overflow-wrap:anywhere}.hallRow span:first-child{width:38px;color:#ffda82}
+.hall .pcname{max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:32px}.hallStar .pcname{text-align:center}
+.hallRow b{flex:1;min-width:0;overflow-wrap:anywhere}.hallRow span:first-child{width:38px;color:#ffda82}
 .hall .note{color:#dbbfa7;text-align:center;margin:14px 0 0}
 #rscBar.hallScope [data-rsc],#rscBar.hallScope #rscPick{display:none!important}
 @media(max-width:520px){.hallStar,.hallRow{font-size:13px}.hallNav b{font-size:16px}.hallStar small{font-size:11px}}
@@ -6281,11 +6282,11 @@ function profCard(d){const p=d.p&&typeof d.p==='object'?d.p:{},best=Math.max(0,M
    ${hm?`<div class="pchm"><img src="img/hm-${hm.id}.webp" alt=""><span>들고 있는 망치 <b>${esc(hm.name)}</b>${h2?` · 보조 <b>${esc(h2.name)}</b>`:''}</span></div>`:''}
    ${bd.length?`<div class="pcbd">${bd.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div></div>`}
 var rankExtra=[];
-function openPC(id,ctx){const list=(rankAll||[]).concat(rankRows||[],rankExtra),r=list.find(x=>x.id===id);if(!r)return;
+function openPC(id,ctx){const list=rtab==='hall'?(rankFeed?.rows||[]):(rankAll||[]).concat(rankRows||[],rankExtra),r=list.find(x=>x.id===id);if(!r)return;
   const f='wn_'+weekKey(),src=rankAll||rankRows,val=x=>Math.floor(+(rtab==='best'?x.best:x[f])||0),rk=src.filter(x=>val(x)>val(r)).length+1;
   const scope=rscope==='grade'?'학년':rscope==='class'?'반':isAdmin&&!rkSch()?'모든 학교':'학교';
   let who='';
-  if(isTeacher&&!me){ // 선생님에게만: 별명 바로 밑에 실제 학생 정보
+  if(rkStaff()){ // 선생님에게만: 별명 바로 밑에 실제 학생 정보
     const s=students.find(x=>x.id===id);
     who=r.t?'🧑‍🏫 선생님 계정':s?`🔒 ${esc(schName(s.school||'main'))} ${+s.grade||'?'}-${+s.cls||'?'}-${+s.no||'?'} <b>${esc(s.name||'')}</b> <button class="linkbtn" data-sd="${esc(s.id)}" data-pcsd="1">상세</button>`:'🔒 다른 반 학생 (이름은 담임만 볼 수 있어요)'}
   $('pcBody').innerHTML=`<button class="ghost pcx" id="pcClose">닫기</button>`+profCard({...r,who,wn:r.wk===weekKey()?r[f]:0,rk:ctx||`${scope} 랭킹 ${rk}등 · ${rtab==='best'?'최고 강화':'이번 주 맞힌 문제'} 기준`});
@@ -6411,7 +6412,7 @@ function renderProf(){const el=$('pfBody');if(!el)return;const p=S.prof;
    <p class="note" style="margin:0">바꾸면 바로 저장돼요. 실명, 학년·반, 정답률은 친구들에게 보이지 않아요.</p></div></div>`;
 }
 document.addEventListener('click',e=>{
-  const pc=e.target.closest('[data-pc]');if(pc){openPC(pc.dataset.pc);return}
+  const pc=e.target.closest('[data-pc]');if(pc){openPC(pc.dataset.pc,pc.dataset.hallContext);return}
   if(e.target.id==='pcClose'||e.target.id==='pcModal'){$('pcModal').hidden=true;return}
   const pf=e.target.closest('[data-pf]');if(pf&&!pf.disabled){const k=pf.dataset.pf,v=pf.dataset.v,p=S.prof;
     if(k==='medal'&&v!=='off'&&!medalList(S).includes(v))return;
@@ -10859,22 +10860,26 @@ function hallHTML(){
   if(rankRows===null)return '<p class="note">기록을 불러오지 못했어요. 탭을 다시 열어 주세요.</p>';
   if(!rankFeed?.rows)return '<p class="note">학교 기록을 불러오는 중…</p>';
   const n=hallSeason>0&&hallSeason<=last?hallSeason:last;
-  const rows=rankFeed.rows.filter(r=>!r.t&&r.school===school).map(r=>seasonEntry(r,'s'+n)).filter(Boolean)
+  const rows=rankFeed.rows.filter(r=>!r.t&&r.school===school).map(r=>{
+    const entry=seasonEntry(r,'s'+n);
+    return entry&&{...entry,id:r.id}
+  }).filter(Boolean)
     .sort((a,b)=>b.n-a.n||a.nick.localeCompare(b.nick,'ko'));
   let place=0;
   rows.forEach((v,i)=>{if(!i||v.n!==rows[i-1].n)place=i+1;v.place=place});
   const top=rows.filter(v=>v.place<=3),rest=rows.filter(v=>v.place>3&&v.place<=10);
+  const nickname=v=>`<b><button type="button" class="pcname" data-pc="${esc(v.id)}" data-hall-context="시즌 ${n} · 학교 ${v.place}등 · 당시 별명 ${esc(v.nick)}" title="현재 프로필 보기">${esc(v.nick)}</button></b>`;
   const podium=top.map((v,i)=>{
     const hero=heroURL(v.c);
     return `<div class="hallStar h${v.place}"><strong>${['','🥇','🥈','🥉'][v.place]} ${v.place}등</strong>
       <div class="hallArt">${hero?'<img src="'+hero+'" alt="">':''}<svg viewBox="-24 -46 176 185" aria-label="대표 검 +${v.L}">${swordSVG(gOf(v.L),v.L%STEP,'hall'+i,v.L,false)}</svg></div>
-      <b>${esc(v.nick)}</b><span>${v.n.toLocaleString('ko-KR')}문제</span><small>대표 검 +${v.L}</small></div>`
+      ${nickname(v)}<span>${v.n.toLocaleString('ko-KR')}문제</span><small>대표 검 +${v.L}</small></div>`
   }).join('');
   return `<section class="hall"><div class="hallNav"><button class="chip" data-hall="${n-1}" ${n<=1?'disabled':''} aria-label="이전 시즌">◀</button>
     <div><b>${esc(schools.find(s=>s.id===school)?.name||'우리 학교')} · 시즌 ${n}</b><small>${seasonSpan(n).txt} · 맞힌 문제 수</small></div>
     <button class="chip" data-hall="${n+1}" ${n>=last?'disabled':''} aria-label="다음 시즌">▶</button></div>
     ${top.length?'<div class="hallStars'+(top.length===3&&top[1].place===2&&top[2].place===3?' podium':'')+'">'+podium+'</div>':'<p class="note">이 시즌에 남아 있는 입상 기록이 없어요.</p>'}
-    ${rest.map(v=>`<div class="hallRow"><span>${v.place}등</span><b>${esc(v.nick)}</b><span>${v.n.toLocaleString('ko-KR')}문제</span></div>`).join('')}
+    ${rest.map(v=>`<div class="hallRow"><span>${v.place}등</span>${nickname(v)}<span>${v.n.toLocaleString('ko-KR')}문제</span></div>`).join('')}
     <p class="note">학교별 학생 10등까지 · 같은 점수는 공동 순위예요.</p></section>`
 }
 document.addEventListener('click',e=>{
@@ -10897,8 +10902,11 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.18.1';
+const APP_VER='1.18.2';
 const PATCH=[
+ {v:'1.18.2',d:'2026-12-21',items:[
+  ['명예의 전당에서 별명을 누르면 현재 공개 프로필과 그 시즌의 순위를 볼 수 있어요.'],
+  ['담임 선생님은 명예의 전당 프로필에서 우리 반 학생의 이름과 번호를 확인할 수 있어요.',true]]},
  {v:'1.18.1',d:'2026-12-20',items:[['슈퍼 패널에서 「튜토리얼 다시 보기」를 열면 학생용 안내와 지난 업데이트, 교사용 안내를 골라 다시 볼 수 있어요.',true]]},
  {v:'1.18.0',d:'2026-12-20',items:[
   ['대장간 메뉴 → 검의 모험단에서 각성 시련, 쌍검, 원정대, 연속 레이드와 대장간 방문을 만나 보세요. 각 메뉴에서 안내를 다시 볼 수 있어요.'],
