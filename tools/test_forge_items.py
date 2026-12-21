@@ -1,0 +1,47 @@
+from testlib import *
+with sync_playwright() as p:
+    b=browser(p)
+    ctx,pg=page(b)
+    pg.set_default_timeout(6000)
+    pg.emulate_media(reduced_motion='reduce')
+    pg.goto(serve(18847))
+    pg.wait_for_timeout(900)
+    signup(pg,'김시험','1','1111')
+    pg.evaluate("__smTest.hm({w:{L:80},tk:30,scroll:5,ward:3,highWard:1,tipBoom:true})")
+    def toggle(bit): pg.click(f'#forgeItems [data-bit="{bit}"]')
+    def up(): return float(pg.inner_text('#pUp').rstrip('%'))
+    stage(pg)
+    before=up()
+    for bit in (1,2,4,8): toggle(bit)
+    assert abs(before-up()-10)<.01
+    pg.wait_for_timeout(3300)
+    pg.reload()
+    pg.wait_for_timeout(1100)
+    if pg.is_visible('#liName'): login(pg,'김시험','1111')
+    pg.wait_for_timeout(1000)
+    stage(pg)
+    assert pg.locator('#forgeItems [aria-checked=false]').count()==4
+    pg.evaluate("Math.random=()=>0.001")
+    pg.click('[data-multi="5"]')
+    pg.wait_for_function("__smTest.ticketState().tk===25 && !document.querySelector('#hammer').disabled")
+    assert '5장' in pg.inner_text('#forgeItems')
+    toggle(1)
+    pg.click('#hammer')
+    pg.wait_for_timeout(1100)
+    assert '4장' in pg.inner_text('#forgeItems')
+    for level in (149,150):
+        pg.evaluate("lv=>{__smTest.hm({w:{L:lv}});Math.random=()=>.99999}",level)
+        assert 'OFF' in pg.inner_text('#pity')
+        pg.click('#hammer')
+        pg.wait_for_timeout(1200)
+        s=pg.evaluate('__smTest.ticketState()')
+        assert (s['L'],s['ward'],s['high'])==(0,3,1),s
+    for active in (False, True):
+        if active: toggle(8)
+        pg.evaluate("__smTest.hm({w:{L:202},guild:{passed:[],trip:null,prizes:[],halo:0,raid:false,asc:true,bits:0}})")
+        pg.click('#hammer')
+        pg.wait_for_timeout(1400)
+        assert pg.evaluate('__smTest.ticketState().L')==(201 if active else 0)
+        assert ('0개' if active else '1개') in pg.inner_text('#forgeItems [data-bit="8"]')
+    assert not pg.errs,pg.errs
+    print('OK')

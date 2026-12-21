@@ -231,6 +231,14 @@ body.testing .codexnote{display:inline}
 .rules>.card:first-child{grid-column:1/-1}
 .tiers svg{height:84px}
 .hammerdeco{position:absolute;left:55%;top:6%;width:42%;z-index:3;pointer-events:none}
+
+#forgeItems{position:absolute;z-index:6;top:9px;left:50%;transform:translateX(-50%);display:flex;gap:4px;width:min(500px,calc(100% - 16px))}
+#forgeItems button{flex:1;min-width:0;padding:3px 0;height:42px;font:14px/1.15 "Warhaven",sans-serif;background:#302016;color:#ffedc6;border:2px solid #bc9155;border-radius:6px;box-shadow:0 2px #130e09;white-space:nowrap}
+#forgeItems b{display:block;font-size:13px;color:#8df4a7}
+#forgeItems [aria-checked=false] b{color:#ff967e}
+#forgeItems button.idle{border-color:#68615b;background:#292625;color:#c6c2bc}
+#forgeItems button.idle b{color:#bfbab3}
+#forgeItems button:focus-visible{outline:3px solid white}
 .actrow{position:absolute;z-index:5;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:stretch}
 .actrow>button{width:100px}
 .actrow>.lockbtn{width:54px}
@@ -1766,6 +1774,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
     <button class="qfab" id="qFab" type="button">✏️ 문제 풀기<small>맞히면 강화권!</small></button>
     <div class="room" id="room"><canvas id="roomCv" aria-label="대장간: 화면을 누른 채 끌면 그쪽으로 걸어가요. 컴퓨터는 방향키"></canvas><div class="rplate" id="plSw">검 보관걸이</div><div class="rplate" id="plHm">망치 보관걸이</div><div class="rplate" id="plShop">상점</div><div class="rplate" id="plFrS">대표 검</div><div class="rplate" id="plFrH">주 망치</div><div class="rplate" id="plBoss">보스 던전</div><div class="rplate" id="plRank">랭킹</div><div class="rplate" id="plTower">시험의 탑</div><div class="rtitle" id="roomTtl" hidden></div><div class="roomjoy" id="roomJoy" hidden><i></i></div><div class="roomhint" id="roomHint">화면을 누른 채 끌면 그쪽으로 걸어가요 ◀ ▶</div><button class="roomgo" id="roomGo" type="button" hidden>⚒ 강화하기</button></div>
     <div class="lvl" id="lvl">+0</div>
+    <div id="forgeItems" role="group" aria-label="강화 아이템 자동 사용"></div>
     <div class="actrow"><button class="guildBtn" id="guildLock" data-guild="0" type="button"></button><button class="roombk" id="roomBack" type="button" hidden>◀ 대장간<small>대장간으로 돌아갑니다</small></button><button class="hammerbtn" id="hammer" aria-label="강화하기"><span class="hlabel"><span class="hl1">강화!</span><small class="hl2">강화권 <b id="tk">0</b>장</small><span class="hllk">🔒 잠김<small>잠금을 풀어야 강화</small></span></span></button><div class="multibtns" id="multiHit"><button type="button" data-multi="5" title="강화권 5장으로 5번 연달아 강화">5장 강화</button><button type="button" data-multi="10" title="강화권 10장으로 10번 연달아 강화">10장 강화</button><button type="button" data-multi="0" title="중지하기를 누르거나 검이 부서질 때까지 계속 강화">연속 강화</button></div><button class="sellbtn" id="sellNow"><span id="sellTxt">판매</span><small id="sellSub"></small></button><button class="sellbtn keepbtn" id="keepNow" type="button" title="작업대 검을 보관함에 넣고 새 나무 검으로 시작"><span>보관</span><small id="keepSub"></small></button><button class="lockbtn" id="lockW" aria-pressed="false" title="검 잠그기">🔓<small>잠금</small></button></div>
     <div class="tier"><span id="tierIdx">1단계 무기</span><b id="tierName">나무 검</b></div>
     <div class="swordbox">
@@ -3621,7 +3630,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={guild:null,w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',btReceipt:null,ess:0,bdN:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',medals:[],hall:[],ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,highWard:0,shield:0,wrong:[],daily:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[],lessons:[]};
+const def={forgeOff:0,guild:null,w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',btReceipt:null,ess:0,bdN:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',medals:[],hall:[],ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,highWard:0,shield:0,wrong:[],daily:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[],lessons:[]};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -3999,7 +4008,7 @@ function guildSaveKey(){
   const g=S.guild,q=g?.trip;
   return q?{...g,trip:{...q,done:q.done>=gGreat(q.i)?2:q.done>=GTRIPS[q.i][3]?1:0}}:g
 }
-const saveKey=()=>JSON.stringify([guildSaveKey(),S.best,S.frag,S.booms,S.inv,S.ham,S.ham2,S.hams,S.hamLv,S.bgs,S.wx,S.cos,S.wear,S.medals,S.prof.medal,S.srw,S.ward,S.highWard,S.shield,S.scroll,S.nick,S.ess,S.bt,S.btw,S.btReceipt,S.tw&&[S.tw.tk,S.tw.credit,S.tw.med,S.tw.best,S.tw.cycle,S.tw.high,S.tw.got,S.tw.lv],S.w.lk,S.lessons?.[0]?.a,S.wrong.filter(w=>w.done).map(w=>w.t)]);
+const saveKey=()=>JSON.stringify([guildSaveKey(),S.forgeOff,S.best,S.frag,S.booms,S.inv,S.ham,S.ham2,S.hams,S.hamLv,S.bgs,S.wx,S.cos,S.wear,S.medals,S.prof.medal,S.srw,S.ward,S.highWard,S.shield,S.scroll,S.nick,S.ess,S.bt,S.btw,S.btReceipt,S.tw&&[S.tw.tk,S.tw.credit,S.tw.med,S.tw.best,S.tw.cycle,S.tw.high,S.tw.got,S.tw.lv],S.w.lk,S.lessons?.[0]?.a,S.wrong.filter(w=>w.done).map(w=>w.t)]);
 function save(){
   if(test)return;
   if(mode==='local'){saveLocal();return}
@@ -4195,6 +4204,28 @@ function fromRaw(raw){
   return o;
 }
 const r1=v=>+(+v).toFixed(1);
+// 저장된 비트가 없으면 기존처럼 모두 자동 사용
+function forgeOn(bit){return !(S.forgeOff & bit)}
+function wardBit(l){return l>=ASC_MAX?0:l>=HIGH_WARD_MAX?8:l>=WARD_MAX?4:2}
+function forgeItems(l,o){
+  const strip=$('forgeItems'),ward=wardBit(l);
+  const rows=[[1,'강화 주문서',S.scroll,baseRate(l).up<100,'장'],[2,'일반 부적',S.ward,ward===2,'개'],[4,'고강 부적',S.highWard,ward===4,'개'],[8,'초월 부적',+!!S.guild?.asc,ward===8,'개']];
+  for(const [i,[bit,name,count,range,unit]] of rows.entries()){
+    const b=strip.children[i]||strip.appendChild(document.createElement('button'));
+    const on=forgeOn(bit),idle=!range||(bit!==1&&(o.ruin||!o.boom));
+    b.type='button';b.dataset.bit=bit;b.setAttribute('role','switch');b.setAttribute('aria-checked',String(on));
+    b.classList.toggle('idle',idle);
+    b.title=idle?'지금은 효과가 없어요. 미리 설정할 수 있어요.':name+' 자동 사용';
+    b.innerHTML=name+' '+count+unit+'<b>'+(on?'ON':'OFF')+(idle?' · 대기':'')+'</b>';
+  }
+  if(o.boom&&!o.ruin&&ward&&!forgeOn(ward))$('pity').textContent='⚠️ '+rows.find(r=>r[0]===ward)[1]+' OFF · 파괴되면 검을 잃어요.';
+}
+$('forgeItems').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-bit]');
+  if(!b||busy||multiRun)return;
+  S.forgeOff=(S.forgeOff||0)^Number(b.dataset.bit);
+  save();render();
+});
 function oddsOf(l,fails){
   const b=baseRate(l);let up=b.up,keep=b.keep,boom=b.boom;
   const real=typeof S!=='undefined',h=real?curHam():HAM[0],sh=real?subHam():null;
@@ -4202,7 +4233,7 @@ function oddsOf(l,fails){
   else{const cut=Math.min(.6,1-(1-(h.boomCut||0))*(1-((sh&&sh.boomCut)||0)/2));if(cut&&boom){const c=boom*cut;boom-=c;keep+=c}}
   const step=Math.max(h.pity||PITY_STEP,sh&&sh.pity?PITY_STEP+(sh.pity-PITY_STEP)/2:0);
   const bonus=Math.min(PITY_MAX,fails*step);
-  const sc=real&&S.scroll>0&&b.up<100?10:0,cb=real?colBonus():0;
+  const sc=real&&forgeOn(1)&&S.scroll>0&&b.up<100?10:0,cb=real?colBonus():0;
   const add0=Math.min(100-up,bonus+(h.up||0)+cb+sc);
   if(up<100&&add0>0){up+=add0;const fromKeep=Math.min(add0,keep);keep-=fromKeep;boom-=add0-fromKeep}
   return {up:r1(up),keep:r1(keep),boom:r1(Math.max(0,boom)),bonus:r1(Math.min(bonus,100-b.up)),ham:Math.min(h.up||0,Math.max(0,100-b.up)),col:b.up<100?cb:0,scroll:sc,ruin:!!h.ruin};
@@ -5037,9 +5068,19 @@ function setTab(t){
 }
 function fitAct(){
   const st=$('stage'),a=document.querySelector('.actrow');if(!st||!a||!st.offsetWidth)return;
-  a.style.top='18px';
+  a.style.top='57px';
   const S0=st.getBoundingClientRect(),A=a.getBoundingClientRect(),L=$('lvl').getBoundingClientRect(),T=document.querySelector('.stage .tier').getBoundingClientRect();
-  if(L.right+8>A.left||T.left-8<A.right)a.style.top=(Math.max(L.bottom,T.bottom)-S0.top+8)+'px';
+  const strip=$('forgeItems'),avail=S0.width-2*Math.max(L.right-S0.left,S0.right-T.left)-16;
+  strip.style.maxWidth=avail>=340?avail+'px':'';
+  const y=avail>=340?9:Math.max(L.bottom,T.bottom)-S0.top+4;
+  strip.style.top=y+'px';
+  a.style.transform='translateX(-50%)';
+  a.style.transformOrigin='top center';
+  const scale=Math.min(1,(st.clientWidth-12)/a.offsetWidth);
+  const small=st.clientHeight<500;
+  a.style.transform='translateX(-50%) scale('+Math.min(scale,small ? .84 : 1)+')';
+  st.querySelector('.swordbox').style.width=small?Math.max(100,(st.clientHeight-205)*1.25)+'px':'';
+  a.style.top=small?(y+46)+'px':Math.max(y+48,L.right+8>A.left||T.left-8<A.right?Math.max(L.bottom,T.bottom)-S0.top+8:0)+'px';
 }
 addEventListener('resize',fitAct);
 try{document.fonts.ready.then(fitAct)}catch(e){}
@@ -6726,6 +6767,7 @@ function render(){gShowLock();if($("guildHand"))$("guildHand").hidden=!gAccess()
   [[0,o.up,'강화'],[1,o.keep,'유지'],[2,o.boom,'파괴']].forEach(([i,v,n])=>{bars[i].style.width=v+'%';bars[i].textContent=v>=14?`${n} ${v}%`:''});
   $('pUp').textContent=o.up+'%';$('pKeep').textContent=o.keep+'%';$('pBoom').textContent=o.boom+'%';
   $('pity').textContent=o.ruin&&o.boom?`💥 파멸의 망치${curHam().lv?' +'+curHam().lv:''}: 파괴 ${o.boom}% · 부서지면 조각 ${curHam().fragMul||1.5}배 · 부적 작동 안 함`:S.w.L>=ASC_MAX?`⚠️ +${ASC_MAX}부터는 부적이 작동하지 않아요${o.bonus?' · 강화 확률 +'+o.bonus+'%p 보정 중':''}`:S.w.L>=HIGH_WARD_MAX?(S.guild?.asc?'🧿 초월 부적 1개 · 파괴 시 1강만 하락':'초월 부적 조각 '+(S.guild?.bits||0)+'개 · 원정대에서 조각 3개를 모아요')+(o.bonus?' · 강화 확률 +'+o.bonus+'%p 보정 중':''):o.bonus?`연속 실패 ${S.fails}번 · 강화 확률 +${o.bonus}%p 보정 중`:(o.boom?(S.w.L>=WARD_MAX?(S.highWard?'🧿 고강 부적 1개 · 파괴 시 1단계만 내려가요':`⚠️ +${WARD_MAX}~+${HIGH_WARD_MAX-1}은 고강 부적만 쓸 수 있어요`):S.ward>0?`🧿 일반 부적 ${S.ward}개 · 파괴 시 1단계만 내려가요`:'파괴가 걱정되면 보관하고 새로 시작해도 돼요'):'');
+  forgeItems(L,o);
   $('next').textContent=`다음 변신까지 ${STEP-k}강 · '${gname(g+1)}'`;
   $('nextBar').style.width=(k/STEP*100)+'%';
   $('tk').textContent=test?'∞':S.tk;
@@ -10928,8 +10970,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.19.0';
+const APP_VER='1.19.1';
 const PATCH=[
+ {v:'1.19.1',d:'2026-12-21',items:[['강화 버튼 위에서 강화 주문서와 일반·고강·초월 부적을 따로 켜고 끌 수 있어요. OFF로 둔 아이템은 연속 강화에서도 쓰지 않아요.']]},
  {v:'1.19.0',d:'2026-12-21',items:[['학습 측정에서 연속 정답으로 검술을 펼쳐요! 교실 TV 용 토벌전은 반 정답 30·60·100개마다 협동 필살기로 추가 피해를 줘요.']]},
  {v:'1.18.3',d:'2026-12-21',items:[['교실 TV에서 측정이 끝나면 우리 반 성장 리포트가 열려요. 같은 범위의 최근 5회 정답률과 분당 정답 수, 다음 목표를 함께 확인하세요.',true]]},
  {v:'1.18.2',d:'2026-12-21',items:[
@@ -12872,7 +12915,7 @@ async function hitOnce(){
   const hm=curHam(),pFree=hEff('free'),pDbl=hEff('double'),freeHit=!test&&pFree&&Math.random()<pFree;
   sellArm=false;busy=true;$('hammer').disabled=true;$('sellNow').disabled=true;if(!test&&!freeHit){S.tk--;$('tk').textContent=S.tk}
   const o=suOdds(w.L,S.fails),sw=$('sword'),roll=Math.random()*100;let res='keep';
-  if(S.scroll>0&&baseRate(w.L).up<100&&!(test&&forceWin))S.scroll--;
+  if(o.scroll&&!(test&&forceWin))S.scroll--;
   if(!RM){const sm=$('smith');if(sm&&!sm.hidden){const anvil=$('stage').querySelector('.anvil'),box=$('sparks');
     if(anvil)box.style.setProperty('--strike',(anvil.getBoundingClientRect().top-box.getBoundingClientRect().top-14)+'px');
     replay(sm,'hit');smithStrike(sm);await wait(420)}else{replay($('hammerFx'),'swing');await wait(285)}replay($('bang'),'pop');replay($('stage'),'shake')}
@@ -12885,7 +12928,7 @@ async function hitOnce(){
     w.L=nl;S.best=Math.max(S.best,nl);sparks(26);flash(`강화 성공! +${nl}`,'#ffd27a');res='up';
   }
   else if(roll<o.up+o.keep){S.fails++;sparks(6);flash('실패… 단계 유지','#c9cfd6');res='keep'}
-  else if(!hm.ruin&&w.L>0&&w.L<ASC_MAX&&(w.L>=HIGH_WARD_MAX?S.guild?.asc:w.L>=WARD_MAX?S.highWard:S.ward)){
+  else if(!hm.ruin&&w.L>0&&w.L<ASC_MAX&&forgeOn(wardBit(w.L))&&(w.L>=HIGH_WARD_MAX?S.guild?.asc:w.L>=WARD_MAX?S.highWard:S.ward)){
     const wardName=w.L>=HIGH_WARD_MAX?'초월 ':w.L>=WARD_MAX?'고강 ':'';
     if(w.L>=HIGH_WARD_MAX){S.guild.asc=false;gCraft(S.guild)}
     else if(w.L>=WARD_MAX)S.highWard=0;else S.ward--;
@@ -12908,6 +12951,7 @@ $('hammer').addEventListener('click',()=>{if(!multiRun)hitOnce()});
 // 5장·10장·연속 강화: 누른 버튼이 「중지하기」로 바뀌고, 검이 부서지거나·부적이 쓰이거나·강화권이 떨어지면 저절로 멈춰요
 var multiRun=null;/* render()가 먼저 불려도 되게 var */
 function multiUI(){
+  for(const b of $('forgeItems').children)b.disabled=!!(busy||multiRun);
   const bs=document.querySelectorAll('#multiHit [data-multi]'),can=!busy&&!S.w.lk&&(test||S.tk>=1);
   bs.forEach(b=>{const n=+b.dataset.multi,me=multiRun&&multiRun.n===n;b.classList.toggle('run',!!me);
     b.disabled=multiRun?!me:!can;b.textContent=me?(n?`■ 중지 ${multiRun.i}/${n}`:`■ 중지하기 (${multiRun.i}번)`):(n?`${n}장 강화`:'연속 강화')});
