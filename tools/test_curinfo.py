@@ -29,7 +29,7 @@ with sync_playwright() as p:
             pg.click('[data-curk="ess"]'); pg.wait_for_timeout(200); t = body(pg)
             check(f'[{nm}] 위 칸으로 정수로 바꾸기', '보스 정수' in t and '정수 상점' in t and '3' in t)
             pg.click('[data-curk="ttk"]'); pg.wait_for_timeout(200); t = body(pg)
-            check(f'[{nm}] 탑 입장권 설명', '10개 맞힐 때마다' in t and '+30' in t)
+            check(f'[{nm}] 탑 입장권 설명', '3개 맞힐 때마다' in t and '+30' in t)
             pg.screenshot(path=os.path.join(OUT, f'cur_ttk_{nm}.png'))
             pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
             check(f'[{nm}] Esc로 닫힘', not pg.is_visible('#curModal'))

@@ -814,6 +814,39 @@ body.stuView #hAdm,body.stuView #hTac,body.stuView #tabAdmin,body.stuView #tabTA
 #hTac{position:relative;border-color:#b98a3a;color:#ffe2a8;background:#2e1f0a}#hTac.on{box-shadow:0 0 10px rgba(255,200,90,.6)}#hTac .reqdot,#hTac .fbdot{position:absolute;top:-6px;right:-6px}
 #hHome{display:none}body.gameUI:not(.roomMode) #hHome{display:inline-block;border-color:#ff9a3c;color:#ffd27a}
 [data-cur]{cursor:pointer}[data-cur]:hover{filter:brightness(1.25)}
+#curModal{z-index:65;padding:10px}
+#curModal .curbox{width:min(100%,850px);max-width:850px!important;padding:16px;margin:0;background:#291a13;color:#ffebce;border:2px solid #986431;border-radius:12px;scrollbar-color:#966239 #22170e}
+.bookTop{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.bookTop strong{font-size:21px;color:#ffcf79}
+#bookFind{flex:1;min-width:150px;width:100%;font:16px "Warhaven",sans-serif;padding:10px;background:#160e09;color:#fff;border:1px solid #946637;border-radius:7px}
+#bookFind::placeholder{color:#cfb99d}
+.bookTop button{font-size:18px;background:#4b3020;color:#fff2cb;border:1px solid #8e633f;border-radius:6px;width:38px;height:38px}
+.bookGrid{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px}
+#curChips{display:grid;align-content:start;grid-template-columns:1fr;gap:4px;margin:0}
+#curChips button{font-size:15px;text-align:left;min-height:34px;border-radius:5px;background:#392518}
+#curChips button[aria-pressed=true]{background:#874316;color:#fff4c6;border-color:#ffc15b}
+#curModal .cursec ul{font-size:16px;line-height:1.55}
+#curModal .cursec li+li{margin-top:4px}
+#curModal .cursec h3{font-size:17px}
+#curModal .curhd{flex-wrap:wrap}
+#curModal .curhd h2{font-size:22px;color:#ffdb94}
+#curModal .curnote{font-size:15px;color:#ffda92;opacity:1}
+.bookTip{background:#4a311d;border-left:4px solid #ffb354;padding:10px 12px;line-height:1.5;margin:0 0 10px;color:#ffeccc;font-size:16px;word-break:keep-all}
+#curModal .bookTip b{color:#ffda82}
+#curModal .actions{margin-top:10px}
+@media(max-width:650px),(max-height:540px){
+.bookGrid{display:block}#curChips{display:flex;margin-bottom:10px;gap:5px;justify-content:flex-start}
+#curChips button{font-size:14px;min-height:33px;padding:4px 7px}
+#curModal .curbox{padding:10px}.bookTop{gap:6px;margin-bottom:8px}.bookTop strong{font-size:17px}
+#curModal .curcols{display:block}
+}
+@media(max-width:450px){#bookFind{order:3;flex-basis:100%}.bookTop button{margin-left:auto}}
+@media(max-height:540px) and (min-width:651px){
+.bookGrid{display:grid;grid-template-columns:158px minmax(0,1fr);gap:12px}
+#curChips{display:grid;max-height:calc(100dvh - 110px);overflow:auto;position:sticky;top:0}
+#curModal .curcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#curModal .cursec ul{font-size:14px}
+}
 .curbox{max-width:460px;text-align:left}.curchips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 12px}.curchips button{font:inherit;font-size:13px;font-weight:700;padding:5px 9px;border-radius:9px;border:1.5px solid #6b4a2a;background:#2a1a10;color:#f3e3cf;cursor:pointer}.curchips button[aria-pressed=true]{background:linear-gradient(180deg,#ff9a3c,#c2410c);border-color:#ffb347;color:#fff}
 @media (max-height:520px){.curbox{padding:10px 14px!important}.curchips{gap:3px;margin-bottom:6px}.curchips button{font-size:11px;padding:3px 6px}.curhd{margin-bottom:5px}.curhd .ic{font-size:22px}.curhd h2{font-size:17px}.cursec{padding:5px 10px;margin-bottom:5px}.cursec h3{font-size:13px;margin-bottom:2px}.cursec ul{font-size:12.5px;line-height:1.4}.curnote{font-size:11.5px;margin-bottom:5px}.curbox .actions .btn{min-height:38px;font-size:15px}}
 @media (max-height:520px) and (min-width:600px){.curbox{max-width:700px!important;width:calc(100vw - 40px)}.curcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.curcols .cursec{margin-bottom:5px}}
@@ -1766,7 +1799,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 </header>
 
 <nav class="tabs" id="tabs" role="tablist">
-  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="prof">프로필·장비</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden><i class="pi" style="--i:url(img/ui/ic2_demon.png)" aria-hidden="true"></i> 보스전</button><button role="tab" data-tab="tower" id="tabTower" class="twtab" hidden>🗼 시험의 탑</button><button role="tab" data-tab="shop">상점</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="gamebtn" id="tabGame" type="button">🎮 게임 화면</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
+  <button role="tab" data-tab="forge">강화·보관함</button><button role="tab" data-tab="prof">프로필·장비</button><button role="tab" data-tab="rank" id="tabRank" hidden>랭킹</button><button role="tab" data-tab="boss" id="tabBoss" hidden><i class="pi" style="--i:url(img/ui/ic2_demon.png)" aria-hidden="true"></i> 보스전</button><button role="tab" data-tab="tower" id="tabTower" class="twtab" hidden>🗼 시험의 탑</button><button role="tab" data-tab="shop">상점</button><button type="button" data-cur="ess">📚 아이템 백과</button><button role="tab" data-tab="codex">도감</button><button role="tab" data-tab="help">설명</button><button role="tab" data-tab="admin" id="tabAdmin" class="admintab" hidden>🧑‍🏫 관리</button><button role="tab" data-tab="tacct" id="tabTAcct" class="admintab" hidden>🔑 교사 계정</button><button class="gamebtn" id="tabGame" type="button">🎮 게임 화면</button><button class="sndbtn" id="sndBtn" aria-pressed="false">🔇 소리 꺼짐</button>
 </nav>
 <main class="band" style="padding-top:12px">
 <section class="game" data-panel="forge">
@@ -2367,7 +2400,9 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
   <h2 id="onlT">🟢 접속 현황</h2><div class="onlbar"><select id="onlCls" hidden></select><span id="onlSum"></span></div>
   <div class="onlgrid" id="onlGrid"></div>
   <p class="onlnote"><i class="onlk now"></i>지금 접속 중 = 5분 안에 문제를 풀거나 강화한 학생 · <i class="onlk today"></i>오늘 들어옴 · <i class="onlk off"></i>오늘 안 들어옴. 학생 기록이 저장된 시각으로 보여요(5초마다 새로 고침).</p></div></div>
-<div class="gate" id="curModal" hidden><div class="gbox curbox"><div class="curchips" id="curChips"></div><div id="curBody"></div><div class="actions" style="justify-content:center;gap:8px"><button class="btn ghost" id="curGo" type="button" hidden></button><button class="btn" id="curOk" type="button">알겠어요</button></div></div></div>
+<div class="gate" id="curModal" hidden><div class="gbox curbox" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+  <div class="bookTop"><strong id="bookTitle">📚 아이템 백과</strong><input id="bookFind" type="search" placeholder="이름으로 찾기 · 보스 조각, 부적…" aria-label="아이템 이름 검색" autocomplete="off" maxlength="40"><button type="button" id="bookClose" aria-label="백과 닫기">✕</button></div>
+  <div class="bookGrid"><div class="curchips" id="curChips"></div><div id="curBody" aria-live="polite"></div></div><div class="actions" style="justify-content:center;gap:8px"><button class="btn ghost" id="curGo" type="button" hidden></button><button class="btn" id="curOk" type="button">알겠어요</button></div></div></div>
 <div id="seasonToast" role="status" hidden></div>
 <div id="reloadNotice" hidden role="status" style="position:fixed;z-index:99999;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;pointer-events:none;text-align:center;padding:10px 16px;background:#382114;color:#ffe6a8;border:2px solid #d99b51;border-radius:6px">선생님이 새로고침을 요청했어요. 기록을 저장한 뒤 자동으로 새로고침해요.</div>
 <div class="gate" id="seasonInfo" hidden>
@@ -5917,7 +5952,7 @@ $('hHome').addEventListener('click',()=>{roomOff=false;setTab('forge')});
 const GM_IC={prof:'👤',rank:'🏆',boss:'👹',tower:'🗼',shop:'🪙',codex:'📖',help:'❓',admin:'🧑‍🏫',tacct:'🔑'};
 function gmOpen(){
   const inRoom=document.body.classList.contains('roomMode');
-  const it=[['room','🏠','대장간'],['shelf','📦','보관함']];if(canTest()||gStudent())it.push(['guild','⚔️','검의 모험단']);
+  const it=[['room','🏠','대장간'],['shelf','📦','보관함'],['items','📚','아이템 백과']];if(canTest()||gStudent())it.push(['guild','⚔️','검의 모험단']);
   document.querySelectorAll('#tabs [data-tab]').forEach(b=>{const k=b.dataset.tab;if(k==='forge'||b.hidden)return;it.push([k,GM_IC[k]||'•',b.textContent.replace(/[🗼🧑‍🏫🔑]/gu,'').trim()]);if(k==='prof')it.push(['equip','🔨','망치 가방'])});
   $('gmGrid').innerHTML=it.map(([k,ic,t])=>`<button type="button" data-gm="${k}" class="${(k==='room'&&inRoom)||(k===tab&&!inRoom&&k!=='forge')?'cur':''}"><span aria-hidden="true">${ic}</span>${esc(t)}</button>`).join('');
   const snd=$('sndBtn').textContent.includes('꺼짐');
@@ -5927,6 +5962,7 @@ const gmClose=()=>{$('gMenu').hidden=true};
 document.addEventListener('click',e=>{if(e.target.id==='gmClose'||e.target.id==='gMenu'){gmClose();return}const b=e.target.closest('#gMenu [data-gm]');if(!b)return;const k=b.dataset.gm;
   if(k==='snd'){$('sndBtn').click();gmOpen();return}if(k==='lite'){liteSet(!LITE);gmOpen();return}if(k==='fs'){$('fsBtn').click();gmClose();return}
   gmClose();
+  if(k==='items'){curOpen('ess');return}
   if(k==='guild'){gOpen();return}if(k==='room'){roomOff=false;setTab('forge')}
   else if(k==='shelf')openPE('shelf')
   else if(k==='range')$('openRange').click();else if(k==='pn')$('pnOpen').click();else if(k==='re')$('hardRe').click();
@@ -6995,33 +7031,91 @@ document.addEventListener('submit',async e=>{
 // 재화 안내(v1.10.0): 강화권·골드·조각·정수·메달·입장권을 누르면 어디서 얻고 어디서 쓰는지 보여 줘요(서버 안 씀)
 const CUR={
  tk:{ic:'🎫',nm:'강화권',n:()=>test?'∞':S.tk,
-  get:['천공의 성 원정 20장','문제 맞히기: 1장 (📝 문장제·어려운 문제는 2장)','특훈의 방 탈출: +2장','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','시즌 순위 보상 (1~10등)','상점 「검 조각」: 조각 10개 → 1장','보스 정수 상점: 정수 4개 → 5장'],
+  get:['문제 맞히기 1장 (📝 문장제·어려운 문제는 2장)','천공의 성 원정에서 45문제를 맞히면 20장','특훈의 방 탈출: +2장','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','시즌 순위 보상 (1~10등)','상점 「검 조각」: 조각 10개 → 1장','보스 정수 상점: 정수 4개 → 5장'],
   use:['강화 1번에 1장 (5장·10장·연속 강화도 1번에 1장씩)','메뉴 → 상점 → 강화권 상점 또는 상점 주인에게서 고강 파괴 방지 부적과 신화 꾸미기 구입']},
  gold:{ic:'🪙',nm:'골드',n:()=>S.gold,
-  get:['고블린 숲 원정 10,000골드 · 원정 대성공 추가 1,000골드','검 팔기 (단계가 높을수록 많이)','반 협동 보스 처치 보상','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','남은 보스 공격권: 주가 바뀌면 1장에 100골드','상점 「검 조각」: 조각 10개 → 300골드','보스 정수 상점: 정수 6개 → 2만 골드'],
+  get:['고블린 숲 원정 10,000골드 · 원정 대성공 추가 1,000골드','검 팔기 (단계가 높을수록 많이)','내가 2번 이상 공격하고 우리 반이 보스를 잡으면 5,000골드 이상','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','남은 보스 공격권: 주가 바뀌면 1장에 100골드','상점 「검 조각」: 조각 10개 → 300골드','보스 정수 상점: 정수 6개 → 2만 골드'],
   use:['상점: 강화대 배경·망치·검·꾸미기·기타','망치 강화 (장비 탭 망치 가방)','부서진 검 되살리기 (상점 「검 조각·복구」)'],go:['상점 가기',()=>setTab('shop')]},
- frag:{ic:'💎',nm:'검 조각',n:()=>Math.max(0,S.frag-fragHold),
-  get:['얼음 동굴 원정 60개','검이 부서질 때: 검 단계만큼 (+20 검 → 20개, 파멸의 망치는 더 많이)','반 협동 보스 처치 보상','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','보스 정수 상점: 정수 5개 → 40개'],
+ frag:{ic:'💎',nm:'검 조각',alias:'보스조각 보스의조각 보스보상 검파편 칼조각',n:()=>Math.max(0,S.frag-fragHold),
+  get:['내가 2번 이상 공격하고 우리 반이 보스를 잡으면 검 조각 20개를 받아요. 피해량 1등은 30개, 2~3등은 15개를 더 받아요.','얼음 동굴 원정에서 25문제를 맞히면 60개','검이 부서질 때: 검 단계만큼 (+20 검 → 20개, 파멸의 망치는 더 많이)','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','보스 정수 상점: 정수 5개 → 40개'],
   use:['상점 「검 조각」: 강화권·골드·강화 주문서·파괴 방지 부적·콤보 방패로 바꾸기','부서진 검 되살리기','상점에서 조각으로 검 사기','망치 강화 +4부터'],go:['검 조각 상점 가기',()=>shopOpen('frag')]},
- ess:{ic:'💠',nm:'보스 정수',n:()=>S.ess||0,
-  get:['용의 둥지 원정 5개','반 협동 보스를 잡으면: 2번 이상 공격한 사람 3개','딜 1등 +3개, 2~3등 +2개','마지막 한 방(보스 슬레이어) +2개'],
-  use:['보스전 탭의 정수 상점: 강화권 5장·검 조각 40개·파괴 방지 부적·골드 2만','보스 전용 염색 4가지'],go:['보스전 가기',()=>setTab('boss'),'tabBoss']},
+ ess:{ic:'💠',nm:'보스 정수',alias:'보스조각 보스의조각 보스파편 보스보상 보스정수조각',n:()=>S.ess||0,
+  tip:'보스 조각을 찾나요? 정수 상점에서 쓰는 건 💠 보스 정수예요. 검을 복구할 때는 💎 검 조각을 써요.',
+  get:['보스 문제를 맞혀 공격권을 받아요. 메뉴 → 보스전에서 내가 2번 이상 공격하고 우리 반이 보스를 잡으면 정수 3개를 받아요.',
+    '피해량 1등은 3개, 2~3등은 2개를 더 받아요. 마지막 공격을 하면 2개가 더해져요.',
+    '검의 모험단 → 용의 둥지에 +100 이상 보관 검 3자루를 보내요. 출발 뒤 35문제를 맞히면 정수 5개를 받아요.',
+    '검의 모험단에서 레이드 첫 승리로 정수 5개를 받아요.'],
+  use:['보스전 입구 → 정수 상점에서 정수 4개로 강화권 5장, 5개로 검 조각 40개, 6개로 골드 2만, 8개로 일반 부적 1개를 살 수 있어요.','보스 전용 염색과 꾸미기도 살 수 있어요.'],go:['보스전 가기',()=>setTab('boss'),'tabBoss']},
+ bt:{ic:'⚔️',nm:'보스 공격권',alias:'보스티켓 공격티켓',n:()=>S.bt||0,
+  get:['문제를 풀다 나오는 보스 문제를 맞히면 1장을 받아요. 하루에 최대 10장이에요.'],
+  use:['우리 반 보스를 한 번 공격할 때 1장을 써요.','매주 월요일 아침 8시에 남은 공격권은 1장당 100골드로 바뀌어요.'],go:['보스전 가기',()=>setTab('boss'),'tabBoss']},
+ scroll:{ic:'📜',nm:'강화 주문서',alias:'강화강화권 강화확률증가권 확률권',n:()=>S.scroll,
+  get:['상점 → 검 조각·복구에서 검 조각 30개로 1장을 사요. 5장까지 모을 수 있어요.'],
+  use:['강화 화면에서 ON으로 두면 기본 성공 확률이 100%보다 낮을 때 한 장씩 써요. 성공 확률이 최대 10%p 올라가요.'],go:['검 조각 상점 가기',()=>shopOpen('frag')]},
+ ward:{ic:'🧿',nm:'일반 부적',alias:'파괴방지부적 파괴방지권 일방부',n:()=>S.ward,
+  get:['검 조각·복구에서 검 조각 60개 또는 정수 상점에서 보스 정수 8개로 사요. 두 상점을 합쳐 3개까지 모을 수 있어요.'],
+  use:['+150 미만인 검이 부서질 때 1개를 써서 한 단계만 내려가요.'],go:['검 조각 상점 가기',()=>shopOpen('frag')]},
+ highWard:{ic:'🧿',nm:'고강 부적',alias:'고강파괴방지부적 고강파괴방지권',n:()=>S.highWard,
+  get:['상점 → 강화권 상점에서 강화권 '+HIGH_WARD_PRICE+'장으로 사요. 1개만 가질 수 있어요.'],
+  use:['+150~+199인 검이 부서질 때 한 단계만 내려가요.'],go:['강화권 상점 가기',()=>shopOpen('ticket')]},
+ bits:{ic:'🧩',nm:'초월 부적 조각',alias:'초월조각 부적파편',n:()=>S.guild?.bits||0,
+  get:['작업대 검이 +200 이상일 때 검의 모험단 → 신들의 전쟁터에 +150 이상 보관 검 2자루를 보내요.','출발한 뒤 60문제를 맞히면 귀환 보상으로 1개를 받아요.'],
+  use:['조각 3개가 모이면 초월 부적 1개가 자동으로 만들어져요. 이미 부적이 있으면 조각은 남아요.']},
+ asc:{ic:'🧿',nm:'초월 부적',alias:'초월파괴방지부적 초월파괴방지권',n:()=>S.guild?.asc?1:0,
+  get:['신들의 전쟁터에서 얻은 초월 부적 조각 3개로 자동 완성돼요. 1개만 가질 수 있어요.'],
+  use:['+200~+209인 검이 부서질 때 한 단계만 내려가요. +210부터는 어떤 부적도 쓸 수 없어요.']},
+ shield:{ic:'🛡️',nm:'콤보 방패',alias:'콤보보호막',n:()=>S.shield,
+  get:['검 조각·복구에서 검 조각 20개로 사요. 3개까지 모을 수 있어요.'],
+  use:['3콤보 이상일 때 틀리면 방패 1개가 자동으로 콤보를 지켜 줘요.'],go:['검 조각 상점 가기',()=>shopOpen('frag')]},
  med:{ic:'🏅',nm:'탑 메달',n:()=>{try{return fmtN(TW().med)}catch(e){return 0}},
-  get:['시험의 탑 한 판 깨면: 2 + 층÷5 개','못 깨도 1개'],
+  get:['시험의 탑에서 이기면 기본 2개에 5층마다 1개씩 더 받아요. 10층이면 4개예요.','못 깨도 1개'],
   use:['시험의 탑 상점: 공격력·공격 속도·이동 속도·치명타·시간·관통 올리기 (살 때마다 값이 올라요)'],go:['시험의 탑 가기',()=>setTab('tower'),'tabTower']},
  ttk:{ic:'🎟',nm:'탑 입장권',n:()=>{try{return twFree()?'∞':TW().tk}catch(e){return 0}},
-  get:['문제를 3개 맞힐 때마다 1장','하루 최대 15장, 20장까지 모아 둘 수 있어요'],
+  get:['특훈의 방 밖에서 문제를 3개 맞힐 때마다 1장','하루 최대 15장, 20장까지 모아 둘 수 있어요'],
   use:['일반 탑과 각성 시련 도전마다 1장 (실패해도 소모)'],note:'시험의 탑은 검 최고 기록 +30부터 들어갈 수 있어요.',go:['시험의 탑 가기',()=>setTab('tower'),'tabTower']}};
 let curK='';
-function curOpen(k){if(!CUR[k])return;curK=k;const c=CUR[k],li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
-  $('curChips').innerHTML=Object.keys(CUR).map(x=>`<button type="button" data-curk="${x}" aria-pressed="${x===k}">${CUR[x].ic} ${CUR[x].nm}</button>`).join('');
+const bookKeys=['ess','frag','bt','tk','gold','scroll','ward','highWard','bits','asc','shield','ttk','med'];
+function bookList(k){
+  const norm=s=>s.replace(/\s/g,'');
+  const q=norm($('bookFind').value);
+  const matches=bookKeys.filter(x=>[CUR[x].nm,...(CUR[x].alias||'').split(' ')].some(s=>norm(s).includes(q)));
+  if(!matches.includes(k))k=matches[0];
+  $('curChips').innerHTML=matches.map(x=>`<button type="button" data-curk="${x}" aria-pressed="${x===k}">${CUR[x].ic} ${CUR[x].nm}</button>`).join('');
+  $('curChips').scrollTop=0;
+  if(!k){
+    curK='';$('curGo').hidden=true;
+    $('curBody').innerHTML='<p class="bookTip">찾는 아이템이 없어요. ‘보스’, ‘조각’, ‘부적’처럼 짧게 써 보세요.</p><button type="button" class="btn sm" id="bookReset">모두 보기</button>';
+    return
+  }
+  curK=k;const c=CUR[k],li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
   let n;try{n=c.n()}catch(e){n=0}n=typeof n==='number'?n.toLocaleString('ko-KR'):n;
-  $('curBody').innerHTML=`<div class="curhd"><span class="ic">${c.ic}</span><h2>${c.nm}</h2><span class="have">내 ${c.nm} <b>${n}</b></span></div>
-   <div class="curcols"><div class="cursec get"><h3>➕ 얻는 곳</h3><ul>${li(c.get)}</ul></div><div class="cursec use"><h3>➖ 쓰는 곳</h3><ul>${li(c.use)}</ul></div></div>${c.note?`<p class="curnote">※ ${esc(c.note)}</p>`:''}`;
+  const note=['ward','highWard','asc'].includes(k)?'강화 화면에서 부적을 ON으로 켜세요. 파멸의 망치를 쓰면 부적이 작동하지 않아요.':c.note;
+  $('curBody').innerHTML=`<div class="curhd"><span class="ic">${c.ic}</span><h2>${c.nm}</h2><span class="have">내가 가진 수량 <b>${n}</b></span></div>
+   ${c.tip?'<div class="bookTip">'+esc(c.tip)+'</div>':''}
+   <div class="curcols"><div class="cursec get"><h3>➕ 얻는 곳</h3><ul>${li(c.get)}</ul></div><div class="cursec use"><h3>➖ 쓰는 곳</h3><ul>${li(c.use)}</ul></div></div>${note?`<p class="curnote">※ ${esc(note)}</p>`:''}`;
   const g=$('curGo'),ok=c.go&&(!c.go[2]||!$(c.go[2]).hidden);g.hidden=!ok;if(ok)g.textContent=c.go[0];
-  $('curModal').hidden=false;setTimeout(()=>{$('curOk').focus({preventScroll:true});$('curModal').scrollTop=0},0)}
+}
+function curOpen(k){
+  if(!bookKeys.includes(k))return;
+  $('bookFind').value='';bookList(k);$('curModal').hidden=false;
+  $('curModal').querySelector('.curbox').scrollTop=0;
+  $('bookClose').focus({preventScroll:true});
+}
+$('bookFind').addEventListener('input',()=>bookList());
+$('curModal').addEventListener('keydown',e=>{
+  e.stopPropagation();
+  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();$('curModal').hidden=true}
+});
 document.addEventListener('click',e=>{
-  const ck=e.target.closest('[data-curk]');if(ck){curOpen(ck.dataset.curk);return}
+  if(e.target.id==='bookClose'){$('curModal').hidden=true;return}
+  if(e.target.id==='bookReset'){curOpen('ess');return}
+  const ck=e.target.closest('[data-curk]');if(ck){
+    const y=$('curChips').scrollTop;bookList(ck.dataset.curk);$('curChips').scrollTop=y;
+    const selected=$('curChips').querySelector('[aria-pressed=true]');
+    if(selected)selected.focus({preventScroll:true});
+    if($('curBody').getBoundingClientRect().top>innerHeight-130)$('curBody').scrollIntoView({block:'start'});
+    return
+  }
   if(e.target.id==='curOk'||e.target.id==='curModal'){$('curModal').hidden=true;return}
   if(e.target.id==='curGo'){$('curModal').hidden=true;const c=CUR[curK];if(c&&c.go)c.go[1]();return}
   const d=e.target.closest('[data-cur]');if(d&&!e.target.closest('button:not([data-cur])')){curOpen(d.dataset.cur)}});
@@ -10970,8 +11064,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.19.1';
+const APP_VER='1.19.2';
 const PATCH=[
+ {v:'1.19.2',d:'2026-12-21',items:[['메뉴 → 아이템 백과에서 아이템을 어떻게 얻고 어디에 쓰는지 찾아보세요. ‘보스 조각’으로도 검색할 수 있어요.']]},
  {v:'1.19.1',d:'2026-12-21',items:[['강화 버튼 위에서 강화 주문서와 일반·고강·초월 부적을 따로 켜고 끌 수 있어요. OFF로 둔 아이템은 연속 강화에서도 쓰지 않아요.']]},
  {v:'1.19.0',d:'2026-12-21',items:[['학습 측정에서 연속 정답으로 검술을 펼쳐요! 교실 TV 용 토벌전은 반 정답 30·60·100개마다 협동 필살기로 추가 피해를 줘요.']]},
  {v:'1.18.3',d:'2026-12-21',items:[['교실 TV에서 측정이 끝나면 우리 반 성장 리포트가 열려요. 같은 범위의 최근 5회 정답률과 분당 정답 수, 다음 목표를 함께 확인하세요.',true]]},
