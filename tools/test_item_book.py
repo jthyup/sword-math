@@ -20,8 +20,10 @@ with sync_playwright() as p:
         pg.click('#roomMenu')
         pg.click('[data-gm=items]')
         assert '2번 이상' in pg.inner_text('#curBody')
+        assert pg.locator('.guideCard').count()>=12
+        pg.click('[data-bookpage="0"]')
         assert pg.inner_text('#curBody b')=='7'
-        assert pg.locator('[data-curk]').count()==13
+        assert pg.locator('[data-curk]').count()==14
         pg.screenshot(path=f'book{w}.png')
         assert pg.evaluate("document.querySelector('.curbox').scrollWidth<=document.querySelector('.curbox').clientWidth")
         pg.fill('#bookFind','보스 조각')

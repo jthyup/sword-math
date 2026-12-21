@@ -20,9 +20,11 @@ with sync_playwright() as p:
         pg.click('#roomMenu')
         pg.click('[data-gm=items]')
         assert '2번 이상' in pg.inner_text('#curBody')
+        assert pg.locator('.guideCard').count()>=12
+        pg.click('[data-bookpage="0"]')
         assert pg.inner_text('#curBody b')=='7'
-        assert pg.locator('[data-curk]').count()==13
-        pg.click('[data-bookpage="1"]')
+        assert pg.locator('[data-curk]').count()==14
+        pg.click('.guideNav [data-bookpage="1"]')
         assert pg.locator('.bookAward').count()==12
         pg.fill('#bookFind','콤보 장인')
         assert '미획득' in pg.inner_text('#curBody')
@@ -39,7 +41,7 @@ with sync_playwright() as p:
         assert pg.evaluate("document.querySelector('.curbox').scrollWidth<=document.querySelector('.curbox').clientWidth")
         pg.fill('#bookFind','보스 슬레이어')
         assert '2번 이상' in pg.inner_text('#curBody')
-        pg.click('[data-bookpage="1"]')
+        pg.click('.guideSub [data-bookpage="1"]')
         assert pg.locator('.bookAward').count()==1
         pg.fill('#bookFind','금배지')
         assert '학교 1등' in pg.inner_text('#curBody')
