@@ -90,9 +90,9 @@ with sync_playwright() as p:
     assert tv.inner_text('#won')=='4마리'
     pg.evaluate("""()=>{
       const st=JSON.parse(localStorage.__fbmock_store),docs=st.docs,list=docs['sm_settings/c3_2'].study
-      for(const n of [2,3,4]){
+      for(const n of [2,3,4,5,6,7]){
         const a=list[0].a-n*86400000
-        list.push({a,b:a+600000,units:['a3']})
+        list.push({a,b:a+600000,units:[n===6?'a1':'a3']})
         docs['sm_students/s1'].lessons.push({k:'c3_2',a,v:Array.from({length:n*50},(_,i)=>'+'+(i+1).toString(36)).join('')})
       }
       localStorage.__fbmock_store=JSON.stringify(st)
@@ -126,6 +126,16 @@ with sync_playwright() as p:
     pg.select_option('#studyModeTV','stats')
     tv.wait_for_selector('#battle',state='hidden',timeout=4000)
     assert tv.is_hidden('#records')
+    tv.wait_for_selector('#growth:visible')
+    assert tv.evaluate("data.history.map(h=>h.correct)")==[23,100,150,200,250,350]
+    assert tv.locator('#bars div').count()==5
+    assert '분당 정답' in tv.inner_text('#comparison') and '토벌' not in tv.inner_text('#comparison')
+    assert '학생1' not in tv.inner_text('body')
+    assert tv.evaluate("document.documentElement.scrollHeight<=innerHeight+1")
+    tv.evaluate("raidRecords({...data,history:[{correct:1,count:2,seconds:30}],correct:9,count:10,accuracy:90,start:0,until:60000},true)")
+    assert '최고 기록' in tv.inner_text('#praise') and '+7개' in tv.inner_text('#comparison')
+    tv.evaluate("raidRecords({...data,prep:true},false)")
+    assert tv.is_hidden('#growth')
     pg.reload()
     tv.evaluate("last=0;attempt=Date.now();tick()")
     pg.evaluate("window.__googleEmail='kim@example.com'")

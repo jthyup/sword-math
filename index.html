@@ -9006,19 +9006,20 @@ const studyPanel=(()=>{
   const tvKey=()=> 'sm-tv:'+auth.currentUser?.uid+':'+study.key;
   function savedTV(){try{return sessionStorage.getItem(tvKey())}catch{return null}}
   // TV에는 지난 측정도 반 합계만 전달한다. 준비 중에는 가장 최근 측정부터 센다.
-  function raidHistory(before){
+  function raidHistory(before,scope,finished){
+    const keyOf=v=>[...(v.units||[])].sort().join('|'),match=keyOf(scope);
     const key=studyDoc(study.key),people=students.filter(s=>!s.blk&&onlKey(s)===study.key);
     const history=[];
     for(const x of study.list){
-      if(x.a>=before||x.b>before)continue;
+      if(x.a>=before||x.b>before||keyOf(x)!==match)continue;
       let count=0,correct=0;
       for(const s of people){
         const answers=studyAnswers(s,x,key);
         count+=answers.length;
         for(const a of answers)if(a.ok)correct++
       }
-      if(count)history.push({count,correct,seconds:Math.round((x.b-x.a)/1000)});
-      if(history.length===3)break
+      if(count)history.push({count,correct,seconds:Math.max(1,Math.round((x.b-x.a)/1000))});
+      if(!finished&&history.length===3)break
     }
     return history
   }
@@ -9047,9 +9048,12 @@ const studyPanel=(()=>{
       joined:p?0:rows.filter(a=>a[2]).length,goal:Math.max(1,Math.round(total*(p?p.min:x.min||(x.b-x.a)/60000)))};
     const rev=artNo;
     packet.dragon=dragonMode();
-    if(packet.dragon)packet.history=raidHistory(p?Date.now():x.a);
+    packet.fixed=!!(p||x).units?.length;
+    if(packet.dragon||packet.ended){
+      packet.history=raidHistory(p?Date.now():x.a,p||x,packet.ended)
+    }
     const hits=packet.dragon?partyUpdate(r):[];
-    packet.correct=packet.dragon&&!p?rows.reduce((n,a)=>n+a[3],0):0;
+    packet.correct=!p?rows.reduce((n,a)=>n+a[3],0):0;
     packet.rev=artNo;
     send(rev!==artNo,hits)
   }
@@ -9115,6 +9119,7 @@ const studyPanel=(()=>{
     render()
   }
   function tick(){
+    if(packet&&!packet.prep&&!packet.ended&&Date.now()>=packet.until&&studyReadable())tv(studyReport(study.list[0]));
     if(packet&&Date.now()-lastSend>4000)send();
     if(!host.hidden&&!$('studyModal').hidden&&!ended&&study.list.find(x=>session===study.key+'|'+x.a)?.b<=Date.now())update(studyReport())
   }
@@ -10902,8 +10907,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.18.2';
+const APP_VER='1.18.3';
 const PATCH=[
+ {v:'1.18.3',d:'2026-12-21',items:[['교실 TV에서 측정이 끝나면 우리 반 성장 리포트가 열려요. 같은 범위의 최근 5회 정답률과 분당 정답 수, 다음 목표를 함께 확인하세요.',true]]},
  {v:'1.18.2',d:'2026-12-21',items:[
   ['명예의 전당에서 별명을 누르면 현재 공개 프로필과 그 시즌의 순위를 볼 수 있어요.'],
   ['담임 선생님은 명예의 전당 프로필에서 우리 반 학생의 이름과 번호를 확인할 수 있어요.',true]]},

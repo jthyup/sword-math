@@ -31,14 +31,37 @@ article .row{font-size:1.23em}article .row span{color:#ffe6b0}#hp{font:1em w}art
 #result td:last-child{color:#9ff0cd}
 #result td.down{color:#ffc6a2}
 @media(max-width:700px){.hud{width:86%;left:7%;font-size:12px}article .track{height:6px;margin-top:2px}.raid section b{font-size:4vmin}.raid section{font-size:3vmin}}
+.summary main{width:min(95vw,164vh);font-size:clamp(16px,3.1vmin,42px)}
+.summary main>:is(.timer,#records,article,section,.row,.track){display:none!important}
+#growth{word-break:keep-all}
+#growth h1{margin:1vmin 0;color:#ffe097;font-size:1.7em;text-shadow:0 3px #943e14}
+#scopeNote{font-size:.78em;color:#eed2ac}
+#panes{display:grid;grid-template-columns:42fr 58fr;gap:2vmin;margin:3vmin 0}
+#trend,#growth #result{background:#21140ce6;border:10px solid transparent;border-image:url(img/ui/f_panel.png) 12/10px stretch;padding:2vmin 1vmin}
+#growth #result{position:static;display:flex;flex-direction:column;justify-content:center;font-size:1em}
+#growth h2{font-size:1.08em;color:#ffdd93;margin:0 0 1.8vmin}
+#growth :is(td,th){padding:.5em .22em;white-space:nowrap}
+#bars{display:flex;align-items:end;justify-content:space-evenly;height:32vmin;min-height:125px;background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),#ffce811c calc(25% - 1px) 25%)}
+#bars div{flex:1;max-width:27%;color:#f4d6ad}
+#bars i{display:block;width:56%;margin:.25em auto;background:linear-gradient(#9ee6da,#308d88);box-shadow:inset 0 3px #ffffff66}
+#bars div:last-child{color:#ffe18c}
+#bars div:last-child i{background:linear-gradient(#ffdc71,#e47121)}
+#praise{font-size:1.18em;color:#a3f5ce}
+#nextGoal{margin:1.5vmin 0;color:#ffdf98}
+@media(max-aspect-ratio:6/5){#panes{grid-template-columns:1fr}#bars{height:34vmin}.summary main{padding:2vmin 0}#growth #result{font-size:clamp(13px,3.6vw,3vmin)}}
 </style>
 <main><header><span><img src="img/logo-mark-256.png" alt="">소드매스　·　우리 반 도전</span><span><button id="retry">↻ 다시 연결하기</button> <button id="full">⛶ 전체 화면</button></span></header>
+<div id="growth" hidden>
+<h1>우리 반 성장 리포트</h1><div id="scopeNote"></div>
+<div id="panes"><div id="trend"><h2>최근 5회 정답률</h2><div id="bars"></div></div>
+<div id="result" hidden><h2 id="resultTitle"></h2><table><thead><tr><th>우리 반</th><th id="prevTime">직전</th><th id="nowTime">이번</th><th>차이</th></tr></thead><tbody id="comparison"></tbody></table></div></div>
+<div id="praise"></div><div id="nextGoal"></div></div>
 <div class="timer"><div id="status">연결 중</div><div id="time">–:––</div>
 </div>
 <div id="records" hidden><span id="past"></span><span id="target"></span></div>
 <article id="battle" hidden><div id="place"></div><canvas id="arena" width="1280" height="412"></canvas>
 <div class="hud"><div class="row"><span id="name"></span><b id="hp"></b></div><div class="track"><div id="fill"></div></div></div><div id="msg" role="status"></div>
-<div id="result" hidden><h2 id="resultTitle"></h2><table><thead><tr><th>우리 반</th><th id="prevTime">직전</th><th id="nowTime">이번</th><th>차이</th></tr></thead><tbody id="comparison"></tbody></table></div></article>
+</article>
 <section><div id="raidStats" hidden><small>토벌 / 정답</small><b><span id="won"></span> · <span id="right"></span></b></div><div><small>함께한 친구</small><b id="joined">–</b></div><div><small>함께 푼 문제</small><b id="count">–</b></div><div><small>우리 반 정답률</small><b id="accuracy">–</b></div></section>
 <div class="row"><span id="goal">우리 반 공동 목표</span><span id="pct"></span></div><div class="track"><div id="bar" style="width:0"></div></div></main>
 <script>
@@ -48,25 +71,36 @@ let channel,retryTimer,attempt=0;
 const cleared=n=>Math.floor((Math.sqrt(1+.8*n)-1)/2);
 const levelText=n=>n?'Lv. '+n:'미토벌';
 function raidRecords(d,finished=false){
-  $('records').hidden=!d?.dragon;
-  $('result').hidden=!d?.dragon||!finished;
-  if(!d?.dragon)return;
-  const history=d.history||[],prev=history[0],levels=history.map(h=>cleared(h.correct));
+  document.body.classList.toggle('summary',finished);
+  $('growth').hidden=$('result').hidden=!finished;
+  $('records').hidden=!d?.dragon||finished;
+  if(!d)return;
+  const history=d.history||[],prev=history[0],levels=history.slice(0,3).map(h=>cleared(h.correct));
   const current=cleared(d.correct),goal=Math.max(0,...levels)+1,need=5*goal*(goal+1)-d.correct;
   $('past').innerHTML=levels.length?levels.map((l,i)=>'<strong>'+(i?i+1+'회 전':'직전')+'</strong> '+levelText(l)).reverse().join('　'):'우리 반 첫 도전';
-  $('target').textContent=need<=0?'Lv. '+goal+' 목표 달성!':finished?'이번 토벌 · '+levelText(current):'목표 Lv. '+goal+' · 정답 '+need+'개 더';
+  $('target').textContent=need<=0?'Lv. '+goal+' 목표 달성!':'목표 Lv. '+goal+' · 정답 '+need+'개 더';
   if(!finished)return;
+  const rate=h=>Math.round(h.correct*100/h.count);
+  const seconds=Math.max(1,Math.round((d.until-d.start)/1000));
+  const pace=h=>Math.round(h.correct*600/h.seconds)/10;
+  const rates=history.map(rate),best=Math.max(-1,...rates),acc=d.accuracy;
+  $('scopeNote').textContent='참여 '+d.joined+'명 · '+(d.fixed?'같은 단원끼리 비교':'단원 미지정끼리 비교 · 실제 범위는 다를 수 있어요')+' · 이전 기록 '+history.length+'회';
+  const bars=rates.slice(0,4).reverse();
+  bars.push(d.count?acc:null);
+  $('bars').innerHTML=bars.map((n,i)=>'<div>'+(n==null?'–':n+'%')+'<i style="height:'+Math.max(.25,n*.19)+'vmin"></i><small>'+(i===bars.length-1?'이번':(bars.length-i-1)+'회 전')+'</small></div>').join('');
+  $('praise').textContent=!d.count?'아직 제출한 답이 없어요.':prev&&acc>best?'★ 우리 반 정답률 최고 기록 경신!  '+best+'% → '+acc+'%':d.correct===d.count?'모든 문제를 정확히 풀었어요!':prev&&acc>rates[0]?'지난번보다 정답률이 '+(acc-rates[0])+'%p 올랐어요!':d.correct?'함께 '+d.correct+'문제를 맞혔어요!':'끝까지 도전한 우리 반, 수고했어요!';
+  $('nextGoal').textContent=!d.count?'다음 도전  ·  다 함께 첫 답을 제출해 봐요.':d.correct===d.count?'다음 목표  ·  풀이 방법을 친구에게 설명해 봐요.':'다음 목표  ·  정답률 '+Math.min(100,acc+5)+'%  –  답을 내기 전에 한 번 더 확인해요.';
   const duration=s=>Math.floor(s/60)+'분'+(s%60?' '+s%60+'초':'');
-  $('resultTitle').textContent=(prev?'':'첫 도전 · ')+(current?'Lv. '+current+'까지 토벌 성공!':'첫 번째 용에게 '+d.correct+'만큼 피해를 줬어요!');
+  $('resultTitle').textContent=!d.dragon?(prev?'우리 반 기록 비교':'우리 반 첫 도전'):(prev?'':'첫 도전 · ')+(current?'Lv. '+current+'까지 토벌 성공!':'첫 번째 용에게 '+d.correct+'만큼 피해를 줬어요!');
   $('prevTime').textContent=prev?'직전 · '+duration(prev.seconds):'직전 기록 없음';
-  $('nowTime').textContent='이번 · '+duration(Math.round((d.until-d.start)/1000));
+  $('nowTime').textContent='이번 · '+duration(seconds);
   const row=(label,old,now,unit,deltaUnit=unit)=>{
-    const diff=now-old,show=n=>unit==='단계'?levelText(n):n+unit;
+    const diff=Math.round((now-old)*10)/10,show=n=>unit==='단계'?levelText(n):n+unit;
     return '<tr><th>'+label+'</th><td>'+(prev?show(old):'–')+'</td><td>'+show(now)+'</td><td class="'+(diff<0?'down':'')+'">'+
       (!prev?'–':diff===0?'같음':(diff>0?'+':'−')+Math.abs(diff)+deltaUnit)+'</td></tr>'
   };
-  $('comparison').innerHTML=row('마지막 토벌',levels[0],current,'단계')+row('정답',prev?.correct,d.correct,'개')+
-    row('푼 문제',prev?.count,d.count,'개')+(d.count?row('정답률',prev?Math.round(prev.correct*100/prev.count):0,d.accuracy,'%','%p'):'')
+  $('comparison').innerHTML=(d.dragon?row('마지막 토벌',levels[0],current,'단계'):'')+row('정답',prev?.correct,d.correct,'개')+
+    row('푼 문제',prev?.count,d.count,'개')+row('분당 정답',prev&&pace(prev),pace({correct:d.correct,seconds}),'개')+(d.count?row('정답률',prev?Math.round(prev.correct*100/prev.count):0,d.accuracy,'%','%p'):'')
 }
 const raid=(()=>{
 const c=$('arena').getContext('2d');
@@ -92,7 +126,7 @@ function restore(correct){
  score=correct;pending=[];shots=[];dust=[];jump=[];spawn=0;enter();hp-=left;hud()
 }
 function sync(d){
- raidRecords(d,!!d?.dragon&&!d.prep&&(d.ended||Date.now()>=d.until));
+ raidRecords(d,!!d&&!d.prep&&(d.ended||Date.now()>=d.until));
  if(!d?.dragon){
   document.body.classList.remove('raid');$('battle').hidden=true;$('raidStats').hidden=true;
   cancelAnimationFrame(raf);raf=0;session=-1;active=false;rev=-1;party.removeAttribute('src');return
@@ -217,7 +251,7 @@ function tick(){
   if(data.prep){$('status').textContent='선생님이 측정을 준비하고 있어요';$('time').textContent='준비 중';return}
   if(data.start>Date.now()){$('status').textContent='측정을 시작합니다';$('time').textContent=Math.min(3,Math.ceil((data.start-Date.now())/1000));return}
   const s=Math.max(0,Math.ceil((data.until-Date.now())/1000));
-  if(data.dragon&&$('result').hidden&&!s)raidRecords(data,true);
+  if($('result').hidden&&!s)raidRecords(data,true);
   $('status').textContent=data.ended||!s?'우리 반 모두 수고했어요!':'남은 시간';
   $('time').textContent=data.ended||!s?'측정 종료':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 }
