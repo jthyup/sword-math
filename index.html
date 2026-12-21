@@ -1821,12 +1821,28 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 .guideCard[open]{border-color:#e59b46}
 details.guideCard{margin-bottom:6px}
 .guideRec{color:#9ee9bb;margin:6px 0;font-size:15px}
-.guideArt,.guideTry{image-rendering:pixelated;float:right;object-fit:contain;width:82px;height:78px;margin-left:8px}
+img.guideArt,.guideTry{image-rendering:pixelated;float:right;object-fit:contain;width:82px;height:78px;margin-left:8px}
 .guideTry{width:100px;height:96px}
 #guideSelect{width:min(100%,330px);font-size:16px;color:#fff1d9;background:#3a2115;border:1px solid #ae774b;padding:8px;margin-top:10px}
 #guideStats{display:flex;gap:8px;align-items:center;margin:8px 0}
 .guideBlade{width:85px;image-rendering:pixelated}
 @media(max-width:650px){.guideCards{display:block}.guideCard{margin-bottom:7px}.guideCard h3,.guideCard summary{font-size:16px}#bookTabs .guideNav button{font-size:14px;padding:5px 7px;min-height:34px}.guideBlade{width:60px}}
+</style>
+<style>
+.bookTop #bookHelp{width:auto;padding:0 10px;font-size:16px;color:#ffda87;margin-left:auto}
+.bookTop #bookClose{margin-left:0}
+#bookTour{width:min(92vw,480px);max-height:92dvh;box-sizing:border-box;padding:20px;background:#291911;color:#fff0d6;border:3px solid #ad7944;border-radius:12px;font:18px/1.5 Warhaven,sans-serif;word-break:keep-all;overflow:auto}
+#bookTour::backdrop{background:#130a05c9}
+#btCount{color:#efbc79;font-size:16px}
+#btTitle{margin:6px 0 12px;font:inherit;font-size:23px;color:#ffe3a5}
+#btExample{padding:12px 6px;text-align:center;background:#180e08;color:#ffd375;border:1px solid #865936;border-radius:7px;font-size:17px}
+#btText{margin:14px 0 20px}
+.btButtons{display:flex;gap:7px}
+.btButtons button{font:inherit;font-size:16px;background:#4d3020;border:1px solid #ab7649;color:#ffebc7;border-radius:7px;min-height:44px;padding:6px 14px;cursor:pointer}
+#btSkip{margin-right:auto;background:transparent;border-color:transparent;padding:4px}
+#btBack:disabled{opacity:.45}
+#btNext{background:#97410e;border-color:#ffb64d;color:white;min-width:76px}
+@media(max-height:460px),(max-width:370px){#bookTour{padding:12px;font-size:16px}#btTitle{margin:2px 0 6px;font-size:20px}#btText{margin:8px 0}#btExample{padding:6px;font-size:16px}.btButtons button{padding:4px 9px}}
 </style>
 </head>
 <body>
@@ -2440,8 +2456,15 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
   <h2 id="onlT">🟢 접속 현황</h2><div class="onlbar"><select id="onlCls" hidden></select><span id="onlSum"></span></div>
   <div class="onlgrid" id="onlGrid"></div>
   <p class="onlnote"><i class="onlk now"></i>지금 접속 중 = 5분 안에 문제를 풀거나 강화한 학생 · <i class="onlk today"></i>오늘 들어옴 · <i class="onlk off"></i>오늘 안 들어옴. 학생 기록이 저장된 시각으로 보여요(5초마다 새로 고침).</p></div></div>
+<dialog id="bookTour" aria-labelledby="btTitle" aria-describedby="btText">
+ <div aria-live="polite" aria-atomic="true">
+  <div id="btCount"></div><h2 id="btTitle"></h2>
+  <div id="btExample" class="nogi"></div><p id="btText"></p>
+ </div>
+ <div class="btButtons"><button type="button" id="btSkip">건너뛰기</button><button type="button" id="btBack">이전</button><button type="button" id="btNext">다음 ›</button></div>
+</dialog>
 <div class="gate" id="curModal" hidden><div class="gbox curbox" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
-  <div class="bookTop"><strong id="bookTitle">📚 소드매스 백과사전</strong><input id="bookFind" type="search" placeholder="보스 조각, 검 복구, 펫, 칭호…" aria-label="백과사전 검색" autocomplete="off" maxlength="40"><button type="button" id="bookClose" aria-label="백과 닫기">✕</button></div>
+  <div class="bookTop"><strong id="bookTitle">📚 소드매스 백과사전</strong><input id="bookFind" type="search" placeholder="보스 조각, 검 복구, 펫, 칭호…" aria-label="백과사전 검색" autocomplete="off" maxlength="40"><button type="button" id="bookHelp">사용법</button><button type="button" id="bookClose" aria-label="백과 닫기">✕</button></div>
   <div id="bookTabs" role="group" aria-label="백과 분류"></div><div class="bookGrid"><div class="curchips" id="curChips"></div><div id="curBody" aria-live="polite"></div></div><div class="actions" style="justify-content:center;gap:8px"><button class="btn ghost" id="curGo" type="button" hidden></button><button class="btn" id="curOk" type="button">알겠어요</button></div></div></div>
 <div id="seasonToast" role="status" hidden></div>
 <div id="reloadNotice" hidden role="status" style="position:fixed;z-index:99999;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;pointer-events:none;text-align:center;padding:10px 16px;background:#382114;color:#ffe6a8;border:2px solid #d99b51;border-radius:6px">선생님이 새로고침을 요청했어요. 기록을 저장한 뒤 자동으로 새로고침해요.</div>
@@ -7359,11 +7382,42 @@ function bookList(k){
    <div class="curcols"><div class="cursec get"><h3>➕ 얻는 곳</h3><ul>${li(c.get)}</ul></div><div class="cursec use"><h3>➖ 쓰는 곳</h3><ul>${li(c.use)}</ul></div></div>${note?`<p class="curnote">※ ${esc(note)}</p>`:''}`;
   const g=$('curGo'),ok=c.go&&(!c.go[2]||!$(c.go[2]).hidden);g.hidden=!ok;if(ok)g.textContent=c.go[0];
 }
+// 백과사전 안내는 브라우저와 계정별로 한 번. 슈퍼 패널 미리보기는 기록하지 않는다.
+const bookSteps=[
+ ['궁금할 땐 백과사전으로','메뉴  ›  소드매스 백과사전','자주 묻는 질문에서 궁금한 문장을 눌러 봐요. 답이 바로 펼쳐져요.'],
+ ['이름을 정확히 몰라도 돼요','보스 조각  →  보스 정수 · 검 조각','검색창에 ‘보스 조각’을 써 봐요. 아이템 탭에서 보스 상점에 쓰는 정수와 검 복구에 쓰는 조각을 모두 찾을 수 있어요.'],
+ ['내가 얼마나 모았을까?','업적  ›  칭호 · 배지 · 조각 업적','검색창을 비우고 업적을 눌러 봐요. 갖고 싶은 칭호를 얻는 방법과 내 기록을 비교할 수 있어요.'],
+ ['다음 도전을 준비해요','모험  ›  각성 시련','어떤 조건을 채웠는지 확인해요. 무기에서 검 단계를 비교하고 꾸미기에서 옷도 미리 입어 봐요. 이 안내는 백과 위쪽 ‘사용법’에서 다시 볼 수 있어요.']
+];
+function bookTour(auto=false,back=null){
+ const dlg=$('bookTour');if(dlg.open)return;
+ const key='sm-guide-book-1-'+(auth.currentUser?.uid||'guest');
+ if(auto){if(test)return;try{if(localStorage.getItem(key))return}catch(e){}}
+ let i=0;
+ const draw=()=>{
+  const [title,example,body]=bookSteps[i];
+  $('btCount').textContent='백과사전 사용법  '+(i+1)+' / '+bookSteps.length;
+  $('btTitle').textContent=title;$('btExample').textContent=example;$('btText').textContent=body;
+  $('btBack').disabled=!i;$('btNext').textContent=i===bookSteps.length-1?'완료':'다음 ›';
+  dlg.scrollTop=0
+ };
+ $('btBack').onclick=()=>{if(i>0){i--;draw();if(!i)$('btNext').focus({preventScroll:true})}};
+ $('btNext').onclick=()=>{if(i===bookSteps.length-1)dlg.close();else{i++;draw()}};
+ $('btSkip').onclick=()=>dlg.close();
+ dlg.onkeydown=e=>e.stopPropagation();
+ dlg.onclose=()=>{if(back){back();return}
+  if(!$('curModal').hidden)$('bookHelp').focus({preventScroll:true})
+ };
+ draw();dlg.showModal();$('btNext').focus({preventScroll:true});
+ if(!back&&!test)try{localStorage.setItem(key,'1')}catch(e){}
+}
+$('bookHelp').onclick=()=>bookTour();
 function curOpen(k){
   if(k!=='faq'&&!bookKeys.includes(k))return;
   guideFilter='';bookPage=k==='faq'?3:0;$('bookFind').value='';bookList(k);$('curModal').hidden=false;
   $('curModal').querySelector('.curbox').scrollTop=0;
   $('bookClose').focus({preventScroll:true});
+  if(k==='faq')bookTour(true);
 }
 $('bookFind').addEventListener('input',()=>bookList());
 $('curModal').addEventListener('keydown',e=>{
@@ -11330,8 +11384,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.20.0';
+const APP_VER='1.20.1';
 const PATCH=[
+ {v:'1.20.1',d:'2026-12-21',items:[['백과사전을 처음 열면 검색과 메뉴 사용법을 알려 줘요. 위쪽 사용법 버튼으로 다시 볼 수 있어요.'],['작은 화면에서 모험단 안내 그림이 버튼을 가리던 문제를 고쳤어요.']]},
  {v:'1.20.0',d:'2026-12-21',items:[['메뉴 → 소드매스 백과사전에서 내 기록에 맞는 답과 장비, 모험, 게임 규칙을 찾아보세요.'],['어디에서 검 조각을 모아도 업적 보상이 열려요. 놓친 보상도 접속할 때 확인해요.']]},
  {v:'1.19.3',d:'2026-12-21',items:[['아이템 백과에서 칭호와 배지를 얻는 방법과 내 기록을 확인해 보세요. 프로필에서 칭호와 대표 시즌 배지도 고를 수 있어요.']]},
  {v:'1.19.2',d:'2026-12-21',items:[['메뉴 → 아이템 백과에서 아이템을 어떻게 얻고 어디에 쓰는지 찾아보세요. ‘보스 조각’으로도 검색할 수 있어요.']]},
@@ -13523,7 +13578,7 @@ function suGuideMenu(){
   const group=(label,items)=>'<h4>'+label+'</h4><div class="guideList">'+items.map(([id,title])=>
     '<button type="button" class="sb" data-su-guide="'+id+'">'+esc(title)+'</button>').join('')+'</div>';
   return '<details class="suGuides" id="suGuides"><summary>📖 튜토리얼 다시 보기</summary><div class="subd">'+
-    group('학생 · 처음 시작하기',[['intro','대장간 첫걸음'],['btModal','검 파괴와 조각'],['twUnlock','시험의 탑 입장'],['bhModal','주간 보스전']])+
+    group('학생 · 처음 시작하기',[['intro','대장간 첫걸음'],['book','백과사전 사용법'],['btModal','검 파괴와 조각'],['twUnlock','시험의 탑 입장'],['bhModal','주간 보스전']])+
     group('학생 · 검의 모험단',GN.map((title,i)=>['guild'+i,title]))+
     group('지난 업데이트',NEWS.map(g=>['news'+g.n,g.n===1?'대장간 방과 보관함':g.steps[0].t]))+
     group('선생님용',[['staff','교사 새 기능'],['report',reportGuide.name],['study',teacherGuide.name]])+
@@ -13540,6 +13595,7 @@ function suReplay(button){
     suOpen(true);button.focus({preventScroll:true})
   };
   suOpen(false);
+  if(key==='book'){bookTour(false,back);return}
   const update=NEWS.find(g=>'news'+g.n===key);
   if(key==='intro'||update){
     const prev=tab,roomOn=smRoom.enabled(),inForge=$('room').hidden;
@@ -13651,6 +13707,7 @@ function suOpen(on){if(on&&!(test&&canTest()))return;const p=on?suBuild():$('suP
 /* 버튼은 권한 있는 계정에서만 만들고, 권한이 사라지면(로그아웃 등) 버튼·패널을 아예 지워요 */
 function suSync(){const ok=canTest();if(!ok){
   if(suTutReturn){suTutReturn=null;tutOn=false;$('tut').hidden=true}
+  if(test&&$('bookTour').open)$('bookTour').close();
   document.querySelector('dialog.suTip[open]')?.close();
   $('suFab')?.remove();$('suPanel')?.remove();SU.open=false;return}
   suBuild();$('suFab').hidden=stuView;$('suFab').textContent=test?'🛠 슈퍼 패널 · 테스트 중':'🛠 슈퍼 패널';if(stuView||!test)suOpen(false)}

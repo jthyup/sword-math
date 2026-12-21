@@ -19,6 +19,7 @@ with sync_playwright() as p:
         if pg.is_visible('#rotNo'): pg.click('#rotNo')
         pg.click('#roomMenu')
         pg.click('[data-gm=items]')
+        pg.click('#btSkip')
         assert '2번 이상' in pg.inner_text('#curBody')
         assert pg.locator('.guideCard').count()>=12
         pg.click('[data-bookpage="0"]')

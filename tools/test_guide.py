@@ -19,6 +19,7 @@ with sync_playwright() as p:
         if pg.is_visible('#rotNo'): pg.click('#rotNo')
         pg.click('#roomMenu')
         pg.click('[data-gm=items]')
+        pg.click('#btSkip')
         for i in [3,4,5,6,7,1,8]:
             pg.click(('.guideSub' if i==8 else '.guideNav')+f' [data-bookpage="{i}"]')
             assert not pg.errs,pg.errs

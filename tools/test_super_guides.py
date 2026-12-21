@@ -34,12 +34,17 @@ with sync_playwright() as p:
             t.click('#teacherLogin')
         t.wait_for_selector('#suFab');t.wait_for_timeout(1000)
         t.click('#suFab');t.click('#suGuides summary')
-        assert t.locator('[data-su-guide]').count()==13
+        assert t.locator('[data-su-guide]').count()==14
         assert t.evaluate("document.getElementById('suPanel').scrollWidth<=document.getElementById('suPanel').clientWidth+1")
         if '--shots' in sys.argv:
             t.locator('#suPanel').screenshot(path=str(Path(HERE).parents[1]/('replay-pc.png' if owner else 'replay-phone.png')))
         seen=flags(t)
         before=t.evaluate("JSON.stringify(__smTest.st())")
+        replay(t,'book')
+        t.click('#btNext')
+        assert '보스 조각' in t.inner_text('#btExample')
+        t.click('#btSkip')
+        returned(t)
         for key,n in [('intro',17),('news1',4)]:
             replay(t,key)
             for j in range(n):
