@@ -814,6 +814,21 @@ body.stuView #hAdm,body.stuView #hTac,body.stuView #tabAdmin,body.stuView #tabTA
 #hTac{position:relative;border-color:#b98a3a;color:#ffe2a8;background:#2e1f0a}#hTac.on{box-shadow:0 0 10px rgba(255,200,90,.6)}#hTac .reqdot,#hTac .fbdot{position:absolute;top:-6px;right:-6px}
 #hHome{display:none}body.gameUI:not(.roomMode) #hHome{display:inline-block;border-color:#ff9a3c;color:#ffd27a}
 [data-cur]{cursor:pointer}[data-cur]:hover{filter:brightness(1.25)}
+#bookTabs{display:flex;gap:6px;margin-bottom:12px}
+#bookTabs button{flex:1;min-height:40px;border:1px solid #916239;background:#3b2619;color:#f6dfc5;border-radius:6px;font:16px "Warhaven",sans-serif;cursor:pointer}
+#bookTabs button[aria-pressed=true]{color:#fff6d2;background:#8b4017;border-color:#ffc16c;box-shadow:inset 0 -3px #57250c}
+#bookTabs small{color:#ffda97;margin-left:5px}
+.bookGrid.awards{display:block}
+.bookAwards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bookAward{background:#1b110d;border:1px solid #65452e;border-radius:8px;padding:11px 13px;line-height:1.45;word-break:keep-all;font-size:15px}
+.bookAward .awardHd{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 0 5px;color:#ffe0a2;font-size:17px}
+.bookAward small{font-size:14px;color:#d9bfa1}
+.bookAward span{font-size:13px;white-space:nowrap;color:#e1c7ae}
+.bookAward.earned{border-color:#658950;background:#1e2418}
+.bookAward.earned span{color:#a9f1a1}
+#curModal .bookHint{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;line-height:1.45;word-break:keep-all}
+.bookHint button{flex:none}
+@media(max-width:650px){.bookAwards{grid-template-columns:1fr}#bookTabs button{font-size:15px;padding:4px}.bookHint{flex-wrap:wrap}}
 #curModal{z-index:65;padding:10px}
 #curModal .curbox{width:min(100%,850px);max-width:850px!important;padding:16px;margin:0;background:#291a13;color:#ffebce;border:2px solid #986431;border-radius:12px;scrollbar-color:#966239 #22170e}
 .bookTop{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
@@ -2401,8 +2416,8 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
   <div class="onlgrid" id="onlGrid"></div>
   <p class="onlnote"><i class="onlk now"></i>지금 접속 중 = 5분 안에 문제를 풀거나 강화한 학생 · <i class="onlk today"></i>오늘 들어옴 · <i class="onlk off"></i>오늘 안 들어옴. 학생 기록이 저장된 시각으로 보여요(5초마다 새로 고침).</p></div></div>
 <div class="gate" id="curModal" hidden><div class="gbox curbox" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
-  <div class="bookTop"><strong id="bookTitle">📚 아이템 백과</strong><input id="bookFind" type="search" placeholder="이름으로 찾기 · 보스 조각, 부적…" aria-label="아이템 이름 검색" autocomplete="off" maxlength="40"><button type="button" id="bookClose" aria-label="백과 닫기">✕</button></div>
-  <div class="bookGrid"><div class="curchips" id="curChips"></div><div id="curBody" aria-live="polite"></div></div><div class="actions" style="justify-content:center;gap:8px"><button class="btn ghost" id="curGo" type="button" hidden></button><button class="btn" id="curOk" type="button">알겠어요</button></div></div></div>
+  <div class="bookTop"><strong id="bookTitle">📚 아이템 백과</strong><input id="bookFind" type="search" placeholder="아이템, 칭호, 배지 이름으로 찾기" aria-label="아이템, 칭호, 배지 검색" autocomplete="off" maxlength="40"><button type="button" id="bookClose" aria-label="백과 닫기">✕</button></div>
+  <div id="bookTabs" role="group" aria-label="백과 분류"></div><div class="bookGrid"><div class="curchips" id="curChips"></div><div id="curBody" aria-live="polite"></div></div><div class="actions" style="justify-content:center;gap:8px"><button class="btn ghost" id="curGo" type="button" hidden></button><button class="btn" id="curOk" type="button">알겠어요</button></div></div></div>
 <div id="seasonToast" role="status" hidden></div>
 <div id="reloadNotice" hidden role="status" style="position:fixed;z-index:99999;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;pointer-events:none;text-align:center;padding:10px 16px;background:#382114;color:#ffe6a8;border:2px solid #d99b51;border-radius:6px">선생님이 새로고침을 요청했어요. 기록을 저장한 뒤 자동으로 새로고침해요.</div>
 <div class="gate" id="seasonInfo" hidden>
@@ -7075,16 +7090,72 @@ const CUR={
   use:['일반 탑과 각성 시련 도전마다 1장 (실패해도 소모)'],note:'시험의 탑은 검 최고 기록 +30부터 들어갈 수 있어요.',go:['시험의 탑 가기',()=>setTab('tower'),'tabTower']}};
 let curK='';
 const bookKeys=['ess','frag','bt','tk','gold','scroll','ward','highWard','bits','asc','shield','ttk','med'];
+let bookPage=0;
+const bookLabels=['아이템','칭호','배지'];
+function awardPages(){
+  const hams=HAM.filter(h=>h.price>0),owned=hams.filter(h=>S.hams.includes(h.id)).length;
+  const pieces=S.fragTotal||0,medals=medalList(S);
+  const bossHow='주간 보스를 2번 이상 공격하고 ';
+  const info={
+    combo:'최고 '+S.maxCombo+'콤보',combo2:'최고 '+S.maxCombo+'콤보',
+    frag:'지금까지 모은 검 조각 '+pieces+'개',frag2:'지금까지 모은 검 조각 '+pieces+'개',
+    boom:'지금까지 '+S.booms+'자루',phoenix:'파괴 '+S.booms+'번 · 최고 +'+S.best,
+    wing:'최고 +'+S.best,legend:'최고 +'+S.best,solve:'지금까지 '+S.solved+'문제',
+    hams:'기본 나무 망치 제외 · '+owned+'/'+hams.length+'개',slayer:'마지막 공격 '+(S.bslN||0)+'번',dealer:'피해량 1등 '+(S.bdN||0)+'번'
+  };
+  const how={
+    slayer:bossHow+'마지막 한 방으로 쓰러뜨려요.',
+    dealer:bossHow+'우리 반이 쓰러뜨렸을 때 피해량 1등이 돼요.',
+    frag:'검 조각을 모두 합쳐 100개 모아요. 쓴 것도 세요.',
+    frag2:'검 조각을 모두 합쳐 300개 모아요. 쓴 것도 세요.',
+    hams:'상점에서 망치 '+hams.length+'종을 모두 모아요.'
+  };
+  const titles=TITLES.map(t=>({name:t.name,how:how[t.id]||t.how,detail:info[t.id],ok:t.ok(S),wear:S.prof.title===t.id}));
+  const badges=['🥇 금배지','🥈 은배지','🥉 동배지'].map((name,i)=>{
+    const rank=i+1,wins=medals.filter(m=>m.endsWith('_'+rank));
+    return {name,alias:'시즌'+rank+'등 학교'+rank+'등',how:'시즌이 끝날 때 맞힌 문제 수로 우리 학교 '+rank+'등에 올라요.',
+      detail:wins.length?'받은 시즌 · '+wins.map(m=>m.slice(1,-2)).join(', '):'같은 점수는 같은 등수예요.',ok:!!wins.length,wear:wins.includes(favoriteMedal(S))}
+  });
+  badges.push(
+    {name:'🧩 조각 100개',alias:'검조각100개',how:how.frag,detail:pieces>=300?'지금은 300개 배지로 표시돼요.':info.frag,ok:pieces>=100},
+    {name:'💎 조각 300개',alias:'검조각300개',how:how.frag2,detail:info.frag2,ok:pieces>=300},
+    {name:'🔨 망치 수집',how:'상점에서 망치를 처음 사면 생겨요. 새 종류를 모을 때마다 숫자가 올라가요.',detail:info.hams,ok:owned>0},
+    {name:'🗡️ 보스 슬레이어',alias:'막타',how:how.slayer,detail:info.slayer,ok:S.bslN>0},
+    {name:'⚔️ 보스 딜 1등',alias:'보스최강딜러 피해량1등',how:how.dealer,detail:info.dealer,ok:S.bdN>0}
+  );
+  return [titles,badges]
+}
+function showAwards(rows){
+  curK='';$('curGo').hidden=true;$('curChips').replaceChildren();
+  const tip=bookPage===1?'얻은 칭호는 프로필에서 하나를 골라 이름 위에 달 수 있어요.':'시즌 배지는 다음 시즌에 접속해서 받고 프로필에서 골라요. 다른 배지는 기록에 따라 자동으로 보여요.';
+  $('curBody').innerHTML='<div class="bookHint"><div>'+tip+' 보스 칭호와 배지는 처치 보상을 받을 때 생겨요.</div><button type="button" class="btn sm" id="bookProfile">프로필 가기</button></div><div class="bookAwards">'+rows.map(r=>
+    '<div class="bookAward'+(r.ok?' earned':'')+'"><div class="awardHd"><b>'+esc(r.name)+'</b><span>'+(r.ok?(r.wear?'★ 사용 중':'✓ 획득'):'미획득')+'</span></div>'+esc(r.how)+'<br><small>'+esc(r.detail||'')+'</small></div>').join('')+'</div>';
+}
+$('bookTabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-bookpage]');if(!b)return;
+  bookPage=+b.dataset.bookpage;
+  if(b.dataset.empty==='true')$('bookFind').value='';
+  bookList();$('curModal').querySelector('.curbox').scrollTop=0
+});
 function bookList(k){
   const norm=s=>s.replace(/\s/g,'');
-  const q=norm($('bookFind').value);
-  const matches=bookKeys.filter(x=>[CUR[x].nm,...(CUR[x].alias||'').split(' ')].some(s=>norm(s).includes(q)));
+  const q=norm($('bookFind').value).replaceAll('뱃지','배지');
+  const matches=q==='아이템'?bookKeys:bookKeys.filter(x=>[CUR[x].nm,...(CUR[x].alias||'').split(' ')].some(s=>norm(s).includes(q)));
+  const groups=[matches,...awardPages().map((rows,i)=>rows.filter(r=>{
+    const label=bookLabels[i+1];
+    return [r.name.replace(/^\S+\s/,''),...(r.alias||'').split(' ')].some(n=>norm(label+n+label).includes(q))
+  }))];
+  const first=groups.findIndex(g=>g.length);
+  if(!groups[bookPage].length)bookPage=Math.max(0,first);
+  $('bookTabs').innerHTML=bookLabels.map((label,i)=>'<button type="button" data-bookpage="'+i+'" data-empty="'+!groups[i].length+'" aria-pressed="'+(i===bookPage)+'">'+label+'<small>'+groups[i].length+'</small></button>').join('');
+  $('curBody').parentElement.classList.toggle('awards',bookPage!==0);
+  if(bookPage)return showAwards(groups[bookPage]);
   if(!matches.includes(k))k=matches[0];
   $('curChips').innerHTML=matches.map(x=>`<button type="button" data-curk="${x}" aria-pressed="${x===k}">${CUR[x].ic} ${CUR[x].nm}</button>`).join('');
   $('curChips').scrollTop=0;
   if(!k){
     curK='';$('curGo').hidden=true;
-    $('curBody').innerHTML='<p class="bookTip">찾는 아이템이 없어요. ‘보스’, ‘조각’, ‘부적’처럼 짧게 써 보세요.</p><button type="button" class="btn sm" id="bookReset">모두 보기</button>';
+    $('curBody').innerHTML='<p class="bookTip">검색 결과가 없어요. ‘보스’, ‘조각’, ‘부적’처럼 짧게 써 보세요.</p><button type="button" class="btn sm" id="bookReset">모두 보기</button>';
     return
   }
   curK=k;const c=CUR[k],li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
@@ -7097,7 +7168,7 @@ function bookList(k){
 }
 function curOpen(k){
   if(!bookKeys.includes(k))return;
-  $('bookFind').value='';bookList(k);$('curModal').hidden=false;
+  bookPage=0;$('bookFind').value='';bookList(k);$('curModal').hidden=false;
   $('curModal').querySelector('.curbox').scrollTop=0;
   $('bookClose').focus({preventScroll:true});
 }
@@ -7107,6 +7178,7 @@ $('curModal').addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.isComposing){e.preventDefault();$('curModal').hidden=true}
 });
 document.addEventListener('click',e=>{
+  if(e.target.id==='bookProfile'){$('curModal').hidden=true;setTab('prof');return}
   if(e.target.id==='bookClose'){$('curModal').hidden=true;return}
   if(e.target.id==='bookReset'){curOpen('ess');return}
   const ck=e.target.closest('[data-curk]');if(ck){
@@ -11064,8 +11136,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.19.2';
+const APP_VER='1.19.3';
 const PATCH=[
+ {v:'1.19.3',d:'2026-12-21',items:[['아이템 백과에서 칭호와 배지를 얻는 방법과 내 기록을 확인해 보세요. 프로필에서 칭호와 대표 시즌 배지도 고를 수 있어요.']]},
  {v:'1.19.2',d:'2026-12-21',items:[['메뉴 → 아이템 백과에서 아이템을 어떻게 얻고 어디에 쓰는지 찾아보세요. ‘보스 조각’으로도 검색할 수 있어요.']]},
  {v:'1.19.1',d:'2026-12-21',items:[['강화 버튼 위에서 강화 주문서와 일반·고강·초월 부적을 따로 켜고 끌 수 있어요. OFF로 둔 아이템은 연속 강화에서도 쓰지 않아요.']]},
  {v:'1.19.0',d:'2026-12-21',items:[['학습 측정에서 연속 정답으로 검술을 펼쳐요! 교실 TV 용 토벌전은 반 정답 30·60·100개마다 협동 필살기로 추가 피해를 줘요.']]},
