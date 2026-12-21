@@ -49,8 +49,13 @@ article .row{font-size:1.23em}article .row span{color:#ffe6b0}#hp{font:1em w}art
 #praise{font-size:1.18em;color:#a3f5ce}
 #nextGoal{margin:1.5vmin 0;color:#ffdf98}
 @media(max-aspect-ratio:6/5){#panes{grid-template-columns:1fr}#bars{height:34vmin}.summary main{padding:2vmin 0}#growth #result{font-size:clamp(13px,3.6vw,3vmin)}}
+#charge{position:absolute;left:2%;bottom:25%;width:26%;font:clamp(10px,2.15vmin,36px) w;color:#fff1a2;background:#150b08da;padding:.38em;border:1px solid #aa713c}
+#meter{height:.42em;background:#482811;margin-top:.3em}
+#power{height:100%;background:linear-gradient(90deg,#ea7516,#ffed76);transition:width .3s}
+#skill{position:absolute;top:24%;right:1%;width:31%;font:clamp(13px,3.6vmin,55px) w;text-shadow:0 2px 3px #000,0 0 10px #000}
+#sound{display:none}.raid:not(.summary) #sound{display:inline-block}
 </style>
-<main><header><span><img src="img/logo-mark-256.png" alt="">소드매스　·　우리 반 도전</span><span><button id="retry">↻ 다시 연결하기</button> <button id="full">⛶ 전체 화면</button></span></header>
+<main><header><span><img src="img/logo-mark-256.png" alt="">소드매스　·　우리 반 도전</span><span><button id="sound">소리 켜기</button> <button id="retry">↻ 다시 연결하기</button> <button id="full">⛶ 전체 화면</button></span></header>
 <div id="growth" hidden>
 <h1>우리 반 성장 리포트</h1><div id="scopeNote"></div>
 <div id="panes"><div id="trend"><h2>최근 5회 정답률</h2><div id="bars"></div></div>
@@ -59,7 +64,7 @@ article .row{font-size:1.23em}article .row span{color:#ffe6b0}#hp{font:1em w}art
 <div class="timer"><div id="status">연결 중</div><div id="time">–:––</div>
 </div>
 <div id="records" hidden><span id="past"></span><span id="target"></span></div>
-<article id="battle" hidden><div id="place"></div><canvas id="arena" width="1280" height="412"></canvas>
+<article id="battle" hidden><div id="place"></div><canvas id="arena" width="1280" height="412"></canvas><div id="charge"><span id="chargeText"></span><div id="meter"><div id="power"></div></div></div><div id="skill"></div>
 <div class="hud"><div class="row"><span id="name"></span><b id="hp"></b></div><div class="track"><div id="fill"></div></div></div><div id="msg" role="status"></div>
 </article>
 <section><div id="raidStats" hidden><small>토벌 / 정답</small><b><span id="won"></span> · <span id="right"></span></b></div><div><small>함께한 친구</small><b id="joined">–</b></div><div><small>함께 푼 문제</small><b id="count">–</b></div><div><small>우리 반 정답률</small><b id="accuracy">–</b></div></section>
@@ -68,6 +73,15 @@ article .row{font-size:1.23em}article .row span{color:#ffe6b0}#hp{font:1em w}art
 const $=id=>document.getElementById(id);
 let channel,retryTimer,attempt=0;
 // 1~L단계 토벌에 필요한 정답은 10+20+…+10L개다.
+// 정답 수는 그대로 두고 반 전체 누적 정답에서만 추가 피해를 계산한다.
+const bonus=n=>35*Math.floor(n/100)+(n%100>=60?15:n%100>=30?5:0);
+const damage=n=>n+bonus(n);
+function needFor(goal,n){
+  const target=5*goal*(goal+1);
+  let lo=n,hi=Math.max(n,target);
+  while(lo<hi){const mid=Math.floor((lo+hi)/2);if(damage(mid)>=target)hi=mid;else lo=mid+1}
+  return lo-n
+}
 const cleared=n=>Math.floor((Math.sqrt(1+.8*n)-1)/2);
 const levelText=n=>n?'Lv. '+n:'미토벌';
 function raidRecords(d,finished=false){
@@ -75,8 +89,8 @@ function raidRecords(d,finished=false){
   $('growth').hidden=$('result').hidden=!finished;
   $('records').hidden=!d?.dragon||finished;
   if(!d)return;
-  const history=d.history||[],prev=history[0],levels=history.slice(0,3).map(h=>cleared(h.correct));
-  const current=cleared(d.correct),goal=Math.max(0,...levels)+1,need=5*goal*(goal+1)-d.correct;
+  const history=d.history||[],prev=history[0],levels=history.slice(0,3).map(h=>cleared(damage(h.correct)));
+  const current=cleared(damage(d.correct)),goal=Math.max(0,...levels)+1,need=needFor(goal,d.correct);
   $('past').innerHTML=levels.length?levels.map((l,i)=>'<strong>'+(i?i+1+'회 전':'직전')+'</strong> '+levelText(l)).reverse().join('　'):'우리 반 첫 도전';
   $('target').textContent=need<=0?'Lv. '+goal+' 목표 달성!':'목표 Lv. '+goal+' · 정답 '+need+'개 더';
   if(!finished)return;
@@ -84,7 +98,7 @@ function raidRecords(d,finished=false){
   const seconds=Math.max(1,Math.round((d.until-d.start)/1000));
   const pace=h=>Math.round(h.correct*600/h.seconds)/10;
   const rates=history.map(rate),best=Math.max(-1,...rates),acc=d.accuracy;
-  $('scopeNote').textContent='참여 '+d.joined+'명 · '+(d.fixed?'같은 단원끼리 비교':'단원 미지정끼리 비교 · 실제 범위는 다를 수 있어요')+' · 이전 기록 '+history.length+'회';
+  $('scopeNote').textContent='참여 '+d.joined+'명 · '+(d.fixed?'같은 단원끼리 비교':'단원 미지정끼리 비교 · 실제 범위는 다를 수 있어요')+' · 이전 기록 '+history.length+'회'+(d.dragon?' · 이전 토벌도 협동 보너스 적용':'');
   const bars=rates.slice(0,4).reverse();
   bars.push(d.count?acc:null);
   $('bars').innerHTML=bars.map((n,i)=>'<div>'+(n==null?'–':n+'%')+'<i style="height:'+Math.max(.25,n*.19)+'vmin"></i><small>'+(i===bars.length-1?'이번':(bars.length-i-1)+'회 전')+'</small></div>').join('');
@@ -99,7 +113,7 @@ function raidRecords(d,finished=false){
     return '<tr><th>'+label+'</th><td>'+(prev?show(old):'–')+'</td><td>'+show(now)+'</td><td class="'+(diff<0?'down':'')+'">'+
       (!prev?'–':diff===0?'같음':(diff>0?'+':'−')+Math.abs(diff)+deltaUnit)+'</td></tr>'
   };
-  $('comparison').innerHTML=(d.dragon?row('마지막 토벌',levels[0],current,'단계'):'')+row('정답',prev?.correct,d.correct,'개')+
+  $('comparison').innerHTML=(d.dragon?row('마지막 토벌',levels[0],current,'단계')+row('협동 피해',prev&&bonus(prev.correct),bonus(d.correct),'점'):'')+row('정답',prev?.correct,d.correct,'개')+
     row('푼 문제',prev?.count,d.count,'개')+row('분당 정답',prev&&pace(prev),pace({correct:d.correct,seconds}),'개')+(d.count?row('정답률',prev?Math.round(prev.correct*100/prev.count):0,d.accuracy,'%','%p'):'')
 }
 const raid=(()=>{
@@ -121,7 +135,7 @@ function hud(){
 function enter(){hp=cap();arrival=.7;fall=0;flash=0;$('place').style.backgroundImage='url(img/tower/bg_'+beast()[1]+'.webp)';$('msg').textContent='';hud()}
 
 function restore(correct){
- stage=1;let left=correct;
+ stage=1;let left=damage(correct);fx=null;$('skill').textContent='';
  while(left>=cap()){left-=cap();stage++}
  score=correct;pending=[];shots=[];dust=[];jump=[];spawn=0;enter();hp-=left;hud()
 }
@@ -142,10 +156,18 @@ function sync(d){
  if(session!==d.start||delta<0||delta>120||delta>d.hits.length||pending.length>120){
   restore(d.correct);session=d.start
  }else if(delta>0){
-  score=d.correct;pending.push(...d.hits.slice(0,delta));$('msg').textContent=''
+  for(const hit of d.hits.slice(0,delta)){
+    score++;
+    const extra=bonus(score)-bonus(score-1);
+    pending.push({...hit,power:1+extra,team:extra})
+  }$('msg').textContent=''
  }
  $('right').textContent=score+'개';
+ const at=score%100,[target,extra]=at<30?[30,5]:at<60?[60,10]:[100,20];
+ $('chargeText').textContent='협동 '+at+' / '+target+'  ·  피해 +'+extra;
+ $('power').style.width=100*at/target+'%';
  over=d.ended;
+ if(d.ended){cancelAnimationFrame(raf);raf=0;return}
  if(!raf)raf=requestAnimationFrame(loop)
 }
 let requested=0;
@@ -205,18 +227,85 @@ function spark(x,y,n){
  for(let i=0;i<n;i++){const a=Math.random()*6.28,v=25+Math.random()*100;dust.push({x,y,vx:v*Math.cos(a),vy:v*Math.sin(a)-30,l:.3+Math.random()*.5})}
 }
 
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const skills=['','화염 참격','뇌전','빙결 폭발','메테오','용의 심판','차원 절단'];
+const colors=['','#ff9944','#83dfff','#a8fff7','#ff6339','#ffe466','#cf9aff'];
+let fx=null,audio=null,audible=false;
+$('sound').onclick=async()=>{
+ try{
+   audio??=new AudioContext();await audio.resume();audible=!audible;
+   $('sound').textContent=audible?'소리 끄기':'소리 켜기'
+ }catch{$('sound').textContent='소리 지원 안 됨'}
+};
+function cast(i,skill,team){
+ const k=team===20?6:team===10?2:team?1:skill;
+ fx={i,k,team,p:0};
+ const label=$('skill');
+ label.style.color=colors[k];
+ label.textContent=team?({5:'협동 화염',10:'합동 뇌전',20:'합동 궁극기'})[team]+' +'+team:skills[k];
+ if(audible){
+  const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
+  osc.type=team?'triangle':'sine';osc.frequency.setValueAtTime(230+k*85,now);
+  osc.frequency.exponentialRampToValueAtTime(team?55:110,now+.38);
+  gain.gain.setValueAtTime(.07,now);gain.gain.exponentialRampToValueAtTime(.001,now+.42);
+  osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+.45)
+ }
+ if(!reduced&&(team||k>=4))$('arena').animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:160,delay:380})
+}
+function drawSkill(dt){
+ const {i,k,team}=fx;
+ const p=fx.p=Math.min(1,fx.p+dt/(team?.94:pending.length>10?.31:.76)),a=Math.sin(p*Math.PI),color=colors[k];
+ if(!reduced){
+  c.save();c.globalAlpha=a;c.lineCap='round';
+  function ray(points,w){
+   c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
+   c.strokeStyle=color;c.lineWidth=w;c.stroke();c.lineWidth=w*.28;c.strokeStyle='#fffbe2';c.stroke()
+  }
+  if(team)for(let j=0;j<n;j++)ray([[xOf(j),171],[320,105]],2);
+  if(k===1){
+   for(let j=0;j<3;j++)ray([[217+j*10,169],[313,118-j*7],[422,43+j*4]],8*a)
+  }else if(k===2){
+   for(let j=-1;j<=1;j++)ray([[320+j*90,0],[298+j*62,44],[335+j*56,42],[311+j*29,80],[329+j*25,74],[320,118]],7)
+  }else if(k===3){
+   for(let j=0;j<12;j++){const r=j*Math.PI/6;c.save();c.translate(320,105);c.rotate(r);c.fillStyle=color;c.beginPath();c.moveTo(12,0);c.lineTo(50,-8);c.lineTo(124*a,0);c.lineTo(50,8);c.fill();c.restore()}
+  }else if(k===4){
+   const d=Math.max(0,1-p*1.7);ray([[510,0],[320+160*d,105-110*d]],31);
+   circle(320+160*d,105-110*d,22,color);circle(320+160*d,105-110*d,15,'#ffe68a')
+  }else if(k===5){
+   const x=xOf(i)<320?116:524;
+   ray([[x,77],[320,105]],33*a);
+   if(atlas.naturalWidth){c.save();c.translate(x,78);c.scale(.53,.53);c.filter='sepia(1) saturate(5)';c.drawImage(parts()[0],-100,-100,200,200);c.restore()}
+  }else{
+   c.fillStyle='#110524ac';c.fillRect(0,0,640,206);
+   ray([[40,184],[600,26]],13*a);ray([[245,0],[395,206]],7*a)
+  }
+  if(p>.45){c.strokeStyle=color;c.lineWidth=5*a;c.beginPath();c.arc(320,105,(p-.45)*(team?270:152),0,Math.PI*2);c.stroke()}
+  c.restore()
+ }
+ if(p>=1){fx=null;$('skill').textContent=''}
+}
 function step(dt){
  t+=dt;
  c.clearRect(0,0,640,206);c.imageSmoothingEnabled=false;
  arrival=Math.max(0,arrival-dt);flash=Math.max(0,flash-dt);
  if(fall){fall+=dt;if(fall>=1){stage++;enter()}}
- if(!fall&&!arrival&&pending.length&&hp>shots.length&&t>=spawn){
-  const i=pending.shift();jump[i]=t;spawn=t+(pending.length>15?.035:.095);shots.push({x:xOf(i),p:0})
+ if(!fall&&!arrival&&pending.length&&hp>shots.reduce((a,b)=>a+b.power,0)&&t>=spawn){
+  const hit=pending[0],{i,skill,team}=hit;
+  if(!fx||(!team&&!skill)){
+    pending.shift();jump[i]=t;spawn=t+(pending.length>15?.035:.085);
+    if(team&&skill){
+      cast(i,skill,0);
+      pending.unshift({i,power:team,team});
+      hit.power=1
+    }else if(team||skill)cast(i,skill,team);
+    shots.push({x:xOf(i),p:0,power:hit.power})
+  }
  }
  const halo=c.createRadialGradient(320,105,8,320,105,120);halo.addColorStop(0,beast()[4]+'77');halo.addColorStop(1,'#00000000');c.fillStyle=halo;c.fillRect(185,0,270,206);
  dragon();
  for(let i=0;i<n;i++){
-  const x=xOf(i),p=t-(jump[i]??-2),y=203-(i%2)*13-Math.max(0,1-Math.abs(p-.17)/.17)*15+Math.sin(t*3+i);
+  const leap=fx&&(fx.team||fx.i===i)?Math.sin(Math.PI*fx.p):0;
+  const x=xOf(i)+(320-xOf(i))*.18*leap,p=t-(jump[i]??-2),y=203-19*leap-(i%2)*13-Math.max(0,1-Math.abs(p-.17)/.17)*15+Math.sin(t*3+i);
   c.fillStyle='#190e09a6';c.fillRect(x-10,199-(i%2)*13,20,3);
   if(party.complete&&party.naturalWidth)c.drawImage(party,i*48,p<.35?64:0,48,64,x-15,Math.round(y)-40,30,40);
  }
@@ -224,10 +313,13 @@ function step(dt){
   shot.p=Math.min(1,shot.p+dt*1.85);
   for(let j=9;j>=0;j--){const p=Math.max(0,shot.p-j*.013),x=shot.x+(320-shot.x)*p,y=163-58*p-53*Math.sin(p*Math.PI);
    circle(x,y,5-j*.42,j?'#ffae446e':'#ffcf49');if(!j)circle(x,y,3,'#ffffdb')}
-  if(shot.p>=1){hp--;flash=.18;spark(320,105,18);
+  if(shot.p>=1){hp-=shot.power;
+   if(hp<0){pending.unshift({i:0,power:-hp});hp=0}
+   flash=.18;spark(320,105,18);
    if(!hp){fall=.001;spark(320,105,110);$('msg').textContent=beast()[0]+' 처치!'}hud()}
  }
  shots=shots.filter(a=>a.p<1);
+ if(fx)drawSkill(dt);
  for(const a of dust){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=210*dt;a.l-=dt;c.fillStyle=a.l>.3?'#fff7ac':'#ff9c3a';c.fillRect(a.x,a.y,3,3)}
  dust=dust.filter(a=>a.l>0);
  if((over||(!data.prep&&Date.now()>=data.until))&&!pending.length&&!shots.length&&!fall)$('msg').textContent='측정 종료 · 우리 반 '+(stage-1)+'마리 토벌!'

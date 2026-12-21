@@ -1817,6 +1817,7 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
       <div class="qrev" id="qRev" hidden></div>
       <div class="combo" id="combo" aria-hidden="true"></div>
       <div class="shchip" id="shChip" hidden></div>
+      <div id="studyCombo" hidden style="text-align:center;color:#ffe394;background:#382114;border:1px solid #af7637;padding:3px 6px;border-radius:6px;font:clamp(13px,2.1vmin,20px) w,sans-serif"></div>
       <div class="q" id="q" aria-live="polite">3 + 4 = ?</div>
       <form id="f" autocomplete="off">
         <input id="ans" inputmode="decimal" pattern="[0-9]*([.][0-9]*)?" placeholder="정답 입력" aria-label="정답">
@@ -7081,6 +7082,18 @@ function studyTimes(doc){
     return {a:x.a,b:x.b,...([10,20,30,40,60].includes(x.min)?{min:x.min}:{}),...(units.length?{units}:{}),...(x.guided===true?{guided:true}:{})}
   })
 }
+const comboSteps=[3,5,7,10,15,20];
+function studyComboDraw(){
+  const el=$('studyCombo'),x=studyWindows[0],now=Date.now();
+  el.hidden=!me||test||!x||now<x.a||now>=x.b||studyClass!==clsDoc(mySchool,myGrade,me.cls);
+  if(el.hidden)return;
+  const v=S.lessons?.find(z=>z.a===x.a&&z.k===studyClass)?.v||'';
+  const streak=(v.slice(v.lastIndexOf('-')+1).match(/\+/g)||[]).length;
+  const next=comboSteps.find(n=>n>streak%20);
+  const label=streak+' COMBO!  ·  다음 스킬까지 '+(next-streak%20)+'문제';
+  if(el.textContent!==label)el.textContent=label
+}
+setInterval(()=>{if(studyWindows.length||!$('studyCombo').hidden)studyComboDraw()},500);
 function studyRecord(recent){
   if(!me||test||mode!=='fb'||studyClass!==clsDoc(mySchool,myGrade,me.cls)||!studyWindows.length)return;
   const q=Array.isArray(S.rq)?S.rq:[];
@@ -7103,6 +7116,7 @@ function studyRecord(recent){
     }
   }
   if(changed){
+    studyComboDraw();
     // 연속 정답으로 기본 저장 타이머가 계속 밀릴 때도 측정 결과를 전송한다.
     if(!studyFlush){
       const uid=me.id;
@@ -8957,7 +8971,14 @@ const studyPanel=(()=>{
     party=slots.map((id,i)=>{
       const j=lookup.get(id),s=roster[j],now=start?r.rows[j][3]:0;
       const before=previous.get(id)??now;
-      for(let n=before;n<now&&hits.length<120;n++)hits.push(i);
+      if(now>before){
+        let streak=0,correct=0;
+        for(const a of r.answers[j]){
+          if(!a.ok){streak=0;continue}
+          streak=streak%20+1;
+          if(++correct>before&&hits.length<120)hits.push({i,skill:comboSteps.indexOf(streak)+1})
+        }
+      }
       previous.set(id,now);
       const wr={sx:s.sex==='f'?'f':'m'};
       for(const k of ['hat','hair','dye','body','leg','shoe','acc']){
@@ -10907,8 +10928,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.18.3';
+const APP_VER='1.19.0';
 const PATCH=[
+ {v:'1.19.0',d:'2026-12-21',items:[['학습 측정에서 연속 정답으로 검술을 펼쳐요! 교실 TV 용 토벌전은 반 정답 30·60·100개마다 협동 필살기로 추가 피해를 줘요.']]},
  {v:'1.18.3',d:'2026-12-21',items:[['교실 TV에서 측정이 끝나면 우리 반 성장 리포트가 열려요. 같은 범위의 최근 5회 정답률과 분당 정답 수, 다음 목표를 함께 확인하세요.',true]]},
  {v:'1.18.2',d:'2026-12-21',items:[
   ['명예의 전당에서 별명을 누르면 현재 공개 프로필과 그 시즌의 순위를 볼 수 있어요.'],

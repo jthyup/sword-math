@@ -58,6 +58,7 @@ with sync_playwright() as p:
     t.close()
     stu.wait_for_timeout(300)
     for i in range(11): solve(stu)
+    assert '11 COMBO!' in stu.inner_text('#studyCombo')
     if stu.evaluate('__smTest.choices()'):
         stu.evaluate("""()=>[...document.querySelectorAll('[data-ch]')].find(b=>b.offsetParent&&
         String(__smTest.choices()[+b.dataset.ch])!==String(__smTest.ans())).click()""")
@@ -65,6 +66,7 @@ with sync_playwright() as p:
         stu.fill('#ans','999999')
         stu.press('#ans','Enter')
     stu.wait_for_selector('#exModal:visible',timeout=2500)
+    assert '0 COMBO!' in stu.inner_text('#studyCombo')
     stu.wait_for_timeout(3200)
     t=teacher()
     t.on('dialog',lambda d:d.accept())
