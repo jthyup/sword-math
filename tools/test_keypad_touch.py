@@ -1,0 +1,70 @@
+"""터치 숫자판 회귀 시험. 실제 서버 대신 testlib의 가짜 서버 사용."""
+from testlib import *
+url = serve(8936)
+with sync_playwright() as p:
+    b = browser(p)
+    ctx = b.new_context(has_touch=True, is_mobile=True, viewport=dict(width=1000,height=820))
+    ctx.add_init_script(MOCK)
+    pg = ctx.new_page()
+    pg.goto(url)
+    signup(pg, '시험용', '7', '1234')
+    while pg.evaluate('__smTest.choices()'):
+        solve(pg)
+    pg.locator('.nkp').scroll_into_view_if_needed()
+    cd = ctx.new_cdp_session(pg)
+    def point(k, ident=1):
+        r = pg.locator(f'[data-nk="{k}"]').bounding_box()
+        return dict(x=r['x']+r['width']/2,y=r['y']+r['height']/2,id=ident)
+    def touch(kind,*pts):
+        cd.send('Input.dispatchTouchEvent',dict(type='touch'+kind,touchPoints=list(pts)))
+    def check(v):
+        pg.wait_for_timeout(80)
+        got = pg.input_value('#ans')
+        assert got == v,(got,v)
+    def reset():
+        pg.evaluate("document.querySelector('#ans').value=''")
+    a,c = point('7'),point('2',2)
+    assert pg.locator('[data-nk="7"]').evaluate("e=>getComputedStyle(e).touchAction")=='none'
+    touch('Start',a)
+    check('7')
+    touch('Start',a,c)
+    check('72')
+    touch('End',a)
+    touch('End')
+    check('72')
+    reset()
+    for dy in (18,65):
+        touch('Start',a)
+        touch('Move',dict(a,y=a['y']+dy))
+        touch('End')
+        pg.tap('[data-nk="2"]')
+        check('72')
+        reset()
+    touch('Start',a)
+    pg.wait_for_timeout(1100)
+    check('7')
+    touch('End')
+    check('7')
+    for _ in range(3):
+        pg.tap('[data-nk="7"]')
+    check('7777')
+    pg.tap('[data-nk="del"]')
+    check('777')
+    reset()
+    x,y = c['x'],c['y']
+    for kind in ['mousePressed','mouseReleased']:
+        cd.send('Input.dispatchMouseEvent',dict(type=kind,x=x,y=y,pointerType='pen',button='left',clickCount=1))
+        check('2')
+    pg.mouse.move(x,y)
+    pg.mouse.down()
+    check('2')
+    pg.mouse.up()
+    check('22')
+    pg.keyboard.press('7')
+    check('227')
+    pg.keyboard.press('Backspace')
+    check('22')
+    pg.locator('[data-nk="7"]').press('Space')
+    check('227')
+    print('통과: 두 손가락, 밀림, 길게 누르기, 연타, 지우기, 펜, 마우스, 키보드')
+    b.close()

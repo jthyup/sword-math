@@ -196,6 +196,7 @@ input{flex:1;font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-r
 #f #ans{flex:0 1 200px;min-width:0}
 .nkp{display:grid;grid-template-columns:repeat(3,56px);gap:7px}
 .nkp button{font:400 24px "Black Han Sans",sans-serif;height:50px;border:0;border-radius:11px;background:#3a2a20;color:#fff;cursor:pointer;box-shadow:0 3px 0 #120c09;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nkp button[data-nk]{touch-action:none;user-select:none;-webkit-touch-callout:none}
 .nkp button:active{transform:translateY(2px);box-shadow:0 1px 0 #120c09}
 .nkp .del{background:#4a3226;font-family:inherit;font-size:22px}
 .nkp .nok{grid-column:span 3;height:54px;min-height:0;font-size:20px;background:linear-gradient(180deg,#ff7a1a,#c2410c);box-shadow:0 4px 0 #7c2d12}
@@ -11392,8 +11393,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.20.2';
+const APP_VER='1.20.3';
 const PATCH=[
+ {v:'1.20.3',d:'2026-12-22',items:[['숫자판에서 손가락이나 펜이 조금 밀리거나 두 손가락으로 빠르게 눌러도 누른 순서대로 숫자가 입력돼요.']]},
  {v:'1.20.2',d:'2026-12-22',items:[['상점 → 검 조각에서 5,000골드로 검 조각 10개를 살 수 있어요. 하루 3번까지, 매일 밤 12시에 횟수가 초기화돼요.']]},
  {v:'1.20.1',d:'2026-12-21',items:[['백과사전을 처음 열면 검색과 메뉴 사용법을 알려 줘요. 위쪽 사용법 버튼으로 다시 볼 수 있어요.'],['작은 화면에서 모험단 안내 그림이 버튼을 가리던 문제를 고쳤어요.']]},
  {v:'1.20.0',d:'2026-12-21',items:[['메뉴 → 소드매스 백과사전에서 내 기록에 맞는 답과 장비, 모험, 게임 규칙을 찾아보세요.'],['어디에서 검 조각을 모아도 업적 보상이 열려요. 놓친 보상도 접속할 때 확인해요.']]},
@@ -13314,8 +13316,21 @@ function answer(ok,given){
 function nkPress(k){const a=$('ans');
   if(k==='del')a.value=a.value.slice(0,-1);else if(a.value.length<10&&!(k==='.'&&a.value.includes('.')))a.value+=(k==='.'&&!a.value?'0.':k);
   if(!touchUI)a.focus()}
-document.querySelector('.nkp').addEventListener('pointerdown',e=>{if(e.target.closest('[data-nk]'))e.preventDefault()});
-document.querySelector('.nkp').addEventListener('click',e=>{const b=e.target.closest('[data-nk]');if(b)nkPress(b.dataset.nk)});
+// 두 번째 손가락도 닿은 순서대로 입력. 확인 버튼은 기존 폼 제출을 유지해요.
+const nkPad=document.querySelector('.nkp'),nkDirect=new WeakSet();
+nkPad.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-nk]');if(!b)return;
+  e.preventDefault();
+  if(e.pointerType==='touch'||e.pointerType==='pen'){
+    nkDirect.add(b);nkPress(b.dataset.nk);
+  }else nkDirect.delete(b);
+});
+nkPad.addEventListener('click',e=>{
+  const b=e.target.closest('[data-nk]');if(!b)return;
+  // 일부 브라우저는 click에 pointerType이 없어요. 키보드 클릭(detail=0)은 허용해요.
+  if(e.pointerType==='touch'||e.pointerType==='pen'||(!e.pointerType&&e.detail>0&&nkDirect.has(b)))return;
+  nkPress(b.dataset.nk);
+});
 // 터치 화면(패드·휴대폰)에서는 기기 키보드를 띄우지 않고 우리 키패드만 써요.
 let touchDev=false,nkOn=true;try{nkOn=localStorage.getItem('forge-nkp')!=='0'}catch(e){}
 function applyNk(){const a=$('ans');touchUI=touchDev&&nkOn;$('f').classList.toggle('nokp',!nkOn);$('nkShow').checked=nkOn;
