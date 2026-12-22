@@ -1766,6 +1766,13 @@ body.lite .stage.shake,body.lite .stage.bigshake,body.lite .bgate2.shake .bgd{an
 #guild .gwall div{text-align:center;padding:4px 8px;border:5px ridge #b67841;box-shadow:0 4px 10px #0009;background:radial-gradient(#98582788,#150e09)}
 #guild .gwall img{display:block}
 #guild .gnotice{padding:10px;color:#baffcf;background:#183628;border-radius:6px;margin-bottom:10px}
+#guild .gCheck,.sdgd .gCheck{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+#guild .gCheck li,.sdgd .gCheck li{padding:5px 8px;border-radius:6px;line-height:1.45}
+#guild .gCheck li.ok{background:#183628;color:#baffcf}#guild .gCheck li.no{background:#3a1a14;color:#ffd0c2}#guild .gCheck li.unk{background:#2f2a18;color:#ffe9a8}
+#guild .gCheck small{opacity:.9}#guild .gHow{margin:6px 0;color:#ffe2a6}#guild .gDone b{color:#baffcf}
+.sdgd{border:1px solid #e4d6c4;border-radius:8px;padding:8px 10px;margin:4px 0 10px;background:#fffaf2}
+.sdgd .gCheck li.ok{background:#e6f7ea;color:#1f6b33}.sdgd .gCheck li.no{background:#fdecea;color:#a32222}.sdgd .gCheck li.unk{background:#fff6d6;color:#7a5a00}
+.sdgd p{margin:4px 0}.sdgd .sdgdNext{font-weight:700}
 #guild .gstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
 #guild .gstats button{font-size:14px;padding:6px}
 #guild .gwin{animation:gglow 1.5s ease-out}
@@ -10147,6 +10154,7 @@ function renderSD(){const s=students.find(x=>x.id===sdId);if(renderSD.last!==sdI
   <div class="sdh">최근 틀린 문제 <small class="note" style="font-weight:400">최근 ${WRONG_MAX}개까지</small></div>
   ${ws.length?ws.map(w=>`<div class="sdw"><span class="wq">${esc(w.q)}</span><span class="wt">${U[w.u]?esc(U[w.u].sem+' '+U[w.u].name)+' · ':''}${when(w.t)}</span><span class="wa">학생 답 <s>${esc(w.m||'-')}</s> → 정답 <b>${esc(w.a)}</b></span></div>`).join(''):'<p class="note">아직 기록된 틀린 문제가 없어요. 이 기능을 넣은 뒤로 틀린 문제부터 쌓여요.</p>'}`;
   $('sdBody').insertAdjacentHTML('beforeend',sdHistHTML(s,when));
+  $('sdBody').insertAdjacentHTML('beforeend',sdGuildHTML(s));
   $('sdBody').insertAdjacentHTML('beforeend',sdFlHTML(s,when));
   $('sdBody').insertAdjacentHTML('beforeend',sdPwHTML(s));
 }
@@ -10169,6 +10177,38 @@ let sdFlOpen=false;
 function sdPwHTML(s){if(!canManage)return '';
   return `<div class="sdh">🔑 비밀번호</div><div class="sdpw"><p class="note" style="margin:0 0 6px">학생이 비밀번호를 잊었으면 새 비밀번호를 정해 주세요. 이름(<b>${esc(s.name)}</b>)·검·골드·기록은 그대로예요.</p>
   <input id="sdPin" class="tin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" style="width:7em"> <button class="btn sm" id="sdPinGo" data-pw="${esc(s.id)}" type="button">새 비밀번호로 바꾸기</button> <span id="sdPinMsg" class="note"></span></div>`}
+/* v1.20.4 각성 시련·돌파 진단: 고른 학생의 저장된 기록(fromRaw)만 봐요. 선생님 자신의 S·TW()·gData()는 쓰지 않아요.
+   학생 기기에서 지금 하고 있는 것(전투·강화 중, 반별 탑 설정)은 알 수 없으니 ❔로 둬요 */
+function sdGuildHTML(s){
+  const head='<div class="sdh">⚔️ 각성 시련·돌파 진단 <small class="note" style="font-weight:400">저장된 기록 기준 · 학생이 방금 한 일은 아직 안 보일 수 있어요</small></div>';
+  if(!s||(s.w==null&&s.lvl==null))return head+'<div class="sdgd" data-sdg="none"><p class="note">아직 저장된 검 기록이 없어요. 학생이 접속해서 강화하면 보여요.</p></div>';
+  const st=fromRaw(s),L=st.w.L,p=st.guild?.passed||[],lk=!!st.w.lk,tkOk=st.tk>=1;
+  const r=GS.find(x=>x[0]===L+1&&!p.includes(x[0])),done=gPassedAt(st),nx=gNext(L+1,p),notes=[];
+  if(s.guild==null)notes.push('모험단 기록이 아직 없어요(예전 버전에서 저장했거나 모험단을 연 적이 없어요). 통과한 봉인은 0개로 봐요.');
+  if(s.tw==null)notes.push('시험의 탑 기록이 없어요. 탑 0층·입장권 0장으로 봐요.');
+  const forge=[{k:'lock',ok:!lk,label:'검 잠금 풀림',tip:'강화 화면의 🔒 잠금 버튼을 눌러 검 잠금을 풀어요.'},{k:'tk',ok:tkOk,label:'강화권',now:st.tk+'장',need:'1장',tip:'문제를 맞혀 강화권을 모아요.'}];
+  let state,list,next;
+  if(r){
+    const c=gChecks(st,r,{tower:cfg.tower===false?false:null});
+    state='🔒 +'+r[0]+' 봉인을 아직 못 풀었어요. 각성 시련에서 이겨야 +'+L+' → +'+r[0]+' 강화를 할 수 있어요. 지금은 일반 강화가 막혀 있어요.';
+    list='<p><b>+'+r[0]+' 각성 시련 조건</b> · '+r[1]+'층 '+GUARDIANS[r[1]]+'</p>'+gCheckList(c)+'<p><b>봉인을 푼 뒤 강화할 때 필요한 것</b></p>'+gCheckList(forge);
+    next=c.filter(x=>x.ok===false).map(x=>x.tip);
+    if(!next.length)next.push('저장된 기록으로는 조건이 갖춰졌어요. 시험의 탑이 열려 있다면 메뉴 → 검의 모험단 → 각성 시련에서 「도전」을 눌러요(탑 입장권 1장).');
+    next.push('시련에서 이기면 봉인만 풀려요. 그다음 대장간에서 강화권으로 +'+r[0]+' 강화를 따로 해요.');
+  }else{
+    state=done?'✅ +'+done[0]+' 봉인을 이미 풀었어요. 시련은 다시 안 해도 돼요. 대장간에서 일반 강화로 +'+L+' → +'+done[0]+'에 도전하면 돼요.':
+      L<209?'아직 각성 시련 단계가 아니에요. 주검이 +209가 되면 첫 시련(+210 봉인)이 열려요.':
+      !nx?(p.length>=GS.length?'여섯 봉인을 모두 풀었어요. 시련 없이 계속 강화할 수 있어요.':
+        '지금 검(+'+L+')이 마지막 봉인(+'+GS[GS.length-1][0]+') 단계 이상이라 시련 없이 계속 강화할 수 있어요. 기록에 통과한 봉인은 '+p.length+' / '+GS.length+'개예요. 예전에 높이 올린 검이라 봉인 기록이 일부 없을 수 있어요.'):
+      '지금 단계(+'+L+')에서는 시련이 필요 없어요. 다음 봉인 +'+nx[0]+'은 주검이 +'+(nx[0]-1)+'일 때 도전해요.';
+    list='<p><b>일반 강화에 필요한 것</b></p>'+gCheckList(forge);
+    next=forge.filter(x=>!x.ok).map(x=>x.tip);
+    if(!next.length)next.push('저장된 기록으로는 바로 강화할 수 있어요.');
+  }
+  const can=!r&&!lk&&tkOk,why=r?'봉인을 먼저 풀어야 해요':lk?'검이 잠겨 있어요':!tkOk?'강화권이 없어요':'';
+  return head+'<div class="sdgd" data-sdg="'+(r?'seal':can?'ok':'stop')+'"><p>주검 <b>+'+L+'</b>'+(lk?' 🔒 잠김':'')+' · 강화권 '+st.tk+'장 · 탑 역대 '+st.tw.best+'층 · 탑 입장권 '+st.tw.tk+'장 · 통과한 봉인 '+p.length+' / '+GS.length+(p.length?' ('+p.map(x=>'+'+x).join(', ')+')':'')+'</p>'+
+    '<p>'+state+'</p>'+list+'<p class="sdgdNext" data-can="'+can+'">지금 일반 강화: '+(can?'✅ 할 수 있어요':'❌ 안 돼요 · '+why)+'</p><p><b>다음에 할 일</b></p><ul>'+next.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(notes.length?'<p class="note">'+notes.join('<br>')+'</p>':'')+'</div>';
+}
 let pwBusy=false;
 async function pwReset(s,pin){
   const sc=s.school||'main',name=normName(s.name),key=await pvKey(name,sc),now=new Date().toISOString();
@@ -11393,8 +11433,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.20.3';
+const APP_VER='1.20.4';
 const PATCH=[
+ {v:'1.20.4',d:'2026-12-22',items:[['검의 모험단 각성 시련에서 지금 봉인에 필요한 조건을 ✅/❌로 하나씩 보여 줘요. 지금 몇 개인지, 몇 개가 필요한지도 함께 보여 줘요.'],['시련에서 이기면 봉인만 풀려요. 강화는 대장간에서 따로 해야 해서, 결과 화면에 「대장간에서 강화하러 가기」 버튼을 넣었어요.'],['학생 상세 창에 저장된 기록으로 본 각성 시련·돌파 진단이 생겼어요. 조건마다 충족/부족, 시련 통과, 지금 강화할 수 있는지, 다음에 할 일을 보여 줘요.',true]]},
  {v:'1.20.3',d:'2026-12-22',items:[['숫자판에서 손가락이나 펜이 조금 밀리거나 두 손가락으로 빠르게 눌러도 누른 순서대로 숫자가 입력돼요.']]},
  {v:'1.20.2',d:'2026-12-22',items:[['상점 → 검 조각에서 5,000골드로 검 조각 10개를 살 수 있어요. 하루 3번까지, 매일 밤 12시에 횟수가 초기화돼요.']]},
  {v:'1.20.1',d:'2026-12-21',items:[['백과사전을 처음 열면 검색과 메뉴 사용법을 알려 줘요. 위쪽 사용법 버튼으로 다시 볼 수 있어요.'],['작은 화면에서 모험단 안내 그림이 버튼을 가리던 문제를 고쳤어요.']]},
@@ -12112,7 +12153,7 @@ function gBack(c,x,y,flip,tm){
  if(gBackKey!==w.L){gBackKey=w.L;gBackCanvas=document.createElement('canvas');gBackCanvas.width=128;gBackCanvas.height=136;forgeArt.render(gBackCanvas,Math.min(60,gOf(w.L)),.68,false)}
  c.save();c.translate(x-flip*10,y-20);c.rotate(-flip*.6);c.imageSmoothingEnabled=true;c.drawImage(gBackCanvas,-19,-20,38,40);c.restore()
 }
-function gNext(L){return GS.find(r=>L<=r[0]&&!gData().passed.includes(r[0]))}
+function gNext(L,passed=gData().passed){return GS.find(r=>L<=r[0]&&!passed.includes(r[0]))}
 function gBlock(L){return gNext(L+1)?.[0]===L+1}
 function gShowLock(){
  const el=$('guildLock');if(!el)return;
@@ -12229,14 +12270,38 @@ function gCan(r){
  const [l,f,min,n]=r;
  return !gData().passed.includes(l)&&S.w.L===l-1&&TW().best>=f&&S.inv.filter(w=>w.L>=min).length>=n-1&&TW().tk>0&&towerOn()&&!twRun&&!busy
 }
+/* v1.20.4 각성 시련 조건표: st=기록(S 또는 선생님 화면의 fromRaw(학생)), live.tower=탑 열림(true·false·null=모름), live.busy=다른 동작 중.
+   모든 칸이 ok===true이면 gCan(r)과 같아요(학생 화면은 gChecks(S,r,gLive())). hide 칸은 막을 때만 보여요 */
+function gLive(){return {tower:towerOn(),busy:!!(twRun||busy)}}
+function gChecks(st,r,live={}){
+ const [l,f,min,n]=r,t=st.tw||twNorm(null),passed=st.guild?.passed||[],have=(st.inv||[]).filter(w=>w.L>=min).length,L=st.w.L;
+ return [
+  {k:'seal',ok:!passed.includes(l),hide:true,label:'+'+l+' 봉인은 이미 풀렸어요'},
+  {k:'main',ok:L===l-1,label:'주검(손에 든 검) +'+(l-1)+'강',now:'+'+L,need:'+'+(l-1),
+   tip:L<l-1?'대장간에서 주검을 +'+(l-1)+'까지 강화해요.':'주검이 정확히 +'+(l-1)+'일 때 도전할 수 있어요.'},
+  {k:'tower',ok:t.best>=f,label:'시험의 탑 역대 '+f+'층 돌파',now:t.best+'층',need:f+'층',tip:'시험의 탑에서 '+f+'층까지 올라가요.'},
+  {k:'bag',ok:have>=n-1,label:'보관함에 +'+min+' 이상 검',now:have+'자루',need:(n-1)+'자루',tip:'+'+min+' 이상인 검을 보관함에 '+(n-1)+'자루 넣어요. 보관한 검은 사라지지 않아요.'},
+  {k:'ticket',ok:t.tk>0,label:'탑 입장권',now:t.tk+'장',need:'1장',tip:'특훈의 방 밖에서 문제를 맞혀 탑 입장권을 모아요. 정답 3개마다 1장, 하루 '+TW_DAY+'장까지 받아요.'},
+  {k:'open',ok:live.tower??null,label:'시험의 탑 열림',tip:live.tower===false?'선생님이 시험의 탑을 닫으면 각성 시련도 쉬어요.':'반 설정과 학생 화면 상태에 따라 달라요. 관리 탭 「설정」의 「🗼 시험의 탑 켜기」를 확인해 주세요.'},
+  {k:'busy',ok:!live.busy,hide:true,label:'다른 도전이나 강화가 끝난 뒤',tip:'하던 동작이 끝나면 다시 눌러요.'}
+ ]
+}
+function gCheckList(c){
+ return '<ul class="gCheck">'+c.filter(x=>!x.hide||x.ok!==true).map(x=>{
+  const s=x.ok===true?'ok':x.ok===false?'no':'unk';
+  return '<li class="'+s+'" data-gck="'+x.k+'" data-ok="'+s+'">'+(s==='ok'?'✅':s==='no'?'❌':'❔')+' <b>'+x.label+'</b>'+(x.now!=null?' <small>지금 '+x.now+' / 필요 '+x.need+'</small>':'')+(s!=='ok'&&x.tip?'<br><small>'+x.tip+'</small>':'')+'</li>'}).join('')+'</ul>'
+}
+// 이미 통과한 봉인 바로 앞(+209에서 +210 통과 등)이면 그 봉인
+function gPassedAt(st){const p=st.guild?.passed||[];return GS.find(r=>r[0]===st.w.L+1&&p.includes(r[0]))}
 function gGate(){
  $('guild').dataset.tower=String(towerOn());
- const t=TW(),s=gData(),r=gNext(S.w.L+1)||gNext(0);
+ const t=TW(),s=gData(),r=gNext(S.w.L+1)||gNext(0),done=gPassedAt(S);
  const plan=r?Object.fromEntries(TW_UP.map((u,j)=>[u.k,r[5][j]])):null;
  const next=r?'<div class="gscene">'+gImg(S.w.L)+'<b>VS</b><img class="guardian" src="'+guardianSrc(r[1])+'" alt="'+GUARDIANS[r[1]]+'"></div>':'';
  return '<div class="gr"><h3>주검 +'+S.w.L+' · 역대 '+t.best+'층</h3>'+gBtn('guide0','시련 안내 다시 보기')+gBtn('tower','일반 탑으로',towerOn())+'</div>'+
  (r&&!towerOn()?gBox('🔒 선생님이 시험의 탑을 닫아 각성 시련도 쉬고 있어요. 탑이 다시 열리면 도전하세요. 강화권은 쓰지 않았어요.'):'')+next+
- (r?gBox('<div class="gr"><b>+'+r[0]+' 봉인 · '+r[1]+'층 '+GUARDIANS[r[1]]+'</b>'+gBtn('fight','도전 · 입장권 1장',gCan(r),true)+'</div><p>주검 +'+(r[0]-1)+' · 탑 '+r[1]+'층 돌파 · 보관함에 +'+r[2]+' 이상 '+(r[3]-1)+'자루</p><small>한 번 풀면 내 모든 검에 적용돼요. 기존 검의 단계는 그대로예요. 검은 소모되지 않아요. 시련에서는 주검과 탑 능력치만 적용돼요. 실패 보정 없음 · 입장권 '+t.tk+'장 남음</small>'):'<h3>모든 봉인이 풀렸어요!</h3>')+
+ (done?gBox('<div class="gr gDone"><b>✅ +'+done[0]+' 봉인은 이미 풀렸어요!</b>'+gBtn('forge','대장간에서 강화하러 가기',true,true)+'</div><p>시련은 다시 하지 않아도 돼요. 이제 대장간에서 강화권으로 <b>+'+S.w.L+' → +'+done[0]+'</b> 강화를 하면 돼요. 성공 확률은 보통 강화와 같아요.</p>'+(r?'<small>아래는 그다음 봉인(+'+r[0]+')의 준비 상황이에요. 지금 할 일은 아니에요.</small>':'')):'')+
+ (r?gBox('<div class="gr"><b>'+(done?'다음 봉인 · ':'')+'+'+r[0]+' 봉인 · '+r[1]+'층 '+GUARDIANS[r[1]]+'</b>'+gBtn('fight','도전 · 입장권 1장',gCan(r),true)+'</div>'+gCheckList(gChecks(S,r,gLive()))+'<p class="gHow">시련에서 이기면 <b>봉인만</b> 풀려요. +'+r[0]+' 강화는 그 뒤 대장간에서 강화권으로 따로 해요.</p><small>한 번 풀면 내 모든 검에 적용돼요. 기존 검의 단계는 그대로예요. 검은 소모되지 않아요. 시련에서는 주검과 탑 능력치만 적용돼요. 실패 보정 없음 · 입장권 '+t.tk+'장 남음</small>'):'<h3>모든 봉인이 풀렸어요!</h3>')+
  '<div class="gr"><b>메달 '+t.med+'개 · 투자 '+gSpend(t.lv)+'개</b>'+gBtn('reset','전액 돌려받기',!!gSpend(t.lv))+(r?gBtn('plan','추천 배분 · '+gSpend(plan)+'개',gSpend(t.lv)+t.med>=gSpend(plan)): '')+'</div>'+
  '<div class="gstats">'+TW_UP.map((u,j)=>gBtn('up'+j,u.nm+' '+t.lv[u.k]+' / '+u.max+'<br>'+(t.lv[u.k]===u.max?'최대':'메달 '+twCost(u)),t.lv[u.k]<u.max&&t.med>=twCost(u))).join('')+'</div>'+
  '<details class="guildBox"><summary>각성 여정 · '+s.passed.length+' / 6</summary>'+GS.map(([l,f,m,n])=>'<p>'+(s.passed.includes(l)?'✅':'🔒')+' +'+l+' · '+f+'층 · +'+m+' 이상 검 '+n+'자루 (주검 포함)</p>').join('')+'</details>'
@@ -12344,9 +12409,10 @@ function gFinish(win){
  const b=gBattle;if(!b)return;
  if(!b.r&&b.enemies.every(e=>e.hp<=0))win=true;
  gBattle=null;cancelAnimationFrame(gFrame);
- let message='';
+ let message='',forgeGo=false;
  if(b.r){
-  if(win&&!gData().passed.includes(b.r[0])){gData().passed.push(b.r[0]);message='+'+b.r[0]+' 봉인이 풀렸어요! 이제 강화에 도전하세요.'}
+  if(win&&!gData().passed.includes(b.r[0])){gData().passed.push(b.r[0]);forgeGo=true;
+   message='+'+b.r[0]+' 봉인이 풀렸어요! 검은 아직 +'+S.w.L+' 그대로예요. 대장간에서 강화권으로 따로 강화해야 +'+b.r[0]+'이 돼요. 강화는 저절로 되지 않아요.'}
   else message='메달을 무료로 다시 배분하고 도전해 보세요. 입장권 1장을 사용했어요.'
  }else{
   if(win&&!gData().raid){gData().raid=true;S.ess+=5;message='첫 승리! 보스 정수 5개를 받았어요.'}
@@ -12358,7 +12424,7 @@ function gFinish(win){
  // 결과도 같은 전용 배경 + 캐릭터와 검. 이기면 봉인 파괴(레이드 승리) 금빛 글자, 저사양·RM은 불티 없음
  const swL=b.r?b.weapons[0]:lastL,atlas=window.duelist?(b.actor?.atlas||duelist.frames(S.wear)):null,
   spk=win&&!LITE&&!RM?Array.from({length:8},(_,i)=>'<i style="left:'+(12+i*11)+'%;animation-delay:'+(i%4)*.12+'s"></i>').join(''):'';
- $('guild').innerHTML='<header><h2>'+b.name+'</h2>'+gBtn('close','닫기')+'</header><main><div class="gscene gRes'+(win?' gwin':'')+(RM?' gRM':'')+'" data-f="'+gFieldOf(b)+'">'+(atlas?'<canvas class="gPose" width="320" height="260" aria-label="마지막 검을 든 대장장이"></canvas>':gImg(b.r?b.r[0]:lastL))+(win?'<b class="gSeal">'+(b.r?'봉인 파괴!':'레이드 승리!')+'</b>'+spk:'')+'</div><h2>'+(win?'승리!':'도전 종료')+'</h2><p>'+message+'</p><p>'+record+' · '+(b.steps/60).toFixed(1)+'초</p>'+gBtn('again','돌아가기',true,true)+'</main>';
+ $('guild').innerHTML='<header><h2>'+b.name+'</h2>'+gBtn('close','닫기')+'</header><main><div class="gscene gRes'+(win?' gwin':'')+(RM?' gRM':'')+'" data-f="'+gFieldOf(b)+'">'+(atlas?'<canvas class="gPose" width="320" height="260" aria-label="마지막 검을 든 대장장이"></canvas>':gImg(b.r?b.r[0]:lastL))+(win?'<b class="gSeal">'+(b.r?'봉인 파괴!':'레이드 승리!')+'</b>'+spk:'')+'</div><h2>'+(win?'승리!':'도전 종료')+'</h2><p>'+message+'</p><p>'+record+' · '+(b.steps/60).toFixed(1)+'초</p>'+(forgeGo?'<div class="gr">'+gBtn('forge','대장간에서 +'+b.r[0]+' 강화하러 가기',true,true)+gBtn('again','돌아가기')+'</div>':gBtn('again','돌아가기',true,true))+'</main>';
  if(atlas){
   const cv=$('guild').querySelector('.gPose'),im=new Image();
   im.onload=()=>duelist.pose(cv,{atlas,sword:im,tint:gv(gOf(swL)).glow||'#8ffcff'},win);
@@ -12505,6 +12571,11 @@ function gDo(a){
  case 'demo':if(!gDev())return;gDemo(num);$('guild').scrollTop=0;break;
  case 'tickets':if(!gDev())return;gSample=!gSample;gNote=gSample?'일반 탑도 도전마다 입장권 1장을 사용해요.':'일반 탑만 입장권 없이 자유롭게 연습해요.';break;
  case 'tower':$('guild').close();twView='gate';setTab('tower');return;
+ case 'forge':{
+  // 봉인 해제 뒤 강화 화면으로만 데려가요(자동 강화·강화권 소모 없음). 원래 화면과 대장간 방 모두 강화 버튼 자리까지
+  gTeam=[];$('guild').close();$('gMenu').hidden=true;if($('curModal'))$('curModal').hidden=true;qShow(false);gRefresh();
+  setTab('forge');if(document.body.classList.contains('roomMode'))window.smRoomAt?.('in');fitAct();
+  const h=$('hammer');if(h){h.scrollIntoView({block:'center'});h.focus({preventScroll:true})}return}
  case 'answer':$('guild').close();setTab('forge');if(window.smRoomAt)smRoomAt('in');if($('qFab').offsetWidth)$('qFab').click();focusAns();return;
  case 'fight':{const r=gNext(S.w.L+1)||gNext(0);if(r)gStart(r);return}
  case 'raid':gStart(null);return;
