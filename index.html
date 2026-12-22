@@ -3577,6 +3577,14 @@ const colBonus=()=>Math.round(S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0
 const hEff=k=>{const a=curHam()[k]||0,s=subHam();return a+(s&&s[k]?s[k]/2:0)};
 const WARD_CAP=3;
 const canBuyWard=s=>s.ward<WARD_CAP;
+const GOLD_TRADE={cost:5000,pieces:10,max:3};
+function goldTradesLeft(day=kstDay()){
+  return GOLD_TRADE.max-(S.goldTrade?.day===day?S.goldTrade.count:0)
+}
+function goldTradeCard(){
+  const {cost,pieces,max}=GOLD_TRADE,left=goldTradesLeft(),poor=S.gold<cost;
+  return `<div class="fcard"><div><b>검 조각 ${pieces}개</b><span>${fmtN(cost)}골드 · 오늘 ${left}/${max}회 남음</span><small class="fdesc">매일 밤 12시에 다시 교환할 수 있어요.</small></div><button class="bt" data-goldtrade ${left>0&&!poor?'':'disabled'}>${left<=0?'오늘 완료':poor?'골드 부족':'골드로 사기'}</button></div>`
+}
 const FRAG_SHOP=[
   {id:'tk',  name:'강화권 1장',              cost:10, desc:'문제를 안 풀어도 망치를 한 번 더 두드릴 수 있어요.', give:s=>{s.tk+=1}},
   {id:'gold',name:'골드 300',                cost:10, desc:'조각 10개를 골드 300으로 바꿔요. 망치·배경을 살 때 써요.', give:s=>{s.gold+=300}},
@@ -3729,7 +3737,7 @@ const inSeason=b=>!b.season||b.season.includes(new Date().getMonth()+1);
 const seasonTxt=b=>b.season?`${b.season[0]}~${b.season[b.season.length-1]}월`:'';
 let previewWx='',lastGold=null,previewBg=null,sellArm=false,sellArmT=0;
 const sellPrice=L=>L<1?5:L*L*10;
-const def={forgeOff:0,guild:null,w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',btReceipt:null,ess:0,bdN:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',medals:[],hall:[],ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,scroll:0,ward:0,highWard:0,shield:0,wrong:[],daily:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[],lessons:[]};
+const def={forgeOff:0,guild:null,w:{L:0},inv:[],best:0,tk:0,gold:0,bgs:[],bg:'',hams:[],hamLv:{},ham:'',tutDone:false,newSeen:0,cos:[],wear:{},sex:'',btw:'',btReceipt:null,ess:0,bdN:0,sk:'',sn:0,spk:'',sp:0,srw:'',sbd:'',medals:[],hall:[],ham2:'',wx:[],wxOn:'',maxCombo:0,prof:{rep:'cur',repL:0,title:'',bg:'',say:-1,show:{best:true,combo:true,booms:true,ham:true,wk:false}},nickTk:0,frag:0,fragTotal:0,goldTrade:null,scroll:0,ward:0,highWard:0,shield:0,wrong:[],daily:[],fl:[],lastBroken:null,soulFx:false,soulOn:false,solved:0,right:0,combo:0,fails:0,booms:0,units:[],byUnit:{},nick:'',wk:'',wn:0,rangeSet:false,bt:0,btd:'',btn:0,brw:'',bsl:'',bslN:0,bq:false,tipBoom:false,tw:null,jail:null,jfr:'',wr:{},rq:[],lessons:[]};
 const fresh=()=>JSON.parse(JSON.stringify(def));
 let S=fresh();
 const $=id=>document.getElementById(id);
@@ -4107,7 +4115,7 @@ function guildSaveKey(){
   const g=S.guild,q=g?.trip;
   return q?{...g,trip:{...q,done:q.done>=gGreat(q.i)?2:q.done>=GTRIPS[q.i][3]?1:0}}:g
 }
-const saveKey=()=>JSON.stringify([guildSaveKey(),S.forgeOff,S.best,S.frag,S.fragTotal,S.soulFx,S.booms,S.inv,S.ham,S.ham2,S.hams,S.hamLv,S.bgs,S.wx,S.cos,S.wear,S.medals,S.prof.medal,S.srw,S.ward,S.highWard,S.shield,S.scroll,S.nick,S.ess,S.bt,S.btw,S.btReceipt,S.tw&&[S.tw.tk,S.tw.credit,S.tw.med,S.tw.best,S.tw.cycle,S.tw.high,S.tw.got,S.tw.lv],S.w.lk,S.lessons?.[0]?.a,S.wrong.filter(w=>w.done).map(w=>w.t)]);
+const saveKey=()=>JSON.stringify([guildSaveKey(),S.forgeOff,S.best,S.frag,S.fragTotal,S.goldTrade,S.soulFx,S.booms,S.inv,S.ham,S.ham2,S.hams,S.hamLv,S.bgs,S.wx,S.cos,S.wear,S.medals,S.prof.medal,S.srw,S.ward,S.highWard,S.shield,S.scroll,S.nick,S.ess,S.bt,S.btw,S.btReceipt,S.tw&&[S.tw.tk,S.tw.credit,S.tw.med,S.tw.best,S.tw.cycle,S.tw.high,S.tw.got,S.tw.lv],S.w.lk,S.lessons?.[0]?.a,S.wrong.filter(w=>w.done).map(w=>w.t)]);
 function save(){
   if(test)return;
   if(mode==='local'){saveLocal();return}
@@ -6807,7 +6815,7 @@ function renderShop(){
    const rest=lb?`<div class="fcard rest"><div><b>직전에 부서진 검 복구</b><span>${esc(wname(lb.L))} · 골드와 함께 이 검에서 받은 조각 ${lb.frag}개도 다시 내요</span></div><div class="fr"><span class="pr">${fmt(rp)} 골드</span>${S.gold<rp?`<button class="bt" disabled>${fmt(rp-S.gold)} 골드 부족</button>`:S.frag<lb.frag?'<button class="bt" disabled>조각이 모자라요</button>':'<button class="bt" data-restore="1">복구하기</button>'}</div></div>`
      :'<div class="fcard rest off"><div><b>직전에 부서진 검 복구</b><span>최근에 부서진 검이 없어요. 검이 부서지면 여기서 한 번 되살릴 수 있어요.</span></div></div>';
    $('fragBox').innerHTML=`<div class="fhead">가진 검 조각 <b>${fmt(S.frag)}</b>개 <small>· 지금까지 모은 조각 ${fmt(S.fragTotal)}개</small> <button class="ghost tipbtn" type="button" data-btip="1">💡 조각 팁</button></div>${rest}
-   <h3 class="fsub">조각 교환</h3><div class="fgrid">${FRAG_SHOP.map(x=>{const ok=S.frag>=x.cost&&(!x.can||x.can(S));return `<div class="fcard"><div><b>${x.name}</b><span>조각 ${x.cost}개${x.have?` · ${x.have(S)}`:''}</span>${x.desc?`<small class="fdesc">${x.desc}</small>`:''}</div><button class="bt" data-fx="${x.id}" ${ok?'':'disabled'}>${S.frag<x.cost?'조각 부족':x.can&&!x.can(S)?'가득 찼어요':'바꾸기'}</button></div>`}).join('')}</div>
+   <h3 class="fsub">조각 교환</h3><div class="fgrid">${goldTradeCard()}${FRAG_SHOP.map(x=>{const ok=S.frag>=x.cost&&(!x.can||x.can(S));return `<div class="fcard"><div><b>${x.name}</b><span>조각 ${x.cost}개${x.have?` · ${x.have(S)}`:''}</span>${x.desc?`<small class="fdesc">${x.desc}</small>`:''}</div><button class="bt" data-fx="${x.id}" ${ok?'':'disabled'}>${S.frag<x.cost?'조각 부족':x.can&&!x.can(S)?'가득 찼어요':'바꾸기'}</button></div>`}).join('')}</div>
    <h3 class="fsub">업적</h3><div class="fgrid">${ACH.map(a=>{const done=a.has(S),pc=Math.min(100,Math.round(S.fragTotal/a.need*100));return `<div class="fcard ach${done?' done':''}"><div><b>${a.name}${done?' ✓':''}</b><span>조각 ${fmt(a.need)}개 모으기 → ${a.reward}</span><i class="pbar"><i style="width:${pc}%"></i></i></div>${a.id==='frag2'&&done?`<button class="bt ${S.soulOn?'':'use'}" data-soul="1">${S.soulOn?'혼불 끄기':'혼불 켜기'}</button>`:`<span class="pc">${done?'완료':Math.min(S.fragTotal,a.need)+' / '+a.need}</span>`}</div>`}).join('')}</div>`}
   const curH=curHam().id,sub=subHam(),nOwn=S.hams.filter(id=>HAM.some(h=>h.id===id&&h.price>0)).length;
   $('hamGrid').innerHTML=`<div class="hamsum"><b>망치 수집 ${nOwn}/${HAM.length-1}</b> · 강화 확률 +${colBonus()}%p <small>(가진 망치 1개당 +0.2%p)</small> · 산 망치는 <button class="linkbtn" data-tab="equip">장비 탭</button>에서 주 망치·보조 칸에 끼워요</div>`+HAM.map(h=>{const own=!h.price||S.hams.includes(h.id),on=curH===h.id,isSub=sub&&sub.id===h.id;
@@ -7100,9 +7108,9 @@ const CUR={
   use:['강화 1번에 1장 (5장·10장·연속 강화도 1번에 1장씩)','메뉴 → 상점 → 강화권 상점 또는 상점 주인에게서 고강 파괴 방지 부적과 신화 꾸미기 구입']},
  gold:{ic:'🪙',nm:'골드',n:()=>S.gold,
   get:['고블린 숲 원정 10,000골드 · 원정 대성공 추가 1,000골드','검 팔기 (단계가 높을수록 많이)','내가 2번 이상 공격하고 우리 반이 보스를 잡으면 5,000골드 이상','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','남은 보스 공격권: 주가 바뀌면 1장에 100골드','상점 「검 조각」: 조각 10개 → 300골드','보스 정수 상점: 정수 6개 → 2만 골드'],
-  use:['상점: 강화대 배경·망치·검·꾸미기·기타','망치 강화 (장비 탭 망치 가방)','부서진 검 되살리기 (상점 「검 조각·복구」)'],go:['상점 가기',()=>setTab('shop')]},
+  use:['상점 「검 조각」: 5,000골드 → 검 조각 10개 (하루 3회, 한국 시간 자정 초기화)','상점: 강화대 배경·망치·검·꾸미기·기타','망치 강화 (장비 탭 망치 가방)','부서진 검 되살리기 (상점 「검 조각·복구」)'],go:['상점 가기',()=>setTab('shop')]},
  frag:{ic:'💎',nm:'검 조각',alias:'보스조각 보스의조각 보스보상 검파편 칼조각',n:()=>Math.max(0,S.frag-fragHold),
-  get:['내가 2번 이상 공격하고 우리 반이 보스를 잡으면 검 조각 20개를 받아요. 피해량 1등은 30개, 2~3등은 15개를 더 받아요.','얼음 동굴 원정에서 25문제를 맞히면 60개','검이 부서질 때: 검 단계만큼 (+20 검 → 20개, 파멸의 망치는 더 많이)','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','보스 정수 상점: 정수 5개 → 40개'],
+  get:['상점 「검 조각」: 5,000골드 → 검 조각 10개 (하루 3회, 한국 시간 자정 초기화)','내가 2번 이상 공격하고 우리 반이 보스를 잡으면 검 조각 20개를 받아요. 피해량 1등은 30개, 2~3등은 15개를 더 받아요.','얼음 동굴 원정에서 25문제를 맞히면 60개','검이 부서질 때: 검 단계만큼 (+20 검 → 20개, 파멸의 망치는 더 많이)','시험의 탑 10층마다 첫 돌파 보상 (두 시즌마다 다시 도전)','보스 정수 상점: 정수 5개 → 40개'],
   use:['상점 「검 조각」: 강화권·골드·강화 주문서·파괴 방지 부적·콤보 방패로 바꾸기','부서진 검 되살리기','상점에서 조각으로 검 사기','망치 강화 +4부터'],go:['검 조각 상점 가기',()=>shopOpen('frag')]},
  ess:{ic:'💠',nm:'보스 정수',alias:'보스조각 보스의조각 보스파편 보스보상 보스정수조각',n:()=>S.ess||0,
   tip:'보스 조각을 찾나요? 정수 상점에서 쓰는 건 💠 보스 정수예요. 검을 복구할 때는 💎 검 조각을 써요.',
@@ -11384,8 +11392,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.20.1';
+const APP_VER='1.20.2';
 const PATCH=[
+ {v:'1.20.2',d:'2026-12-22',items:[['상점 → 검 조각에서 5,000골드로 검 조각 10개를 살 수 있어요. 하루 3번까지, 매일 밤 12시에 횟수가 초기화돼요.']]},
  {v:'1.20.1',d:'2026-12-21',items:[['백과사전을 처음 열면 검색과 메뉴 사용법을 알려 줘요. 위쪽 사용법 버튼으로 다시 볼 수 있어요.'],['작은 화면에서 모험단 안내 그림이 버튼을 가리던 문제를 고쳤어요.']]},
  {v:'1.20.0',d:'2026-12-21',items:[['메뉴 → 소드매스 백과사전에서 내 기록에 맞는 답과 장비, 모험, 게임 규칙을 찾아보세요.'],['어디에서 검 조각을 모아도 업적 보상이 열려요. 놓친 보상도 접속할 때 확인해요.']]},
  {v:'1.19.3',d:'2026-12-21',items:[['아이템 백과에서 칭호와 배지를 얻는 방법과 내 기록을 확인해 보세요. 프로필에서 칭호와 대표 시즌 배지도 고를 수 있어요.']]},
@@ -13444,6 +13453,15 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#sndBtn')){sndOn=!sndOn;try{localStorage.setItem('forge-snd',sndOn?'1':'0')}catch(x){}paintSnd();if(sndOn){sfxBoomTest();hamLoad(curHam().id)}return}
   const tb=e.target.closest('[data-tab]');
   if(tb){setTab(tb.dataset.tab);if(!tb.closest('#tabs'))$('tabs').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(e.target.closest('[data-goldtrade]')){
+    const {cost,pieces,max}=GOLD_TRADE,day=kstDay(),left=goldTradesLeft(day);
+    if(left<=0||S.gold<cost)return;
+    S.gold-=cost;S.goldTrade={day,count:max-left+1};
+    gainPieces(pieces);fragLog(pieces,'shop',fmtN(cost)+'골드로 구매');
+    render();save();
+    $('shopMsg').textContent=`${fmtN(cost)}골드로 검 조각 ${pieces}개를 샀어요. 오늘 ${left-1}회 남았어요.`;
+    return
+  }
   const fx=e.target.closest('[data-fx]');
   if(fx){const it=FRAG_SHOP.find(x=>x.id===fx.dataset.fx);if(!it||S.frag<it.cost||(it.can&&!it.can(S)))return;
     S.frag-=it.cost;fragLog(-it.cost,'shop',it.name);it.give(S);render();save();$('shopMsg').textContent=`검 조각 ${it.cost}개를 '${it.name}'(으)로 바꿨어요.`;return}
