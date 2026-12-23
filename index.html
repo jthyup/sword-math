@@ -7219,7 +7219,14 @@ function guideData(){
  const boss='보스 문제를 맞혀 공격권을 모아요. 내가 2번 이상 공격하고 우리 반이 보스를 잡으면 정수 3개, 검 조각 20개, 5,000골드를 받아요.';
  const count=bossDoc?.by?.[bossUid()]?.c||0;
  const bossNow=bossOn()?'내 공격 '+count+'번 · 공격권 '+S.bt+'장'+(bossDoc&&bossState().killed?' · 이번 주 처치 완료':count<2?' · 보상까지 '+(2-count)+'번 더 공격해요.':' · 참여 조건 충족'):'지금은 반 보스전을 이용할 수 없어요.';
- const lock='현재 검이 +209라면 탑 50층을 깨고 보관함에 +100 이상 검 1자루를 준비해요. 탑 입장권 1장으로 각성 시련에 도전해요.';
+ // v1.20.5 +209 질문: 지금 주검 상태에 맞게(봉인 막힘 → 시련 조건, 이미 푼 봉인 → 잠금·강화권·일반 강화, 높은 검 → 시련 필요 없음)
+ const passed=S.guild?.passed||[],sealR=gNext(L+1,passed),block=sealR&&sealR[0]===L+1?sealR:null,sealDone=gPassedAt(S),pastLeft=gPastLeft(S);
+ const lock=block?'+'+block[0]+' 봉인이 아직 안 풀렸어요. 시험의 탑 '+block[1]+'층을 깨고 보관함에 +'+block[2]+' 이상 검 '+(block[3]-1)+'자루를 준비한 뒤, 탑 입장권 1장으로 각성 시련에 도전해요. 이기면 봉인만 풀리고, 강화는 대장간에서 강화권으로 따로 해요.':
+  sealDone?'+'+sealDone[0]+' 봉인은 이미 풀렸어요. 시련은 다시 안 해도 돼요. 강화가 안 되면 검 잠금(🔒)이 풀려 있는지, 강화권이 있는지 확인하고 대장간에서 일반 강화를 눌러요. 성공 확률은 보통 강화와 같아서 한 번에 안 될 수도 있어요.':
+  pastLeft.length?'지금 주검 +'+L+'은 아직 안 푼 봉인('+pastLeft.map(r=>'+'+r[0]).join(', ')+')보다 높아서 시련 없이 강화해요. 다른 검이 봉인 바로 아래 단계가 되면 그때 그 시련이 열려요. 강화가 안 되면 검 잠금(🔒)과 강화권을 확인해요.':
+  '각성 시련은 주검이 봉인 바로 아래 단계(+209, +229, +249, +269, +289, +299)이고 그 봉인을 아직 안 풀었을 때만 필요해요. 그 밖에는 검 잠금(🔒)과 강화권을 확인하고 일반 강화를 해요.';
+ const lockNow=block?'내 검 +'+L+' · 탑 '+t.best+'/'+block[1]+'층 · +'+block[2]+' 이상 보관 검 '+bag(block[2])+'/'+(block[3]-1)+'자루 · 입장권 '+t.tk+'장':
+  '내 검 +'+L+' · '+(S.w.lk?'🔒 잠김':'잠금 풀림')+' · 강화권 '+S.tk+'장'+(sealDone||pastLeft.length||passed.length?' · 푼 봉인 '+passed.length+'/'+GS.length:'');
  const routes={frag:'검 조각·복구',ticket:'강화권 상점',cos:'골드 꾸미기',ham:'망치 상점',etc:'기타 상점',bg:'배경 상점',sword:'검 상점',forge:'강화 화면',shelf:'보관함',equip:'망치 가방',tower:'시험의 탑',boss:'보스전',rank:'랭킹',prof:'프로필',quiz:'문제 풀기',codex:'무기 도감'};
  const link=k=>!k?'':k[0]==='g'&&/^g\d$/.test(k)?(gAccess()?guideLink(k,GN[+k[1]]):'<small>학생 로그인 후 검의 모험단에서 열어요.</small>'):['tower','rank','boss'].includes(k)&&$('tab'+k[0].toUpperCase()+k.slice(1)).hidden?'<small>지금은 열려 있지 않아요.</small>':guideLink(k,routes[k]);
  const pages=Array.from({length:9},()=>[]);
@@ -7229,7 +7236,7 @@ function guideData(){
  ask('검이 부서졌어요. 어떻게 살려요?',repair,repairNow,'frag','복구 터짐 복원');
  ask('부적이 있는데 왜 검이 깨졌어요?','파괴 직전 단계에 맞는 부적을 ON으로 켜야 해요. 일반은 +149까지, 고강은 +150~199, 초월은 +200~209예요. 파멸의 망치를 쓰면 보호되지 않아요.','지금 +'+L+' · '+ward,'forge','파괴방지');
  ask('황금 신룡은 어떻게 얻어요?','강화권 상점에서 강화권 2,000장으로 사요.',S.cos.includes('pet_shinryong')?'✓ 이미 있어요.':guideGap(2000,S.tk,'장'),'ticket','황금용 펫');
- ask('왜 +209에서 강화가 안 돼요?',lock,'내 검 +'+L+' · 탑 '+t.best+'층 · +100 이상 보관 검 '+bag(100)+'자루','g0','봉인 각성');
+ ask('왜 +209에서 강화가 안 돼요?',lock,lockNow,block?'g0':'forge','봉인 각성');
  ask('친구처럼 날개를 달고 싶어요.','탑 100층을 깨면 정복자의 날개가 열려요. 강화권으로 사는 불사조의 날개는 300장, 은하수 날개는 500장이에요.','역대 '+t.best+'층 · 강화권 '+S.tk+'장','ticket','날개');
  ask('보스 공격권이 사라졌어요!','월요일 아침 8시에 남은 공격권은 한 장에 100골드로 바뀌어요. 매일 최대 10장까지 얻어요.','현재 '+S.bt+'장','boss','보스티켓 환급');
  ask('콤보를 쌓았는데 강화권이 적어요.',combo+' 특훈은 탈출할 때 2장을 받아요.','현재 '+S.combo+'콤보 · 최고 '+S.maxCombo+'콤보','quiz','보너스');
@@ -7274,7 +7281,7 @@ function guideData(){
   const ok=S.guild?.passed?.includes(level),have=bag(min);
   const mark=b=>b?'✓ ':'□ ';
   adv('각성 시련','+'+level+' 봉인 · '+GUARDIANS[f],mark(L===level-1)+'주검 +'+(level-1)+' · '+mark(t.best>=f)+'탑 '+f+'층 돌파 · '+mark(have>=n-1)+'보관 검 +'+min+' 이상 '+(n-1)+'자루 · '+mark(t.tk>0)+'입장권 1장. 검은 남아요. 추천 능력은 '+TW_UP.map((u,i)=>u.nm+' '+plan[i]).join(', ')+'.',
-   ok?'✓ 모든 검에 봉인 해제':(towerOn()?'':'탑 닫힘 · ')+'내 검 +'+L+' · 최고 '+t.best+'층 · 보관 '+have+'/'+(n-1)+'자루 · 입장권 '+t.tk+'장','g0','guardian:'+f,'시련 +'+(level-1))
+   ok?'✓ 모든 검에 봉인 해제':L>=level?'지금 주검 +'+L+'은 이 봉인보다 높아서 지금은 필요 없어요 · 아직 안 풂':(towerOn()?'':'탑 닫힘 · ')+'내 검 +'+L+' · 최고 '+t.best+'층 · 보관 '+have+'/'+(n-1)+'자루 · 입장권 '+t.tk+'장','g0','guardian:'+f,'시련 +'+(level-1))
  }
  adv('원정대','출발과 귀환','출발 뒤 특훈 밖에서 맞힌 문제만 세요. 다음 날 아침 7시부터 보상을 받아요. 부족하면 정답 수에 비례해 일부를 받고, 목표보다 20% 더 맞히면 1,000골드를 더 받아요.',tripNow,'g2');
  GTRIPS.forEach(([name,min,n,goal,label,num],i)=>{
@@ -7610,7 +7617,7 @@ function subClassDoc(){
 }
 function enterStudent(id,data){
   studyApplied=0;studyOpened=0;studyClass='';studyWindows=[];studyPrep=null;studyDismiss();
-  gClear();test=false;beforeTest=null;
+  gClear();test=false;beforeTest=null;dupHoldShown=false;
   if(data&&data.blk){showBlocked(id,data);return}
   subMyMsg(id);
   qHist=[];qSel=-1;try{renderQNav()}catch(e){}
@@ -7631,7 +7638,7 @@ function enterStudent(id,data){
      if((dd.school||'main')!==mySchool){mySchool=dd.school||'main';lastRankJ='';renderWho();subTop();subRank()}
      if(dd.tfix&&dd.tfix!==me.tfix){me.tfix=dd.tfix;const f=fromRaw(dd);S.w=f.w;S.inv=f.inv;S.best=Math.max(S.best,f.best);sel=[];render();dirty=true;bakSave();clearTimeout(wTimer);wTimer=setTimeout(flush,700);$('fb').className='feedback good';$('fb').textContent='🛠️ 선생님이 검을 되돌려 주셨어요!'}
      if(dd.mergedAt&&dd.mergedAt!==me.mergedAt){me.mergedAt=dd.mergedAt;dirty=false;clearTimeout(wTimer);{const f0=S.frag;S=fromRaw(dd);if(S.frag!==f0){fragLog(S.frag-f0,'merge');dirty=true;wTimer=setTimeout(flush,700)}}lastRankJ='';render();$('fb').className='feedback good';$('fb').textContent=`🔗 '${dd.mergedFrom||'다른'}' 계정의 검과 골드가 합쳐졌어요!`}}
-    {const dd=d.data();if(dd.dupAsk&&!dd.dupPick&&$('dpModal').hidden&&!dpShown){dpShown=true;setTimeout(()=>openDupPick(dd),300)}}
+    {const dd=d.data();if(dd.dupAsk&&!dd.dupPick&&$('dpModal').hidden&&!dpShown){dpShown=true;setTimeout(()=>openDupPick(dd),300)}if(dd.dupHold)setTimeout(()=>dupHoldNote(dd),400)}
     myCare=d.data().care===true;{const dd=d.data(),ng=+dd.grade||0;if(ng&&(ng!==myGrade||+dd.cls!==me.cls||+dd.no!==me.no)){myGrade=ng;me.cls=+dd.cls||0;me.no=+dd.no||0;subClassDoc();applyRange();renderWho()}me.gch=dd.gch||''}if(d.data().nick===''&&S.nick){S.nick='';editingNick=false;lastRankJ='';renderRank()}const rr=normR(d.data().range);if(JSON.stringify(rr)!==JSON.stringify(myRange)){myRange=rr;applyRange();$('fb').className='feedback';$('fb').textContent='선생님이 문제 범위를 바꿨어요.'}},()=>{});
   subClassDoc();subTop();btWeek();btReceiptShow();
   lastRankJ='';editingNick=false;
@@ -10300,40 +10307,91 @@ function mergeSt(a,b){ // a(남길 계정) 기록에 b 기록을 더해요
       asc:!!(x.asc||y.asc),bits:(x.bits||0)+(y.bits||0)+(x.asc&&y.asc?3:0)};
   }
   normalizeGuild(o);
+  o.tw=mergeTw(A.tw,B.tw);
+  // v1.20.5 망치 강화 단계: 망치마다 두 계정 중 높은 단계
+  o.hamLv={};for(const h of HAM){const v=Math.max(...[A,B].map(s=>Math.max(0,Math.min(HAM_MAX,Math.floor(+((s.hamLv||{})[h.id])||0)))));if(v)o.hamLv[h.id]=v}
   o.bgs=U(A.bgs,B.bgs);o.hams=U(A.hams,B.hams);o.wx=U(A.wx,B.wx);o.cos=U(A.cos||[],B.cos||[]);
   o.byUnit={...A.byUnit};for(const u in B.byUnit){const x=Array.isArray(o.byUnit[u])?o.byUnit[u]:[0,0],y=Array.isArray(B.byUnit[u])?B.byUnit[u]:[0,0];o.byUnit[u]=[(+x[0]||0)+(+y[0]||0),(+x[1]||0)+(+y[1]||0)]}
   o.wrong=[...A.wrong,...B.wrong].sort((x,y)=>(+x.t||0)-(+y.t||0)).slice(-WRONG_MAX);
   if(!o.nick)o.nick=B.nick;o.tutDone=A.tutDone||B.tutDone;o.newSeen=Math.max(+A.newSeen||0,+B.newSeen||0);o.rangeSet=A.rangeSet||B.rangeSet;o.soulFx=A.soulFx||B.soulFx;
   if(!o.lastBroken||(B.lastBroken&&B.lastBroken.L>o.lastBroken.L))o.lastBroken=B.lastBroken;
-  return {data:o,lost:lost.length}}
+  return {data:o,lost:lost.length,hold:A.guild?.trip&&B.guild?.trip?'trip':''}}
+/* v1.20.5 두 계정 모두 원정대가 나가 있으면(귀환했지만 보물 상자를 안 연 것 포함) 한쪽 보상이 사라지니 합치기를 미뤄요 */
+const mergeHoldOf=(a,b)=>fromRaw(a).guild?.trip&&fromRaw(b).guild?.trip?'trip':'';
+/* v1.20.5 시험의 탑 기록 합치기: 두 기록을 지금 회차로 맞춘 뒤(지난 회차의 이번 탑 진행은 0층),
+   역대·이번 탑 최고는 높은 쪽, 층 보상은 층마다 더 늦은 회차(같은 회차에 두 번 받지 않게),
+   능력은 높은 레벨, 메달은 (양쪽 남은 메달+투자액) − 새 투자액(겹친 투자만 돌려줌, 전체 메달 수는 그대로),
+   입장권은 더하고 20장을 넘는 몫과 3개가 모인 정답은 credit(twSettle이 하루 한도 안에서 지급) */
+function mergeTw(a,b){
+  const x=twSync(twNorm(a)),y=twSync(twNorm(b)),c=Math.max(x.cycle,y.cycle),hi=t=>t.cycle===c?t.high:0;
+  const lv={};TW_UP.forEach(u=>lv[u.k]=Math.max(x.lv[u.k],y.lv[u.k]));
+  const got={...x.got};for(const k in y.got)got[k]=Math.max(got[k]||0,y.got[k]);
+  const high=Math.max(hi(x),hi(y)),tk=x.tk+y.tk,tkc=x.tkc+y.tkc,tkd=[x.tkd,y.tkd].sort().pop()||'';
+  return {cycle:c,high,uk:x.uk||y.uk?1:0,f:Math.max(1,Math.min(Math.max(x.cycle===c?x.f:1,y.cycle===c?y.f:1),TW_MAX,high+1)),best:Math.max(x.best,y.best),
+    med:x.med+y.med+gSpend(x.lv)+gSpend(y.lv)-gSpend(lv),tk:Math.min(TW_HOLD,tk),tkd,tkn:[x,y].reduce((s,t)=>s+(t.tkd===tkd?t.tkn:0),0),
+    tkc:tkc%3,credit:Math.min(TW_CREDIT,x.credit+y.credit+Math.max(0,tk-TW_HOLD)+Math.floor(tkc/3)),lv,got}}
 function twinOf(s){const id=sid(+s.grade,+s.cls,+s.no);return id?students.find(x=>x.id!==s.id&&(x.school||'main')===(s.school||'main')&&sid(+x.grade,+x.cls,+x.no)===id):null}
 const dmInfo=s=>{const st=fromRaw(s);return `최고 +${st.best} · 지금 검 +${st.w.L} · ${st.solved}문제 · 골드 ${st.gold.toLocaleString('ko-KR')}${s.last?` · 마지막 ${String(s.last).slice(5,10)}`:''}`};
 let dmPair=null,mergeBusy=false,dpShown=false;
 function openMerge(id){const s=students.find(x=>x.id===id),o=s&&twinOf(s);if(!s||!o)return;dmPair=[s,o];$('dmErr').textContent='';
   const pick=s.dupPick||o.dupPick;
   $('dmSub').textContent=`${schName(s.school||'main')} ${+s.grade}-${+s.cls}-${+s.no} 번호로 계정이 2개 있어요. 학생이 앞으로 쓸 계정을 고르면, 다른 계정의 검·골드·기록이 그 계정으로 합쳐져요.`;
-  $('dmCh').innerHTML=[s,o].map((x,i)=>`<button class="obopt${pick===x.id?' rec':''}" data-dmkeep="${i}" type="button">${pick===x.id?'<em>학생이 고른 계정</em>':''}<span class="ic">${i?'🅱️':'🅰️'}</span><b>'${esc(x.name)}'(으)로 합치기</b><span>${esc(dmInfo(x))}</span><small class="g">학생은 앞으로 '${esc(x.name)}' 이름과 그 비밀번호로 들어와요</small></button>`).join('');
+  const hold=mergeHoldOf(s,o);
+  $('dmCh').innerHTML=[s,o].map((x,i)=>`<button class="obopt${pick===x.id?' rec':''}" data-dmkeep="${i}" type="button"${hold?' disabled':''}>${pick===x.id?'<em>학생이 고른 계정</em>':''}<span class="ic">${i?'🅱️':'🅰️'}</span><b>'${esc(x.name)}'(으)로 합치기</b><span>${esc(dmInfo(x))}</span><small class="g">학생은 앞으로 '${esc(x.name)}' 이름과 그 비밀번호로 들어와요</small></button>`).join('');
   $('dmFoot').innerHTML=s.dupAsk||o.dupAsk?(pick?'✅ 학생이 골랐어요. 선생님이 이 화면을 열어 두면 자동으로 합쳐져요.':'⏳ 학생에게 물어봤어요. 학생이 다음에 들어와서 고르면, 선생님 화면이 열려 있을 때 자동으로 합쳐져요.'):'학생이 어느 계정 비밀번호를 기억하는지 모르면 <b>학생에게 고르게 하기</b>를 눌러 주세요. 다음에 들어올 때 고르는 창이 떠요.';
+  if(hold)$('dmFoot').innerHTML=`<p class="dmHold" data-hold="trip">⏸ <b>지금은 합칠 수 없어요.</b> ${MERGE_WHY.trip}</p>`+$('dmFoot').innerHTML;
   $('dmAsk').hidden=!!pick;$('dmModal').hidden=false}
+/* v1.20.5 합치기는 트랜잭션 한 번: 두 계정의 최신 문서를 다시 읽고 확인한 뒤 두 문서를 함께 써요.
+   연결이 끊기면 둘 다 안 바뀌고, 다시 눌러도(또는 다른 선생님 화면이 동시에 해도) 골드가 두 번 들어가지 않아요.
+   결과 why: ''=합침, 'done'=이미 이 짝으로 합쳐짐, 'gone'=계정이 없거나 이미 닫힘, 'moved'=학교·학년·반·번호가 달라짐,
+   'pick'=(자동) 학생이 고른 계정과 다름, 'trip'=두 계정 모두 원정 중(합치지 않고 두 문서에 dupHold만 표시) */
+async function mergeTx(keepId,otherId,auto){
+  const rk=FF.doc(fs,COL_ST,keepId),ro=FF.doc(fs,COL_ST,otherId),del=()=>FF.deleteField?FF.deleteField():null;
+  return FF.runTransaction(fs,async tx=>{
+    const sk=await tx.get(rk),so=await tx.get(ro);
+    const k=sk.exists()?{id:keepId,...sk.data()}:null,o=so.exists()?{id:otherId,...so.data()}:null;
+    if(k&&o&&o.mergedInto&&!k.mergedInto&&o.mergedInto===k.name&&k.mergedFrom===o.name&&k.mergedAt&&k.mergedAt===o.mergedAt)return {why:'done',keep:k,other:o};
+    if(!k||!o||k.mergedInto||o.mergedInto)return {why:'gone'};
+    const sc=x=>x.school||'main',id=sid(+k.grade,+k.cls,+k.no);
+    if(!id||sc(k)!==sc(o)||sid(+o.grade,+o.cls,+o.no)!==id)return {why:'moved'};
+    if(auto&&(![k.dupPick,o.dupPick].includes(keepId)||[k.dupPick,o.dupPick].some(p=>p&&p!==keepId)))return {why:'pick'};
+    const {data,lost,hold}=mergeSt(k,o);
+    if(hold){if(k.dupHold!==hold||o.dupHold!==hold){tx.set(rk,{dupHold:hold},{merge:true});tx.set(ro,{dupHold:hold},{merge:true})}return {why:hold,keep:k,other:o}}
+    const now=new Date().toISOString();
+    tx.set(rk,{...data,dupAsk:del(),dupPick:del(),dupHold:del(),mergedFrom:o.name,mergedAt:now,joined:[k.joined,o.joined].filter(Boolean).sort()[0]||k.joined||''},{merge:true});
+    tx.set(ro,{name:o.name,school:sc(o),grade:+o.grade||0,cls:+o.cls||0,no:0,sid:'',mergedInto:k.name,mergedAt:now,joined:o.joined||''});
+    return {why:'',lost,keep:k,other:o}})}
+const MERGE_WHY={gone:'한쪽 계정이 없거나 이미 다른 계정으로 합쳐졌어요. 합치지 않았어요. 학생 명단을 다시 확인해 주세요.',
+  moved:'두 계정의 학교·학년·반·번호가 이제 서로 달라요. 합치지 않았어요.',pick:'학생이 고른 계정이 달라져서 자동으로 합치지 않았어요. 직접 골라 주세요.',
+  trip:'두 계정 모두 원정대가 나가 있어요(돌아왔지만 보물 상자를 안 연 것 포함). 원정 보상이 사라지지 않게 지금은 합치지 않았어요. 학생이 한쪽 이상 계정에서 원정 보상(보물 상자)을 받은 뒤 다시 합쳐 주세요. 그때까지 두 계정 모두 들어갈 수 있어요.'};
+let mergeLast='';
 async function doMerge(keep,other,quiet){
-  if(mergeBusy)return false;mergeBusy=true;
-  try{const {data,lost}=mergeSt(keep,other);
-    await FF.setDoc(FF.doc(fs,COL_ST,keep.id),{...data,dupAsk:FF.deleteField?FF.deleteField():null,dupPick:FF.deleteField?FF.deleteField():null,mergedFrom:other.name,mergedAt:new Date().toISOString(),joined:[keep.joined,other.joined].filter(Boolean).sort()[0]||keep.joined||''},{merge:true});
-    await FF.setDoc(FF.doc(fs,COL_ST,other.id),{name:other.name,school:other.school||'main',grade:+other.grade||0,cls:+other.cls||0,no:0,sid:'',mergedInto:keep.name,mergedAt:new Date().toISOString(),joined:other.joined||''});
-    try{await FF.deleteDoc(FF.doc(fs,COL_RANK,other.id))}catch(x){}
-    $('tMsg').textContent=`'${other.name}' 계정을 '${keep.name}' 계정으로 합쳤어요.${lost?` 보관함이 넘친 무기 ${lost}개는 판 값만큼 골드로 바꿔 줬어요.`:''} 이제 '${keep.name}'(으)로 로그인하면 돼요.`;
-    mergeBusy=false;return true}
-  catch(x){mergeBusy=false;if(!quiet)$('dmErr').textContent='합치지 못했어요. '+(x&&x.code||'');return false}}
+  if(mergeBusy)return false;mergeBusy=true;mergeLast='err';
+  try{const r=await mergeTx(keep.id,other.id,!!quiet);mergeBusy=false;mergeLast=r.why||'ok';
+    if(r.why===''||r.why==='done'){try{await FF.deleteDoc(FF.doc(fs,COL_RANK,other.id))}catch(x){}
+      const k=r.keep||keep,o=r.other||other;
+      $('tMsg').textContent=r.why==='done'?`'${o.name}' 계정은 이미 '${k.name}' 계정으로 합쳐져 있어요. 다시 합치지 않았어요.`:`'${o.name}' 계정을 '${k.name}' 계정으로 합쳤어요.${r.lost?` 보관함이 넘친 무기 ${r.lost}개는 판 값만큼 골드로 바꿔 줬어요.`:''} 이제 '${k.name}'(으)로 로그인하면 돼요.`;
+      return true}
+    const msg=MERGE_WHY[r.why]||'합치지 못했어요.';if(!quiet)$('dmErr').textContent=msg;
+    if(!quiet||r.why==='trip')$('tMsg').textContent=`${keep.name}: ${msg}`;return false}
+  catch(x){mergeBusy=false;if(!quiet)$('dmErr').textContent='연결이 끊겨 합쳤는지 확인하지 못했어요. 학생 명단에서 두 계정을 확인하고, 아직 둘 다 있으면 다시 눌러 주세요(이미 합쳐졌으면 두 번 합쳐지지 않아요). '+(x&&x.code||'');return false}}
+/* 자동 합치기: 학생이 고른 짝을 하나씩. 원정 때문에 미룬 짝·실패한 짝은 건너뛰고 다음 짝으로(같은 상태면 다시 안 해 봄, 연결 오류는 1분 뒤) */
+const mergeTried={};
 function autoMerge(){if(!canManage||mergeBusy)return;
   for(const s of students){if(!s.dupPick)continue;const o=twinOf(s);if(!o)continue;const keep=[s,o].find(x=>x.id===s.dupPick);if(!keep)continue;
-    doMerge(keep,keep===s?o:s,true).then(ok=>{if(ok&&!$('dmModal').hidden)$('dmModal').hidden=true});return}}
+    const other=keep===s?o:s,key=dupKey(keep.id,other.id),hold=mergeHoldOf(keep,other);
+    if(hold&&keep.dupHold===hold&&other.dupHold===hold)continue; // 이미 미뤄 둔 짝: 학생이 원정 보상을 받을 때까지 기다려요
+    const sig=JSON.stringify([keep.dupPick||'',other.dupPick||'',hold,...[keep,other].map(x=>[x.school||'main',+x.grade,+x.cls,+x.no])]),was=mergeTried[key];
+    if(was&&was.sig===sig&&(was.why!=='err'||Date.now()-was.t<60000))continue;
+    mergeTried[key]={sig,why:'err',t:Date.now()};
+    doMerge(keep,other,true).then(ok=>{mergeTried[key].why=ok?'ok':mergeLast;if(ok&&!$('dmModal').hidden)$('dmModal').hidden=true;setTimeout(autoMerge,0)});return}}
 document.addEventListener('click',async e=>{
   const m=e.target.closest('[data-dmerge]');if(m&&canManage){openMerge(m.dataset.dmerge);return}
   if(e.target.id==='dmClose'||e.target.id==='dmModal'){$('dmModal').hidden=true;return}
   const k=e.target.closest('[data-dmkeep]');
   if(k&&dmPair){if(!k.dataset.c){document.querySelectorAll('[data-dmkeep]').forEach(b=>delete b.dataset.c);k.dataset.c=1;k.querySelector('b').textContent='한 번 더 누르면 합쳐요';return}
     const keep=dmPair[+k.dataset.dmkeep],other=dmPair[1-+k.dataset.dmkeep];if(await doMerge(keep,other))$('dmModal').hidden=true;return}
-  if(e.target.id==='dmAsk'&&dmPair){const [a,b]=dmPair,info=x=>{const st=fromRaw(x);return {id:x.id,name:x.name,best:st.best,solved:st.solved}};
+  if(e.target.id==='dmAsk'&&dmPair){const [a,b]=dmPair,info=x=>{const st=fromRaw(x);return {id:x.id,name:x.name,best:st.best,solved:st.solved,trip:!!st.guild?.trip}};
     const btn=$('dmAsk');btn.disabled=true;btn.textContent='보내는 중…';
     try{await FF.setDoc(FF.doc(fs,COL_ST,a.id),{dupAsk:info(b)},{merge:true});await FF.setDoc(FF.doc(fs,COL_ST,b.id),{dupAsk:info(a)},{merge:true});
       btn.hidden=true;$('dmFoot').innerHTML=`✅ <b>${esc(a.name)} 학생에게 물어봤어요!</b><br>지금 접속해 있으면 바로, 아니면 다음에 들어올 때 계정을 고르는 창이 떠요. 학생이 고르면 선생님 관리 화면이 열려 있을 때 자동으로 합쳐져요.`;
@@ -10342,8 +10400,8 @@ document.addEventListener('click',async e=>{
     btn.disabled=false;btn.textContent='학생에게 고르게 하기'}
 });
 // 학생: 계정 고르기 창
-function openDupPick(d){const a=d.dupAsk;if(!a||!me)return;
-  $('dpSub').textContent=`${me.name}, 같은 번호(${myGrade}-${me.cls}-${me.no})로 만든 계정이 2개 있어요. 앞으로 쓸 계정 하나를 골라 주세요.`;
+function openDupPick(d){const a=d.dupAsk;if(!a||!me)return;dpAsk=a;
+  $('dpSub').textContent=`${me.name}, 같은 번호(${myGrade}-${me.cls}-${me.no})로 만든 계정이 2개 있어요. 앞으로 쓸 계정 하나를 골라 주세요.`+(dupTripBoth(a)?' '+DUP_TRIP_TXT:'');
   $('dpCh').innerHTML=`<button class="obopt" data-dppick="${esc(me.id)}" type="button"><span class="ic">👉</span><b>지금 이 계정 '${esc(me.name)}'</b><span>최고 +${S.best} · ${S.solved}문제</span></button><button class="obopt" data-dppick="${esc(a.id)}" type="button"><span class="ic">🔁</span><b>다른 계정 '${esc(a.name)}'</b><span>최고 +${+a.best||0} · ${+a.solved||0}문제</span></button>`;
   $('dpModal').hidden=false}
 document.addEventListener('click',async e=>{
@@ -10352,8 +10410,15 @@ document.addEventListener('click',async e=>{
   const keepId=b.dataset.dppick,mine=keepId===me.id;
   try{await FF.setDoc(FF.doc(fs,COL_ST,me.id),{dupPick:keepId},{merge:true})}catch(x){}
   $('dpModal').hidden=true;
-  $('ntTitle').textContent='골랐어요!';$('ntText').innerHTML=mine?`앞으로 <b>'${esc(me.name)}'</b>(으)로 들어오면 돼요. 선생님이 두 계정을 합쳐 주시면 다른 계정의 검과 골드도 여기로 와요.`:`앞으로 <b>'${esc(b.querySelector('b').textContent.replace(/^다른 계정 /,'').replace(/'/g,''))}'</b> 이름과 그 비밀번호로 들어와 주세요. 선생님이 합쳐 주시면 지금 계정의 검과 골드도 그쪽으로 옮겨져요.`;$('ntModal').hidden=false;
+  $('ntTitle').textContent='골랐어요!';$('ntText').innerHTML=(mine?`앞으로 <b>'${esc(me.name)}'</b>(으)로 들어오면 돼요. 선생님이 두 계정을 합쳐 주시면 다른 계정의 검과 골드도 여기로 와요.`:`앞으로 <b>'${esc(b.querySelector('b').textContent.replace(/^다른 계정 /,'').replace(/'/g,''))}'</b> 이름과 그 비밀번호로 들어와 주세요. 선생님이 합쳐 주시면 지금 계정의 검과 골드도 그쪽으로 옮겨져요.`)+(dupTripBoth(dpAsk)?`<br><br>⏸ ${DUP_TRIP_TXT}`:'');$('ntModal').hidden=false;
 });
+/* v1.20.5 두 계정 모두 원정 중이면 합치기를 미뤄요. 학생은 고른 뒤에도 두 계정에 들어가 원정 보상을 받을 수 있어요 */
+const DUP_TRIP_TXT='두 계정 모두 원정대가 나가 있어서 지금은 합치지 않아요. 골라도 원정 보상은 두 계정에서 각각 받을 수 있어요. 한쪽 계정에서 원정대 보물 상자를 열면(다음 날 아침 7시부터) 그때 합쳐져요.';
+let dpAsk=null,dupHoldShown=false;
+const dupTripBoth=a=>!!(a&&a.trip&&S.guild?.trip);
+function dupHoldNote(dd){if(dd.dupHold!=='trip'||!S.guild?.trip||dupHoldShown)return;dupHoldShown=true;
+  $('fb').className='feedback';$('fb').textContent='⏸ 계정 합치기를 잠시 미뤘어요. 원정대 보물 상자를 연 뒤에 합쳐져요.';
+  if($('ntModal').hidden&&$('dpModal').hidden){$('ntTitle').textContent='계정 합치기를 잠시 미뤘어요';$('ntText').innerHTML=DUP_TRIP_TXT+'<br>원정대는 메뉴 → 검의 모험단 → 원정대에 있어요.';$('ntModal').hidden=false}}
 function dupPairs(){const by={};for(const s of students){const k=normName(s.name||'').replace(/\d+$/,'');if(!k)continue;(by[k]=by[k]||[]).push(s)}
   const out=[];for(const k in by){const l=by[k];if(l.length<2)continue;
     const score=s=>(+s.solved||0)*1+(fromRaw(s).best||0)*5;const src=l.slice().sort((a,b)=>score(b)-score(a))[0];
@@ -11433,8 +11498,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.20.4';
+const APP_VER='1.20.5';
 const PATCH=[
+ {v:'1.20.5',d:'2026-12-23',items:[['예전에 높이 올린 검(+300 등)은 아직 안 푼 낮은 봉인을 지금 해야 할 시련처럼 보여 주지 않아요. 백과사전의 「왜 +209에서 강화가 안 돼요?」도 봉인을 이미 풀었으면 잠금·강화권·일반 강화를 알려 줘요.'],['두 계정 모두 원정대가 나가 있으면 원정 보상이 사라지지 않게 계정 합치기를 잠시 미뤄요. 한쪽에서 보물 상자를 열면 합쳐져요.'],['계정 합치기가 두 계정의 최신 기록을 다시 읽고 한 번에 저장해요. 연결이 끊기거나 두 번 눌러도 한쪽만 바뀌거나 골드가 두 번 들어가지 않아요. 학교·학년·반·번호가 바뀐 계정은 합치지 않아요.',true],['계정을 합칠 때 시험의 탑 역대 기록·이번 탑 진행·층 보상·메달·능력·입장권과 망치 강화 단계도 두 계정 중 좋은 쪽으로 지켜요. 겹친 능력 투자 메달은 돌려주고, 20장을 넘는 입장권은 하루 한도 안에서 나중에 받아요.',true]]},
  {v:'1.20.4',d:'2026-12-22',items:[['검의 모험단 각성 시련에서 지금 봉인에 필요한 조건을 ✅/❌로 하나씩 보여 줘요. 지금 몇 개인지, 몇 개가 필요한지도 함께 보여 줘요.'],['시련에서 이기면 봉인만 풀려요. 강화는 대장간에서 따로 해야 해서, 결과 화면에 「대장간에서 강화하러 가기」 버튼을 넣었어요.'],['학생 상세 창에 저장된 기록으로 본 각성 시련·돌파 진단이 생겼어요. 조건마다 충족/부족, 시련 통과, 지금 강화할 수 있는지, 다음에 할 일을 보여 줘요.',true]]},
  {v:'1.20.3',d:'2026-12-22',items:[['숫자판에서 손가락이나 펜이 조금 밀리거나 두 손가락으로 빠르게 눌러도 누른 순서대로 숫자가 입력돼요.']]},
  {v:'1.20.2',d:'2026-12-22',items:[['상점 → 검 조각에서 5,000골드로 검 조각 10개를 살 수 있어요. 하루 3번까지, 매일 밤 12시에 횟수가 초기화돼요.']]},
@@ -12224,13 +12290,14 @@ function gMenuGuide(){
  }
 }
 function gGuide(i){
- const d=$('guild'),t=TW(),r=gNext(S.w.L+1)||gNext(0)||GS[0];
+ const d=$('guild'),t=TW(),cur=gNext(S.w.L+1),r=cur||gNext(0)||GS[0];
  const [level,f,min,n]=r,have=S.inv.filter(w=>w.L>=min).length;
  const check=(ok,label)=>'<p><strong class="'+(ok?'ready':'')+'">'+(ok?'✓ 완료':'◇ 준비')+'</strong> · '+label+'</p>';
  const steps=gPage?gMenuGuide():[
   ['수호자를 이기면 봉인이 풀려요',
-   '<p>+209에서 첫 시련에 도전해요. 이미 높은 검은 그대로 쓰고, 다른 검이 해당 단계에 처음 도달하면 한 번만 깨면 돼요.</p><p>'+ (gNext(0)?'이번 상대는 <strong>'+f+'층 '+GUARDIANS[f]+'</strong>예요. 이기면 +'+level+'강 강화에 도전할 수 있어요.':'이미 여섯 봉인을 모두 풀었어요!')+'</p>'],
+   '<p>+209에서 첫 시련에 도전해요. 이미 높은 검은 그대로 쓰고, 다른 검이 해당 단계에 처음 도달하면 한 번만 깨면 돼요.</p><p>'+ (cur?'이번 상대는 <strong>'+f+'층 '+GUARDIANS[f]+'</strong>예요. 이기면 +'+level+'강 강화에 도전할 수 있어요.':gNext(0)?'지금 주검 +'+S.w.L+'은 아직 안 푼 봉인보다 높아서 <strong>지금 할 시련은 없어요</strong>. 다른 검이 봉인 바로 아래 단계가 되면 그때 도전해요.':'이미 여섯 봉인을 모두 풀었어요!')+'</p>'],
   ['도전할 준비가 됐나요?',
+   !cur?'<p>지금 주검에는 준비할 시련이 없어요. 시련은 주검이 봉인 바로 아래 단계(+209, +229 …)일 때만 준비해요.</p><p>보관한 검은 사라지지 않아요.</p>':
    check(S.w.L===level-1,'주검 +'+(level-1)+'강 (지금 +'+S.w.L+'강)')+
    check(t.best>=f,'시험의 탑 '+f+'층 돌파 (최고 '+t.best+'층)')+
    check(have>=n-1,'보관함에 +'+min+'강 이상 '+(n-1)+'자루 (지금 '+have+'자루)')+
@@ -12293,15 +12360,22 @@ function gCheckList(c){
 }
 // 이미 통과한 봉인 바로 앞(+209에서 +210 통과 등)이면 그 봉인
 function gPassedAt(st){const p=st.guild?.passed||[];return GS.find(r=>r[0]===st.w.L+1&&p.includes(r[0]))}
+// v1.20.5 주검이 아직 안 푼 봉인보다 모두 높을 때(예: 예전에 올린 +300, 봉인 기록 일부만): 지금 할 시련은 없고, 모두 푼 것도 아님
+function gPastLeft(st){const p=st.guild?.passed||[];return gNext(st.w.L+1,p)?[]:GS.filter(r=>!p.includes(r[0]))}
+function gPastBox(st){const left=gPastLeft(st),n=GS.length-left.length;if(!left.length)return '';
+ return gBox('<div data-gpast="'+left.length+'"><b>지금 주검 +'+st.w.L+'에는 할 시련이 없어요. 시련 없이 계속 강화할 수 있어요.</b>'+
+  '<p>여섯 봉인 중 <b>'+n+'개</b>를 풀었어요. 아직 안 푼 봉인('+left.map(r=>'+'+r[0]).join(', ')+')은 지금 주검보다 낮아서 지금 할 일이 아니에요.</p>'+
+  '<small>나중에 다른 검을 주검으로 들고 봉인 바로 아래 단계(예: +'+(left[0][0]-1)+')까지 올리면 그때 그 시련이 열려요.</small></div>')}
 function gGate(){
  $('guild').dataset.tower=String(towerOn());
- const t=TW(),s=gData(),r=gNext(S.w.L+1)||gNext(0),done=gPassedAt(S);
+ // v1.20.5 r은 지금 주검에 해당하는 봉인만. 주검이 안 푼 봉인보다 높으면(예전에 올린 +300 등) 그 아래 봉인을 지금 할 일처럼 보여 주지 않아요
+ const t=TW(),s=gData(),r=gNext(S.w.L+1),done=gPassedAt(S);
  const plan=r?Object.fromEntries(TW_UP.map((u,j)=>[u.k,r[5][j]])):null;
  const next=r?'<div class="gscene">'+gImg(S.w.L)+'<b>VS</b><img class="guardian" src="'+guardianSrc(r[1])+'" alt="'+GUARDIANS[r[1]]+'"></div>':'';
  return '<div class="gr"><h3>주검 +'+S.w.L+' · 역대 '+t.best+'층</h3>'+gBtn('guide0','시련 안내 다시 보기')+gBtn('tower','일반 탑으로',towerOn())+'</div>'+
  (r&&!towerOn()?gBox('🔒 선생님이 시험의 탑을 닫아 각성 시련도 쉬고 있어요. 탑이 다시 열리면 도전하세요. 강화권은 쓰지 않았어요.'):'')+next+
  (done?gBox('<div class="gr gDone"><b>✅ +'+done[0]+' 봉인은 이미 풀렸어요!</b>'+gBtn('forge','대장간에서 강화하러 가기',true,true)+'</div><p>시련은 다시 하지 않아도 돼요. 이제 대장간에서 강화권으로 <b>+'+S.w.L+' → +'+done[0]+'</b> 강화를 하면 돼요. 성공 확률은 보통 강화와 같아요.</p>'+(r?'<small>아래는 그다음 봉인(+'+r[0]+')의 준비 상황이에요. 지금 할 일은 아니에요.</small>':'')):'')+
- (r?gBox('<div class="gr"><b>'+(done?'다음 봉인 · ':'')+'+'+r[0]+' 봉인 · '+r[1]+'층 '+GUARDIANS[r[1]]+'</b>'+gBtn('fight','도전 · 입장권 1장',gCan(r),true)+'</div>'+gCheckList(gChecks(S,r,gLive()))+'<p class="gHow">시련에서 이기면 <b>봉인만</b> 풀려요. +'+r[0]+' 강화는 그 뒤 대장간에서 강화권으로 따로 해요.</p><small>한 번 풀면 내 모든 검에 적용돼요. 기존 검의 단계는 그대로예요. 검은 소모되지 않아요. 시련에서는 주검과 탑 능력치만 적용돼요. 실패 보정 없음 · 입장권 '+t.tk+'장 남음</small>'):'<h3>모든 봉인이 풀렸어요!</h3>')+
+ (r?gBox('<div class="gr"><b>'+(done?'다음 봉인 · ':'')+'+'+r[0]+' 봉인 · '+r[1]+'층 '+GUARDIANS[r[1]]+'</b>'+gBtn('fight','도전 · 입장권 1장',gCan(r),true)+'</div>'+gCheckList(gChecks(S,r,gLive()))+'<p class="gHow">시련에서 이기면 <b>봉인만</b> 풀려요. +'+r[0]+' 강화는 그 뒤 대장간에서 강화권으로 따로 해요.</p><small>한 번 풀면 내 모든 검에 적용돼요. 기존 검의 단계는 그대로예요. 검은 소모되지 않아요. 시련에서는 주검과 탑 능력치만 적용돼요. 실패 보정 없음 · 입장권 '+t.tk+'장 남음</small>'):gNext(0)?gPastBox(S):'<h3>모든 봉인이 풀렸어요!</h3>')+
  '<div class="gr"><b>메달 '+t.med+'개 · 투자 '+gSpend(t.lv)+'개</b>'+gBtn('reset','전액 돌려받기',!!gSpend(t.lv))+(r?gBtn('plan','추천 배분 · '+gSpend(plan)+'개',gSpend(t.lv)+t.med>=gSpend(plan)): '')+'</div>'+
  '<div class="gstats">'+TW_UP.map((u,j)=>gBtn('up'+j,u.nm+' '+t.lv[u.k]+' / '+u.max+'<br>'+(t.lv[u.k]===u.max?'최대':'메달 '+twCost(u)),t.lv[u.k]<u.max&&t.med>=twCost(u))).join('')+'</div>'+
  '<details class="guildBox"><summary>각성 여정 · '+s.passed.length+' / 6</summary>'+GS.map(([l,f,m,n])=>'<p>'+(s.passed.includes(l)?'✅':'🔒')+' +'+l+' · '+f+'층 · +'+m+' 이상 검 '+n+'자루 (주검 포함)</p>').join('')+'</details>'
@@ -12577,10 +12651,10 @@ function gDo(a){
   setTab('forge');if(document.body.classList.contains('roomMode'))window.smRoomAt?.('in');fitAct();
   const h=$('hammer');if(h){h.scrollIntoView({block:'center'});h.focus({preventScroll:true})}return}
  case 'answer':$('guild').close();setTab('forge');if(window.smRoomAt)smRoomAt('in');if($('qFab').offsetWidth)$('qFab').click();focusAns();return;
- case 'fight':{const r=gNext(S.w.L+1)||gNext(0);if(r)gStart(r);return}
+ case 'fight':{const r=gNext(S.w.L+1);if(r)gStart(r);return}
  case 'raid':gStart(null);return;
  case 'reset':gReset();break;
- case 'plan':{const r=gNext(S.w.L+1)||gNext(0);if(r)gReset(r[5]);break}
+ case 'plan':{const r=gNext(S.w.L+1);if(r)gReset(r[5]);break}
  case 'up':{const u=TW_UP[num];if(u&&t.lv[u.k]<u.max&&t.med>=twCost(u)){t.med-=twCost(u);t.lv[u.k]++}break}
  case 'hand':case 'unequip':
   for(const w of S.inv)delete w.side;
@@ -12638,7 +12712,7 @@ function gInit(){
 gInit();
 
 
-const TW_MAX=100,TW_DAY=15,TW_HOLD=20,TW_N=5,TW_T=15;
+const TW_MAX=100,TW_DAY=15,TW_HOLD=20,TW_N=5,TW_T=15,TW_CREDIT=200;/* credit: 받을 입장권 대기(보통 3장 이하, 계정 합치기로 20장을 넘은 몫도 여기 보관) */
 /* 시험판(test)·내 컴퓨터에서는 입장권 무제한(남/여 탭과 같은 조건) */
 const twTop=()=>twFree()?TW_MAX:Math.min(TW_MAX,TW().high+1);/* 갈 수 있는 가장 높은 층(시험판은 100층까지) */
 const twFree=()=>!gSample&&(/test/.test(APP_VER)||test||/^(127\.0\.0\.1|localhost)$/.test(location.hostname)),/* 시험판·테스트 모드: 입장권 무제한·층 자유 이동 */twNoTk=t=>t.tk<1&&!twFree();
@@ -12655,7 +12729,7 @@ function twNorm(o){o=o&&typeof o==='object'?o:{};const n=k=>Math.max(0,Math.floo
   if(o.got&&typeof o.got==='object')for(const k in o.got)if(/^\d{2,3}$/.test(k))got[k]=Math.max(1,Math.floor(+o.got[k]||1));
   // got[층]은 마지막으로 돌파 보상을 받은 회차. 예전 1도 유효하며 merge 저장에 안전하다.
   const cycle=n('cycle')||1,high=Math.min(TW_MAX,n(o.high==null?'best':'high'));
-  return {cycle,high,uk:o.uk?1:0,f:Math.min(TW_MAX,Math.max(1,n('f')||1)),best:Math.min(TW_MAX,n('best')),med:n('med'),tk:Math.min(TW_HOLD,n('tk')),tkd:typeof o.tkd==='string'?o.tkd.slice(0,10):'',tkn:n('tkn'),tkc:Math.min(9,n('tkc')),credit:Math.min(3,n('credit')),lv,got}}
+  return {cycle,high,uk:o.uk?1:0,f:Math.min(TW_MAX,Math.max(1,n('f')||1)),best:Math.min(TW_MAX,n('best')),med:n('med'),tk:Math.min(TW_HOLD,n('tk')),tkd:typeof o.tkd==='string'?o.tkd.slice(0,10):'',tkn:n('tkn'),tkc:Math.min(9,n('tkc')),credit:Math.min(TW_CREDIT,n('credit')),lv,got}}
 function twSync(t){
   const c=towerCycle();
   if(!t.cycle){t.cycle=1;t.high=t.best||0}
