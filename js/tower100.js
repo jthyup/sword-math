@@ -1,6 +1,7 @@
-/* 시험의 탑 100층 · 종말의 왕좌(녹스) — 본게임 전용 장면 (v1.20.6)
+/* 시험의 탑 100층 · 종말의 왕좌(녹스) — 본게임 전용 장면 (v1.20.6, 학생 캐릭터 v1.20.7)
    index.html이 100층에 도전할 때만 불러요. 그림 부품·연출은 test/tower100.html 예시에서 tools/build_tower100.py로 옮겨 오고,
    본게임에선 고정 피해·시간 대신 실제 전투 값(체력·피해·치명타·남은 시간)으로 그려요. 보상·저장은 전혀 건드리지 않아요.
+   주인공은 index.html이 넘겨준 학생 그림(start의 o.hero)으로 그리고, 그림이 없을 때만 예시의 파란 기사로 그려요.
    예시 전용 조작바·소리·시험 훅은 없어요. 아래쪽 「본게임 연결」(@live 표시 아래)만 손으로 고쳐요. */
 (()=>{
 'use strict';
@@ -404,7 +405,7 @@ function heroDraw(p,t){const x=HCV.x;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0
  put(x,SP.hhead,p.lean*4,shY+.5,p.lean*.5);
  return{HR,tip:[HR[0]-Math.sin(aR+p.sr)*22*p.ss,HR[1]+Math.cos(aR+p.sr)*22*p.ss]}}
 function heroScr(st,p){const[sx,sy,s]=proj(st,p.x,p.y,p.z);return{sx,sy,s,hs:s/61.8,gy:Y0+HC*s}}
-function heroBlit(st,p,alpha=1,tc=null){const hr=heroDraw(p,p.t),q=heroScr(st,p),src=tc?(TMP.x.clearRect(0,0,64,72),TMP.x.globalCompositeOperation='source-over',TMP.x.drawImage(HCV,0,0),TMP.x.globalCompositeOperation='source-atop',TMP.x.fillStyle=tc,TMP.x.fillRect(0,0,64,72),TMP.x.globalCompositeOperation='source-over',TMP):HCV;
+function heroBlit(st,p,alpha=1,tc=null){if(SKIN){const sr=skinBlit(st,p,alpha,tc);if(sr)return sr}const hr=heroDraw(p,p.t),q=heroScr(st,p),src=tc?(TMP.x.clearRect(0,0,64,72),TMP.x.globalCompositeOperation='source-over',TMP.x.drawImage(HCV,0,0),TMP.x.globalCompositeOperation='source-atop',TMP.x.fillStyle=tc,TMP.x.fillRect(0,0,64,72),TMP.x.globalCompositeOperation='source-over',TMP):HCV;
  g.globalAlpha=alpha;g.drawImage(src,Math.round(q.sx-32*q.hs),Math.round(q.sy-66*q.hs),Math.round(64*q.hs),Math.round(72*q.hs));g.globalAlpha=1;
  const m=(v)=>[q.sx+v[0]*q.hs,q.sy+v[1]*q.hs];return{q,hand:m(hr.HR),tip:m(hr.tip),chest:m([0,-22])}}
 
@@ -668,6 +669,52 @@ function lay(){const st=el.querySelector('.st'),W0=el.clientWidth,H0=el.clientHe
  let w=W0,h=w*9/16;if(h>H0){h=H0;w=h*16/9}st.style.width=Math.round(w)+'px';st.style.height=Math.round(h)+'px';
  const dpr=Math.min(2,devicePixelRatio||1);fx.width=Math.max(1,Math.round(w*dpr));fx.height=Math.max(1,Math.round(h*dpr))}
 const fmtS=n=>(Math.round(n*10)/10).toFixed(1);
+/* ---------- 학생 캐릭터(v1.20.7): 1~99층 탑과 같은 그림·착장으로 기사 대신 그려요 ----------
+   SKIN은 index.html의 t100Skin()이 도전마다 새로 만들어 넘겨요: walk(칸)=뒷모습 서기·걷기, slash(칸)=베기 6칸, sword()=장착 검, hands=베기 칸의 손 자리.
+   자세(위치·점프·웅크림·기울기·구르기·팔과 검 각도·황금)는 원래 연출표 그대로예요. 몸은 팔 방향에 가장 가까운 베기 칸(달릴 땐 걷기 칸),
+   검은 연출표의 각도로 돌려 그 칸의 손에 쥐어요. 그림이 아직 없거나 오류가 나면 그 장면만 원래 기사로 그려서 전투는 그대로 이어져요. */
+let SKIN=null,SKE=0;
+const SCW=128,SCH=112,SOX=64,SOY=96,US=.85,SWL=49,SHX=37,SHY=27,SCV=mk(SCW,SCH),STMP=mk(SCW,SCH),SWC=new Map();
+/* 검 그림은 한 번만 작게 만들어 두고(저사양), 황금 검과 검끝 길이도 같이 */
+function skinSword(im){if(!im||!(im.naturalWidth||im.width))return null;let s=SWC.get(im);if(s)return s;
+ const n=SWL,c=mk(n,n);c.x.imageSmoothingEnabled=true;c.x.drawImage(im,0,0,n,n);
+ let far=n*.7;try{const d=c.x.getImageData(0,0,n,n).data;far=n*.3;for(let y=0;y<n*.79;y++)for(let x=0;x<n;x++)if(d[(y*n+x)*4+3]>60)far=Math.max(far,Math.hypot(x+.5-n*.5,y+.5-n*.79))}catch(e){}
+ const gc=mk(n,n);gc.x.drawImage(c,0,0);gc.x.globalCompositeOperation='source-atop';gc.x.fillStyle='rgba(255,204,84,.78)';gc.x.fillRect(0,0,n,n);
+ gc.x.globalCompositeOperation='lighter';gc.x.globalAlpha=.35;gc.x.drawImage(c,0,0);
+ s={c,gc,n,len:far};if(SWC.size>4)SWC.clear();SWC.set(im,s);return s}
+const nA=a=>((a%TAU)+TAU+PI)%TAU-PI;
+function skinPick(p){
+ if(p.run>.3){const fi=6+(Math.floor(p.t*9*Math.max(.6,p.run))%4),f=SKIN.walk(fi);return f?{f,bob:fi%2?-1:0,a:.9}:null}
+ const A=p.aR+PI/2;let bi=0,bd=9;for(let i=0;i<5;i++){const h=SKIN.hands[i],d=Math.abs(nA(Math.atan2(h[1]-SHY,h[0]-SHX)-A));if(d<bd){bd=d;bi=i}}
+ const a=nA(p.aR+p.sr+PI),f=SKIN.slash(bi)||SKIN.walk(5);if(!f)return null;return{f,bob:0,a,front:f.front!==undefined?f.front:a>=-.15}}
+function skinDraw(p){const k=skinPick(p);if(!k)return null;const f=k.f,x=SCV.x,sw=skinSword(SKIN.sword());
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,SCW,SCH);x.imageSmoothingEnabled=false;x.translate(SOX,SOY);
+ if(p.rot){x.translate(0,-21);x.rotate(p.rot);x.translate(0,21)}
+ const cr=clamp(p.cr||0,0,1.2);x.transform(1,0,-(p.lean||0)*.3,1,0,0);x.scale(1+.04*cr,1-.1*cr);x.translate(0,k.bob);
+ const X=-f.fx,Y=-f.fy,hd=[X+f.hand[0],Y+f.hand[1]],[rear,cloth,top]=f.ov||[];
+ const blade=()=>{if(!sw)return;x.save();x.translate(hd[0],hd[1]);x.rotate(k.a);x.imageSmoothingEnabled=true;x.drawImage(sw.c,-sw.n*.5,-sw.n*.79);
+  const gk=clamp((p.gold||0)*1.4);if(gk>0){x.globalAlpha=gk;x.drawImage(sw.gc,-sw.n*.5,-sw.n*.79);x.globalAlpha=1}x.restore()};
+ const wg=SKIN.wing&&SKIN.wing(LT);if(wg)x.drawImage(wg.im,wg.x,wg.y,wg.w,wg.h);/* 불사조·은하수 날개: 몸·검 뒤 */
+ if(!k.front)blade();
+ if(rear)x.drawImage(rear,X+f.ox,Y+f.oy);
+ x.drawImage(f.im,f.x,0,f.w,f.h,X,Y,f.w,f.h);
+ if(cloth)x.drawImage(cloth,X+f.ox,Y+f.oy);if(top)x.drawImage(top,X+f.ox,Y+f.oy);
+ if(k.front)blade();
+ const M=x.getTransform(),mp=v=>[M.a*v[0]+M.c*v[1]+M.e-SOX,M.b*v[0]+M.d*v[1]+M.f-SOY],L=sw?sw.len:22/US;
+ x.setTransform(1,0,0,1,0,0);
+ return{HR:mp(hd),tip:mp([hd[0]+Math.sin(k.a)*L,hd[1]-Math.cos(k.a)*L])}}
+/* 🔥 불꽃 신발: 탑처럼 두 발밑에서 작은 불티가 올라가요(시간으로만 정해서 저장할 것 없음, 저사양은 적게) */
+const FLC=['#fff6c8','#ffe05a','#ffc23a','#ff9a1f','#ff6a12','#e8400c'];
+function skinFlame(q,k,p){const n=LITE?4:9,sp=p.run>.3?2.2:1.5;g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){const ph=(LT*sp+hash(i*7+3))%1,s=i%2?1:-1,x=q.sx+(s*3+(hash(i*5+1)-.5)*3)*k,y=q.sy-1-ph*13*k,z=ph<.35?2:1;
+  g.globalAlpha=ph<.55?1:1-(ph-.55)/.45;g.fillStyle=FLC[Math.min(5,1+(ph*5|0))];g.fillRect(Math.round(x),Math.round(y),z,z)}
+ g.restore()}
+function skinBlit(st,p,alpha,tc){let hr=null;try{hr=skinDraw(p)}catch(e){console.error(e);if(++SKE>3)SKIN=null;return null}if(!hr)return null;
+ const q=heroScr(st,p),k=q.hs*US;let src=SCV;
+ if(tc){const t=STMP.x;t.clearRect(0,0,SCW,SCH);t.globalCompositeOperation='source-over';t.drawImage(SCV,0,0);t.globalCompositeOperation='source-atop';t.fillStyle=tc;t.fillRect(0,0,SCW,SCH);t.globalCompositeOperation='source-over';src=STMP}
+ g.globalAlpha=alpha;g.drawImage(src,Math.round(q.sx-SOX*k),Math.round(q.sy-SOY*k),Math.round(SCW*k),Math.round(SCH*k));g.globalAlpha=1;
+ if(!tc&&SKIN.flame)skinFlame(q,k,p);
+ const m=v=>[q.sx+v[0]*k,q.sy+v[1]*k];return{q,hand:m(hr.HR),tip:m(hr.tip),chest:m([0,-26])}}
 function hud(){const q=s=>el.querySelector(s),t=TEX,k=PH.k;
  let ban=null;
  if(k==='intro'){if(t>=.35&&t<=2.5)ban=[.35,2.5,'시험의 탑 · 최상층','100층 · 종말의 왕좌',''];else if(t>=4.2&&t<=5.25)ban=[4.2,5.25,'100층의 주인','종말의 왕 녹스','']}
@@ -708,7 +755,7 @@ const CSS=`.t100{position:absolute;inset:0;z-index:6;background:#05030c;overflow
 .t100 .chip b{font-family:"DNF Blade",sans-serif;font-weight:400;color:#ffd45e;margin-left:.4em}.t100 .chip.on{opacity:1;transform:none}
 .t100 .skip{position:absolute;right:12px;bottom:26px;z-index:2;font:700 13px "Warhaven",sans-serif;padding:6px 12px;border-radius:9px;border:1px solid rgba(255,215,130,.55);background:rgba(18,10,34,.85);color:#ffe9a8;cursor:pointer}
 .t100[data-ph=done] .fx,.t100[data-ph=done] .skip{display:none}`;
-function start(host,o){end();o=o||{};LITE=!!o.lite;spdF=o.spd||(()=>1);
+function start(host,o){end();o=o||{};LITE=!!o.lite;spdF=o.spd||(()=>1);SKIN=o.hero&&typeof o.hero.walk==='function'?o.hero:null;SKE=0;SWC.clear();
  if(!document.getElementById('t100css')){const s=document.createElement('style');s.id='t100css';s.textContent=CSS;document.head.appendChild(s)}
  el=document.createElement('div');el.className='t100';el.setAttribute('aria-hidden','true');
  el.innerHTML='<div class="st"><canvas class="g" width="480" height="270"></canvas><canvas class="fx"></canvas><div class="bn"><small></small><b></b></div>'+
@@ -722,7 +769,7 @@ function start(host,o){end();o=o||{};LITE=!!o.lite;spdF=o.spd||(()=>1);
  setPh({k:'intro',scr:true,ex0:0,lt0:0});draw(true);return API}
 function skip(){if(!PH)return;if(PH.k==='intro')toFight();else if(PH.k==='fin'){PH.lt0=LT-(FIN_END-FIN0);finish()}}
 function finish(){cancelAnimationFrame(raf);raf=0;LT=PH.lt0+(FIN_END-FIN0);setPh({k:'done',scr:true,ex0:FIN0,lt0:PH.lt0});draw(true);const cb=finCb;finCb=null;if(cb)cb()}
-function end(){cancelAnimationFrame(raf);raf=0;finCb=null;if(el)el.remove();el=null;PH=null}
+function end(){cancelAnimationFrame(raf);raf=0;finCb=null;if(el)el.remove();el=null;PH=null;SKIN=null;SWC.clear()}
 const API={
  start:(h,o)=>start(h,o),
  /* 입장 연출 중이면 true(전투 시간·이동·공격을 멈춤). 끝나면 false를 돌려주고 실제 전투로 넘어가요 */

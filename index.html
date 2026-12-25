@@ -5683,7 +5683,7 @@ function heroRecolor(img,cw,wr,md){wr=wr||S.wear||{};if(!img||!img.naturalWidth)
     const rgb=typeof col==='string'?hexRgb(col):col,lum=o[q]*.3+o[q+1]*.59+o[q+2]*.11,t=Math.min(1.5,Math.max(.55,lum/m.ref[kk]));for(let i=0;i<3;i++)o[q+i]=Math.min(255,rgb[i]*t)}
   if(hm){hairPaint(o,W,H,cw,p=>hm[p]===1,()=>md||'back',dy||m.hair,hs)}
   x.putImageData(id,0,0);heroAny.set(k,c);return c}
-window.__hero={recolor:(im,cw,md)=>heroRecolor(im,cw,null,md),sex:()=>heroCur()===heroIm.f?'f':'m',get HERO(){return HERO},ready:()=>heroReady(),sheet:wr=>heroSheet(wr),prepOf:wr=>heroPrep(heroOf(wr)),outfitReady:wr=>heroOf(wr).naturalWidth>0,ov:(wr,fi=0)=>heroOverlay(wr,fi),prep:()=>heroPrep(heroCur())};
+window.__hero={recolor:(im,cw,md,wr)=>heroRecolor(im,cw,wr||null,md),sex:()=>heroCur()===heroIm.f?'f':'m',get HERO(){return HERO},ready:()=>heroReady(),sheet:wr=>heroSheet(wr),prepOf:wr=>heroPrep(heroOf(wr)),outfitReady:wr=>heroOf(wr).naturalWidth>0,ov:(wr,fi=0)=>heroOverlay(wr,fi),prep:()=>heroPrep(heroCur())};
 const heroRedo=()=>{try{smithKey='';for(const k in HERO_URL)delete HERO_URL[k];for(const k in COS_ICON)delete COS_ICON[k];const sm=$('smith');if(sm&&!sm.hidden)smithUp();if($('cosCv'))renderCos()}catch(e){}};heroIm.m.addEventListener('load',heroRedo);heroIm.f.addEventListener('load',heroRedo);
 // 이동한 거리로 발을 맞추고, 발이 멎은 뒤 옷자락만 조금 더 움직인다.
 let north=false,restAt=0,drift=0,clothClock=0;
@@ -11499,8 +11499,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.20.6';
+const APP_VER='1.20.7';
 const PATCH=[
+ {v:'1.20.7',d:'2026-12-25',items:[['시험의 탑 100층 녹스와 싸울 때도 내가 꾸민 캐릭터와 장착한 검 그대로 나와요. 입장·달리기·베기·각성·황금 일격·승리 장면까지 이어져요.']]},
  {v:'1.20.6',d:'2026-12-25',items:[['시험의 탑 100층의 마지막 적은 종말의 왕 녹스예요. 입장·기상, 체력 절반에서 각성, 이기면 황금 일격과 승리 장면이 나와요(입장·승리 장면 동안엔 시간이 줄지 않고, 승리 장면은 건너뛸 수 있어요).']]},
  {v:'1.20.5',d:'2026-12-23',items:[['예전에 높이 올린 검(+300 등)은 아직 안 푼 낮은 봉인을 지금 해야 할 시련처럼 보여 주지 않아요. 백과사전의 「왜 +209에서 강화가 안 돼요?」도 봉인을 이미 풀었으면 잠금·강화권·일반 강화를 알려 줘요.'],['두 계정 모두 원정대가 나가 있으면 원정 보상이 사라지지 않게 계정 합치기를 잠시 미뤄요. 한쪽에서 보물 상자를 열면 합쳐져요.'],['계정 합치기가 두 계정의 최신 기록을 다시 읽고 한 번에 저장해요. 연결이 끊기거나 두 번 눌러도 한쪽만 바뀌거나 골드가 두 번 들어가지 않아요. 학교·학년·반·번호가 바뀐 계정은 합치지 않아요.',true],['계정을 합칠 때 시험의 탑 역대 기록·이번 탑 진행·층 보상·메달·능력·입장권과 망치 강화 단계도 두 계정 중 좋은 쪽으로 지켜요. 겹친 능력 투자 메달은 돌려주고, 20장을 넘는 입장권은 하루 한도 안에서 나중에 받아요.',true]]},
  {v:'1.20.4',d:'2026-12-22',items:[['검의 모험단 각성 시련에서 지금 봉인에 필요한 조건을 ✅/❌로 하나씩 보여 줘요. 지금 몇 개인지, 몇 개가 필요한지도 함께 보여 줘요.'],['시련에서 이기면 봉인만 풀려요. 강화는 대장간에서 따로 해야 해서, 결과 화면에 「대장간에서 강화하러 가기」 버튼을 넣었어요.'],['학생 상세 창에 저장된 기록으로 본 각성 시련·돌파 진단이 생겼어요. 조건마다 충족/부족, 시련 통과, 지금 강화할 수 있는지, 다음에 할 일을 보여 줘요.',true]]},
@@ -12830,7 +12831,7 @@ const tw3={win:-1,cf:[],cv:null,z:.15,x:0,lw:.3,run:0,wt:0,atk:9,atkD:.4,fx:[],s
 const twRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),twMix=(a,b,t)=>{const A=twRgb(a),B=twRgb(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
 function tw3Sword(){const L=S.w.L||0;if(tw3.swL===L)return;tw3.swL=L;tw3.sw=null;
   svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="352" height="352">${swordSVG(gOf(L),0,'tw3',L,false)}</svg>`,im=>{if(tw3.swL!==L)return;tw3.sw=im;if(!twRun)tw3Draw(0)})}
-function twSetup(){t100Off();t100D=0;const ar=$('twArena');if(!ar)return;const t=TW(),f=t.f,band=Math.floor((f-1)/10),cyc=Math.floor(band/5);twMobs=[];tw3.fx=[];t100Load();
+function twSetup(){t100Off();t100D=0;const ar=$('twArena');if(!ar)return;const t=TW(),f=t.f,band=Math.floor((f-1)/10),cyc=Math.floor(band/5);twMobs=[];tw3.fx=[];t100Load();t100Wear();
   for(let i=0;i<TW_N;i++){const boss=f%10===0&&i===TW_N-1,hp=twHp(f,i),im=new Image();
     if(boss)im.src=`img/boss/${BOSSES[(Math.floor(f/10-1)+t.cycle-1)%4].k}.webp`;else{const th=TW_TH[towerBand(f)][1];im.src=`img/tower/mob/${th[(i+band)%th.length]}.webp`}
     im.onload=()=>{if(!twRun)tw3Draw(0)};twMobs.push({hp,max:hp,boss,im,z:i+1,lane:boss?0:((f+i*2)%3)-1,hit:0,dead:-1,hue:cyc*70,ph:Math.random()*6})}
@@ -12910,26 +12911,32 @@ function tw3Hero(c,P,dt){const HR=window.__hero,HERO=HR?HR.HERO:{w:48,h:52,b:50}
   tw3.atk+=(dt-hold)*(tw3.run?Math.max(1,tw3.atkD/.145):1);
   if(tw3.run)tw3.wt+=dt;
   c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(X,Y,hh*.2,hh*.05,0,0,7);c.fill();
-  const q=Math.min(1,tw3.atk/tw3.atkD),sx=HR?HR.sex():'m',sl=tw3Img(`img/hero/slash_${sx}.png?v=63`),L=hh*.95;
+  const q=Math.min(1,tw3.atk/tw3.atkD),K=TW().f===TW_MAX?t100Wk:null,sx=K?K.sx:HR?HR.sex():'m',sl=tw3Img(`img/hero/slash_${sx}.png?v=63`),L=hh*.95;
   const swAt=(hx,hy,a)=>{if(!tw3.sw)return;c.save();c.translate(hx,hy);c.rotate(a);c.imageSmoothingEnabled=true;c.drawImage(tw3.sw,-L*.5,-L*.79,L,L);c.restore()};
   /* 베기 그림(6칸): 서 있기 0 · 들어 올리기 1 · 베기 2 · 마무리 3 · 돌아오기 4·5 */
   if(sl&&(!tw3.run||q<1)){const fi=q>=1?0:q<.15?1:q<.32?2:q<.6?3:q<.8?4:5,[gx,gy,a,front]=TW3_SL[sx][fi],hx=X+(gx-32)*u,hy=Y-(50-gy)*u;
     if(q>.15&&q<.45){c.save();c.globalAlpha=.6*(1-(q-.15)/.3);c.strokeStyle='#fff';c.lineWidth=Math.max(3,hh*.06);c.lineCap='round';c.shadowColor='#9fe0ff';c.shadowBlur=LITE?0:12;c.beginPath();c.arc(X,Y-hh*.55,hh*.75,-.3-Math.PI/2+0,-Math.PI*1.25,true);c.stroke();c.restore()}
+    const sk=K&&K.slash(fi);if(sk)t100WingAt(c,K,X,Y,u);
     if(!front)swAt(hx,hy,a);
-    c.save();c.imageSmoothingEnabled=false;c.drawImage(HR&&HR.recolor?HR.recolor(sl,64):sl,fi*64,0,64,52,X-32*u,Y-50*u,64*u,52*u);
-    const ov=HR&&HR.ready()?HR.ov():null;if(ov&&ov[2]){const ht=TW3_SL[sx][fi][5];c.drawImage(ov[2],X-21*u,Y-(50-ht)*u-13*u,ov[2].width*u,ov[2].height*u)}c.restore();
+    c.save();c.imageSmoothingEnabled=false;if(sk)t100Lay(c,sk,X-32*u,Y-50*u,u,0);c.drawImage(sk?sk.im:HR&&HR.recolor?HR.recolor(sl,64):sl,fi*64,0,64,52,X-32*u,Y-50*u,64*u,52*u);
+    if(sk)t100Lay(c,sk,X-32*u,Y-50*u,u,1);else{const ov=HR&&HR.ready()?HR.ov():null;if(ov&&ov[2]){const ht=TW3_SL[sx][fi][5];c.drawImage(ov[2],X-21*u,Y-(50-ht)*u-13*u,ov[2].width*u,ov[2].height*u)}}c.restore();
     if(front)swAt(hx,hy,a);return}
   /* 달릴 때(그림이 아직 없을 때도): 뒷모습 걷기 + 오른손 검 */
   const fi=tw3.run?6+(Math.floor(tw3.wt*9)%4):5,bob=tw3.run&&fi%2?-u:0;
   let a=tw3.run?.9:.45;if(q<1){const e=t=>1-(1-t)*(1-t);a=q<.12?.45-e(q/.12)*.45:q<.3?-e((q-.12)/.18)*1.85:q<.7?-1.85:-1.85+(q-.7)/.3*2.3}
   const hx=X+(33.5-HERO.w/2)*u,hy=Y-(HERO.b-37)*u+bob;
+  const wk=K&&K.walk(fi);if(wk)t100WingAt(c,K,X,Y+bob,u);
   if(a<-.15)swAt(hx,hy,a);
-  if(HR&&HR.ready()){const ov=HR.ov();c.save();c.translate(X,Y+bob);c.imageSmoothingEnabled=false;c.drawImage(HR.sheet(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);
+  if(wk){c.save();c.translate(X,Y+bob);c.imageSmoothingEnabled=false;const x0=-wk.fx*u,y0=-wk.fy*u;t100Lay(c,wk,x0,y0,u,0);c.drawImage(wk.im,wk.x,0,wk.w,wk.h,x0,y0,wk.w*u,wk.h*u);t100Lay(c,wk,x0,y0,u,1);c.restore()}
+  else if(HR&&HR.ready()){const ov=HR.ov();c.save();c.translate(X,Y+bob);c.imageSmoothingEnabled=false;c.drawImage(HR.sheet(),fi*HERO.w,0,HERO.w,HERO.h,-HERO.w/2*u,-HERO.b*u,HERO.w*u,HERO.h*u);
     if(ov[2]){const m=HR.prep();c.drawImage(ov[2],-21*u,-(HERO.b-m.ht[fi])*u-13*u,ov[2].width*u,ov[2].height*u)}c.restore()}
   if(a>=-.15)swAt(hx,hy,a)}
+/* 100층(t100Wk) 전용: 뒷모습 덧그림 ph 0=몸 뒤, 1=망토·날개·모자 / 불사조·은하수 날개는 몸·검 뒤에 */
+function t100Lay(c,f,x0,y0,u,ph){const o=f.ov||[],L=ph?[o[1],o[2]]:[o[0]];for(const l of L)if(l)c.drawImage(l,x0+f.ox*u,y0+f.oy*u,l.width*u,l.height*u)}
+function t100WingAt(c,K,X,Y,u){const w=K.wing&&K.wing(performance.now()/1000);if(!w)return;c.save();c.imageSmoothingEnabled=false;c.drawImage(w.im,X+w.x*u,Y+w.y*u,w.w*u,w.h*u);c.restore()}
 function tw3Slash(m,cr){const x=m.lane*tw3.lw;tw3.fx.push({k:'sl',x,z:m.z,y:m.boss?.5:.25,t:0,d:.25,cr});if(cr&&!RM&&!LITE){tw3.freeze=.045;tw3.shk=.13;tw3.fl=.09}}
 function twRunUI(on){const d=document.querySelector('.twdg');if(d)d.classList.toggle('running',on)}
-function twStart(){const t=TW();if(t.cycle!==towerCycle()){twSync(t);renderTower();return}if(twRun||t100Fin||twNoTk(t))return;if(!twFree()){t.tk--;save()}twRun=true;twRunUI(true);twPaint();twExitLbl();let n=3;$('twCd').textContent=n;
+function twStart(){const t=TW();if(t.cycle!==towerCycle()){twSync(t);renderTower();return}if(twRun||t100Fin||twNoTk(t))return;if(!twFree()){t.tk--;save()}t100Wear();twRun=true;twRunUI(true);twPaint();twExitLbl();let n=3;$('twCd').textContent=n;
   twCdIv=setInterval(()=>{n--;if(n>0)$('twCd').textContent=n;else{clearInterval(twCdIv);$('twCd').textContent='GO!';setTimeout(()=>{const c=$('twCd');if(c)c.textContent=''},500);twGo2()}},700)}
 function twGo2(){gStrikes=0;const s=twStat();twLeft=s.time;twCdA=0;twPend=null;twMvS=0;twAtS=0;twLast=performance.now();twRaf=requestAnimationFrame(twTick)}
 function twHit(i,d,crit){const m=twMobs[i];if(!m||m.hp<=0)return;if(test&&SU.oneKill)d=Math.max(d,m.hp);m.hp-=d;m.hit=.18;if(i===TW_N-1){t100D=d;if(t100A)try{t100A.hit(d,crit,m.hp)}catch(e){}}
@@ -12937,12 +12944,32 @@ function twHit(i,d,crit){const m=twMobs[i];if(!m||m.hp<=0)return;if(test&&SU.one
   if(m.hp<=0){m.dead=0;const mi=$('twMini');if(mi&&mi.children[i])mi.children[i].classList.add('d')}}
 /* 100층 마지막 적(녹스)만 전용 장면(js/tower100.js, 100층에서만 불러옴). 판정·시간·보상은 아래 twTick/twHit/twEnd 그대로이고 그림만 바꿔요.
    입장(기상)·승리 연출 동안엔 전투 시간이 흐르지 않아요. 파일을 못 불렀거나 오류가 나면 일반 탑 그림으로 그대로 싸워요. */
-let t100S=null,t100Ld=0,t100A=null,t100Fin=false,t100Dz=0,t100D=0;
+let t100S=null,t100Ld=0,t100A=null,t100Fin=false,t100Dz=0,t100D=0,t100Wk=null;
+/* 100층은 도전할 때마다 그때 착장을 복사해 앞 4마리(tw3Hero)와 녹스 장면에 똑같이 써요. 다른 층은 null(예전 그대로) */
+function t100Wear(){t100Wk=null;if(TW().f!==TW_MAX)return;try{t100Wk=t100Skin()}catch(e){console.error(e)}}
 function t100Load(){if(t100S||t100Ld||TW().f!==TW_MAX)return;t100Ld=1;const sc=document.createElement('script');sc.src='js/tower100.js?v='+APP_VER;
   sc.onload=()=>{const T=window.Tower100;try{delete window.Tower100}catch(e){window.Tower100=undefined}setTimeout(()=>{try{t100S=T&&T.make()}catch(e){console.error(e);t100S=null}},0)};
   sc.onerror=()=>{t100Ld=0;sc.remove()};document.head.appendChild(sc)}
 function t100Off(){t100Fin=false;if(t100A){try{t100A.end()}catch(e){}}t100A=null}
-function t100Begin(){const ar=$('twArena'),m=twMobs[TW_N-1];if(!t100S||!ar||!m)return null;try{t100A=t100S.start(ar,{lite:LITE,spd:()=>tw3.spd,hp:m.hp,max:m.max});t100Dz=Math.max(.001,m.z-.8-tw3.z)}catch(e){console.error(e);t100Off();t100S=null}return t100A}
+/* 100층 장면의 학생 캐릭터: 탑과 같은 그림(베기 6칸 TW3_SL·뒷모습 걷기·장착 검 tw3.sw)과 꾸미기(성별·머리·염색·옷·신발·모자·장신구).
+   도전할 때마다 그때 착장을 복사해서 만들어요(다음 도전에 예전 옷이 안 남게). 그림이 아직 없으면 null → 장면이 원래 기사로 그려요 */
+/* 불사조·은하수 날개(mythArt.wings, 대장간과 같은 그림)를 작게 칸 12장으로 한 번만 그려 두고 꺼내 써요(저사양도 가볍게).
+   돌려주는 값은 발 기준 캐릭터 도트 단위 자리: 어깨(발 위 23칸)에 붙고, 한쪽 날개 길이는 키의 0.7배쯤 */
+const T100WG={};
+function t100Wing(gal,t){const N=12,P=Math.PI*2/(gal?1.75:2.55),i=RM?0:Math.floor((((t%P)+P)%P)/P*N)%N,k=(gal?'g':'p')+i+(LITE?'l':'');
+  if(!T100WG[k]){const R=2,s=22/200,W=Math.ceil(660*s*R),H=Math.ceil(420*s*R),TOP=300,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+    x.translate(W/2,TOP*s*R);x.scale(s*R,s*R);mythArt.wings(x,RM?1.5:i/N*P,gal,0);T100WG[k]={im:cv,x:-W/2/R,y:-23-TOP*s,w:W/R,h:H/R}}
+  return T100WG[k]}
+function t100Skin(){const HR=window.__hero;if(!HR)return null;const sx=mySex(),wr={...(S.wear||{}),sx},L=S.w.L||0,SL=TW3_SL[sx],HO=HR.HERO;let sl=null;
+  const ok=()=>HR.outfitReady(wr),ovOf=fi=>{const o=HR.ov(wr,fi);return [o[0],o[2],o[1]]}/* 몸 뒤·몸 위(망토·날개)·맨 위(모자) */,
+    gal=wr.acc==='acc_galaxy',myth=gal||wr.acc==='acc_phoenix';
+  return {sx,hands:SL.map(r=>[r[0],r[1]]),flame:wr.shoe==='shoe_flame',
+    wing:t=>myth?t100Wing(gal,t):null,
+    walk(fi){if(!ok())return null;return {im:HR.sheet(wr),x:fi*HO.w,w:HO.w,h:HO.h,fx:HO.w/2,fy:HO.b,hand:[33.5,37],ov:ovOf(fi),ox:0,oy:-12}},
+    slash(fi){if(!ok())return null;if(!sl){const im=tw3Img(`img/hero/slash_${sx}.png?v=63`);if(!im)return null;sl=HR.recolor(im,64,undefined,wr)}const r=SL[fi],m=HR.prepOf(wr);
+      return {im:sl,x:fi*64,w:64,h:52,fx:32,fy:50,hand:[r[0],r[1]],front:!!r[3],ov:ovOf(5),ox:8,oy:-12+r[5]-(m.ht[5]||8)}},
+    sword:()=>tw3.swL===L?tw3.sw:null}}
+function t100Begin(){const ar=$('twArena'),m=twMobs[TW_N-1];if(!t100S||!ar||!m)return null;try{let hero=t100Wk;if(!hero)try{hero=t100Skin()}catch(e){console.error(e)}t100A=t100S.start(ar,{lite:LITE,spd:()=>tw3.spd,hp:m.hp,max:m.max,hero});t100Dz=Math.max(.001,m.z-.8-tw3.z)}catch(e){console.error(e);t100Off();t100S=null}return t100A}
 function t100Gate(dt){if(TW().f!==TW_MAX||!twRun)return false;if(!t100A){let k=twTgt;while(k<TW_N&&twMobs[k].hp<=0)k++;if(k!==TW_N-1||!t100Begin())return false}
   try{return t100A.intro(dt)}catch(e){console.error(e);t100Off();t100S=null;return false}}
 function twTick(now){if(!$('twCv')){twRun=false;return}const dt=Math.min(.05,(now-twLast)/1000)*tw3.spd;twLast=now;if(t100Gate(dt)){twRaf=requestAnimationFrame(twTick);return}const s=twStat();twLeft-=dt;
