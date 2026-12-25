@@ -1214,6 +1214,7 @@ body.dng{background:#050302}
 .twdmg{position:absolute;bottom:200px;z-index:6;font:400 30px "Black Han Sans",sans-serif;color:#fff;text-shadow:0 2px 0 #000;pointer-events:none;animation:twpop .8s ease-out forwards;white-space:nowrap}
 .twdmg.crit{color:#ffe066;font-size:40px;text-shadow:0 3px 0 #a33a00,0 0 12px #ffd43b}
 @keyframes twpop{0%{transform:translateY(0) scale(.6);opacity:0}15%{transform:translateY(-8px) scale(1.15);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+#twArena .t100{top:42px}
 .twhud{position:absolute;left:12px;right:12px;top:10px;z-index:7;display:flex;gap:10px;align-items:center}
 .twtbar{flex:1;height:22px;border-radius:12px;background:#1a1030;border:2px solid #000;overflow:hidden;position:relative}.twtbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#9775fa,#74c0fc)}.twtbar.low i{background:linear-gradient(90deg,#ff6b6b,#ffa94d)}
 .twtbar span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px;text-shadow:0 1px 2px #000}
@@ -11498,8 +11499,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.20.5';
+const APP_VER='1.20.6';
 const PATCH=[
+ {v:'1.20.6',d:'2026-12-25',items:[['시험의 탑 100층의 마지막 적은 종말의 왕 녹스예요. 입장·기상, 체력 절반에서 각성, 이기면 황금 일격과 승리 장면이 나와요(입장·승리 장면 동안엔 시간이 줄지 않고, 승리 장면은 건너뛸 수 있어요).']]},
  {v:'1.20.5',d:'2026-12-23',items:[['예전에 높이 올린 검(+300 등)은 아직 안 푼 낮은 봉인을 지금 해야 할 시련처럼 보여 주지 않아요. 백과사전의 「왜 +209에서 강화가 안 돼요?」도 봉인을 이미 풀었으면 잠금·강화권·일반 강화를 알려 줘요.'],['두 계정 모두 원정대가 나가 있으면 원정 보상이 사라지지 않게 계정 합치기를 잠시 미뤄요. 한쪽에서 보물 상자를 열면 합쳐져요.'],['계정 합치기가 두 계정의 최신 기록을 다시 읽고 한 번에 저장해요. 연결이 끊기거나 두 번 눌러도 한쪽만 바뀌거나 골드가 두 번 들어가지 않아요. 학교·학년·반·번호가 바뀐 계정은 합치지 않아요.',true],['계정을 합칠 때 시험의 탑 역대 기록·이번 탑 진행·층 보상·메달·능력·입장권과 망치 강화 단계도 두 계정 중 좋은 쪽으로 지켜요. 겹친 능력 투자 메달은 돌려주고, 20장을 넘는 입장권은 하루 한도 안에서 나중에 받아요.',true]]},
  {v:'1.20.4',d:'2026-12-22',items:[['검의 모험단 각성 시련에서 지금 봉인에 필요한 조건을 ✅/❌로 하나씩 보여 줘요. 지금 몇 개인지, 몇 개가 필요한지도 함께 보여 줘요.'],['시련에서 이기면 봉인만 풀려요. 강화는 대장간에서 따로 해야 해서, 결과 화면에 「대장간에서 강화하러 가기」 버튼을 넣었어요.'],['학생 상세 창에 저장된 기록으로 본 각성 시련·돌파 진단이 생겼어요. 조건마다 충족/부족, 시련 통과, 지금 강화할 수 있는지, 다음에 할 일을 보여 줘요.',true]]},
  {v:'1.20.3',d:'2026-12-22',items:[['숫자판에서 손가락이나 펜이 조금 밀리거나 두 손가락으로 빠르게 눌러도 누른 순서대로 숫자가 입력돼요.']]},
@@ -12780,7 +12782,7 @@ function twMobSVG(f,i){const [c1,c2]=TW_MOBC[Math.floor((f-1)/10)%10],t=(Math.fl
  if(t===1)return `<svg viewBox="0 0 16 16"><path d="M1 6h2v1h2v-1h1v-1h4v1h1v1h2v-1h2v3h-1v1h-2v1h-2v1h-4v-1h-2v-1h-2v-1h-1z" fill="${c2}"/><path d="M6 5h4v1h1v4h-6v-4h1z" fill="${c1}"/><rect x="6" y="7" width="1" height="1" fill="#ff0"/><rect x="9" y="7" width="1" height="1" fill="#ff0"/></svg>`;
  return `<svg viewBox="0 0 16 16"><path d="M4 2h8v1h1v6h-1v1h-1v2h-6v-2h-1v-1h-1v-6h1z" fill="${c1}"/><path d="M4 9h8v1h-1v2h-6v-2h-1z" fill="${c2}"/><rect x="5" y="5" width="2" height="2" fill="#111"/><rect x="9" y="5" width="2" height="2" fill="#111"/><rect x="7" y="7" width="2" height="1" fill="#111"/><rect x="5" y="12" width="1" height="2" fill="${c2}"/><rect x="10" y="12" width="1" height="2" fill="${c2}"/></svg>`}
 function twPills(){const t=TW();twToday();return `<span class="twpill" data-cur="med" role="button" tabindex="0">${pi('coin')} 메달 <b>${fmtN(t.med)}</b></span><span class="twpill" data-cur="ttk" role="button" tabindex="0">${pi('ticket')} 입장권 <b>${twFree()?'∞':t.tk}</b>${twFree()?` <small>${test?'테스트':'시험판'}</small>`:'/'+TW_HOLD}</span><span class="twpill">${pi('trophy')} 이번 탑 <b>${t.high}</b>층 · 역대 <b>${t.best}</b>층</span>`}
-function renderTower(){const box=$('towerBody');if(!box)return;const t=twSync(TW());twToday();
+function renderTower(){const box=$('towerBody');if(!box)return;t100Off();const t=twSync(TW());twToday();
   if(twView==='gate'){document.body.classList.remove('dng');
     const nf=Math.min(TW_MAX,Math.ceil((t.high+1)/10)*10);
     box.innerHTML=`<div class="twgate"><img src="img/tower/gate.webp" alt="밤하늘로 솟은 시험의 탑"><div class="twgin">
@@ -12808,7 +12810,7 @@ function twPaint(){const t=TW(),s=twStat(),f=t.f;
   const sh=$('twShop');if(sh)sh.innerHTML=TW_UP.map(u=>{const lv=t.lv[u.k],mx=lv>=u.max,c=twCost(u),off=mx||t.med<c||twRun;return `<button class="twcard${mx?' mx':''}" type="button" data-twup="${u.k}" ${off?'aria-disabled="true"':''}><span class="ic">${pi(u.ic,2)}</span><span class="nm">${u.nm}</span><span class="lv">Lv.${lv}/${u.max}</span><span class="d">${u.d}</span><span class="pr">${mx?'최대':`${pi('coin')} ${fmtN(c)}`}</span></button>`}).join('');
   const hp=[...Array(TW_N)].reduce((a,_,i)=>a+twHp(f,i),0),move=TW_N*s.mvT,est=s.dmg*(1+s.crit)*s.aps*Math.max(0,s.time-move);
   const st=$('twStats');if(st)st.innerHTML=`<span>${pi('sword')} 한 번 <b>${s.dmg.toFixed(1)}</b></span><span>${pi('bolt')} 초당 <b>${s.aps.toFixed(1)}</b>번</span><span>${pi('boot')} 한 칸 <b>${s.mvT.toFixed(2)}</b>초</span><span>${pi('crit')} 치명타 <b>${Math.round(s.crit*100)}%</b></span><span>${pi('clock')} <b>${s.time}</b>초</span><span>${pi('pierce')} 관통 <b>${s.pierce}</b>마리</span><span class="w">이 층 몹 체력 합계 <b>${fmtN(hp)}</b> · 내 예상 총 데미지 ≈ <b>${fmtN(est)}</b> ${est>=hp?'<em class="ok">해볼 만해요!</em>':'<em class="no">조금 부족해요. 능력을 올려 보세요</em>'}</span>`;
-  const refund=$('twRefund');if(refund){refund.textContent='무료 재분배 · 메달 '+gSpend(t.lv)+'개 전액 반환';refund.disabled=twRun||!gSpend(t.lv)}const g=$('twGo');if(g)g.disabled=twNoTk(t)||twRun;
+  const refund=$('twRefund');if(refund){refund.textContent='무료 재분배 · 메달 '+gSpend(t.lv)+'개 전액 반환';refund.disabled=twRun||!gSpend(t.lv)}const g=$('twGo');if(g)g.disabled=twNoTk(t)||twRun||t100Fin;
   const h=$('twHint');if(h){const nf=Math.min(TW_MAX,Math.ceil((t.high+1)/10)*10);h.innerHTML=twNoTk(t)?`${pi('ticket')} 입장권이 없어요. 문제를 풀면 받아요!`:t.high>=TW_MAX?'👑 100층 정복!':`${pi('gift')} <b>${nf}층</b> 돌파 보상: ${twRwTxt(twRw(nf))}`}
   const pills=document.querySelector('.twdg .twpills');if(pills)pills.innerHTML=twPills()}
 /* 전투 — 뒤에서 보는 통로(예시): 캐릭터가 앞으로 달리며 몹이 있는 자리(왼쪽·가운데·오른쪽)로 옮겨 가 알아서 베어요.
@@ -12828,7 +12830,7 @@ const tw3={win:-1,cf:[],cv:null,z:.15,x:0,lw:.3,run:0,wt:0,atk:9,atkD:.4,fx:[],s
 const twRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),twMix=(a,b,t)=>{const A=twRgb(a),B=twRgb(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
 function tw3Sword(){const L=S.w.L||0;if(tw3.swL===L)return;tw3.swL=L;tw3.sw=null;
   svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -48 176 176" width="352" height="352">${swordSVG(gOf(L),0,'tw3',L,false)}</svg>`,im=>{if(tw3.swL!==L)return;tw3.sw=im;if(!twRun)tw3Draw(0)})}
-function twSetup(){const ar=$('twArena');if(!ar)return;const t=TW(),f=t.f,band=Math.floor((f-1)/10),cyc=Math.floor(band/5);twMobs=[];tw3.fx=[];
+function twSetup(){t100Off();t100D=0;const ar=$('twArena');if(!ar)return;const t=TW(),f=t.f,band=Math.floor((f-1)/10),cyc=Math.floor(band/5);twMobs=[];tw3.fx=[];t100Load();
   for(let i=0;i<TW_N;i++){const boss=f%10===0&&i===TW_N-1,hp=twHp(f,i),im=new Image();
     if(boss)im.src=`img/boss/${BOSSES[(Math.floor(f/10-1)+t.cycle-1)%4].k}.webp`;else{const th=TW_TH[towerBand(f)][1];im.src=`img/tower/mob/${th[(i+band)%th.length]}.webp`}
     im.onload=()=>{if(!twRun)tw3Draw(0)};twMobs.push({hp,max:hp,boss,im,z:i+1,lane:boss?0:((f+i*2)%3)-1,hit:0,dead:-1,hue:cyc*70,ph:Math.random()*6})}
@@ -12927,20 +12929,31 @@ function tw3Hero(c,P,dt){const HR=window.__hero,HERO=HR?HR.HERO:{w:48,h:52,b:50}
   if(a>=-.15)swAt(hx,hy,a)}
 function tw3Slash(m,cr){const x=m.lane*tw3.lw;tw3.fx.push({k:'sl',x,z:m.z,y:m.boss?.5:.25,t:0,d:.25,cr});if(cr&&!RM&&!LITE){tw3.freeze=.045;tw3.shk=.13;tw3.fl=.09}}
 function twRunUI(on){const d=document.querySelector('.twdg');if(d)d.classList.toggle('running',on)}
-function twStart(){const t=TW();if(t.cycle!==towerCycle()){twSync(t);renderTower();return}if(twRun||twNoTk(t))return;if(!twFree()){t.tk--;save()}twRun=true;twRunUI(true);twPaint();twExitLbl();let n=3;$('twCd').textContent=n;
+function twStart(){const t=TW();if(t.cycle!==towerCycle()){twSync(t);renderTower();return}if(twRun||t100Fin||twNoTk(t))return;if(!twFree()){t.tk--;save()}twRun=true;twRunUI(true);twPaint();twExitLbl();let n=3;$('twCd').textContent=n;
   twCdIv=setInterval(()=>{n--;if(n>0)$('twCd').textContent=n;else{clearInterval(twCdIv);$('twCd').textContent='GO!';setTimeout(()=>{const c=$('twCd');if(c)c.textContent=''},500);twGo2()}},700)}
 function twGo2(){gStrikes=0;const s=twStat();twLeft=s.time;twCdA=0;twPend=null;twMvS=0;twAtS=0;twLast=performance.now();twRaf=requestAnimationFrame(twTick)}
-function twHit(i,d,crit){const m=twMobs[i];if(!m||m.hp<=0)return;if(test&&SU.oneKill)d=Math.max(d,m.hp);m.hp-=d;m.hit=.18;
+function twHit(i,d,crit){const m=twMobs[i];if(!m||m.hp<=0)return;if(test&&SU.oneKill)d=Math.max(d,m.hp);m.hp-=d;m.hit=.18;if(i===TW_N-1){t100D=d;if(t100A)try{t100A.hit(d,crit,m.hp)}catch(e){}}
   tw3.fx.push({k:'n',x:m.lane*tw3.lw+(Math.random()-.5)*.1,z:m.z,y:m.boss?1:.6,t:0,d:.8,cr:crit,s:(crit?'치명타 ':'')+fmtN(Math.round(d))});
   if(m.hp<=0){m.dead=0;const mi=$('twMini');if(mi&&mi.children[i])mi.children[i].classList.add('d')}}
-function twTick(now){if(!$('twCv')){twRun=false;return}const dt=Math.min(.05,(now-twLast)/1000)*tw3.spd;twLast=now;const s=twStat();twLeft-=dt;
+/* 100층 마지막 적(녹스)만 전용 장면(js/tower100.js, 100층에서만 불러옴). 판정·시간·보상은 아래 twTick/twHit/twEnd 그대로이고 그림만 바꿔요.
+   입장(기상)·승리 연출 동안엔 전투 시간이 흐르지 않아요. 파일을 못 불렀거나 오류가 나면 일반 탑 그림으로 그대로 싸워요. */
+let t100S=null,t100Ld=0,t100A=null,t100Fin=false,t100Dz=0,t100D=0;
+function t100Load(){if(t100S||t100Ld||TW().f!==TW_MAX)return;t100Ld=1;const sc=document.createElement('script');sc.src='js/tower100.js?v='+APP_VER;
+  sc.onload=()=>{const T=window.Tower100;try{delete window.Tower100}catch(e){window.Tower100=undefined}setTimeout(()=>{try{t100S=T&&T.make()}catch(e){console.error(e);t100S=null}},0)};
+  sc.onerror=()=>{t100Ld=0;sc.remove()};document.head.appendChild(sc)}
+function t100Off(){t100Fin=false;if(t100A){try{t100A.end()}catch(e){}}t100A=null}
+function t100Begin(){const ar=$('twArena'),m=twMobs[TW_N-1];if(!t100S||!ar||!m)return null;try{t100A=t100S.start(ar,{lite:LITE,spd:()=>tw3.spd,hp:m.hp,max:m.max});t100Dz=Math.max(.001,m.z-.8-tw3.z)}catch(e){console.error(e);t100Off();t100S=null}return t100A}
+function t100Gate(dt){if(TW().f!==TW_MAX||!twRun)return false;if(!t100A){let k=twTgt;while(k<TW_N&&twMobs[k].hp<=0)k++;if(k!==TW_N-1||!t100Begin())return false}
+  try{return t100A.intro(dt)}catch(e){console.error(e);t100Off();t100S=null;return false}}
+function twTick(now){if(!$('twCv')){twRun=false;return}const dt=Math.min(.05,(now-twLast)/1000)*tw3.spd;twLast=now;if(t100Gate(dt)){twRaf=requestAnimationFrame(twTick);return}const s=twStat();twLeft-=dt;
   while(twTgt<TW_N&&twMobs[twTgt].hp<=0)twTgt++;$('twKills').textContent=`${twTgt} / ${TW_N}`;
   if(twTgt<TW_N){const m=twMobs[twTgt],zt=m.z-(m.boss?.8:TW3_GAP),xt=m.lane*tw3.lw,dz=zt-tw3.z,dx=xt-tw3.x;
     if(dz>.004||Math.abs(dx)>.004){tw3.z+=Math.max(0,Math.min(dz,dt/s.mvT));tw3.x+=Math.sign(dx)*Math.min(Math.abs(dx),dt*2*tw3.lw/s.mvT);twMvS+=dt;tw3.run=1;twPend=null;twCdA=Math.min(twCdA,.05)}
     else{tw3.run=0;twCdA-=dt;twAtS+=dt;
       if(twPend){twPend.at-=dt;if(twPend.at<=0){const q=twPend;twPend=null;tw3Slash(m,q.cr);twHit(twTgt,q.d,q.cr);for(let k=1;k<=s.pierce;k++)if(twMobs[twTgt+k])twHit(twTgt+k,q.d*.3,false)}}
-      if(twCdA<=0&&!twPend){twCdA+=1/s.aps;const cr=Math.random()<s.crit,dur=Math.max(.2,.9/s.aps);tw3.atk=0;tw3.atkD=dur;gStrikes++;const proc=(s.skill===0&&Math.random()<.1)||(s.skill===4&&gStrikes%5===0);twPend={at:dur*.16,d:s.dmg*(cr?2:1)*(proc?3:1),cr}}}}
-  tw3.acc=(tw3.acc||0)+dt;if(!LITE||tw3.acc>=.03*tw3.spd){tw3Draw(tw3.acc);tw3.acc=0}$('twTfill').style.width=Math.max(0,twLeft/s.time*100)+'%';$('twTtxt').textContent=Math.max(0,twLeft).toFixed(1)+'초';$('twTbar').classList.toggle('low',twLeft<8);
+      if(twCdA<=0&&!twPend){twCdA+=1/s.aps;const cr=Math.random()<s.crit,dur=Math.max(.2,.9/s.aps);tw3.atk=0;tw3.atkD=dur;gStrikes++;const proc=(s.skill===0&&Math.random()<.1)||(s.skill===4&&gStrikes%5===0);twPend={at:dur*.16,d:s.dmg*(cr?2:1)*(proc?3:1),cr};if(t100A&&twTgt===TW_N-1)try{t100A.swing(dur,cr)}catch(e){}}}}
+  if(t100A&&t100A.on){const m=twMobs[TW_N-1];try{t100A.frame(dt,{hp:m.hp,max:m.max,run:tw3.run,mv:1-Math.max(0,m.z-.8-tw3.z)/t100Dz})}catch(e){console.error(e);t100Off();t100S=null}}
+  else{tw3.acc=(tw3.acc||0)+dt;if(!LITE||tw3.acc>=.03*tw3.spd){tw3Draw(tw3.acc);tw3.acc=0}}$('twTfill').style.width=Math.max(0,twLeft/s.time*100)+'%';$('twTtxt').textContent=Math.max(0,twLeft).toFixed(1)+'초';$('twTbar').classList.toggle('low',twLeft<8);
   if(twTgt>=TW_N||twLeft<=0){tw3.run=0;twEnd(twTgt>=TW_N);return}twRaf=requestAnimationFrame(twTick)}
 if(window.__smTest)window.__smTest.tw3=o=>{Object.assign(tw3,o||{});tw3Draw(0);return {z:tw3.z,x:tw3.x,n:twMobs.length}};
 function twEnd(win){twRun=false;twRunUI(false);twExitLbl();twHero.classList.remove('run','atk');const t=TW();if(t.cycle!==towerCycle()){twSync(t);renderTower();return}const f=t.f,hadAuto=twAutoOk(),med=twMed(f,win);t.med+=med;let ms='';
@@ -12956,6 +12969,11 @@ function twEnd(win){twRun=false;twRunUI(false);twExitLbl();twHero.classList.remo
    <div class="twrws">${ms}<div class="twrw">${pi('coin')} 탑 메달 +${med}</div></div>${tip?`<div class="twtip">${tip}</div>`:''}
    <div class="btns">${win&&f<TW_MAX?`<button class="twgo hot" id="twResGo" type="button" ${twNoTk(t)?'disabled':''}>${pi('sword')} ${f+1}층 바로 도전!<small>입장권 ${twFree()?(test?'테스트 모드 무제한':'시험판 무제한'):`1장 · 남은 ${t.tk}장`}</small></button>`:''}<button class="twgo shop" id="twResShop" type="button">${pi('bag')} 상점으로</button><button class="twgo gray" id="twResOk" type="button">${win?'이 층 다시':'다시 도전'}</button></div>`;
   $('twRes').classList.toggle('win',!!win);if(win){tw3.win=0;tw3.cf=[]}
+  /* 100층 승리: 저장·보상은 위에서 이미 한 번 끝났고, 녹스 피날레를 본 뒤(건너뛰기 가능) 결과 창을 보여 줘요 */
+  const show=()=>{t100Fin=false;if(!$('twRes'))return;twRunUI(false);twShowRes(win,f,t)};
+  if(f===TW_MAX&&t100S){if(win){if(!t100A)t100Begin();if(t100A){try{t100Fin=t100A.finale(t100D,twLeft,show)}catch(e){console.error(e);t100Fin=false}if(t100Fin){twRunUI(true);twPaint();return}}}else if(t100A)try{t100A.lose()}catch(e){}}
+  show()}
+function twShowRes(win,f,t){
   twAutoClr();if(twAuto&&twAutoOk()){const why=!win?'못 깨서 멈췄어요. 능력을 올리고 다시 도전해 보세요!':f>=TW_MAX?'100층까지 다 올랐어요!':twNoTk(t)?'입장권이 없어서 멈췄어요.':'';
     const bx=document.createElement('div');bx.className='twautobar'+(why?' stop':'');
     if(why)bx.innerHTML=`🔁 자동 도전 · ${why}`;
