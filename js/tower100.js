@@ -709,10 +709,15 @@ function skinFlame(q,k,p){const n=LITE?4:9,sp=p.run>.3?2.2:1.5;g.save();g.global
  for(let i=0;i<n;i++){const ph=(LT*sp+hash(i*7+3))%1,s=i%2?1:-1,x=q.sx+(s*3+(hash(i*5+1)-.5)*3)*k,y=q.sy-1-ph*13*k,z=ph<.35?2:1;
   g.globalAlpha=ph<.55?1:1-(ph-.55)/.45;g.fillStyle=FLC[Math.min(5,1+(ph*5|0))];g.fillRect(Math.round(x),Math.round(y),z,z)}
  g.restore()}
+/* 🐾 펫·오라(v1.20.8): SKIN.fx는 index.html의 t100Fx(대장간 그림). 진짜 몸에만 한 번(잔상 tc엔 없음), 0=몸 뒤 1=몸 앞.
+   오류가 나면 이번 도전은 펫·오라만 끄고 전투·캐릭터는 그대로 */
+function skinFx(ph,o){if(!SKIN||!SKIN.fx)return;g.save();try{SKIN.fx(g,ph,o)}catch(e){console.error(e);SKIN.fx=null}g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 function skinBlit(st,p,alpha,tc){let hr=null;try{hr=skinDraw(p)}catch(e){console.error(e);if(++SKE>3)SKIN=null;return null}if(!hr)return null;
  const q=heroScr(st,p),k=q.hs*US;let src=SCV;
  if(tc){const t=STMP.x;t.clearRect(0,0,SCW,SCH);t.globalCompositeOperation='source-over';t.drawImage(SCV,0,0);t.globalCompositeOperation='source-atop';t.fillStyle=tc;t.fillRect(0,0,SCW,SCH);t.globalCompositeOperation='source-over';src=STMP}
+ const fo=!tc&&SKIN.fx?{x:q.sx,y:q.sy,gy:q.gy,u:k,t:LT,run:p.run||0}:null;if(fo)skinFx(0,fo);
  g.globalAlpha=alpha;g.drawImage(src,Math.round(q.sx-SOX*k),Math.round(q.sy-SOY*k),Math.round(SCW*k),Math.round(SCH*k));g.globalAlpha=1;
+ if(fo)skinFx(1,fo);
  if(!tc&&SKIN.flame)skinFlame(q,k,p);
  const m=v=>[q.sx+v[0]*k,q.sy+v[1]*k];return{q,hand:m(hr.HR),tip:m(hr.tip),chest:m([0,-26])}}
 function hud(){const q=s=>el.querySelector(s),t=TEX,k=PH.k;
