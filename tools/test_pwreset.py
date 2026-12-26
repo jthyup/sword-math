@@ -1,7 +1,8 @@
 # 비밀번호 새로 정하기 시험(v1.9.2): python tools/test_pwreset.py
 # 선생님이 학생 창에서 새 비밀번호를 정하면, 새 비밀번호로 들어와서 검·골드·조각이 그대로인지 봐요.
+import sys
 from testlib import *
-U = serve(8864); ok = True
+U =serve(8864); ok = True
 def check(name, cond, extra=''):
     global ok; ok &= bool(cond); print(('✅ ' if cond else '❌ ') + name + (f'  {extra}' if extra and not cond else ''))
 def copy_store(src, dst):
@@ -13,8 +14,90 @@ with sync_playwright() as p:
     signup(pg, '김가람', '1', '1111'); pg.wait_for_timeout(500)
     pg.evaluate("__smTest.hm({gold:12345,frag:77,w:{L:21},best:21})"); pg.wait_for_timeout(3500)
     # 선생님(창조주)
-    c2, ad = page(b, 1100, 1000); ad.goto(U); ad.wait_for_timeout(500); copy_store(pg, ad); ad.reload(); ad.wait_for_timeout(900); admin(ad)
-    ad.click('[data-asub="ros"]'); ad.wait_for_timeout(500)
+    c2, ad = page(b, 1100, 1000); ad.goto(U); ad.wait_for_timeout(500); copy_store(pg, ad)
+    # 비교용 두 번째 학생(다른 학생 창에 입력이 남지 않는지) — 로그인 전에 넣어서 한 번만 로그인
+    ad.evaluate("""()=>{const s=JSON.parse(localStorage.__fbmock_store);const d=s.docs;const k=Object.keys(d).find(x=>x.startsWith('sm_students/')&&d[x].name==='김가람');
+      d['sm_students/zz_second']={...d[k],name:'이보라',no:2,sid:''};localStorage.__fbmock_store=JSON.stringify(s)}""")
+    ad.reload(); ad.wait_for_timeout(900); admin(ad); ad.click('[data-asub="ros"]'); ad.wait_for_timeout(500)
+    # v1.20.9 계정 탭: ID 옆 「🔑 비밀번호 초기화」
+    ad.click('[data-rost="acct"]'); ad.wait_for_timeout(300)
+    rows = ad.locator('#roster tr')
+    row = rows.filter(has_text='김가람').first
+    pb = row.locator('[data-pwr]')
+    check('계정 표 행마다 비밀번호 초기화 버튼이 있어요', ad.locator('#roster [data-pwr]').count() == rows.count() == 2 and pb.count() == 1, (ad.locator('#roster [data-pwr]').count(), rows.count()))
+    check('버튼이 ID와 같은 칸(첫 칸)에 있어요', row.locator('td').first.locator('[data-pwr]').count() == 1 and row.locator('td').first.locator('.acidv').count() == 1)
+    lab = pb.get_attribute('aria-label') or ''
+    check('누구 버튼인지 이름이 들어 있어요', '김가람' in lab and '비밀번호 초기화' in lab, lab)
+    check('data-sd를 같이 쓰지 않아요', pb.get_attribute('data-sd') is None and ad.locator('#roster [data-pwr][data-sd]').count() == 0)
+    check('학생 이름 자세히 보기 버튼은 그대로예요', row.locator('[data-sd]').count() == 1)
+    iv = row.locator('.acidv').bounding_box(); bb = pb.bounding_box()
+    check('넓은 화면에선 ID 바로 오른쪽', iv and bb and bb['x'] >= iv['x'] + iv['width'] - 1 and abs(bb['y'] - iv['y']) < 20, (iv, bb))
+    tw = ad.evaluate("(()=>{const w=document.querySelector('#roster').closest('.rtbl,table');const sc=w.parentElement;return [sc.scrollWidth,sc.clientWidth]})()")
+    check('표가 화면 밖으로 넘치지 않아요', tw[0] <= tw[1] + 2, tw)
+    pb.focus(); ad.keyboard.press('Enter'); ad.wait_for_timeout(400)
+    body = ad.inner_text('#sdBody')
+    check('키보드로 열면 이름·ID·새 비밀번호 칸이 보여요', ad.is_visible('#sdModal') and '김가람' in body and 'ID' in body and ad.is_visible('#sdPin') and ad.locator('#sdPinGo').count() == 1, body[:120])
+    check('입력칸에 바로 커서가 가요', ad.evaluate("document.activeElement&&document.activeElement.id") == 'sdPin')
+    check('간단 창에는 단원별 정답률이 안 보여요', '단원별 정답률' not in body)
+    sid0 = ad.locator('#sdPinGo').get_attribute('data-pw')
+    check('대상은 그 학생의 내부 id예요', sid0 == row.locator('[data-sd]').get_attribute('data-sd'), sid0)
+    ad.fill('#sdPin', '9999'); ad.click('#sdPinGo'); ad.wait_for_timeout(200)
+    check('첫 클릭에선 저장하지 않고 확인만 물어요', '한 번 더' in ad.inner_text('#sdPinGo') and not ad.is_visible('#ntModal'))
+    ad.click('#sdClose'); ad.wait_for_timeout(200)
+    check('닫기로 취소돼요', ad.is_hidden('#sdModal'))
+    r2 = rows.filter(has_text='이보라').first
+    r2.locator('[data-pwr]').click(); ad.wait_for_timeout(400)
+    check('다른 학생을 열면 입력·확인 상태가 남지 않아요', '이보라' in ad.inner_text('#sdName') and ad.input_value('#sdPin') == '' and '한 번 더' not in ad.inner_text('#sdPinGo') and ad.locator('#sdPinGo').get_attribute('data-pw') == 'zz_second')
+    ad.keyboard.press('Escape'); ad.wait_for_timeout(200)
+    check('Esc로도 닫혀요', ad.is_hidden('#sdModal'))
+    row.locator('[data-pwr]').click(); ad.wait_for_timeout(300)
+    check('같은 학생을 다시 열어도 처음 상태예요', ad.input_value('#sdPin') == '' and '한 번 더' not in ad.inner_text('#sdPinGo'))
+    check('바로가기 창 이름 앞에 열쇠가 없어요', not ad.inner_text('#sdName').startswith('🔑'))
+    # 확인 뒤 숫자를 고치면 확인이 풀리고, 바뀐 숫자를 새로 확인해요
+    def edit_check(where):
+        ad.fill('#sdPin', '0123'); ad.click('#sdPinGo'); ad.wait_for_timeout(150)
+        ad.fill('#sdPin', '4567'); ad.wait_for_timeout(100)
+        t1 = ad.inner_text('#sdPinGo')
+        check(where + ': 숫자를 고치면 확인이 풀려요', '0123' not in t1 and '한 번 더' not in t1 and ad.inner_text('#sdPinMsg') == '', t1)
+        ad.click('#sdPinGo'); ad.wait_for_timeout(200)
+        t2 = ad.inner_text('#sdPinGo')
+        check(where + ': 고친 숫자도 첫 클릭엔 저장 안 하고 새로 물어요', "'4567'" in t2 and not ad.is_visible('#ntModal'), t2)
+    edit_check('바로가기')
+    # 확인 중 명단이 갱신돼도(다른 학생이 문제를 풂) 입력·확인이 남아요
+    ad.focus('#sdPinGo'); ad.evaluate("__smTest.rr()"); ad.wait_for_timeout(150)
+    check('버튼에 포커스가 있을 때 명단이 바뀌어도 그대로예요', ad.input_value('#sdPin') == '4567' and "'4567'" in ad.inner_text('#sdPinGo'))
+    ad.evaluate("document.activeElement&&document.activeElement.blur()"); ad.evaluate("__smTest.rr()"); ad.wait_for_timeout(150)
+    check('포커스가 없어도 바로가기 창은 다시 그리지 않아요', ad.input_value('#sdPin') == '4567' and "'4567'" in ad.inner_text('#sdPinGo') and ad.is_visible('#sdModal'))
+    ad.click('#sdClose'); ad.wait_for_timeout(150); row.locator('[data-pwr]').click(); ad.wait_for_timeout(300)
+    check('닫고 다시 열면 초기화돼요', ad.input_value('#sdPin') == '' and '한 번 더' not in ad.inner_text('#sdPinGo') and ad.evaluate("document.activeElement&&document.activeElement.id") == 'sdPin')
+    ad.click('#sdFull'); ad.wait_for_timeout(300)
+    check('「자세히 보기」로 원래 학생 창이 열려요', '단원별 정답률' in ad.inner_text('#sdBody') and ad.locator('#sdPinGo').count() == 1)
+    edit_check('학생 창')
+    ad.click('#sdClose'); ad.wait_for_timeout(200)
+    check('계정 탭 위에 비밀번호 안내 줄이 따로 없어요', '비밀번호' not in ad.inner_text('#rosHint'))
+    # 휴대폰 너비: ID 아래로 내려가도 넘치지 않아요
+    ad.set_viewport_size({'width': 380, 'height': 800}); ad.wait_for_timeout(400)
+    iv = row.locator('.acidv').bounding_box(); bb = pb.bounding_box()
+    tw = ad.evaluate("(()=>{const w=document.querySelector('#roster').closest('.rtbl,table');const sc=w.parentElement;return [sc.scrollWidth,sc.clientWidth]})()")
+    check('좁은 화면에서도 ID 옆이나 바로 아래에 보여요', iv and bb and bb['y'] >= iv['y'] - 2 and bb['y'] < iv['y'] + iv['height'] + 30 and bb['width'] > 0, (iv, bb))
+    check('좁은 화면에서도 표가 넘치지 않아요', tw[0] <= tw[1] + 2, tw)
+    ad.screenshot(path=os.path.join(os.environ.get('TEMP', HERE), 'pw_acct_mobile.png'))
+    lines = "s=>{const e=document.querySelector(s);if(!e)return -1;const r=document.createRange();r.selectNodeContents(e);return new Set([...r.getClientRects()].filter(x=>x.width>0).map(x=>Math.round(x.top))).size}"
+    ad.set_viewport_size({'width': 320, 'height': 700}); ad.wait_for_timeout(400)
+    check('320px: 학년-반-번호가 한 줄이에요', ad.evaluate(lines, '#roster tr.acrow td.acgcn') == 1, ad.evaluate(lines, '#roster tr.acrow td.acgcn'))
+    check('320px: 버튼 글자 「비밀번호 초기화」는 그대로, 열쇠는 숨겨요', '비밀번호 초기화' in pb.inner_text() and '🔑' not in pb.inner_text())
+    tw = ad.evaluate("(()=>{const w=document.querySelector('#roster').closest('.rtbl,table');const sc=w.parentElement;return [sc.scrollWidth,sc.clientWidth]})()")
+    check('320px: 표가 넘치지 않아요', tw[0] <= tw[1] + 2, tw)
+    pb.click(); ad.wait_for_timeout(300)
+    check('320px: 닫기 버튼이 한 줄이에요', ad.evaluate(lines, '#sdClose') == 1)
+    nb = ad.evaluate("(()=>{const h=document.querySelector('#sdName'),s=h.querySelector('small'),t=h.firstChild,r=document.createRange();r.selectNodeContents(t);return [r.getBoundingClientRect().bottom,s.getBoundingClientRect().top]})()")
+    check('320px: 학교·ID가 이름 아래로 가요', nb[1] >= nb[0] - 2, nb)
+    ib, gb = ad.locator('#sdPin').bounding_box(), ad.locator('#sdPinGo').bounding_box()
+    check('320px: 입력칸과 버튼이 겹치지 않아요', ib['y'] + ib['height'] <= gb['y'] or gb['x'] >= ib['x'] + ib['width'], (ib, gb))
+    ad.screenshot(path=os.path.join(os.environ.get('TEMP', HERE), 'pw_pin_320.png'))
+    ad.click('#sdClose'); ad.wait_for_timeout(150)
+    ad.set_viewport_size({'width': 1100, 'height': 1000}); ad.wait_for_timeout(300)
+    # 원래 길: 학생 이름 → 학생 창 아래 🔑 비밀번호
     ad.locator('[data-sd]').filter(has_text='김가람').first.click(); ad.wait_for_timeout(400)
     check('학생 창에 「🔑 비밀번호」가 있어요', '비밀번호' in ad.inner_text('#sdBody') and ad.locator('#sdPinGo').count() == 1)
     ad.fill('#sdPin', '12'); ad.click('#sdPinGo'); ad.wait_for_timeout(200)
@@ -39,10 +122,17 @@ with sync_playwright() as p:
     check('골드·조각·검이 그대로예요', hm['gold'] == 12345 and hm['frag'] == 77 and st.evaluate("__smTest.st().best") == 21, hm)
     # 한 번 더 바꿔도 돼요(v2)
     copy_store(st, ad); ad.reload(); ad.wait_for_timeout(900); admin(ad); ad.click('[data-asub="ros"]'); ad.wait_for_timeout(500)
-    ad.locator('[data-sd]').filter(has_text='김가람').first.click(); ad.wait_for_timeout(400)
-    ad.fill('#sdPin', '3333'); ad.click('#sdPinGo'); ad.click('#sdPinGo'); ad.wait_for_timeout(1500)
+    # 두 번째는 계정 탭 바로가기로 실제(가상 서버) 재설정
+    ad.click('[data-rost="acct"]'); ad.wait_for_timeout(300)
+    ad.locator('#roster tr').filter(has_text='김가람').first.locator('[data-pwr]').click(); ad.wait_for_timeout(400)
+    ad.keyboard.type('3333'); ad.click('#sdPinGo'); ad.click('#sdPinGo'); ad.wait_for_timeout(1500)
+    nt = ad.inner_text('#ntModal') if ad.is_visible('#ntModal') else ''
+    check('바로가기로 바꿔도 이름·새 비밀번호를 보여 줘요', '3333' in nt and '김가람' in nt, nt[:80])
+    if ad.is_visible('#ntOk'): ad.click('#ntOk'); ad.wait_for_timeout(600)
+    check('바로가기로 바꾼 뒤에도 김가람은 한 명, 이보라는 그대로', ad.locator('#roster [data-sd]').filter(has_text='김가람').count() == 1 and ad.locator('#roster [data-sd]').filter(has_text='이보라').count() == 1)
     c4, s2 = page(b); s2.goto(U); s2.wait_for_timeout(500); copy_store(ad, s2); s2.reload(); s2.wait_for_timeout(900)
     login(s2, '김가람', '3333'); s2.wait_for_timeout(1500)
     check('두 번째로 바꿔도 새 비밀번호로 들어와요', s2.is_hidden('#gate') and s2.evaluate("__smTest.hm()")['gold'] == 12345)
     check('화면 오류 없음', not (pg.errs + ad.errs + st.errs + s2.errs), (pg.errs + ad.errs + st.errs + s2.errs)[:3])
 print('\n모두 통과!' if ok else '\n실패한 시험이 있어요')
+sys.exit(0 if ok else 1)

@@ -675,6 +675,17 @@ header h1 .bm{display:block;font:900 clamp(11px,1.3vw,14px) "Gowun Dodum",sans-s
 
 .sdname{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted rgba(255,200,120,.5);text-underline-offset:4px}
 .sdname:hover{color:#ffb35c}
+.acidw{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}.acidv{white-space:nowrap}
+.pwrbtn{font:inherit;font-size:12.5px;line-height:1.2;white-space:nowrap;padding:4px 8px;min-height:30px;border-radius:6px;border:1px solid rgba(255,179,92,.55);background:rgba(255,179,92,.1);color:#ffd8a8;cursor:pointer}
+.pwrbtn:hover{background:rgba(255,179,92,.22)}.pwrbtn:focus-visible{outline:2px solid #ffb35c;outline-offset:2px}
+.sdpw .tin,.sdpw .btn{margin-bottom:8px;vertical-align:middle}
+.sdpwhd #sdClose{white-space:nowrap;flex:none}
+@media (max-width:600px){
+ #roster .pwrbtn{padding:3px 4px;font-size:11.5px}#roster .pwrk{display:none}
+ #roster td.acidc{width:1%}#roster td.acgcn{white-space:nowrap!important;font-size:13px}
+ #roster .acidv,#roster .acidv .linkbtn{white-space:normal}
+ #roster tr.acrow td.acnick{font-size:12px}
+ .sdpwhd h2 small{display:block;margin:2px 0 0}}
 .sdbox{width:min(100%,680px)}
 .sdhd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.sdhd h2{margin:0;font-size:22px}.sdhd small{color:var(--mute);font-weight:400;font-size:14px;margin-left:6px}
 .sdst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
@@ -2321,7 +2332,7 @@ body:has(#teacher:not([hidden]):not(.tabhide)) #gHud button{font-size:15px;paddi
   <label class="ck adminonly"><input type="checkbox" id="allowSignup" checked> 학생이 스스로 가입할 수 있어요 (모든 학교)</label>
   <label class="ck adminonly"><input type="checkbox" id="allowRank" checked> 학생에게 랭킹을 보여 줘요</label>
   <label class="ck adminonly twall"><input type="checkbox" id="allowTower"> 🗼 시험의 탑을 모든 반에 공개해요 <small>(끄면 창조주만 보여요)</small></label>
-  <p class="note" style="margin:0 0 10px">학생이 가입하면 「👩‍🎓 학생 명단」에 바로 나타나요. 선생님이 직접 추가할 수도 있어요. 학생이 비밀번호를 잊으면 기록을 지우고 이름에 번호를 붙여 다시 가입하게 해 주세요.</p>
+  <p class="note" style="margin:0 0 10px">학생이 가입하면 「👩‍🎓 학생 명단」에 바로 나타나요. 선생님이 직접 추가할 수도 있어요. 학생이 비밀번호를 잊으면 「👩‍🎓 학생 관리 → 계정」 표에서 학생 ID 옆 「🔑 비밀번호 초기화」를 눌러 새 비밀번호를 정해 주세요. 검·골드·기록은 그대로예요.</p>
   <form id="addForm" class="adminonly" autocomplete="off">
     <select id="newSch" class="tin" style="max-width:12em" aria-label="학교"></select>
     <input id="newName" placeholder="학생 이름 또는 번호+별명" maxlength="12" aria-label="학생 이름" required>
@@ -9127,7 +9138,7 @@ function helperSync(){
   if(!staffHelper){
     if(!helperRequest){
       const token=helperRequest={};
-      import('./teacher-helper.js?v=1.17.5').then(({createHelper})=>{
+      import('./teacher-helper.js?v=1.20.9').then(({createHelper})=>{
         if(token!==helperRequest)return;
         helperRequest=null;
         if(!studyAllowed())return;
@@ -10142,9 +10153,14 @@ function audit(s){
   if(st.wn>st.solved)why.push('이번 주 맞힌 문제가 전체보다 많아요');
   return why;
 }
-let sdId=null,sdSort='weak';
-function renderSD(){const s=students.find(x=>x.id===sdId);if(renderSD.last!==sdId){renderSD.last=sdId;sdRqSel=-1}if(!s){$('sdModal').hidden=true;return}
-  if(document.activeElement&&(document.activeElement.id==='sdL'||document.activeElement.id==='sdPin'))return;
+let sdId=null,sdSort='weak',sdMode='';/* sdMode 'pw' = 계정 표 「비밀번호 초기화」로 열어 비밀번호 칸만 보여 줌 */
+function renderSD(force){const s=students.find(x=>x.id===sdId);if(renderSD.last!==sdId){renderSD.last=sdId;sdRqSel=-1}if(!s){$('sdModal').hidden=true;return}
+  const ae=document.activeElement&&document.activeElement.id;if(!force&&(ae==='sdL'||ae==='sdPin'||ae==='sdPinGo'))return;
+  /* 바로가기 창이 열려 있고 같은 학생이면 명단이 바뀌어도 다시 그리지 않아요(입력·확인 상태 유지). 열 때만 force로 새로 */
+  if(!force&&sdMode==='pw'&&!$('sdModal').hidden&&$('sdPinGo')&&$('sdPinGo').dataset.pw===sdId)return;
+  if(sdMode==='pw'&&canManage){const pid=sid(+s.grade,+s.cls,+s.no);
+    $('sdBody').innerHTML=`<div class="sdhd sdpwhd"><h2 id="sdName">${esc(s.name)}<small>${esc(schName(s.school||'main'))} · ID ${pid||'미입력'}</small></h2><button class="ghost" id="sdClose">닫기</button></div>`+sdPwHTML(s)+
+      `<p class="note" style="margin:10px 0 0"><button class="linkbtn" id="sdFull" type="button">${esc(s.name)} 학생 자세히 보기</button></p>`;return}
   const bu=s.byUnit&&typeof s.byUnit==='object'?s.byUnit:{},order=Object.keys(U);
   let rows=Object.keys(bu).filter(id=>U[id]&&Array.isArray(bu[id])&&+bu[id][1]>0).map(id=>({id,r:+bu[id][0]||0,n:+bu[id][1],p:Math.round((+bu[id][0]||0)/+bu[id][1]*100)}));
   const need=rows.filter(x=>x.n>=3&&x.p<60).length,acc=s.solved?Math.round(s.right/s.solved*100)+'%':'-';
@@ -10178,7 +10194,7 @@ function sdRqHTML(s){const L=(Array.isArray(s.rq)?s.rq:[]).slice(-RQ_MAX);
   <div class="rqrow">${L.map((x,i)=>`<button type="button" class="rqc ${x.o?'o':'x'}${rqFast(x)?' fast':''}${x.s>60?' slow':''}" data-rq="${i}" aria-pressed="${sdRqSel===i}" title="${esc(x.q)} · 정답 ${esc(x.a)} · 학생 답 ${esc(x.m)}"><b>${x.o?'O':'X'}</b><small>${rqFast(x)?'⚡':''}${rqSecT(+x.s||0)}</small></button>`).join('')}</div>
   ${sel?`<div class="rqinfo">${sel.w?'📝 ':''}${esc(sel.q)}<br>학생 답 <b class="${sel.o?'sdhi':'sdlo'}">${esc(sel.m||'-')}</b> · 정답 <b>${esc(sel.a)}</b> · ${rqSecT(+sel.s||0)}${U[sel.u]?' · '+esc(U[sel.u].sem+' '+U[sel.u].name):''}</div>`:''}
   <p class="note" style="margin:4px 0 10px">평균 ${rqSecT(avg)} · ⚡ 너무 빨리 틀림 ${fast}번 <small>(3초 미만, 문장제는 5초 미만 · 찍었을 수도 있어요) · 회색은 60초 넘게 걸린 문제</small></p>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b)return;const i=+b.dataset.rq;sdRqSel=sdRqSel===i?-1:i;renderSD()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b)return;const i=+b.dataset.rq;sdRqSel=sdRqSel===i?-1:i;renderSD(true)});
 /* 검 조각 기록(v1.8.3): 조각이 언제·왜·몇 개 바뀌었는지. ⚠️ 줄은 다른 기기·저장본으로 덮인 것 */
 const FL_R={boom:'💥 검 파괴',tower:'🗼 탑 보상',boss:'👹 보스 보상',hamup:'🔨 망치 강화',shop:'🛒 조각 교환',revive:'♻️ 검 되살리기',sword:'🗡 검 사기',sync:'⚠️ 다른 기기 기록으로 바뀜',merge:'🔗 계정 합치기',local:'⚠️ 이 기기 저장본으로 바뀜'};
 let sdFlOpen=false;
@@ -10186,7 +10202,7 @@ let sdFlOpen=false;
    기록을 통째로 옮긴 뒤 예전 계정은 「비밀번호 바뀜」으로 닫아요. 번호표 sm_pv가 로그인 때 새 계정을 찾아 줘요 */
 function sdPwHTML(s){if(!canManage)return '';
   return `<div class="sdh">🔑 비밀번호</div><div class="sdpw"><p class="note" style="margin:0 0 6px">학생이 비밀번호를 잊었으면 새 비밀번호를 정해 주세요. 이름(<b>${esc(s.name)}</b>)·검·골드·기록은 그대로예요.</p>
-  <input id="sdPin" class="tin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" style="width:7em"> <button class="btn sm" id="sdPinGo" data-pw="${esc(s.id)}" type="button">새 비밀번호로 바꾸기</button> <span id="sdPinMsg" class="note"></span></div>`}
+  <input id="sdPin" class="tin" aria-label="${esc(s.name)} 새 비밀번호 (숫자 4자리)" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" style="width:7em"> <button class="btn sm" id="sdPinGo" data-pw="${esc(s.id)}" type="button">새 비밀번호로 바꾸기</button> <span id="sdPinMsg" class="note"></span></div>`}
 /* v1.20.4 각성 시련·돌파 진단: 고른 학생의 저장된 기록(fromRaw)만 봐요. 선생님 자신의 S·TW()·gData()는 쓰지 않아요.
    학생 기기에서 지금 하고 있는 것(전투·강화 중, 반별 탑 설정)은 알 수 없으니 ❔로 둬요 */
 function sdGuildHTML(s){
@@ -10238,13 +10254,16 @@ async function pwReset(s,pin){
 document.addEventListener('click',async e=>{const b=e.target.closest('#sdPinGo');if(!b||!canManage||pwBusy)return;
   const s=students.find(x=>x.id===b.dataset.pw),pin=($('sdPin').value||'').trim(),m=$('sdPinMsg');if(!s)return;
   if(!/^\d{4}$/.test(pin)){m.textContent='숫자 4자리로 써 주세요.';m.style.color='#ff8787';return}
-  if(!b.dataset.c){b.dataset.c=1;b.textContent=`한 번 더 누르면 '${pin}'(으)로 바꿔요`;m.textContent='';return}
+  if(!b.dataset.c||b.dataset.pin!==pin){b.dataset.c=1;b.dataset.pin=pin;b.textContent=`한 번 더 누르면 '${pin}'(으)로 바꿔요`;m.textContent='';return}
   pwBusy=true;b.disabled=true;b.textContent='바꾸는 중…';m.textContent='';
   try{const nu=await pwReset(s,pin);sdId=nu;$('sdModal').hidden=true;
     showNotice('비밀번호를 바꿨어요',`학교 <b>${esc(schName(s.school||'main'))}</b><br>이름 <b>${esc(s.name)}</b><br>새 비밀번호 <b style="font-size:1.3em;letter-spacing:2px">${pin}</b><br><br>학생에게 알려 주세요. 검·골드·기록은 그대로예요.<br><small>예전 비밀번호로는 이제 들어올 수 없어요.</small>`,'🔑');
     $('tMsg').textContent=`${s.name} 학생의 비밀번호를 새로 정했어요.`}
   catch(x){m.style.color='#ff8787';m.textContent=String(x&&x.code).includes('permission')?'아직 서버 설정(보안 규칙)이 안 돼 있어요. 클로드에게 규칙 게시를 부탁해 주세요.':'바꾸지 못했어요. '+(x&&x.code||'');b.textContent='새 비밀번호로 바꾸기';delete b.dataset.c}
   pwBusy=false;b.disabled=false});
+/* 숫자를 고치면 확인을 풀어요: 바뀐 숫자도 처음부터 두 번 눌러야 저장돼요 */
+document.addEventListener('input',e=>{if(e.target.id!=='sdPin'||pwBusy)return;const b=$('sdPinGo'),m=$('sdPinMsg');
+  if(b&&b.dataset.c){delete b.dataset.c;delete b.dataset.pin;b.textContent='새 비밀번호로 바꾸기'}if(m)m.textContent=''});
 function sdFlHTML(s,when){const L=(Array.isArray(s.fl)?s.fl:[]).slice(-FL_MAX).reverse();
   return `<details class="sdfl"${sdFlOpen?' open':''}><summary class="sdh">💎 검 조각 기록 <small class="note" style="font-weight:400">최근 ${FL_MAX}개 · 지금 ${fmtN(+s.frag||0)}개 · 누르면 펼쳐요</small></summary>${L.length?`<div class="flrows">${L.map(x=>`<div class="flr${x.r==='sync'||x.r==='local'?' warn':''}"><span class="ft">${when(x.t)}</span><span class="fn">${FL_R[x.r]||esc(x.r)}${x.n?` <small>${esc(x.n)}</small>`:''}</span><b class="${x.d>0?'sdhi':'sdlo'}">${x.d>0?'+':''}${x.d}</b><span class="ff">→ ${fmtN(x.f)}</span></div>`).join('')}</div>`:'<p class="note">아직 기록이 없어요. 이 기능을 넣은 뒤(v1.8.3)로 조각이 바뀔 때부터 쌓여요.</p>'}</details>`}
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sdfl'))sdFlOpen=e.target.open},true);
@@ -10265,11 +10284,16 @@ document.addEventListener('click',async e=>{
   try{await FF.setDoc(FF.doc(fs,COL_ST,s.id),{w:{...w,lk:false},inv,best,tfix:new Date().toISOString()},{merge:true});$('tMsg').textContent=`${s.name}: 작업대 +${w.L}${inv.length?` · 보관함 ${inv.map(x=>'+'+x.L).join(' ')}`:''}(으)로 되돌렸어요.`;$('sdModal').querySelector('.sdnow')&&renderSD()}
   catch(x){$('tMsg').textContent='바꾸지 못했어요. '+(x&&x.code||'')}});
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-sd]');if(b){if(b.dataset.pcsd)$('pcModal').hidden=true;sdId=b.dataset.sd;sdSort='weak';renderSD();$('sdModal').hidden=false;$('sdClose').focus();return}
-  const so=e.target.closest('[data-sds]');if(so){sdSort=so.dataset.sds;renderSD();return}
-  if(e.target.id==='sdClose'||e.target.id==='sdModal'){$('sdModal').hidden=true;sdId=null}
+  const b=e.target.closest('[data-sd]');if(b){if(b.dataset.pcsd)$('pcModal').hidden=true;sdId=b.dataset.sd;sdMode='';sdSort='weak';renderSD(true);$('sdModal').hidden=false;$('sdClose').focus();return}
+  /* 계정 표 ID 옆 「🔑 비밀번호 초기화」: 그 학생(s.id)의 비밀번호 칸만 열고 입력칸에 바로 커서. 저장은 기존 #sdPinGo 두 번 누르기 그대로 */
+  const pr=e.target.closest('[data-pwr]');if(pr){if(!canManage||pwBusy)return;const s=students.find(x=>x.id===pr.dataset.pwr);if(!s)return;
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    sdId=s.id;sdMode='pw';renderSD(true);$('sdModal').hidden=false;$('sdPin')&&$('sdPin').focus();return}
+  if(e.target.id==='sdFull'){if(pwBusy)return;sdMode='';sdSort='weak';renderSD(true);$('sdClose').focus();return}
+  const so=e.target.closest('[data-sds]');if(so){sdSort=so.dataset.sds;renderSD(true);return}
+  if(e.target.id==='sdClose'||e.target.id==='sdModal'){$('sdModal').hidden=true;sdId=null;sdMode=''}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sdModal').hidden){$('sdModal').hidden=true;sdId=null}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sdModal').hidden){$('sdModal').hidden=true;sdId=null;sdMode=''}});
 var mvSel=new Set();
 function mvUI(){const n=mvSel.size;$('mvCount').textContent=n?`${n}명 골랐어요 →`:'학생을 골라 다른 학교로 옮길 수 있어요';const m=$('mvTo'),v=m.value;m.innerHTML=schOpts(v||'');if(v)m.value=v}
 document.addEventListener('change',e=>{const c=e.target.closest('[data-mv]');if(c){c.checked?mvSel.add(c.dataset.mv):mvSel.delete(c.dataset.mv);mvUI();return}
@@ -10535,7 +10559,7 @@ function renderRoster(){
     const myId=sid(+s.grade,+s.cls,+s.no),dupId=myId&&list.filter(x=>(x.school||'main')===(s.school||'main')&&sid(+x.grade,+x.cls,+x.no)===myId).length>1;
     const gcn=+s.grade&&+s.cls?`${+s.grade}-${+s.cls}-${+s.no||'?'}`:'<span class="note">미입력</span>';
     const name=`<td class="stk"><button class="sdname" data-sd="${esc(s.id)}" title="자세히 보기">${esc(s.name)}</button>${fresh7?'<span class="newdot" title="최근 7일 안에 가입">새로</span>':''}${aw.length&&T!=='game'?' <span title="기록 확인 필요 (게임 탭)">⚠️</span>':''}${s.blk?'<span class="blktag" title="막힌 계정">막힘</span>':''}${s.jail&&s.jail.u?`<span title="특훈의 방 (${esc((U[s.jail.u]||{}).name||'')})"> ⛓️</span>`:''}<button class="chatbtn" type="button" data-chat="${esc(s.id)}" title="메시지 보내기" aria-label="${esc(s.name)}에게 메시지">💬</button></td>`;
-    if(T==='acct')return `<tr><td style="white-space:nowrap;font-variant-numeric:tabular-nums">${fs_==='*'?`<small class="note" style="display:block">${esc(schName(s.school||'main'))}</small>`:''}${myId?`<b${dupId?' style="color:#ff8787" title="같은 ID 학생이 있어요"':''}>${myId}</b>${dupId?` ⚠️ <button class="linkbtn" data-dmerge="${esc(s.id)}">${s.dupPick?'합치기 (학생이 골랐어요)':s.dupAsk?'합치기 (학생 대답 기다리는 중)':'합치기'}</button>`:''}`:'<span class="note">미입력</span>'}</td><td style="font-variant-numeric:tabular-nums">${gcn}</td>${name}<td>${s.nick?esc(s.nick):'-'}</td></tr>`;
+    if(T==='acct')return `<tr class="acrow"><td class="acidc" style="font-variant-numeric:tabular-nums">${fs_==='*'?`<small class="note" style="display:block">${esc(schName(s.school||'main'))}</small>`:''}<div class="acidw"><span class="acidv">${myId?`<b${dupId?' style="color:#ff8787" title="같은 ID 학생이 있어요"':''}>${myId}</b>${dupId?` ⚠️ <button class="linkbtn" data-dmerge="${esc(s.id)}">${s.dupPick?'합치기 (학생이 골랐어요)':s.dupAsk?'합치기 (학생 대답 기다리는 중)':'합치기'}</button>`:''}`:'<span class="note">미입력</span>'}</span>${canManage?`<button class="pwrbtn" type="button" data-pwr="${esc(s.id)}" aria-label="${esc(s.name)}${myId?' ('+myId+')':''} 비밀번호 초기화" title="${esc(s.name)} 비밀번호 초기화"><span class="pwrk" aria-hidden="true">🔑 </span>비밀번호 초기화</button>`:''}</div></td><td class="acgcn" style="font-variant-numeric:tabular-nums">${gcn}</td>${name}<td class="acnick">${s.nick?esc(s.nick):'-'}</td></tr>`;
     if(T==='learn')return `<tr>${name}<td class="n">${+s.solved||0}</td><td class="n${a>=0&&a<60?' sdlo':''}">${a<0?'-':a+'%'}</td><td class="weak" title="${esc(weak(s))}">${weakHTML(s)}</td><td style="white-space:nowrap">${normR(s.range)?`<b>개별 ${normR(s.range).length}개</b>`:'반 공통'} <button class="linkbtn" data-srange="${esc(s.id)}">정하기</button></td><td style="white-space:nowrap"><label><input type="checkbox" data-care="${esc(s.id)}" ${s.care===true?'checked':''}> 켜기</label></td><td class="lastc" style="font-variant-numeric:tabular-nums">${last}</td></tr>`;
     if(T==='game')return `<tr>${name.replace(`data-sd="${esc(s.id)}" title="자세히 보기"`,`data-stuprof="${esc(s.id)}" title="프로필 보기"`)}<td style="white-space:nowrap">${wpnCell(st.w.L,s.id+'c')}</td><td style="white-space:nowrap">${wpnCell(st.best,s.id+'b')}</td><td class="n">${st.gold.toLocaleString('ko-KR')}</td><td class="n">${+s.booms||0}</td><td>${aw.length?`<div class="auditflag" title="${esc(aw.join(' / '))}">⚠️ <span class="aflong">기록 확인 필요</span><span class="afshort">확인</span><small>${esc(aw.join(' · '))}</small></div>`:'<span class="note okmark" title="이상 없음">✓<span class="oktx"> 이상 없음</span></span>'}</td></tr>`;
     return `<tr>${isAdmin?`<td><input type="checkbox" data-mv="${esc(s.id)}" ${mvSel.has(s.id)?'checked':''} aria-label="고르기"></td>`:''}${name}<td style="white-space:nowrap"><select data-stg="${esc(s.id)}" aria-label="학년" class="tin" style="width:auto"><option value="">?</option>${SGR.map(g=>`<option value="${g}" ${String(s.grade)===g?'selected':''}>${g}</option>`).join('')}</select>-<input data-stc="${esc(s.id)}" type="number" min="1" max="20" value="${+s.cls||''}" aria-label="반" class="tin">-<input data-stn="${esc(s.id)}" type="number" min="1" max="50" value="${+s.no||''}" aria-label="번호" class="tin"></td><td>${s.nick?`${esc(s.nick)} <button class="linkbtn" data-clrnick="${esc(s.id)}">지우기</button>`:'-'}</td><td style="white-space:nowrap">${s.blk?`<button class="ghost unbbtn" data-unblk="${esc(s.id)}">✅ 풀어주기</button>`:`<button class="ghost blkbtn" data-blk="${esc(s.id)}">🚫 막기</button>`} <button class="ghost danger" data-del="${esc(s.id)}">학생 삭제</button></td></tr>`}).join('')
@@ -11501,8 +11525,9 @@ function rkSch(){if(isAdmin)return $('rkS').value||'';if(tClass)return tClass.sc
 // 선생님 플레이: 선생님 구글 계정 uid로 sm_tplay에 저장하고, 랭킹에는 🧑‍🏫 표시와 함께 올라가요
 let tpId=null,tpSkipNick=false;
 /* 패치노트: 버전이 바뀌면 접속할 때 한 번 보여 줘요. t:true는 선생님에게만 보여요 */
-const APP_VER='1.20.8';
+const APP_VER='1.20.9';
 const PATCH=[
+ {v:'1.20.9',d:'2026-12-26',items:[['학생 관리 → 계정 표의 학생 ID 옆에 「🔑 비밀번호 초기화」 버튼이 생겼어요. 누르면 그 학생의 이름·ID와 새 비밀번호 칸이 바로 열려요. 학생 이름 → 학생 창 아래에서 바꾸는 방법도 그대로예요.',true]]},
  {v:'1.20.8',d:'2026-12-25',items:[['시험의 탑 100층에선 내가 고른 펫과 오라도 첫 몬스터부터 녹스전까지 함께해요!']]},
  {v:'1.20.7',d:'2026-12-25',items:[['시험의 탑 100층 녹스와 싸울 때도 내가 꾸민 캐릭터와 장착한 검 그대로 나와요. 입장·달리기·베기·각성·황금 일격·승리 장면까지 이어져요.']]},
  {v:'1.20.6',d:'2026-12-25',items:[['시험의 탑 100층의 마지막 적은 종말의 왕 녹스예요. 입장·기상, 체력 절반에서 각성, 이기면 황금 일격과 승리 장면이 나와요(입장·승리 장면 동안엔 시간이 줄지 않고, 승리 장면은 건너뛸 수 있어요).']]},
@@ -11877,7 +11902,7 @@ const manualPages={
  ['key','교사 계정과 첫 로그인','로그인 화면의 선생님 계정 요청에서 학교와 담당 학급을 확인해 신청하세요. 승인 후 같은 구글 계정으로 선생님 로그인을 선택하세요.','계정·설정 → 학생 계정 한꺼번에 만들기'],
  ['home','관리 홈에서 오늘의 수업 확인','상단에 학생 수와 최근 5분 내 접속 인원, 오늘 풀이 수와 정답률이 나옵니다. 활동 그래프의 막대를 누르면 그날의 기록을 볼 수 있어요.','학생 링크 복사 → 학생에게 공유 · 작은 화면은 ☰ 관리 메뉴'],
  ['tip','마법사에게 기능 물어보기','관리 화면 오른쪽 아래 소드매스 길잡이에 “측정 어디 있어?”처럼 물어보세요. 답변 아래 버튼으로 이동할 수 있어요. 학생 이름과 비밀번호는 입력하지 마세요.','관리 홈 → 새 기능 다시 보기 · 길잡이는 등록된 질문에 답해요.'],
- ['prof','학생 관리와 비밀번호 재설정','학습 탭에서 학생 이름을 눌러 최근 문제와 단원별 정답률을 살펴보세요. 비밀번호를 잊었다면 학생 창 아래의 비밀번호 새로 정하기를 사용하세요.','학생 관리 → 학습 → 학생 이름 · 기초 지원도 학습 탭에서 설정'],
+ ['prof','학생 관리와 비밀번호 재설정','학습 탭에서 학생 이름을 눌러 최근 문제와 단원별 정답률을 살펴보세요. 비밀번호를 잊었다면 계정 탭에서 학생 ID 옆 「🔑 비밀번호 초기화」를 누르거나, 학생 창 아래의 비밀번호 새로 정하기를 사용하세요.','학생 관리 → 학습 → 학생 이름 · 비밀번호는 학생 관리 → 계정 → ID 옆 비밀번호 초기화 · 기초 지원도 학습 탭에서 설정'],
  ['book','출제 범위와 우리 반 문제','평소에 풀 단원을 출제 범위에서 선택하고 저장하세요. 직접 만든 문제는 우리 반 문제에서 학기와 단원을 골라 추가하세요.','특정 수업에만 적용하려면 학습 측정 → 단원 직접 선택'],
  ['flag','학습 측정과 교실 TV','시간과 범위를 정하고 측정 준비를 누르세요. 접속한 학생과 제외할 학생을 확인하고 시작하면 3초 뒤 문제가 열립니다. 교실 TV는 기본 통계나 용 토벌전을 선택하세요.','학습 측정 → 측정 준비 → 시작 · 교사 화면의 학생 정보는 TV에 공유하지 마세요.'],
  ['scroll','학습 리포트 읽기','측정 외의 풀이도 포함합니다. 오늘·이번 주·이번 달 또는 최근 90일 내 기간을 선택하세요. 이름을 누르면 개인별 기록이 열립니다.','학습 리포트 → 학생 제외 설정 · 인쇄 / PDF · 표 저장 (CSV)'],
